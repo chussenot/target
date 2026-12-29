@@ -49,7 +49,7 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 4.1 Scaffold `plugins/backstage-plugin-target` on the new frontend system, install it in `backstage/`, generate its types from the OpenAPI document, call the API through the proxy, and render a Cytoscape graph inside a Backstage page; verify `mise run backstage` and a browser check of the page
 - [x] 4.2 Implement the Targets view: table, facets, sorting, pagination, wording rules; verify with component tests against recorded API responses
 - [x] 4.3 Implement the dossier panel and what-if from the selected target; verify with component tests, including that API text is never rendered as HTML
-- [ ] 4.4 Implement the Topology Explorer: search, neighborhood expansion with truncation, class filters, direction, path highlighting, grouping toggle; verify with component tests
+- [x] 4.4 Implement the Topology Explorer: search, neighborhood expansion with truncation, class filters, direction, path highlighting, grouping toggle; verify with component tests
 - [ ] 4.5 Add an end-to-end browser test through the Backstage proxy with `target serve` on a fixture, covering both views and the unavailable and unauthorized states; verify the test passes and the stub log shows GET only
 - [ ] 4.6 Extend `docs/demo.md` with the Backstage steps and update `docs/STATUS.md`; verify the steps as written
 
