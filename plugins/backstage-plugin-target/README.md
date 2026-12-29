@@ -51,6 +51,7 @@ which adds the user's Backstage credentials, and the proxy adds the token on the
 | `src/hooks/` | `useRequest`: a request that is loading, ready or failed, with its retry |
 | `src/components/` | what both views share: the snapshot banner, the loading and error states, the Cytoscape canvas |
 | `src/views/<View>/` | one directory per view, with its tests beside it |
+| `src/views/TargetsView/` | `useTargetsList` (order, facets, pages, one snapshot), `facets.ts`, `columns.tsx`, `TargetsFacets.tsx`, and `TargetsView.tsx` that only lays them out |
 | `src/wording.ts`, `src/wording.test.ts` | the fixed words, and the search of every source file for the forbidden ones |
 | `src/__testUtils__/` | the test support and `recorded/`, answers of `target serve` on fixtures |
 
@@ -61,6 +62,8 @@ Rules every view follows:
 - It shows `LoadingState` while it waits and `ProblemState` when a request fails, in place of
   the data and never beside it. A `stale` error (410, or 404 for the snapshot) starts the
   view again on the current snapshot.
+- It asks the API for every order, filter and page, and shows rows where the API put them:
+  nothing is ranked, filtered or counted in the browser.
 - Text of the API is rendered as React text. No file turns a string into markup.
 - "Potential SPOF", "upper bound over declared dependencies" beside every blast radius,
   "declared" for what the catalog says. The wording test searches for the words that must
@@ -78,7 +81,9 @@ mise run plugin-types   # write src/api/generated/openapi.ts again
   it, run `mise run plugin-types` and commit both; `mise run plugin` fails when they differ.
 - **Recorded answers.** `scripts/record_plugin_responses.sh` runs `target serve` on fixtures
   and writes `src/__testUtils__/recorded/`. The component tests replay them through a mock
-  service worker, so the client under test is the real one.
+  service worker, so the client under test is the real one. The answers of `generated-large`
+  are a megabyte each and are recorded reduced to what the plugin reads; the script says
+  how. Every other recording is a whole answer.
 - **In a browser.** `docs/harness.md`, "Backstage test application": the application with
   `target serve` behind its proxy.
 - **The canvas.** Cytoscape.js draws on a canvas, which jsdom has not: the component tests

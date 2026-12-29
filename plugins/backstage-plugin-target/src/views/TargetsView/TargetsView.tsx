@@ -1,92 +1,112 @@
 import { useApi, useRouteRef } from '@backstage/frontend-plugin-api';
-import {
-  CellText,
-  Container,
-  Flex,
-  Link,
-  Table,
-  type ColumnConfig,
-} from '@backstage/ui';
-import { useCallback, useMemo } from 'react';
+import { Button, Container, Flex, Link, Table, Text } from '@backstage/ui';
+import { useMemo } from 'react';
 import { targetApiRef, type Target } from '../../api';
-import {
-  displayName,
-  LoadingState,
-  ProblemState,
-  SnapshotBanner,
-} from '../../components';
-import { useRequest } from '../../hooks/useRequest';
+import { LoadingState, ProblemState, SnapshotBanner } from '../../components';
 import { explorerLocation, explorerRouteRef } from '../../routes';
 import { UPPER_BOUND } from '../../wording';
+import { nextSort, parseSort, targetColumns, type Row } from './columns';
+import { activeFacets, facetOptions } from './facets';
+import { TargetsFacets } from './TargetsFacets';
+import { useTargetsList } from './useTargetsList';
 
-type Row = Target & { id: string };
+/** The rows of one request. The API allows up to 500. */
+const PAGE_SIZE = 50;
 
-/** The Targets view: the targets of one snapshot, as the API ranks them. */
-export function TargetsView() {
+/**
+ * The Targets view: the targets of one snapshot in a table, ranked and filtered by the API.
+ * A column header asks the API for that order, a facet for that filter, and "Load more rows"
+ * for the next page with the cursor of the last one. Nothing is ranked or scored here.
+ */
+export function TargetsView(props: { pageSize?: number }) {
   const api = useApi(targetApiRef);
   const explorerPath = useRouteRef(explorerRouteRef);
-  const request = useCallback(() => api.listTargets({ limit: 50 }), [api]);
-  const targets = useRequest(request);
+  const list = useTargetsList(api, props.pageSize ?? PAGE_SIZE);
+  const { first, rows, sort, facets, overview, coverage } = list;
 
-  const snapshotId =
-    targets.status === 'ready' ? targets.value.snapshot.id : undefined;
-  const columns = useMemo<ColumnConfig<Row>[]>(
-    () => [
-      {
-        id: 'name',
-        label: 'Name',
-        isRowHeader: true,
-        cell: row =>
-          explorerPath && snapshotId ? (
-            <CellText
-              title={displayName(row)}
-              href={explorerLocation(explorerPath(), row.ref, snapshotId)}
-            />
-          ) : (
-            <CellText title={displayName(row)} />
-          ),
-      },
-      {
-        id: 'kind',
-        label: 'Kind',
-        cell: row => <CellText title={row.kind} />,
-      },
-      {
-        id: 'blast-radius',
-        label: 'Blast radius',
-        cell: row => (
-          <CellText
-            title={String(row.blastRadius.count)}
-            description={UPPER_BOUND}
-          />
-        ),
-      },
-    ],
+  const snapshotId = first?.snapshot.id;
+  const columns = useMemo(
+    () =>
+      targetColumns(
+        explorerPath && snapshotId
+          ? (target: Target) =>
+              explorerLocation(explorerPath(), target.ref, snapshotId)
+          : undefined,
+      ),
     [explorerPath, snapshotId],
   );
+  const data = useMemo<Row[]>(
+    () => rows.map(target => ({ ...target, id: target.ref })),
+    [rows],
+  );
+  const options = useMemo(
+    () => facetOptions(first?.data.labelCounts ?? [], overview, coverage),
+    [first, overview, coverage],
+  );
+  const { dimension, descending } = parseSort(sort);
+  const active = activeFacets(facets, options);
 
   return (
     <Container>
       <Flex direction="column" gap="4" data-testid="target-targets-view">
-        {targets.status === 'loading' && <LoadingState what="the targets" />}
-        {targets.status === 'failed' && (
-          <ProblemState error={targets.error} onRetry={targets.retry} />
+        {list.error && (
+          <ProblemState
+            error={list.error}
+            onRetry={list.retry}
+            onReload={list.reload}
+          />
         )}
-        {targets.status === 'ready' && (
+        {!list.error && !first && <LoadingState what="the targets" />}
+        {!list.error && first && (
           <>
-            <SnapshotBanner provenance={targets.value} />
+            <SnapshotBanner provenance={first} />
+            <TargetsFacets
+              facets={facets}
+              options={options}
+              onChange={list.setFacets}
+            />
+            <Text as="p" variant="body-small" data-testid="target-targets-count">
+              {rows.length} of {first.data.matched} matching targets shown;
+              the snapshot has {first.data.total}. Every value is read from
+              declared dependencies, and a blast radius is an {UPPER_BOUND}.
+            </Text>
             <Table
               columnConfig={columns}
-              data={targets.value.data.targets.map(target => ({
-                ...target,
-                id: target.ref,
-              }))}
+              data={data}
+              isStale={list.loading}
               pagination={{ type: 'none' }}
-              emptyState="This snapshot declares no target."
+              sort={{
+                descriptor: {
+                  column: dimension,
+                  direction: descending ? 'descending' : 'ascending',
+                },
+                onSortChange: descriptor =>
+                  list.setSort(nextSort(sort, String(descriptor.column))),
+              }}
+              emptyState={
+                <Text data-testid="target-targets-empty">
+                  {active.length > 0
+                    ? `No target matches the active facets: ${active
+                        .map(value => value.text)
+                        .join('; ')}.`
+                    : 'This snapshot has no target.'}
+                </Text>
+              }
             />
-            {explorerPath && (
-              <Link href={explorerPath()}>Open the Topology Explorer</Link>
-            )}
+            <Flex gap="4" align="center">
+              {list.nextCursor && (
+                <Button
+                  variant="secondary"
+                  isPending={list.loadingMore}
+                  onPress={list.loadMore}
+                >
+                  Load more rows
+                </Button>
+              )}
+              {explorerPath && (
+                <Link href={explorerPath()}>Open the Topology Explorer</Link>
+              )}
+            </Flex>
           </>
         )}
       </Flex>

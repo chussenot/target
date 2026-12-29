@@ -13,3 +13,25 @@ export function displayName(entity: {
 export function declaredOrNot(value: string | null | undefined): string {
   return value ?? 'not declared';
 }
+
+/**
+ * A declared entity ref in the short form Backstage shows: without the kind when it is the
+ * one expected in that place, and without the `default` namespace. `group:default/team-a`
+ * as an owner is `team-a`; `user:default/jane` stays `user:jane`.
+ */
+export function shortRef(
+  ref: string | null | undefined,
+  expectedKind: string,
+): string {
+  if (!ref) {
+    return declaredOrNot(ref);
+  }
+  const parts = /^([^:/]+):([^/]+)\/(.+)$/.exec(ref);
+  if (!parts) {
+    return ref;
+  }
+  const [, kind, namespace, name] = parts;
+  return `${kind === expectedKind ? '' : `${kind}:`}${
+    namespace === 'default' ? '' : `${namespace}/`
+  }${name}`;
+}
