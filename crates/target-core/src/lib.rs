@@ -16,6 +16,7 @@ pub mod diff;
 pub mod document;
 pub mod dossier;
 pub mod dto;
+pub mod graph;
 pub mod metrics;
 pub mod model;
 pub mod normalize;
