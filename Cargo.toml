@@ -22,7 +22,7 @@ target-core = { path = "crates/target-core" }
 clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 # Floor 1.0.157: RUSTSEC-2026-0650, a stack overflow on deep input (docs/studies/api-definition-parsing.md).
-serde_json = "1.0.157"
+serde_json = { version = "1.0.157", features = ["raw_value"] }
 # YAML. Pinned exactly: one maintainer, frequent releases (docs/adr/0013-do-not-store-definitions.md).
 serde-saphyr = { version = "=3.2.0", default-features = false, features = ["deserialize"] }
 # The protobuf and GraphQL definition parsers (docs/adr/0013-do-not-store-definitions.md).
@@ -30,6 +30,10 @@ protox-parse = "0.10.0"
 apollo-parser = "0.8.8"
 sha2 = "0.10"
 thiserror = "2.0"
+# The catalog client (docs/adr/0004-catalog-access.md). rustls only, never native TLS; no
+# HTTP/2, no proxy discovery, no body decoding helpers: the client needs none of them.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+tokio = { version = "1.55", features = ["time"] }
 
 [profile.release]
 lto = "thin"

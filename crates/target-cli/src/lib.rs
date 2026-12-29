@@ -3,4 +3,5 @@
 //! `main.rs` stays a thin shell over this crate, and the integration tests and the HTTP
 //! service use it directly.
 
+pub mod catalog;
 pub mod store;
