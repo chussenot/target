@@ -8,9 +8,10 @@
 //! and the data directory.
 //!
 //! Scenarios of `snapshot-management` that are not here: "Interrupted write" (the store's
-//! test covers it; a command cannot be killed at a chosen step), the selection scenarios and
-//! everything that runs `coverage`, `targets`, `dossier`, `whatif` or `diff` (tasks 1.9 and
-//! 2.x), and "Snapshot being served is kept" (task 3.x, with `serve`).
+//! test covers it; a command cannot be killed at a chosen step), the selection scenarios
+//! (`coverage.rs`, which has a command that reads a snapshot), everything that runs
+//! `targets`, `dossier`, `whatif` or `diff` (tasks 2.x), and "Snapshot being served is kept"
+//! (task 3.x, with `serve`).
 
 mod common;
 
