@@ -8,6 +8,22 @@
 //!
 //! The list is whole: a data directory keeps a bounded number of snapshots (retention), so
 //! the endpoint takes no `limit` and no `cursor`.
+//!
+//! `GET /api/v1/snapshots/diff` (spec `http-api`, "Snapshot diff endpoint"; spec
+//! `snapshot-management`, "Snapshot diff as set arithmetic"): the diff of two stored
+//! snapshots, the document `target diff --format json` prints.
+//!
+//! | Parameter | Value |
+//! |---|---|
+//! | `from` | required: the id of snapshot A, the one compared from |
+//! | `to` | required: the id of snapshot B, the one compared to |
+//! | `snapshot` | optional and checked like everywhere else; the diff does not read it |
+//!
+//! An id and nothing else: never `latest`, never a path. The two snapshots are read from
+//! the data directory, whether the service holds their analysis or not. The body names them
+//! as `from` and `to` and has no `snapshot` and no `analysis` member: it reads no analysis,
+//! and it must be the same bytes for the same pair on every request, which the last-seen
+//! time of a snapshot and the snapshot the service happens to serve would break.
 
 use axum::Router;
 use axum::extract::State;
@@ -16,15 +32,25 @@ use axum::routing::get;
 
 use target_core::dto::snapshots::SnapshotEntry;
 
-use crate::serve::extract::Pinned;
+use target_core::diff;
+use target_core::model::SnapshotId;
+
+use crate::serve::extract::{Params, Pinned, Ready, pinned_of};
 use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
 use crate::serve::state::AppState;
-use crate::store::{ListEntry, StoreError};
+use crate::store::{ListEntry, Selected, Selector, SnapshotStore, StoreError};
 
-/// The route of the snapshot listing.
+/// The name of the parameter that names snapshot A of a diff.
+pub const FROM_PARAM: &str = "from";
+/// The name of the parameter that names snapshot B of a diff.
+pub const TO_PARAM: &str = "to";
+
+/// The routes of the snapshot listing and of the diff.
 pub fn router() -> Router<AppState> {
-    Router::new().route("/snapshots", get(snapshots))
+    Router::new()
+        .route("/snapshots", get(snapshots))
+        .route("/snapshots/diff", get(compare))
 }
 
 fn count(len: usize) -> u64 {
@@ -72,4 +98,62 @@ async fn stored(state: &AppState) -> Result<Vec<ListEntry>, Problem> {
         tracing::error!(reason = %error, "the snapshots of the data directory cannot be listed");
         ProblemKind::Internal.into()
     })
+}
+
+/// The id a parameter of the diff names.
+fn id_of(params: &Params, name: &str) -> Result<SnapshotId, Problem> {
+    params
+        .required(name)?
+        .parse()
+        .map_err(|_| Problem::invalid_parameter(name, "not a snapshot id: 64 hexadecimal digits"))
+}
+
+/// Why a stored snapshot could not be read, for the client: one the data directory does
+/// not hold is a `404`; anything else is a failure of the service, said in its log.
+fn unreadable(error: &StoreError, name: &str) -> Problem {
+    if matches!(error, StoreError::UnknownSnapshot { .. }) {
+        Problem::new(ProblemKind::NotFound).with_detail(format!(
+            "`{name}`: the data directory stores no such snapshot"
+        ))
+    } else {
+        tracing::error!(reason = %error, "a stored snapshot cannot be read for a diff");
+        ProblemKind::Internal.into()
+    }
+}
+
+fn stored_snapshot(store: &SnapshotStore, id: SnapshotId, name: &str) -> Result<Selected, Problem> {
+    store
+        .select(&Selector::Id(id))
+        .map_err(|error| unreadable(&error, name))
+}
+
+async fn compare(
+    _ready: Ready,
+    State(state): State<AppState>,
+    params: Params,
+) -> Result<Response, Problem> {
+    // Checked like on every endpoint, and not read.
+    pinned_of(&state, &params)?;
+    let from = id_of(&params, FROM_PARAM)?;
+    let to = id_of(&params, TO_PARAM)?;
+    let Some(store) = state.store().cloned() else {
+        // A service without a data directory stores nothing.
+        return Err(Problem::new(ProblemKind::NotFound).with_detail(format!(
+            "`{FROM_PARAM}`: the data directory stores no such snapshot"
+        )));
+    };
+    let place = state
+        .store_place()
+        .ok_or_else(|| Problem::busy(state.limits().retry_after_seconds))?;
+    respond::off_the_executor(move || {
+        // Held until the two files are read and compared, whatever becomes of the request.
+        let _place = place;
+        let from = stored_snapshot(&store, from, FROM_PARAM)?;
+        let to = stored_snapshot(&store, to, TO_PARAM)?;
+        Ok(respond::json_document(&diff::report(
+            &from.snapshot,
+            &to.snapshot,
+        )))
+    })
+    .await?
 }

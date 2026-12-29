@@ -29,6 +29,12 @@ pub struct AnsweredFrom(pub SnapshotId);
 /// of `target-core`, which are whole envelopes, or [`Pinned::envelope`] around a payload.
 /// The same document the `--format json` of the matching command prints.
 pub fn json<T: Serialize>(pinned: &Pinned, document: &T) -> Response {
+    answered_from(json_document(document), pinned)
+}
+
+/// A `200` whose body is `document`, a document that was not computed from the snapshot
+/// the service serves: the diff of two stored snapshots.
+pub fn json_document<T: Serialize>(document: &T) -> Response {
     let Ok(body) = serde_json::to_vec(document) else {
         return ProblemKind::Internal.into_response();
     };
@@ -36,7 +42,7 @@ pub fn json<T: Serialize>(pinned: &Pinned, document: &T) -> Response {
     response
         .headers_mut()
         .insert(CONTENT_TYPE, HeaderValue::from_static(JSON));
-    answered_from(response, pinned)
+    response
 }
 
 /// The same response, marked as computed from `pinned`. For a response that is not JSON.
