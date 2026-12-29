@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, and the API definitions.
+description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, the API definitions, and how generated-large is generated.
 status: active
 updated: 2026-12-29
 ---
@@ -365,4 +365,52 @@ What this fixture cannot hold, and where it is tested instead (`crates/target-co
 
 16 entities, 30 relations.
 
-`generated-large` arrives with a later task.
+## `generated-large`
+
+Not a directory here: a catalog of 10,000 entities and 40,000 declared relations (the size the
+brief assumes) is generated when a test or the benchmark needs it, never committed. The ninth
+fixture of brief §11: its invariants are asserted, not its values.
+
+The generator is `crates/target-fixtures` (module `generated_large`), a workspace member that
+`target-cli` names under `[dev-dependencies]` only: it is in no build of the `target` binary. It
+draws from its own integer generator, so one seed gives the same bytes on every machine.
+`generated-large` is the seed **20261229** with 10,000 entities and 40,000 relations
+(`Spec::large()`); `Spec::sized(n)` is the same shape with `n` entities and `4n` relations.
+
+```sh
+cargo run --release -p target-fixtures --bin generated-large -- "$DIR"   # writes $DIR/entities.yaml
+cargo run --release -p target-fixtures --bin generated-large -- --seed 7 --entities 2000 "$DIR"
+target ingest --from-file "$DIR"
+```
+
+The file has the format of every `entities.yaml` above and goes through `target ingest
+--from-file` like any fixture. A **relation** here is a declaration: one `owner`, `system` or
+`domain` field, or one entry of `dependsOn`, `providesApis` or `consumesApis`. The catalog
+derives a forward relation from each and the inverse when the target exists, so the `relations`
+arrays of `generated-large` hold 79,980 entries, and its snapshot 10,000 nodes and 39,980 edges
+(20 declarations are dangling).
+
+The shape is the one of a catalog, not of a uniform random graph:
+
+| Trait | In `generated-large` |
+|---|---|
+| Kinds | 62 Groups, 20 Domains, 303 Systems, 6,739 Components, 1,865 APIs, 1,011 Resources |
+| Systems in domains, owners | contiguous systems share a domain, about one in ten declares none; members mostly take the team of their system, some another, a few none; a few members declare no system |
+| Skewed fan-in | half of the dependency declarations stay in the declaring system; the others lean towards the first systems, and a share goes to a pool of shared Resources and APIs (the greatest direct fan-in is 396, the mean about 2) |
+| Mostly acyclic | every declaration of the fill goes to an earlier position of the layout; ten cycles of two or three services are planted, and nothing else is a cycle |
+| Self-consumption | the sole provider of the first API consumes it, and so does one of the two providers of the second |
+| API providers | most APIs have one provider, 101 have two or three, 89 have none |
+| `library` components | 549, declaring and declared like the others |
+| Dangling relations | 20 `dependsOn` to Components that do not exist |
+| Weak components | the last systems are satellites that nothing joins to the others, and a few Components declare and receive no dependency: 267 islands |
+
+What holds it:
+
+- `crates/target-fixtures/src/generated_large.rs`: the same spec gives the same bytes, the counts
+  are those asked, every relation has its inverse unless its target is dangling.
+- `crates/target-cli/tests/generated_large.rs`, at 2,000 entities in `mise run check` and at the
+  full size with `cargo test --release -p target-cli --test generated_large -- --ignored`: the
+  invariants of brief §11 and the scenarios of spec `graph-analytics` that name the fixture, and
+  that the snapshot holds exactly the cycles, libraries, dangling targets and multi-provider APIs
+  the generator says it planted.
+- `mise run bench` measures every command on it (`docs/harness.md`).
