@@ -11,9 +11,9 @@ import neighborhood from './__testUtils__/recorded/shared-database/neighborhood-
 import sharedDatabase from './__testUtils__/recorded/shared-database/targets.json';
 import { replay, testApi, type Seen } from './__testUtils__/api';
 
-jest.mock('./components/GraphCanvas/cytoscape', () => ({
-  loadCytoscape: () => Promise.resolve(() => ({ destroy: () => {} })),
-}));
+jest.mock('./components/GraphCanvas/cytoscape', () =>
+  jest.requireActual('./__testUtils__/fakeCytoscape').fakeCytoscapeModule(),
+);
 
 // Spec topology-visualization, "Navigation entry and two views": the plugin as an
 // application installs it, routed by the application.

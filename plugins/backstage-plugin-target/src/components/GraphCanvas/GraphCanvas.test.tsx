@@ -42,6 +42,33 @@ describe('GraphCanvas', () => {
     expect(edge?.['source-arrow-shape']).toBeUndefined();
   });
 
+  // What the legend of the explorer says in words, the stylesheet draws: no meaning is
+  // carried by a colour alone.
+  it('draws the two sides with two line styles, and a kind with a shape', async () => {
+    render(<GraphCanvas elements={elements} label="A graph" />);
+
+    await waitFor(() => expect(cytoscape).toHaveBeenCalledTimes(1));
+    const { style } = cytoscape.mock.calls[0][0] as {
+      style: { selector: string; style: Record<string, unknown> }[];
+    };
+    const rule = (selector: string) => style.find(r => r.selector === selector)?.style;
+    expect(rule('node.impact')?.['border-style']).toBe('solid');
+    expect(rule('node.exposure')?.['border-style']).toBe('dashed');
+    expect(rule('edge.impact')?.['line-style']).toBe('solid');
+    expect(rule('edge.exposure')?.['line-style']).toBe('dashed');
+    expect(rule('node')?.shape).toBe('round-rectangle');
+    expect(rule('node[kind = "api"]')?.shape).toBe('hexagon');
+    expect(rule('node[kind = "resource"]')?.shape).toBe('barrel');
+    // A card holds its label: no arrow runs through a name.
+    expect(rule('node')?.['text-valign']).toBe('center');
+    expect(rule('node')?.width).toBe('label');
+    expect(rule('node[box = "domain"]')?.['border-style']).toBe('dashed');
+    expect(rule('edge.on-path')?.width).toBe(4);
+    expect(rule('.subdued')?.opacity).toBe(0.25);
+    expect(rule('edge[labelAt = "source"]')?.['source-label']).toBe('data(label)');
+    expect(rule('edge[labelAt = "target"]')?.['target-label']).toBe('data(label)');
+  });
+
   it('destroys its instance when it unmounts', async () => {
     const { unmount } = render(<GraphCanvas elements={elements} label="A graph" />);
     await waitFor(() => expect(cytoscape).toHaveBeenCalledTimes(1));
