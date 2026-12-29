@@ -25,7 +25,7 @@ Defined shapes, complete for the dependency edges:
 - `multi-path`: `s → t`, `s → m → t`, `s → p → q → t`.
 - `library-pass-through`: `svc → lib → db` (`lib` of type `library`, `db` a Resource); `app → cache` and `app → lib2 → cache` (`lib2` of type `library`); API `mixed-api` provided by `svc` and by `lib`, with no consumer.
 - `self-consumption`: API `own-api` provided only by `svc`, which declares `consumesApi` to it, and consumed by `c1` and `c2` (`own-api`, `svc`, `c1` in system `alpha` owned by `team-alpha`; `c2` in system `beta` owned by `team-beta`); API `dep-api` provided only by `dep-svc`, which declares `dependsOn` to it; API `pair-api` provided by `p1` and `p2`, with `p1` declaring `consumesApi` to it.
-- `relation-edge-cases` and `api-definitions` are defined by the scenarios of `canonical-graph-model`; `generated-large` is generated and arrives with Slice 2.
+- `relation-edge-cases` and `api-definitions` are defined by the scenarios of `canonical-graph-model`; `generated-large` is generated and is generated from a seed at test time (fixtures/README.md).
 
 ## ADDED Requirements
 
