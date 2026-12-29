@@ -22,8 +22,12 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use crate::catalog::{CATALOG_TOKEN_ENV, FetchOptions};
 use crate::ingest::{IngestRequest, Source, ingest};
+use target_core::config::AnalysisConfig;
+use target_core::coverage::{self, DEFAULT_LIST_LIMIT};
+
+use crate::render::to_text;
 use crate::store::{
-    DATA_DIR_ENV, DEFAULT_RETENTION, LATEST, Selector, SystemClock, resolve_data_dir,
+    DATA_DIR_ENV, DEFAULT_RETENTION, LATEST, Selector, SnapshotStore, SystemClock, resolve_data_dir,
 };
 
 /// The environment variable that names the catalog when `--catalog-url` is not given.
@@ -70,6 +74,20 @@ pub enum Command {
     /// the same id again and leaves the stored file untouched.
     #[command(after_help = EXIT_STATUS_HELP)]
     Ingest(IngestArgs),
+
+    /// Report how completely a snapshot declares its entities and their dependencies.
+    ///
+    /// The report states the snapshot, the tool version and the excluded component types,
+    /// then counts and lists: entities by kind and type, components with declared
+    /// dependency edges, entities with none, APIs by provider, consumer and definition,
+    /// declared relation types, findings, entities without owner or system, what the type
+    /// filter excludes, and every measure by owner and by system. It holds no assessment:
+    /// whether the catalog supports the analysis is for the operator to say.
+    ///
+    /// The JSON format holds everything. The table and Markdown formats are rendered from
+    /// it, with the same counts, and show the first items of each list.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Coverage(CoverageArgs),
 }
 
 /// `--data-dir`, common to every command.
@@ -129,6 +147,56 @@ pub struct FormatArg {
     pub format: Format,
 }
 
+/// The analysis configuration, common to every command that analyses a snapshot. It is
+/// printed in every output.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct AnalysisArgs {
+    /// A component type to exclude, matched exactly; repeat the flag or separate the types
+    /// with commas. Giving the flag replaces the default list, and an empty value excludes
+    /// nothing
+    #[arg(
+        long,
+        value_name = "TYPE",
+        value_delimiter = ',',
+        default_value = "library"
+    )]
+    pub exclude_type: Vec<String>,
+}
+
+impl AnalysisArgs {
+    /// The configuration the arguments give.
+    #[must_use]
+    pub fn config(&self) -> AnalysisConfig {
+        AnalysisConfig::excluding(
+            self.exclude_type
+                .iter()
+                .filter(|excluded| !excluded.is_empty())
+                .cloned(),
+        )
+    }
+}
+
+/// The arguments of `target coverage`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct CoverageArgs {
+    #[command(flatten)]
+    pub snapshot: SnapshotArg,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    #[command(flatten)]
+    pub format: FormatArg,
+
+    #[command(flatten)]
+    pub analysis: AnalysisArgs,
+
+    /// How many items of each list the table and Markdown formats show; 0 shows them all.
+    /// Counts are never cut, and the JSON format always holds every item
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_LIST_LIMIT)]
+    pub list_limit: usize,
+}
+
 /// The arguments of `target ingest`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct IngestArgs {
@@ -172,6 +240,48 @@ pub fn main() -> ExitCode {
 pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
     match &cli.command {
         Command::Ingest(args) => run_ingest(args, stdout, stderr),
+        Command::Coverage(args) => run_coverage(args, stdout, stderr),
+    }
+}
+
+fn run_coverage(args: &CoverageArgs, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    let store = SnapshotStore::open(args.data_dir.resolve());
+    let selected = match store.select(&args.snapshot.selector()) {
+        Ok(selected) => selected,
+        Err(error) => {
+            // A stream that cannot be written leaves nothing to report it on.
+            let _ = writeln!(
+                stderr,
+                "error: coverage failed, no report was made: {error}"
+            );
+            return ExitCode::from(EXIT_FAILURE);
+        }
+    };
+    // The one document: the other two formats are rendered from it and from nothing else.
+    let report = coverage::report(&selected.snapshot, &args.analysis.config());
+    let rendered = match args.format.format {
+        Format::Json => match serde_json::to_string_pretty(&report) {
+            Ok(mut json) => {
+                json.push('\n');
+                json
+            }
+            Err(error) => {
+                let _ = writeln!(
+                    stderr,
+                    "error: coverage failed, no report was made: {error}"
+                );
+                return ExitCode::from(EXIT_FAILURE);
+            }
+        },
+        Format::Md => coverage::document(&report, args.list_limit).to_markdown(),
+        Format::Table => to_text(&coverage::document(&report, args.list_limit)),
+    };
+    match stdout
+        .write_all(rendered.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => ExitCode::from(EXIT_FAILURE),
     }
 }
 
@@ -308,6 +418,35 @@ mod tests {
             "http://localhost",
         ])
         .expect_err("both");
+    }
+
+    #[test]
+    fn coverage_takes_the_excluded_types() {
+        let excluded = |arguments: &[&str]| -> Vec<String> {
+            let mut line = vec!["target", "coverage"];
+            line.extend_from_slice(arguments);
+            match Cli::try_parse_from(line)
+                .expect("the arguments are valid")
+                .command
+            {
+                Command::Coverage(args) => {
+                    args.analysis.config().excluded_types.into_iter().collect()
+                }
+                Command::Ingest(_) => panic!("coverage was asked"),
+            }
+        };
+        assert_eq!(excluded(&[]), ["library"]);
+        assert_eq!(excluded(&["--exclude-type", "website"]), ["website"]);
+        assert_eq!(
+            excluded(&["--exclude-type", "service", "--exclude-type", "library"]),
+            ["library", "service"]
+        );
+        assert_eq!(
+            excluded(&["--exclude-type", "service,library"]),
+            ["library", "service"]
+        );
+        assert!(excluded(&["--exclude-type", ""]).is_empty());
+        Cli::try_parse_from(["target", "coverage", "--format", "xml"]).expect_err("no such format");
     }
 
     /// The token has no flag: it comes from the environment only.
