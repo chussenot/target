@@ -1,6 +1,6 @@
 ---
 title: Demo commands
-description: The commands that show each slice working, on fixtures, on the generated catalog and against the Backstage test application.
+description: The commands that show each slice working, on fixtures, on the generated catalog and against the Backstage test application, and where to click in the plugin.
 status: active
 updated: 2026-12-29
 ---
@@ -240,6 +240,138 @@ wait "$serve_pid"
 grep '"route":"/api/v1/targets"' "$log" | tail -n 1
 tail -n 2 "$log"
 ! grep -q "$TARGET_API_TOKEN" "$log"
+```
+
+## Slice 4: Backstage plugin
+
+These commands continue the shell of Slice 1: the binary is on the `PATH`. The plugin of
+`plugins/backstage-plugin-target` shows the same analysis in Backstage, in two views. It calls
+`target serve` through the Backstage proxy and nothing else: the browser never holds the TARGET
+token and never calls the service.
+
+Ingest a fixture and start the service where the proxy of the test application looks for it,
+`127.0.0.1:8080`:
+
+```sh
+export TARGET_DATA_DIR="$(mktemp -d)"
+target ingest --from-file fixtures/shared-database
+export TARGET_API_TOKEN="demo-token-not-a-secret"
+target serve --listen 127.0.0.1:8080 2> /dev/null &
+serve_pid=$!
+until curl -fsS http://127.0.0.1:8080/readyz > /dev/null 2>&1; do sleep 0.2; done
+```
+
+Start the test application of `backstage/` ([harness](harness.md)). The first run installs the
+Node dependencies; every run checks the plugin and builds the application before the backend
+starts, about a minute. The backend reads `TARGET_API_TOKEN` from the environment exported above
+and adds it to what it forwards; `TARGET_CATALOG_TOKEN` is the token of the catalog, which this
+demo does not use but without which the backend refuses to start:
+
+```sh
+backstage_log="$(mktemp)"
+TARGET_CATALOG_TOKEN="demo-catalog-token" mise run backstage-start > "$backstage_log" 2>&1 &
+backstage_pid=$!
+until curl -fsS http://127.0.0.1:7007/target > /dev/null 2>&1; do sleep 1; done
+```
+
+The proxy, before the browser. It asks for a Backstage credential: without one the answer is
+`401` and the service is not called. With the credential of a guest it adds the TARGET token and
+forwards: `db` first, with a blast radius of 5. It forwards `GET` only: a `POST` is `404`:
+
+```sh
+proxy="http://127.0.0.1:7007/api/proxy/target"
+curl -s -o /dev/null -w '%{http_code}\n' "$proxy/api/v1/targets"
+guest="$(curl -s -X POST http://127.0.0.1:7007/api/auth/guest/refresh | jq -r .backstageIdentity.token)"
+curl -s -H "Authorization: Bearer $guest" "$proxy/api/v1/targets" | jq -c '.data.targets[0] | {ref, blastRadius: .blastRadius.count}'
+curl -s -o /dev/null -w '%{http_code}\n' -X POST -H "Authorization: Bearer $guest" "$proxy/api/v1/whatif?remove=resource:default/db"
+```
+
+Now the browser: open <http://localhost:7007/target> and select **Enter** to come in as a guest.
+
+**Targets** is the view the navigation entry TARGET opens.
+
+![The Targets view on the shared-database fixture](images/slice-4-targets.png)
+
+- Under the tabs, the view states its snapshot: the id `target ingest` printed, the ingestion
+  time, and "Excluded from the dependency projection: library components (1)".
+- The table lists the 10 targets in the order the service ranks them, by blast radius, `db`
+  first: kind, declared system and owner, its labels "Potential SPOF" and "Shared resource", and
+  one column per ranking dimension. The header of the blast radius says "upper bound over
+  declared dependencies". No column combines the dimensions.
+- Select the header **Fan-in**: the service is asked for that order, and the rows come back
+  sorted by it, `db` first with 4. Select it again for the ascending order.
+- Open the facet **Kind** and choose "Resource (1)": the service is asked for the filtered list,
+  "Active facets: Kind: Resource" appears, and `db` is the only row, with the values it had.
+  **Clear facets** brings the 10 rows back.
+
+Select the name `db`: its dossier opens above the table, read from the same snapshot.
+
+![The dossier of db](images/slice-4-dossier.png)
+
+- The dossier gives the labels with their evidence, the impact (what requires `db`: 4 entities
+  directly, 5 in all, each count an upper bound over declared dependencies), the exposure, the
+  surfaces, the questions, the unknowns and the confidence. **Show the Markdown form** shows the
+  document `target dossier --format md` prints, as text.
+- At the end of the dossier, **Run the what-if** asks the service for the declared graph without
+  `db`: the entities that lose a required dependency, by system, domain and owner, and the
+  connected components before and after. "Nothing was modified": the table and the snapshot id
+  are what they were.
+- **Catalog Graph rooted at this entity** and **Catalog entity page** lead to the pages of
+  Backstage. The entities of a fixture are not in the catalog of the test application, so
+  Backstage has nothing to show for them on those two pages here; `mise run e2e` follows the
+  link on a snapshot of the catalog of the application itself.
+
+In the dossier, select **Open in the Topology Explorer**.
+
+![The Topology Explorer centred on db, with o1 selected](images/slice-4-explorer.png)
+
+- The explorer opens centred on `db`, on the snapshot of the dossier, and states the snapshot
+  and the exclusions as the Targets view does.
+- It draws the neighbourhood the service returns, 5 entities and 4 declared dependency edges,
+  each arrow from the entity that requires to the entity that is required, the entities of a
+  declared system in a box. It never draws the whole catalog.
+- Under the canvas, "The same neighborhood as text" lists every entity and every edge drawn, for
+  a screen reader and the keyboard. Select `o1` there, or on the canvas: its declared type,
+  owner and system are shown, with "1 more not shown".
+- **Expand its neighbors** asks the service for the neighbourhood of `o1` and adds `w`, which
+  requires it, to what is drawn.
+- The tab **Topology Explorer**, with no entity chosen, shows a search field and the catalog
+  aggregated by declared system and domain, never entity by entity.
+
+What the views say when the service is not there. Stop it, then select **Retry** in the
+explorer or reload the page: "TARGET is unavailable", with a retry, and no table or canvas shown
+as a result. Through the proxy the answer is `504`:
+
+```sh
+kill "$serve_pid"
+wait "$serve_pid"
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $guest" "$proxy/api/v1/targets"
+```
+
+Start it again and select **Retry**: the view loads.
+
+```sh
+target serve --listen 127.0.0.1:8080 2> /dev/null &
+serve_pid=$!
+until curl -fsS http://127.0.0.1:8080/readyz > /dev/null 2>&1; do sleep 0.2; done
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $guest" "$proxy/api/v1/targets"
+```
+
+Stop the application and the service:
+
+```sh
+kill "$backstage_pid" "$serve_pid"
+wait "$backstage_pid" "$serve_pid"
+```
+
+The same walk, and the states that need a service started in another way, are a test: Chromium
+drives the plugin through the proxy against a real `target serve`, and the script checks that
+the browser sent `GET` requests to the proxy only and never saw the TARGET token. It starts and
+stops everything itself, so nothing may listen on `127.0.0.1:7007` when it runs, and it needs
+the Chromium of the pinned Playwright ([harness](harness.md), "End-to-end browser test"):
+
+```sh
+mise run e2e
 ```
 
 ## The data gate, for the operator
