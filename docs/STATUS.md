@@ -18,7 +18,7 @@ updated: 2026-12-29
 | Gate 1 | **open** |
 | C OpenSpec, D Beads | not started |
 
-Nothing is pushed: commits are local only (brief §0).
+Pushed to `cc/bold-lovelace-des7vf` on 2026-12-29 at the operator's request (brief §0 default is local only).
 
 ## Toolchain (checked 2026-12-29)
 

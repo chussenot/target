@@ -9,7 +9,7 @@ updated: 2026-12-29
 
 Covers Stage 0 (bootstrap), Stage A (seven spikes, [studies](../studies/)) and Stage B
 ([architecture](../architecture.md), [16 ADRs](../adr/), [risks](../risks.md)). Work is stopped
-here. Nothing is pushed.
+here.
 
 **Summary.** Every default of brief §4 survives its spike. The research changed three things
 that matter: excluded libraries must not cut dependency chains (ADR 0010), the snapshot id
@@ -33,7 +33,7 @@ almost no dependencies, and that can be checked on yours in minutes.
 | 10 | **Hand-written betweenness** ([ADR 0009](../adr/0009-deterministic-betweenness.md)) | Approve | About 70 lines of owned numerical code instead of a library call, for determinism and a 10x speed-up |
 | 11 | **Do not store API definitions** ([ADR 0013](../adr/0013-do-not-store-definitions.md)) | Approve | Old snapshots cannot be re-parsed after a parser fix |
 | 12 | **Backstage's published agent skills** for plugin work | Read them at Slice 4, do not vendor | Third-party content that changes independently of the pinned release |
-| 13 | **Push this branch?** | Your call | §0 defaults to local commits only, and I followed it. This session's container is temporary: unpushed work is lost when it is reclaimed. The repository is public |
+| 13 | **Push this branch?** | Decided: pushed on 2026-12-29 at the operator's request | §0 defaulted to local commits only; the session container is temporary |
 
 ## 2. Departures from the brief
 
