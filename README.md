@@ -14,6 +14,8 @@ and prioritizes. It never executes anything.
 
 Implemented so far: `target ingest` (from a catalog or from files), `target coverage`,
 `target targets` (the ranked targets with their labels and evidence), `target whatif` (what
-the declared graph loses without some nodes and edges; the snapshot is never changed) and
-`target diff` (the records added, removed and changed between two snapshots, by id).
+the declared graph loses without some nodes and edges; the snapshot is never changed),
+`target diff` (the records added, removed and changed between two snapshots, by id) and
+`target dossier` (for one target: why it stands out, its impact as an upper bound over
+declared dependencies, the surfaces to probe, questions, unknowns and catalog completeness).
 See [the demo commands](docs/demo.md), [status](docs/STATUS.md) and [the brief](docs/BRIEF.md).
