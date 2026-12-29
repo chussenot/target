@@ -29,6 +29,12 @@ serde-saphyr = { version = "=3.2.0", default-features = false, features = ["dese
 protox-parse = "0.10.0"
 apollo-parser = "0.8.8"
 sha2 = "0.10"
+# The worker threads of betweenness (docs/adr/0009-deterministic-betweenness.md).
+rayon = "1.12.0"
+# Test oracle of betweenness only, never in the shipped binary: dev-dependencies of target-core.
+# Pinned exactly: ADR 0009 measured this version.
+rustworkx-core = "=0.18.1"
+petgraph = "=0.8.3"
 thiserror = "2.0"
 # The catalog client (docs/adr/0004-catalog-access.md). rustls only, never native TLS; no
 # HTTP/2, no proxy discovery, no body decoding helpers: the client needs none of them.
