@@ -16,6 +16,7 @@ use crate::model::{Snapshot, SnapshotId};
 
 pub mod coverage;
 pub mod targets;
+pub mod whatif;
 
 /// The snapshot a response was read from.
 ///
