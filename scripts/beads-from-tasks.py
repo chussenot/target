@@ -64,6 +64,7 @@ def main():
     change = sys.argv[1]
     root = f"openspec/changes/{change}"
     existing = {i["id"] for i in json.loads(bd("list", "--all", "--limit", "0", "--json") or "[]")}
+    deferred = []
     for item in tasks(root):
         if item[0] == "epic":
             _, number, title = item
@@ -103,8 +104,8 @@ def main():
                 bd("dep", "list", bead, "--json") or "[]") if d["id"] != f"{PREFIX}-{slice_number}"}
             for gone in current - set(blockers):
                 bd("dep", "remove", bead, gone)
-            for new in set(blockers) - current:
-                bd("dep", "add", bead, new)
+            # A blocker may be a task created further down the plan: add these at the end.
+            deferred += [(bead, new) for new in set(blockers) - current]
         else:
             args = ["create", title, "--parent", f"{PREFIX}-{slice_number}", "-t", "task",
                     "-p", "2", "--silent", "--spec-id", f"{root}/tasks.md", "-d", description,
@@ -114,6 +115,8 @@ def main():
             created = bd(*args)
             assert created == bead, created
         print(bead)
+    for bead, blocker in deferred:
+        bd("dep", "add", bead, blocker)
 
 
 main()
