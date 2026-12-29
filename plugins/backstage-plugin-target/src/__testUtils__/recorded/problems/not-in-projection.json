@@ -1,0 +1,7 @@
+{
+  "type": "urn:target:problem:invalid-parameter",
+  "title": "A parameter is missing or invalid",
+  "status": 400,
+  "detail": "`remove`: `group:default/team-data` is a Group: the entity is not in the dependency projection; only a Component, an API or a Resource can be removed",
+  "parameter": "remove"
+}

@@ -1,0 +1,1277 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036",
+    "firstIngestedAt": "2026-12-29T21:05:04.259Z",
+    "lastSeenAt": "2026-12-29T21:05:04.259Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "sort": "blast-radius",
+      "descending": true,
+      "kinds": [],
+      "systems": [],
+      "domains": [],
+      "owners": [],
+      "labels": [],
+      "platform": "all"
+    },
+    "populations": {
+      "nodes": {
+        "size": 16,
+        "topRank": 1
+      },
+      "edges": {
+        "size": 15,
+        "topRank": 1
+      }
+    },
+    "excludedNodes": 1,
+    "total": 16,
+    "matched": 16,
+    "platform": {
+      "marked": 0,
+      "notATarget": [],
+      "filteredOut": 0
+    },
+    "labelCounts": [
+      {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "targets": 2,
+        "edges": 1
+      },
+      {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-in-hub",
+        "displayText": "Fan-in hub",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-out-hub",
+        "displayText": "Fan-out hub",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "targets": 5,
+        "edges": 0
+      },
+      {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "targets": 2,
+        "edges": 1
+      }
+    ],
+    "facets": {
+      "kind": [
+        {
+          "value": "api",
+          "count": 1
+        },
+        {
+          "value": "component",
+          "count": 15
+        }
+      ],
+      "system": [
+        {
+          "value": "system:default/left",
+          "count": 6
+        },
+        {
+          "value": "system:default/right",
+          "count": 6
+        }
+      ],
+      "domain": [],
+      "owner": [
+        {
+          "value": "group:default/team-bridge",
+          "count": 12
+        },
+        {
+          "value": "group:default/team-extra",
+          "count": 1
+        }
+      ],
+      "label": [
+        {
+          "value": "cluster-coupling",
+          "count": 2
+        },
+        {
+          "value": "potential-spof",
+          "count": 5
+        },
+        {
+          "value": "transit-point",
+          "count": 2
+        }
+      ]
+    },
+    "targets": [
+      {
+        "ref": "component:default/r6",
+        "kind": "component",
+        "type": "service",
+        "name": "r6",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/right",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 11,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 13
+        },
+        "depth": {
+          "above": 11,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 11
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 11,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/left",
+                  "system:default/right"
+                ]
+              },
+              "owners": {
+                "total": 1,
+                "sample": [
+                  "group:default/team-bridge"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/r5",
+        "kind": "component",
+        "type": "service",
+        "name": "r5",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/right",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 10,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 10,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0142857142857,
+          "beforeNormalization": 3.0,
+          "rank": 9
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 10,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/left",
+                  "system:default/right"
+                ]
+              },
+              "owners": {
+                "total": 1,
+                "sample": [
+                  "group:default/team-bridge"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/r4",
+        "kind": "component",
+        "type": "service",
+        "name": "r4",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/right",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 9,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 9,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.052380952381,
+          "beforeNormalization": 11.0,
+          "rank": 7
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 9,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/left",
+                  "system:default/right"
+                ]
+              },
+              "owners": {
+                "total": 1,
+                "sample": [
+                  "group:default/team-bridge"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/r3",
+        "kind": "component",
+        "type": "service",
+        "name": "r3",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/right",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 8,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 3
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 8,
+          "below": 3
+        },
+        "betweenness": {
+          "value": 0.0809523809524,
+          "beforeNormalization": 17.0,
+          "rank": 5
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 8,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/left",
+                  "system:default/right"
+                ]
+              },
+              "owners": {
+                "total": 1,
+                "sample": [
+                  "group:default/team-bridge"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/r2",
+        "kind": "component",
+        "type": "service",
+        "name": "r2",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/right",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 7,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 4
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 7,
+          "below": 4
+        },
+        "betweenness": {
+          "value": 0.1,
+          "beforeNormalization": 21.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 7,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/left",
+                  "system:default/right"
+                ]
+              },
+              "owners": {
+                "total": 1,
+                "sample": [
+                  "group:default/team-bridge"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/r1",
+        "kind": "component",
+        "type": "service",
+        "name": "r1",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/right",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 6,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 5
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 6,
+          "below": 5
+        },
+        "betweenness": {
+          "value": 0.142857142857,
+          "beforeNormalization": 30.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 5,
+              "pieces": [
+                5,
+                6
+              ],
+              "floor": 5,
+              "island": "island:component:default/l1",
+              "islandSize": 12,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "transit-point",
+            "displayText": "Transit point",
+            "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+            "evidence": {
+              "kind": "transit",
+              "betweenness": 0.142857142857,
+              "beforeNormalization": 30.0,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 16,
+              "fanIn": 1,
+              "fanOut": 2,
+              "edgeIds": []
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/l1",
+        "kind": "component",
+        "type": "service",
+        "name": "l1",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/left",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 6
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 5,
+          "below": 6
+        },
+        "betweenness": {
+          "value": 0.142857142857,
+          "beforeNormalization": 30.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 5,
+              "pieces": [
+                5,
+                6
+              ],
+              "floor": 5,
+              "island": "island:component:default/l1",
+              "islandSize": 12,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "transit-point",
+            "displayText": "Transit point",
+            "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+            "evidence": {
+              "kind": "transit",
+              "betweenness": 0.142857142857,
+              "beforeNormalization": 30.0,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 16,
+              "fanIn": 2,
+              "fanOut": 1,
+              "edgeIds": []
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/l2",
+        "kind": "component",
+        "type": "service",
+        "name": "l2",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/left",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 4,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 7
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 4,
+          "below": 7
+        },
+        "betweenness": {
+          "value": 0.1,
+          "beforeNormalization": 21.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/l3",
+        "kind": "component",
+        "type": "service",
+        "name": "l3",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/left",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 3,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 8
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 3,
+          "below": 8
+        },
+        "betweenness": {
+          "value": 0.0809523809524,
+          "beforeNormalization": 17.0,
+          "rank": 5
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/l4",
+        "kind": "component",
+        "type": "service",
+        "name": "l4",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/left",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 9
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 2,
+          "below": 9
+        },
+        "betweenness": {
+          "value": 0.052380952381,
+          "beforeNormalization": 11.0,
+          "rank": 7
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-p1",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p1",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 13
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 11
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-p2",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p2",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 13
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 11
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/l5",
+        "kind": "component",
+        "type": "service",
+        "name": "l5",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/left",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 10
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 1,
+          "below": 10
+        },
+        "betweenness": {
+          "value": 0.0142857142857,
+          "beforeNormalization": 3.0,
+          "rank": 9
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/extra-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "extra-api",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 14
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 11
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-svc",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-svc",
+        "title": null,
+        "owner": "group:default/team-extra",
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 14
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 13
+        },
+        "depth": {
+          "above": 0,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 11
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/l6",
+        "kind": "component",
+        "type": "service",
+        "name": "l6",
+        "title": null,
+        "owner": "group:default/team-bridge",
+        "system": "system:default/left",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 11
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 14
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 11
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 11
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      }
+    ],
+    "groups": [
+      {
+        "id": "island:component:default/l1",
+        "kind": "island",
+        "size": 12,
+        "members": {
+          "total": 12,
+          "sample": [
+            "component:default/l1",
+            "component:default/l2",
+            "component:default/l3",
+            "component:default/l4",
+            "component:default/l5",
+            "component:default/l6",
+            "component:default/r1",
+            "component:default/r2",
+            "component:default/r3",
+            "component:default/r4"
+          ]
+        },
+        "excludedTypeMembers": {
+          "total": 0,
+          "sample": []
+        }
+      }
+    ]
+  }
+}
