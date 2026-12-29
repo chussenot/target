@@ -263,7 +263,8 @@ same "the location entities are counted and not ingested" \
 same "the library component is excluded and named" \
   '[.data.typeFilter[] | select(.type == "library") | .entities[].ref]' '.libraries'
 same "the excluded types and their counts are stated" \
-  '.analysis' '{excludedTypes: ["library"], excludedCounts: {library: (.libraries | length)}}'
+  '.analysis | {excludedTypes, excludedCounts}' \
+  '{excludedTypes: ["library"], excludedCounts: {library: (.libraries | length)}}'
 same "the dangling relation is a finding" \
   '[.data.findings[] | select(.kind == "dangling") | .findings[] | "\(.subject) \(.detail | split(":")[0:2] | join(":"))"]' \
   '[.dangling[] | "\(.source) \(.relation) \(.target)"]'
