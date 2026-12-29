@@ -1,0 +1,69 @@
+api:default/orders (name as stored: orders)
+     apiConsumedBy component:default/selfish
+     apiProvidedBy component:default/orders-service
+     apiProvidedBy component:default/selfish
+     ownedBy group:default/team-a
+api:default/payments (name as stored: payments)
+     apiConsumedBy component:default/orders-service
+     apiProvidedBy component:default/billing
+     apiProvidedBy component:default/billing-v2
+     dependencyOf component:default/worker
+     ownedBy group:default/team-a
+component:default/billing (name as stored: billing)
+     dependencyOf component:default/orders-service
+     dependsOn resource:default/orders-db
+     hasPart component:default/worker
+     ownedBy group:default/team-a
+     providesApi api:default/payments
+component:default/billing-v2 (name as stored: billing-v2)
+     ownedBy group:default/nobody
+     providesApi api:default/payments
+component:default/orders-service (name as stored: Orders-Service)
+     consumesApi api:default/missing-api
+     consumesApi api:default/payments
+     dependsOn component:default/billing
+     dependsOn resource:default/missing-db
+     dependsOn resource:default/orders-db
+     ownedBy group:default/team-a
+     partOf system:default/shop
+     providesApi api:default/orders
+component:default/selfish (name as stored: selfish)
+     consumesApi api:default/orders
+     ownedBy group:default/team-a
+     providesApi api:default/orders
+component:default/worker (name as stored: worker)
+     dependencyOf component:default/worker
+     dependsOn api:default/payments
+     dependsOn component:default/worker
+     dependsOn group:default/team-a
+     ownedBy group:default/team-a
+     partOf component:default/billing
+group:default/team-a (name as stored: Team-A)
+     dependencyOf component:default/worker
+     ownerOf api:default/orders
+     ownerOf api:default/payments
+     ownerOf component:default/billing
+     ownerOf component:default/orders-service
+     ownerOf component:default/selfish
+     ownerOf component:default/worker
+     ownerOf resource:default/orders-db
+     ownerOf resource:default/storage
+     ownerOf system:default/shop
+resource:default/orders-db (name as stored: orders-db)
+     dependencyOf component:default/billing
+     dependencyOf component:default/orders-service
+     dependsOn resource:default/storage
+     ownedBy group:default/team-a
+resource:default/storage (name as stored: storage)
+     dependencyOf resource:default/orders-db
+     ownedBy group:default/team-a
+system:default/shop (name as stored: shop)
+     hasPart component:default/orders-service
+     ownedBy group:default/team-a
+     partOf domain:default/retail
+missing from catalog: ['component:default/no-kind-prefix', 'component:infra/other-ns', 'widget:default/thing']
+keys: ['apiVersion', 'kind', 'metadata', 'relations', 'spec'] ['annotations', 'etag', 'name', 'namespace', 'uid']
+metadata.annotations.backstage.io/managed-by-location -> {"metadata": {"annotations": {"backstage.io/managed-by-location": "url:https://spike.invalid/catalog"}}}
+metadata.annotations -> {"metadata": {"annotations": {"backstage.io/managed-by-location": "url:https://spike.invalid/catalog", "backstage.io/managed-by-origin-location": "url:https://spike.invalid/catalog", "backstage.io/vie
+spec -> {"spec": {"type": "service", "lifecycle": "production", "owner": "team-a", "providesApis": ["payments"], "dependencyOf": ["component:default/orders-service"]}}
+array field 400

@@ -1,0 +1,5 @@
+backend:
+  rateLimit:
+    window: 1m
+    incomingRequestLimit: 3
+    ipAllowList: []

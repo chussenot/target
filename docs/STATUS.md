@@ -21,7 +21,8 @@ updated: 2026-12-29
 | Tool | Version |
 |---|---|
 | rustc / cargo | 1.100.1 (pinned) |
-| Node | 22.24.0 |
+| Node | 24 (pinned in mise; Backstage 1.58 refuses 22) |
+| Cocogitto | 7.0.0 |
 | Go (spike comparison only) | 1.27.5 |
 | OpenSpec | 2.5.0 (`openspec init --tools claude`; single `spec-driven` schema) |
 | Beads | 1.4.2 (embedded Dolt; `bd init` writes `AGENTS.md` and agent integrations and commits) |

@@ -1,0 +1,8 @@
+# Example catalog served over HTTP so that $text placeholders resolve.
+backend:
+  reading:
+    allow: [{ host: 'localhost:7108' }, { host: github.com }, { host: raw.githubusercontent.com }]
+catalog:
+  locations:
+    - { type: url, target: 'http://localhost:7108/all.yaml' }
+    - { type: url, target: 'http://localhost:7108/acme-corp.yaml' }

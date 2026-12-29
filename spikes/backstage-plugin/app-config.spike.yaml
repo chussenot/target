@@ -1,0 +1,26 @@
+# Standalone config (not layered on the scaffold's app-config.yaml).
+app:
+  title: TARGET spike
+  baseUrl: http://localhost:7201
+backend:
+  baseUrl: http://localhost:7200
+  listen:
+    port: 7200
+    host: 127.0.0.1
+  cors:
+    origin: http://localhost:7201
+    credentials: true
+  database:
+    client: better-sqlite3
+    connection: ':memory:'
+auth:
+  providers:
+    guest: {}
+proxy:
+  endpoints:
+    '/target':
+      target: http://127.0.0.1:7210
+      credentials: require
+      allowedMethods: ['GET']
+      headers:
+        Authorization: Bearer ${TARGET_API_TOKEN}

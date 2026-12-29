@@ -1,0 +1,22 @@
+---
+title: "ADR 0012: No composite score"
+description: "Decides brief §7.2."
+status: proposed
+updated: 2026-12-29
+---
+
+# ADR 0012: No composite score
+
+## Decision
+
+No composite. The table shows each dimension and sorts by any; default order is blast radius
+descending, then entity ref. Each label prints its rule, threshold, value, rank and population.
+Thresholds are configurable. Operators can mark platform entities: they are badged and
+filterable, never dropped and never re-weighted.
+
+## Alternatives
+
+| Option | Price |
+|---|---|
+| No composite (chosen) | The reader weighs dimensions; big platform resources dominate the default view until filtered |
+| Weighted composite | Weights cannot be justified: no validation exists of structural metrics against incident impact ([prior art](../studies/prior-art.md)) |

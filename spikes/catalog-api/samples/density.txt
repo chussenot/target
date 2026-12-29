@@ -1,0 +1,13 @@
+== examples.full.json
+kinds {'Domain': 3, 'Group': 8, 'User': 17, 'Location': 11, 'API': 6, 'Component': 13, 'Resource': 1, 'System': 3}
+component types {'service': 10, 'library': 1, 'website': 2}
+declared: {'dependsOn': 1, 'dependencyOf': 0, 'providesApis': 5, 'consumesApis': 2} subcomponentOf 2
+components: declare dependsOn/consumesApis 3/13 (23%); declare a system 7/13 (54%); owner 13/13 (100%)
+non-library components: declare dependsOn/consumesApis 3/12 (25%); declare a system 6/12 (50%); owner 12/12 (100%)
+== own
+kinds {'Component': 250}
+component types {'library': 1, 'backstage-frontend': 3, 'backstage-web-library': 36, 'backstage-frontend-plugin': 23, 'backstage-backend': 1, 'backstage-node-library': 34, 'backstage-common-library': 23, 'backstage-cli': 5, 'backstage-cli-module': 21, 'backstage-frontend-plugin-module': 3, 'backstage-backend-plugin': 18, 'backstage-backend-plugin-module': 78, 'service': 4}
+declared: {'dependsOn': 0, 'dependencyOf': 0, 'providesApis': 0, 'consumesApis': 0} subcomponentOf 0
+components: declare dependsOn/consumesApis 0/250 (0%); declare a system 0/250 (0%); owner 250/250 (100%)
+non-library components: declare dependsOn/consumesApis 0/249 (0%); declare a system 0/249 (0%); owner 249/249 (100%)
+loaded examples: resolved declared D edges 5 ; components with resolved outgoing dependsOn/consumesApi 2 of 13

@@ -1,6 +1,6 @@
 [tools]
 # Rust is pinned in rust-toolchain.toml and not repeated here.
-node = "22"
+node = "24"
 
 [tasks.check]
 description = "Format, lint with warnings as errors, tests"
