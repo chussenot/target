@@ -20,6 +20,9 @@ export type Label = Schemas['Label'];
 export type LabelId = Schemas['LabelId'];
 export type LabelCount = Schemas['LabelCount'];
 
+export type CoverageResponse = Schemas['Envelope_Coverage'];
+export type CoverageRequest = QueryOf<'getCoverage'>;
+
 export type OverviewResponse = Schemas['Envelope_Overview'];
 export type OverviewRequest = QueryOf<'getOverview'>;
 

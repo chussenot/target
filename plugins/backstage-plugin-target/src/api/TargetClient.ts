@@ -2,6 +2,8 @@ import type { DiscoveryApi, FetchApi } from '@backstage/frontend-plugin-api';
 import type { TargetApi } from './TargetApi';
 import { TargetApiError } from './TargetApiError';
 import type {
+  CoverageRequest,
+  CoverageResponse,
   NeighborhoodRequest,
   NeighborhoodResponse,
   OverviewRequest,
@@ -32,6 +34,10 @@ export class TargetClient implements TargetApi {
 
   listTargets(request: TargetsRequest = {}): Promise<TargetsResponse> {
     return this.#get('/api/v1/targets', request);
+  }
+
+  getCoverage(request: CoverageRequest = {}): Promise<CoverageResponse> {
+    return this.#get('/api/v1/coverage', request);
   }
 
   getOverview(request: OverviewRequest = {}): Promise<OverviewResponse> {

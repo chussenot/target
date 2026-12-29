@@ -1,3 +1,4 @@
+import coverage from '../__testUtils__/recorded/shared-database/coverage.json';
 import { registerMswTestHooks } from '@backstage/frontend-test-utils';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -34,17 +35,19 @@ describe('TargetClient', () => {
       replay('/targets', targets, seen),
       replay('/graph/overview', overview, seen),
       replay('/graph/neighborhood', neighborhood, seen),
+      replay('/coverage', coverage, seen),
     );
     const client = testClient();
 
     await expect(client.listTargets()).resolves.toEqual(targets);
     await expect(client.getOverview()).resolves.toEqual(overview);
+    await expect(client.getCoverage()).resolves.toEqual(coverage);
     await expect(
       client.getNeighborhood({ ref: 'resource:default/db' }),
     ).resolves.toEqual(neighborhood);
 
-    expect(seen).toHaveLength(3);
-    expect(everything).toHaveLength(3);
+    expect(seen).toHaveLength(4);
+    expect(everything).toHaveLength(4);
     for (const request of everything) {
       expect(request.method).toBe('GET');
       expect(request.url.href.startsWith(`${PROXY_URL}/target/`)).toBe(true);
