@@ -11,6 +11,7 @@
 //! | [`state`] | the snapshot served and its analysis, replaced in one step |
 //! | [`load`] | the one place where an analysis is computed, off the request path |
 //! | [`refresh`] | the refresh loop: the catalog read again on an interval, the collapse guard |
+//! | [`openapi`] | the OpenAPI document, assembled from the handlers |
 //! | [`middleware`] | the layers: request record, `GET` only, no body, token, timeout |
 //! | [`auth`] | the API token, kept as a digest and compared in constant time |
 //! | [`logging`] | one JSON object per record on standard error |
@@ -51,6 +52,7 @@ pub mod extract;
 pub mod load;
 pub mod logging;
 pub mod middleware;
+pub mod openapi;
 pub mod problem;
 pub mod refresh;
 pub mod respond;
@@ -152,7 +154,7 @@ pub fn check_listen(listen: SocketAddr, token_configured: bool) -> Result<(), Se
 
 /// The service as a router: the routes of [`routes`] under their layers.
 pub fn app(state: AppState) -> Router {
-    app_with(state, routes::api_v1())
+    app_with(state, routes::api_v1().into_router())
 }
 
 /// The same with `api_v1` as the routes under `/api/v1`. [`app`] is this with

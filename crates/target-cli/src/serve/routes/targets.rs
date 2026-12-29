@@ -27,21 +27,26 @@
 //! A cursor names its snapshot: a request that follows one is answered from that snapshot,
 //! whatever was refreshed since, and `410` once the service no longer holds it.
 
-use axum::Router;
 use axum::extract::State;
 use axum::response::Response;
-use axum::routing::get;
 
 use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
 use target_core::targets;
 
+use super::Routes;
 use crate::serve::cursor::{Cursor, list_digest};
 use crate::serve::extract::{
     CURSOR_PARAM, PageParams, Params, Pinned, Ready, SNAPSHOT_PARAM, pinned_of,
 };
+use crate::serve::openapi::{CursorGone, Invalid, Missing, Refused, SnapshotParam};
 use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
 use crate::serve::state::AppState;
+use target_core::dto::Envelope;
+use target_core::dto::targets::Targets;
+use utoipa::openapi::RefOr;
+use utoipa::openapi::schema::{ObjectBuilder, Schema, Type};
+use utoipa::{IntoParams, PartialSchema, ToSchema};
 
 /// The name of the parameter that orders the targets.
 pub const SORT_PARAM: &str = "sort";
@@ -50,9 +55,63 @@ pub const Q_PARAM: &str = "q";
 /// The most characters of `q`.
 pub const MAX_Q_CHARS: usize = 128;
 
+/// The parameters of the targets.
+#[derive(Debug, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct TargetsParams {
+    /// The order of the rows: a dimension, the smallest value first; with a leading `-`,
+    /// the greatest first. Rows with equal values are in the order of their entity refs,
+    /// whatever the direction.
+    #[param(inline)]
+    pub sort: Option<Sort>,
+    /// Keep the targets of one of these kinds: `component`, `api` or `resource`.
+    /// Repeatable; a kind that matches nothing gives an empty list.
+    pub kind: Option<Vec<String>>,
+    /// Keep the targets that declare one of these systems, as full entity refs. Repeatable.
+    pub system: Option<Vec<String>>,
+    /// Keep the targets whose system declares one of these domains, as full entity refs.
+    /// Repeatable.
+    pub domain: Option<Vec<String>>,
+    /// Keep the targets that declare one of these owners, as full entity refs. Repeatable.
+    pub owner: Option<Vec<String>>,
+    /// Keep the targets, and the dependency edges, that carry one of these labels.
+    /// Repeatable.
+    #[param(inline)]
+    pub label: Option<Vec<LabelId>>,
+    /// Keep the targets whose name or title holds this text, whatever the case.
+    #[param(max_length = 128)]
+    pub q: Option<String>,
+    /// The most rows of the page.
+    #[param(default = 50, minimum = 1, maximum = 500)]
+    pub limit: Option<u32>,
+    /// The `data.nextCursor` of the page before. Opaque, and bound to its snapshot and to
+    /// the order and filters it was issued for: send it with the same `sort` and filters.
+    pub cursor: Option<String>,
+}
+
+/// A value of `sort`, for the OpenAPI document: every dimension, in both directions.
+#[derive(Debug)]
+pub struct Sort;
+
+impl PartialSchema for Sort {
+    fn schema() -> RefOr<Schema> {
+        let values: Vec<String> = Dimension::ALL
+            .iter()
+            .flat_map(|dimension| [dimension.id().to_owned(), format!("-{}", dimension.id())])
+            .collect();
+        ObjectBuilder::new()
+            .schema_type(Type::String)
+            .enum_values(Some(values))
+            .default(Some(format!("-{}", Dimension::BlastRadius.id()).into()))
+            .into()
+    }
+}
+
+impl ToSchema for Sort {}
+
 /// The route of the targets.
-pub fn router() -> Router<AppState> {
-    Router::new().route("/targets", get(list))
+pub fn routes() -> Routes {
+    Routes::new().get("/targets", list)
 }
 
 fn owned(values: Vec<&str>) -> Vec<String> {
@@ -146,7 +205,30 @@ fn start(
     Ok((pinned, Some(cursor)))
 }
 
-async fn list(
+/// The targets of a snapshot, one page of rows at a time.
+///
+/// Every Component, API and Resource of the dependency projection with its metrics, ranks
+/// and labels. A blast radius is an upper bound over declared dependencies. The document
+/// `target targets --format json` prints: `data.targets` is the page, `data.matched`
+/// counts the rows of every page together and `data.nextCursor` is present when more rows
+/// follow; `data.edges` and `data.groups` are not paged. The values of one filter are
+/// alternatives and the filters combine conjunctively; a filter selects rows and changes
+/// no value, rank or population.
+#[utoipa::path(
+    get,
+    path = "/api/v1/targets",
+    operation_id = "listTargets",
+    tag = "analysis",
+    params(TargetsParams, SnapshotParam),
+    responses(
+        (status = 200, description = "One page of the targets document, in the envelope of its snapshot: at most `limit` rows.", body = Envelope<Targets>),
+        Invalid,
+        Missing,
+        CursorGone,
+        Refused
+    )
+)]
+pub(crate) async fn list(
     _ready: Ready,
     State(state): State<AppState>,
     params: Params,

@@ -19,17 +19,20 @@
 //! once: one more is answered `503` with `Retry-After`, never queued. A computation keeps
 //! its place until it ends, even when its request was given up.
 
-use axum::Router;
 use axum::extract::State;
 use axum::response::Response;
-use axum::routing::get;
 
 use target_core::whatif::{self, MAX_REMOVALS, WhatIfError, WhatIfRequest};
 
+use super::Routes;
 use crate::serve::extract::{Params, Pinned, echo};
+use crate::serve::openapi::{Invalid, Missing, Refused, SnapshotParam};
 use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
 use crate::serve::state::AppState;
+use target_core::dto::Envelope;
+use target_core::dto::whatif::WhatIf;
+use utoipa::IntoParams;
 
 /// The name of the parameter that names a node to remove.
 pub const REMOVE_PARAM: &str = "remove";
@@ -38,9 +41,28 @@ pub const REMOVE_EDGE_PARAM: &str = "removeEdge";
 /// The name of the parameter that asks for the betweenness of the reduced graph.
 pub const RECOMPUTE_PARAM: &str = "recomputeBetweenness";
 
+/// The parameters of a what-if.
+#[derive(Debug, IntoParams)]
+#[into_params(parameter_in = Query, rename_all = "camelCase")]
+pub struct WhatIfParams {
+    /// The entity ref of a node to remove: a Component, an API or a Resource of the
+    /// dependency projection. Repeatable. At least one removal and at most 50, `remove` and
+    /// `removeEdge` together.
+    #[param(max_items = 50)]
+    pub remove: Option<Vec<String>>,
+    /// The id of a declared dependency edge to remove, `source class target` as every
+    /// response writes it. Repeatable. At least one removal and at most 50, `remove` and
+    /// `removeEdge` together.
+    #[param(max_items = 50)]
+    pub remove_edge: Option<Vec<String>>,
+    /// Whether betweenness is computed again on the reduced graph.
+    #[param(default = false)]
+    pub recompute_betweenness: Option<bool>,
+}
+
 /// The route of the what-if.
-pub fn router() -> Router<AppState> {
-    Router::new().route("/whatif", get(compute))
+pub fn routes() -> Routes {
+    Routes::new().get("/whatif", compute)
 }
 
 fn owned(values: Vec<&str>) -> Vec<String> {
@@ -139,7 +161,28 @@ fn refused(error: &WhatIfError) -> Problem {
     }
 }
 
-async fn compute(
+/// What removing nodes and declared dependency edges changes.
+///
+/// Computed on the dependency projection without what is removed: the nodes that no longer
+/// reach what they required, the groups that come apart, and the labels and counts that
+/// change. An upper bound over declared dependencies, not a prediction. The document
+/// `target whatif --format json` prints. Nothing is removed anywhere: the snapshot is what
+/// it was. At most a configured number of computations run at once; one more is answered
+/// `503` with `Retry-After`.
+#[utoipa::path(
+    get,
+    path = "/api/v1/whatif",
+    operation_id = "getWhatIf",
+    tag = "analysis",
+    params(WhatIfParams, SnapshotParam),
+    responses(
+        (status = 200, description = "The what-if document, in the envelope of its snapshot.", body = Envelope<WhatIf>),
+        Invalid,
+        Missing,
+        Refused
+    )
+)]
+pub(crate) async fn compute(
     pinned: Pinned,
     State(state): State<AppState>,
     params: Params,

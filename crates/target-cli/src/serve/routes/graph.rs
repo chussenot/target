@@ -37,20 +37,24 @@
 
 use std::collections::BTreeSet;
 
-use axum::Router;
 use axum::response::Response;
-use axum::routing::get;
 
 use target_core::dto::graph::Direction;
 use target_core::graph::{self, GraphError, MAX_DEPTH, MAX_ELEMENTS, NeighborhoodRequest};
 use target_core::model::EdgeClass;
 use target_core::projection::DEPENDENCY_CLASSES;
 
+use super::Routes;
 use super::dossier::REF_PARAM;
 use crate::serve::extract::{Params, Pinned, echo};
+use crate::serve::openapi::{Invalid, Missing, Refused, SnapshotParam};
 use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
-use crate::serve::state::AppState;
+use target_core::dto::Envelope;
+use target_core::dto::graph::{Neighborhood, Overview, PathResult};
+use utoipa::openapi::RefOr;
+use utoipa::openapi::schema::{ObjectBuilder, Schema, Type};
+use utoipa::{IntoParams, PartialSchema, ToSchema};
 
 /// The name of the parameter that bounds a neighbourhood in edges.
 pub const DEPTH_PARAM: &str = "depth";
@@ -66,12 +70,62 @@ pub const TO_PARAM: &str = "to";
 /// The depth of a neighbourhood when none is asked.
 pub const DEFAULT_DEPTH: u32 = 1;
 
+/// The parameters of a neighbourhood.
+#[derive(Debug, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct NeighborhoodParams {
+    /// The entity ref of the centre, `kind:namespace/name`: a Component, an API or a
+    /// Resource of the dependency projection.
+    #[param(rename = "ref", example = "resource:default/db")]
+    pub entity_ref: String,
+    /// How many declared edges away from the centre the neighbourhood reaches.
+    #[param(default = 1, minimum = 1, maximum = 3)]
+    pub depth: Option<u32>,
+    /// Which way the neighbourhood is expanded: towards the nodes that require the centre
+    /// (`dependents`), towards the nodes the centre requires (`dependencies`), or both ways.
+    /// Without the parameter: `both`.
+    #[param(inline)]
+    pub direction: Option<Direction>,
+    /// The dependency classes followed and returned, repeated or separated by commas.
+    /// Without the parameter: all four.
+    #[param(inline)]
+    pub classes: Option<Vec<DependencyClass>>,
+}
+
+/// A value of `classes`, for the OpenAPI document: one of the classes of the dependency
+/// projection.
+#[derive(Debug)]
+pub struct DependencyClass;
+
+impl PartialSchema for DependencyClass {
+    fn schema() -> RefOr<Schema> {
+        ObjectBuilder::new()
+            .schema_type(Type::String)
+            .enum_values(Some(DEPENDENCY_CLASSES.map(|class| class.as_str())))
+            .into()
+    }
+}
+
+impl ToSchema for DependencyClass {}
+
+/// The parameters of a dependency path.
+#[derive(Debug, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct PathParams {
+    /// The entity ref of the node that requires.
+    #[param(example = "component:default/a")]
+    pub from: String,
+    /// The entity ref of the node required.
+    #[param(example = "component:default/d")]
+    pub to: String,
+}
+
 /// The routes of the graph queries.
-pub fn router() -> Router<AppState> {
-    Router::new()
-        .route("/graph/neighborhood", get(neighborhood))
-        .route("/graph/path", get(path))
-        .route("/graph/overview", get(overview))
+pub fn routes() -> Routes {
+    Routes::new()
+        .get("/graph/neighborhood", neighborhood)
+        .get("/graph/path", path)
+        .get("/graph/overview", overview)
 }
 
 /// Why a graph query was refused, in the words of the service, naming `parameter` when the
@@ -154,7 +208,28 @@ fn request_of(params: &Params) -> Result<NeighborhoodRequest, Problem> {
     })
 }
 
-async fn neighborhood(pinned: Pinned, params: Params) -> Result<Response, Problem> {
+/// The neighbourhood of one node of the dependency projection.
+///
+/// The nodes within `depth` declared edges of the centre and the declared edges between
+/// them. At most 500 elements, nodes plus edges: when the cap or the depth leaves
+/// neighbours out, `data.truncated` is `true`, `data.truncatedBy` says why, each returned
+/// node counts its neighbours that are not returned in `hiddenNeighbors`, and
+/// `data.hiddenEdges` counts the edges between returned nodes that are not returned. What
+/// is returned is the same for the same request and snapshot.
+#[utoipa::path(
+    get,
+    path = "/api/v1/graph/neighborhood",
+    operation_id = "getNeighborhood",
+    tag = "graph",
+    params(NeighborhoodParams, SnapshotParam),
+    responses(
+        (status = 200, description = "The neighbourhood, in the envelope of its snapshot: at most 500 nodes and edges together.", body = Envelope<Neighborhood>),
+        Invalid,
+        Missing,
+        Refused
+    )
+)]
+pub(crate) async fn neighborhood(pinned: Pinned, params: Params) -> Result<Response, Problem> {
     let request = request_of(&params)?;
     respond::off_the_executor(move || {
         let (found, _work) = graph::neighborhood(&pinned.snapshot, &pinned.analysis, &request)
@@ -164,7 +239,25 @@ async fn neighborhood(pinned: Pinned, params: Params) -> Result<Response, Proble
     .await?
 }
 
-async fn path(pinned: Pinned, params: Params) -> Result<Response, Problem> {
+/// The shortest declared dependency path from one node to another.
+///
+/// Follows requires-edges from `from` to `to`: `from` requires `to` along the path. When
+/// `to` cannot be reached the response is `200` with `found: false` and the statement "no
+/// declared dependency path", never `404`; the other direction is never offered.
+#[utoipa::path(
+    get,
+    path = "/api/v1/graph/path",
+    operation_id = "getPath",
+    tag = "graph",
+    params(PathParams, SnapshotParam),
+    responses(
+        (status = 200, description = "The path, or the statement that there is none, in the envelope of its snapshot.", body = Envelope<PathResult>),
+        Invalid,
+        Missing,
+        Refused
+    )
+)]
+pub(crate) async fn path(pinned: Pinned, params: Params) -> Result<Response, Problem> {
     let from = params.required(FROM_PARAM)?.to_owned();
     let to = params.required(TO_PARAM)?.to_owned();
     respond::off_the_executor(move || {
@@ -185,7 +278,25 @@ async fn path(pinned: Pinned, params: Params) -> Result<Response, Problem> {
     .await?
 }
 
-async fn overview(pinned: Pinned) -> Result<Response, Problem> {
+/// The dependency projection aggregated by system and by domain.
+///
+/// For each group the number of its nodes, and for each ordered pair of different groups
+/// the number of declared dependency edges from one to the other. The entities that
+/// declare no system, or whose system declares no domain, form a group of their own.
+#[utoipa::path(
+    get,
+    path = "/api/v1/graph/overview",
+    operation_id = "getOverview",
+    tag = "graph",
+    params(SnapshotParam),
+    responses(
+        (status = 200, description = "The two aggregations, in the envelope of their snapshot.", body = Envelope<Overview>),
+        Invalid,
+        Missing,
+        Refused
+    )
+)]
+pub(crate) async fn overview(pinned: Pinned) -> Result<Response, Problem> {
     respond::off_the_executor(move || {
         let overview = graph::overview(&pinned.analysis);
         respond::json(&pinned, &pinned.envelope(overview))

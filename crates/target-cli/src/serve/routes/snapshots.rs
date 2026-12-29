@@ -25,39 +25,76 @@
 //! and it must be the same bytes for the same pair on every request, which the last-seen
 //! time of a snapshot and the snapshot the service happens to serve would break.
 
-use axum::Router;
 use axum::extract::State;
 use axum::response::Response;
-use axum::routing::get;
 
 use target_core::dto::snapshots::SnapshotEntry;
 
 use target_core::diff;
 use target_core::model::SnapshotId;
 
+use super::Routes;
 use crate::serve::extract::{Params, Pinned, Ready, pinned_of};
+use crate::serve::openapi::{Invalid, Missing, Refused, SnapshotParam};
 use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
 use crate::serve::state::AppState;
 use crate::store::{ListEntry, Selected, Selector, SnapshotStore, StoreError};
+use target_core::dto::Envelope;
+use target_core::dto::diff::DiffReport;
+use utoipa::IntoParams;
 
 /// The name of the parameter that names snapshot A of a diff.
 pub const FROM_PARAM: &str = "from";
 /// The name of the parameter that names snapshot B of a diff.
 pub const TO_PARAM: &str = "to";
 
+/// The parameters of a diff.
+#[derive(Debug, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct DiffParams {
+    /// The id of snapshot A, the one compared from: 64 lower-case hexadecimal characters.
+    #[param(pattern = "^[0-9a-f]{64}$", min_length = 64, max_length = 64)]
+    pub from: String,
+    /// The id of snapshot B, the one compared to: 64 lower-case hexadecimal characters.
+    #[param(pattern = "^[0-9a-f]{64}$", min_length = 64, max_length = 64)]
+    pub to: String,
+}
+
 /// The routes of the snapshot listing and of the diff.
-pub fn router() -> Router<AppState> {
-    Router::new()
-        .route("/snapshots", get(snapshots))
-        .route("/snapshots/diff", get(compare))
+pub fn routes() -> Routes {
+    Routes::new()
+        .get("/snapshots", snapshots)
+        .get("/snapshots/diff", compare)
 }
 
 fn count(len: usize) -> u64 {
     u64::try_from(len).unwrap_or(u64::MAX)
 }
 
-async fn snapshots(pinned: Pinned, State(state): State<AppState>) -> Result<Response, Problem> {
+/// The snapshots of the data directory.
+///
+/// Every stored snapshot, newest last-seen first, with its counts, and which one the service
+/// answers unpinned requests from. Nothing from inside a snapshot. The list is whole: a
+/// data directory keeps a bounded number of snapshots, so there is no `limit` and no
+/// `cursor`. `snapshot` chooses the envelope only.
+#[utoipa::path(
+    get,
+    path = "/api/v1/snapshots",
+    operation_id = "listSnapshots",
+    tag = "snapshots",
+    params(SnapshotParam),
+    responses(
+        (status = 200, description = "The stored snapshots, in the envelope of the snapshot served.", body = Envelope<Vec<SnapshotEntry>>),
+        Invalid,
+        Missing,
+        Refused
+    )
+)]
+pub(crate) async fn snapshots(
+    pinned: Pinned,
+    State(state): State<AppState>,
+) -> Result<Response, Problem> {
     let stored = stored(&state).await?;
     // The one unpinned requests are answered from, whatever this request is pinned to.
     let served = state.current().map(|current| current.id().clone());
@@ -127,7 +164,28 @@ fn stored_snapshot(store: &SnapshotStore, id: SnapshotId, name: &str) -> Result<
         .map_err(|error| unreadable(&error, name))
 }
 
-async fn compare(
+/// The diff of two stored snapshots.
+///
+/// Set arithmetic over two contents: the nodes, edges, definition records and findings
+/// that were added, removed or changed from `from` to `to`. The document `target diff
+/// --format json` prints. It is the one data response without the envelope: it compares
+/// two snapshots, named `from` and `to`, so it has no `snapshot` member, and it reads no
+/// analysis, so it has no `analysis` member. The same pair gives the same bytes on every
+/// request. `snapshot` is checked like everywhere else and not read.
+#[utoipa::path(
+    get,
+    path = "/api/v1/snapshots/diff",
+    operation_id = "diffSnapshots",
+    tag = "snapshots",
+    params(DiffParams, SnapshotParam),
+    responses(
+        (status = 200, description = "The diff document: `from`, `to` and `data`, without `snapshot` and `analysis`.", body = DiffReport),
+        Invalid,
+        Missing,
+        Refused
+    )
+)]
+pub(crate) async fn compare(
     _ready: Ready,
     State(state): State<AppState>,
     params: Params,

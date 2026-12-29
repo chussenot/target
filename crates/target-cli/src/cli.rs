@@ -189,6 +189,9 @@ pub enum Command {
     /// The latest stored snapshot is analysed once at start, off the request path;
     /// `/readyz` answers 503 until a snapshot is served.
     ///
+    /// The routes, their parameters and their responses are described by the OpenAPI
+    /// document the service answers at `/api/v1/openapi.json`.
+    ///
     /// With a catalog (`--catalog-url`, or the environment variable TARGET_CATALOG_URL) the
     /// service reads it again on an interval, one refresh at a time, with the token of the
     /// environment variable TARGET_CATALOG_TOKEN. A refresh that fails, that reads zero

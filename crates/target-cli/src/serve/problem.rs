@@ -124,15 +124,29 @@ pub struct Problem {
     retry_after: Option<u64>,
 }
 
-/// The document as it is written.
-#[derive(Serialize)]
-struct Document<'a> {
+/// An RFC 9457 problem document: the body of every refusal of the service, with the media
+/// type `application/problem+json`. It never holds a token, a stack trace or a catalog
+/// response body.
+///
+/// The document as it is written, and as the OpenAPI document describes it under the name
+/// `Problem`.
+#[derive(Serialize, utoipa::ToSchema)]
+#[schema(as = Problem)]
+pub struct Document<'a> {
+    /// What the problem is: a URN of the form `urn:target:problem:<kind>`, the same for
+    /// every problem of one kind. Compared as a string, never dereferenced.
     #[serde(rename = "type")]
+    #[schema(example = "urn:target:problem:invalid-parameter")]
     type_uri: &'static str,
+    /// A short sentence that goes with the type.
     title: &'static str,
+    /// The HTTP status of the response.
+    #[schema(minimum = 400, maximum = 599)]
     status: u16,
+    /// What was wrong with this request, in the words of the service.
     #[serde(skip_serializing_if = "Option::is_none")]
     detail: Option<&'a str>,
+    /// The name of the query parameter at fault, when there is one.
     #[serde(skip_serializing_if = "Option::is_none")]
     parameter: Option<&'a str>,
 }
