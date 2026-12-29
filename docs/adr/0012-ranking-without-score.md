@@ -20,3 +20,9 @@ filterable, never dropped and never re-weighted.
 |---|---|
 | No composite (chosen) | The reader weighs dimensions; big platform resources dominate the default view until filtered |
 | Weighted composite | Weights cannot be justified: no validation exists of structural metrics against incident impact ([prior art](../studies/prior-art.md)) |
+
+## Label thresholds
+
+A rank-based label needs **both** a rank within the top `p` percent of D nodes and an absolute
+floor. Percentile alone always labels something, even in a catalog with three edges; a floor
+alone does not adapt to catalog size. Both values are configuration and appear in the evidence.
