@@ -33,6 +33,20 @@ export type NeighborhoodRequest = QueryOf<'getNeighborhood'>;
 export type GraphNode = Schemas['GraphNode'];
 export type GraphEdge = Schemas['GraphEdge'];
 
+/** The dossier of one target. Its sections stand beside `snapshot` and `analysis`. */
+export type Dossier = Schemas['Dossier'];
+/** The dossier is asked for as JSON or as Markdown by two methods: `format` is theirs. */
+export type DossierRequest = Omit<QueryOf<'getDossier'>, 'format'>;
+export type DossierEntity = Schemas['Entity'];
+export type DossierWhy = Schemas['Why'];
+export type DossierConfidence = Schemas['Confidence'];
+export type Evidence = Label['evidence'];
+export type Sample = Schemas['Sample'];
+
+export type WhatIfResponse = Schemas['Envelope_WhatIf'];
+export type WhatIfRequest = QueryOf<'getWhatIf'>;
+export type WhatIf = Schemas['WhatIf'];
+
 /** What every JSON answer of the API carries beside its data. */
 export type Provenance = {
   snapshot: SnapshotInfo;

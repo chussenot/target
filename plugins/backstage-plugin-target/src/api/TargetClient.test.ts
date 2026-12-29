@@ -9,7 +9,9 @@ import snapshotNotHeld from '../__testUtils__/recorded/problems/snapshot-not-hel
 import unauthorized from '../__testUtils__/recorded/problems/unauthorized.json';
 import neighborhood from '../__testUtils__/recorded/shared-database/neighborhood-db.json';
 import overview from '../__testUtils__/recorded/shared-database/overview.json';
+import dossier from '../__testUtils__/recorded/shared-database/dossier-db.json';
 import targets from '../__testUtils__/recorded/shared-database/targets.json';
+import whatIf from '../__testUtils__/recorded/shared-database/whatif-db.json';
 import {
   API_URL,
   PROXY_URL,
@@ -36,6 +38,17 @@ describe('TargetClient', () => {
       replay('/graph/overview', overview, seen),
       replay('/graph/neighborhood', neighborhood, seen),
       replay('/coverage', coverage, seen),
+      replay(
+        '/dossier',
+        url =>
+          url.searchParams.get('format') === 'md'
+            ? new Response('# TARGET dossier', {
+                headers: { 'content-type': 'text/markdown; charset=utf-8' },
+              })
+            : dossier,
+        seen,
+      ),
+      replay('/whatif', whatIf, seen),
     );
     const client = testClient();
 
@@ -46,8 +59,28 @@ describe('TargetClient', () => {
       client.getNeighborhood({ ref: 'resource:default/db' }),
     ).resolves.toEqual(neighborhood);
 
-    expect(seen).toHaveLength(4);
-    expect(everything).toHaveLength(4);
+    await expect(
+      client.getDossier({ ref: 'resource:default/db', snapshot: 'abc' }),
+    ).resolves.toEqual(dossier);
+    await expect(
+      client.getDossierMarkdown({ ref: 'resource:default/db', snapshot: 'abc' }),
+    ).resolves.toBe('# TARGET dossier');
+    await expect(
+      client.getWhatIf({
+        remove: ['resource:default/db', 'component:default/o1'],
+        removeEdge: ['component:default/o2 infrastructure resource:default/db'],
+        snapshot: 'abc',
+      }),
+    ).resolves.toEqual(whatIf);
+    // An entity ref and an edge id travel as query parameters, a list as a repeated one.
+    expect(seen.slice(4).map(request => request.url.search)).toEqual([
+      '?ref=resource%3Adefault%2Fdb&snapshot=abc',
+      '?ref=resource%3Adefault%2Fdb&snapshot=abc&format=md',
+      '?remove=resource%3Adefault%2Fdb&remove=component%3Adefault%2Fo1&removeEdge=component%3Adefault%2Fo2+infrastructure+resource%3Adefault%2Fdb&snapshot=abc',
+    ]);
+
+    expect(seen).toHaveLength(7);
+    expect(everything).toHaveLength(7);
     for (const request of everything) {
       expect(request.method).toBe('GET');
       expect(request.url.href.startsWith(`${PROXY_URL}/target/`)).toBe(true);

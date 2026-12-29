@@ -8,7 +8,13 @@ import {
 } from '@backstage/frontend-plugin-api';
 import { RiCrosshair2Line } from '@remixicon/react';
 import { targetApiRef, TargetClient } from './api';
-import { explorerRouteRef, rootRouteRef, targetsRouteRef } from './routes';
+import {
+  catalogEntityRouteRef,
+  catalogGraphRouteRef,
+  explorerRouteRef,
+  rootRouteRef,
+  targetsRouteRef,
+} from './routes';
 
 /** The TARGET API through the Backstage proxy: discovery for the address, fetch for the credentials. */
 const targetApi = ApiBlueprint.make({
@@ -66,5 +72,9 @@ export const targetPlugin = createFrontendPlugin({
     root: rootRouteRef,
     targets: targetsRouteRef,
     explorer: explorerRouteRef,
+  },
+  externalRoutes: {
+    catalogGraph: catalogGraphRouteRef,
+    catalogEntity: catalogEntityRouteRef,
   },
 });

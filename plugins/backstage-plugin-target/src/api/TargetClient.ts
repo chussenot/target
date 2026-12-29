@@ -4,12 +4,16 @@ import { TargetApiError } from './TargetApiError';
 import type {
   CoverageRequest,
   CoverageResponse,
+  Dossier,
+  DossierRequest,
   NeighborhoodRequest,
   NeighborhoodResponse,
   OverviewRequest,
   OverviewResponse,
   TargetsRequest,
   TargetsResponse,
+  WhatIfRequest,
+  WhatIfResponse,
 } from './types';
 
 /** The proxy endpoint of `proxy.endpoints` in the Backstage configuration. */
@@ -36,6 +40,26 @@ export class TargetClient implements TargetApi {
     return this.#get('/api/v1/targets', request);
   }
 
+  getDossier(request: DossierRequest): Promise<Dossier> {
+    return this.#get('/api/v1/dossier', request);
+  }
+
+  async getDossierMarkdown(request: DossierRequest): Promise<string> {
+    const response = await this.#send('/api/v1/dossier', {
+      ...request,
+      format: 'md',
+    });
+    try {
+      return await response.text();
+    } catch {
+      throw new TargetApiError({ kind: 'unavailable', status: response.status });
+    }
+  }
+
+  getWhatIf(request: WhatIfRequest): Promise<WhatIfResponse> {
+    return this.#get('/api/v1/whatif', request);
+  }
+
   getCoverage(request: CoverageRequest = {}): Promise<CoverageResponse> {
     return this.#get('/api/v1/coverage', request);
   }
@@ -49,6 +73,19 @@ export class TargetClient implements TargetApi {
   }
 
   async #get<T>(path: string, query: Record<string, QueryValue>): Promise<T> {
+    const response = await this.#send(path, query);
+    try {
+      return (await response.json()) as T;
+    } catch {
+      throw new TargetApiError({ kind: 'unavailable', status: response.status });
+    }
+  }
+
+  /** One GET through the proxy. An answer that is not a success is thrown as its error. */
+  async #send(
+    path: string,
+    query: Record<string, QueryValue>,
+  ): Promise<Response> {
     let response: Response;
     try {
       const proxyUrl = await this.#discoveryApi.getBaseUrl('proxy');
@@ -62,11 +99,7 @@ export class TargetClient implements TargetApi {
     if (!response.ok) {
       throw await TargetApiError.fromResponse(response);
     }
-    try {
-      return (await response.json()) as T;
-    } catch {
-      throw new TargetApiError({ kind: 'unavailable', status: response.status });
-    }
+    return response;
   }
 }
 
