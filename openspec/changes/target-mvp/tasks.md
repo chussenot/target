@@ -6,7 +6,7 @@ working, tested software. Unless a task names another command, it is verified by
 
 ## 1. Slice 1: ingest and coverage
 
-- [ ] 1.1 Scaffold the Rust workspace (`target-core` without IO, `target-cli` with the binary `target`), clippy configuration banning `tarjan_scc` and petgraph's `articulation_points`, `cargo deny`; verify `mise run check` runs format, clippy and tests and `target --version` prints
+- [x] 1.1 Scaffold the Rust workspace (`target-core` without IO, `target-cli` with the binary `target`), clippy configuration banning `tarjan_scc` and petgraph's `articulation_points`, `cargo deny`; verify `mise run check` runs format, clippy and tests and `target --version` prints
 - [ ] 1.2 Implement the canonical model, RFC 8785 serialization and the content-derived snapshot id; verify with unit tests that key order and set order of the input never change the id
 - [ ] 1.3 Define the fixture format (entity YAML plus `expected.json`) and write `linear-chain`, `star`, `diamond`, `shared-database`, each with the model-exercising entities of brief §11; verify `mise run fixtures` checks every fixture's shape
 - [ ] 1.4 Implement normalization of entities into nodes, edges, provenance and findings, with fixture `relation-edge-cases`; verify every scenario of spec `canonical-graph-model` up to "Edge provenance" has a passing test

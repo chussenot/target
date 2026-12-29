@@ -21,6 +21,7 @@ taken, adapted and left is listed at the end.
 | Yarn | 4.19.0 | `backstage/` |
 | OpenSpec | 2.5.0 | specifications (Stage C) |
 | Beads (`bd`) | 1.4.2 | work queue (Stage D) |
+| cargo-deny | 0.22.3 | advisories, licences, banned crates and sources (`deny.toml`) |
 | Cocogitto | 7.0.0 | commit gate, releases |
 | shellcheck | 0.12.0 | `lint-scripts` |
 | kind, kubectl | 0.33.0, 1.37.4 | deployment smoke test |

@@ -1,0 +1,8 @@
+//! TARGET's model and analysis.
+//!
+//! This crate does no IO, runs no async code and never reads the clock: the same input gives
+//! the same output, byte for byte. Reading catalogs and files, serving HTTP and telling the
+//! time belong to `target-cli`. `clippy.toml` in this crate enforces the boundary.
+
+/// The version of the tool, recorded in every snapshot's metadata and printed in every output.
+pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");

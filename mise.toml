@@ -31,6 +31,7 @@ shellcheck = "0.12.0"
 kind = "0.33.0"
 kubectl = "1.37.4"
 jq = "1.8.2"
+"cargo-deny" = "0.22.3"
 
 [env]
 # Machine-local settings (gitignored). A missing .env loads nothing.
@@ -69,15 +70,12 @@ env = { OPENSPEC_TELEMETRY = "0" }
 run = "openspec validate --all --strict"
 
 [tasks.rust]
-description = "Format check, clippy with warnings as errors, tests; says so when there is no workspace yet"
+description = "Format check, clippy with warnings as errors, tests, cargo-deny"
 run = """
-if [ ! -f Cargo.toml ]; then
-  echo "rust: no workspace yet, implementation starts in Stage E"
-  exit 0
-fi
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo deny check
 """
 
 [tasks.backstage]
