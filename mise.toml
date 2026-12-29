@@ -1,0 +1,30 @@
+[tools]
+# Rust is pinned in rust-toolchain.toml and not repeated here.
+node = "22"
+
+[tasks.check]
+description = "Format, lint with warnings as errors, tests"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+scripts/check-frontmatter.sh
+if [ -f Cargo.toml ]; then
+  cargo fmt --all --check
+  cargo clippy --workspace --all-targets -- -D warnings
+  cargo test --workspace
+else
+  echo "no Rust workspace yet: implementation starts in Stage E"
+fi
+"""
+
+[tasks.fixtures]
+description = "Generate fixtures (Slice 1)"
+run = "echo 'not implemented: arrives with Slice 1' >&2; exit 1"
+
+[tasks.bench]
+description = "Benchmarks on the large fixture (Slice 2)"
+run = "echo 'not implemented: arrives with Slice 2' >&2; exit 1"
+
+[tasks.demo]
+description = "MVP acceptance demo (Slice 5)"
+run = "echo 'not implemented: arrives with Slice 5' >&2; exit 1"
