@@ -1,0 +1,136 @@
+---
+title: Fixtures
+description: The format of a fixture (entity YAML plus expected.json), the rules the fixture check enforces, the ten shape fixtures and the island each of them carries.
+status: active
+updated: 2026-12-29
+---
+
+# Fixtures
+
+Small catalogs with known properties (brief §11). The shapes, the island and the default system
+and owner are defined by the conventions block of spec `graph-analytics`
+(`openspec/changes/target-mvp/specs/graph-analytics/spec.md`): that block is the authority, and
+this page only describes how the files hold it.
+
+`mise run fixtures` checks every directory here. The same test (`crates/target-cli/tests/fixtures.rs`)
+runs in `mise run check`.
+
+## Layout
+
+```text
+fixtures/<name>/entities.yaml   the catalog entities, one YAML document each
+fixtures/<name>/expected.json   what is known about them, written by hand
+```
+
+## `entities.yaml`
+
+Each document is one entity as `GET /api/catalog/entities/by-query` returns it
+([catalog API study](../docs/studies/catalog-api.md)): `apiVersion`, `kind`, `metadata`, `spec`
+and `relations`. A file is what the catalog holds after processing, not a `catalog-info.yaml`.
+
+Both `spec` and `relations` are present, because the catalog returns both and each says
+something the other does not:
+
+- `relations` is the list `[{type, targetRef}]` the catalog derives. Each declaration gives the
+  forward relation on the declaring entity and the inverse on the target. A target that does not
+  exist gives only the forward relation: that is a dangling target. `targetRef` is
+  `kind:namespace/name` in lower case. The list is sorted by type, then target, without duplicates.
+- `spec` is the declaration as its author wrote it (`owner`, `system`, `domain`, `dependsOn`,
+  `providesApis`, `consumesApis`). A relation does not say which side declared it
+  ([relation semantics study](../docs/studies/relation-semantics.md)); only `spec` does.
+
+In the shape fixtures the two always agree: `relations` is exactly what the catalog derives from
+the `spec` fields of the fixture, and the check fails otherwise.
+
+Choices the specs leave open, the same in every shape fixture:
+
+- `metadata` holds `name` and `namespace: default` only. The volatile fields (`uid`, `etag`,
+  annotations) are left out.
+- `spec.owner` is written as a full ref (`group:default/team-star`); `spec.system` and
+  `spec.domain` as a bare name (`star`), as catalogs commonly do; `providesApis` and
+  `consumesApis` as a bare API name; `dependsOn` as `kind:default/name`. One entry differs on
+  purpose: in `linear-chain`, `a` declares `component:b`, without a namespace.
+- A shape System declares the owner of its members. The Domain `retail` is owned by `team-data`.
+  Groups have `type: team`, no parent and no member.
+- Components and APIs have `lifecycle: production`. Resources have the type `database`, APIs the
+  type `openapi` with a one-operation OpenAPI 3 definition inline in `spec.definition`.
+- Only the Systems and Groups that an entity names exist. `shared-database` and `bridge`
+  therefore have no System named after the fixture.
+
+## `expected.json`
+
+```json
+{
+  "fixture": "<name>",
+  "catalog": {
+    "entityCount": 12,
+    "entityCountByKind": {"API": 1, "Component": 8, "Group": 2, "System": 1},
+    "entityRefs": ["api:default/extra-api", "..."],
+    "relationCount": 31,
+    "relations": [{"source": "component:default/a", "type": "dependsOn", "target": "component:default/b"}],
+    "danglingTargets": ["component:default/extra-missing"]
+  }
+}
+```
+
+`catalog` holds what can be read without normalizing: the entities by kind, every entity ref, every
+declared relation as source (the entity that carries it), type and target, and the targets that are
+not entities. Lists are sorted. A pair counts twice, once on each side.
+
+The hand-computed analysis expectations (metrics, labels, cycles, islands, cut points) are not
+here yet. Task 2.1 adds them under a second top-level key, `analysis`, beside `catalog`. The check
+accepts that key and rejects any other.
+
+## What the check enforces
+
+For every fixture directory:
+
+- `entities.yaml` and `expected.json` parse, with no unknown field;
+- the entities agree with every field of `catalog`;
+- entity refs are unique, in the namespace `default`;
+- the source of every relation of `expected.json` is the entity that carries it;
+- every `targetRef` is a full lower-case ref, and relations are sorted without duplicates;
+- every relation has its inverse on the target, unless the target is a dangling target.
+
+For the ten shape fixtures also:
+
+- `relations` is what the catalog derives from `spec`;
+- the Components, APIs and Resources, their type, system and owner, and their declared dependency
+  relations are those of the spec, from a table written by hand in the test;
+- the island is present, as the spec defines it, and identical in every fixture;
+- no relation joins an island entity and a shape entity;
+- `danglingTargets` is exactly `component:default/extra-missing`.
+
+## The island
+
+Every shape fixture carries the same six entities, which exercise the model (brief §11):
+
+| Entity | What it exercises |
+|---|---|
+| Component `extra-lib`, type `library`, no relation | the excluded type |
+| Component `extra-svc`, type `service`, `dependsOn` `component:default/extra-missing`, owned by `team-extra` | the dangling relation, and ownership that creates no path |
+| Group `team-extra` | the owner of `extra-svc` |
+| API `extra-api` | an API with two providers |
+| Components `extra-p1`, `extra-p2`, type `service`, each `providesApis: [extra-api]` | the pair `providesApi` and `apiProvidedBy`, carried on both sides |
+
+No island entity declares a system, and only `extra-svc` declares an owner. The island adds 7
+relations to each fixture.
+
+## The shape fixtures
+
+Dependency relations only; `u → v` means u requires v. Counts include the island.
+
+| Fixture | Shape | Entities | Relations |
+|---|---|---|---|
+| `linear-chain` | `a → b → c → d` | 12 | 31 |
+| `star` | Resource `h`; `s1` to `s5` each `→ h` | 14 | 43 |
+| `diamond` | `a → b`, `a → c`, `b → d`, `c → d` | 12 | 33 |
+| `shared-database` | Resource `db`; `o1`, `o2`, `p1`, `s1` each `→ db`; `w →` those four; five systems in Domain `retail` | 23 | 69 |
+| `bridge` | two rings of six, systems `left` and `right`, joined only by `l1 → r1` | 21 | 85 |
+| `cycle` | `x → y → z → x`, `in → x`, `z → out` | 13 | 39 |
+| `disconnected` | `a1 → a2 → a3`, `b1 → b2`, `solo` | 14 | 39 |
+| `multi-path` | `s → t`, `s → m → t`, `s → p → q → t` | 13 | 41 |
+| `library-pass-through` | `svc → lib → db`, `app → cache`, `app → lib2 → cache`, API `mixed-api` provided by `svc` and `lib` | 15 | 51 |
+| `self-consumption` | `own-api`, `dep-api` and `pair-api` with providers that also require them | 21 | 67 |
+
+`relation-edge-cases`, `api-definitions` and `generated-large` arrive with later tasks.
