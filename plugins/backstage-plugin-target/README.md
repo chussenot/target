@@ -1,0 +1,85 @@
+---
+title: backstage-plugin-target
+description: The Backstage frontend plugin of TARGET, its layout, how it reaches the API through the proxy, and how to work on it.
+status: active
+updated: 2026-12-29
+---
+
+# backstage-plugin-target
+
+`@internal/backstage-plugin-target` shows what `target serve` computes inside Backstage: a
+frontend plugin on the new frontend system, for the Backstage release pinned in
+`backstage/backstage.json`. It has no backend of its own. The requirements are the spec
+`topology-visualization`; the decisions are ADR 0003, 0006, 0007 and 0008.
+
+## What it adds to an application
+
+| Extension | Is |
+|---|---|
+| `page:target` | the one page, at `/target`, and so the one navigation entry, titled TARGET |
+| `sub-page:target/targets` | the Targets view, at `/target/targets`: the page opens it first |
+| `sub-page:target/explorer` | the Topology Explorer, at `/target/explorer?ref=<entity ref>` |
+| `api:target` | the client of the TARGET API |
+
+An application with `app.packages: all` installs it by naming the package in its
+dependencies, as `backstage/packages/app` does. It needs the proxy endpoint of brief §4.3:
+
+```yaml
+proxy:
+  endpoints:
+    '/target':
+      target: http://target.<namespace>.svc:8080
+      credentials: require
+      allowedMethods: ['GET']
+      headers:
+        Authorization: Bearer ${TARGET_API_TOKEN}
+```
+
+The token lives in the environment of the Backstage backend. The plugin never holds it: it
+asks the discovery API for the proxy base URL, sends `GET` requests through the fetch API,
+which adds the user's Backstage credentials, and the proxy adds the token on the server.
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `src/plugin.tsx`, `src/routes.ts` | the extensions and the route refs; the address of the explorer |
+| `src/api/generated/openapi.ts` | the types of every API document, generated: never edited |
+| `src/api/types.ts` | names for those types. No shape is written by hand |
+| `src/api/TargetApi.ts`, `TargetClient.ts` | the API as the views use it, and its one implementation |
+| `src/api/TargetApiError.ts` | a refusal read from its problem document (RFC 9457) and sorted into what a view does about it |
+| `src/hooks/` | `useRequest`: a request that is loading, ready or failed, with its retry |
+| `src/components/` | what both views share: the snapshot banner, the loading and error states, the Cytoscape canvas |
+| `src/views/<View>/` | one directory per view, with its tests beside it |
+| `src/wording.ts`, `src/wording.test.ts` | the fixed words, and the search of every source file for the forbidden ones |
+| `src/__testUtils__/` | the test support and `recorded/`, answers of `target serve` on fixtures |
+
+Rules every view follows:
+
+- It shows the `SnapshotBanner` of the answer it is computed from, and sends that snapshot id
+  with every later request.
+- It shows `LoadingState` while it waits and `ProblemState` when a request fails, in place of
+  the data and never beside it. A `stale` error (410, or 404 for the snapshot) starts the
+  view again on the current snapshot.
+- Text of the API is rendered as React text. No file turns a string into markup.
+- "Potential SPOF", "upper bound over declared dependencies" beside every blast radius,
+  "declared" for what the catalog says. The wording test searches for the words that must
+  not appear.
+
+## Working on it
+
+```bash
+mise run backstage      # install, this plugin's gates, then the test application
+mise run plugin         # this plugin only: generated types, types, lint, tests
+mise run plugin-types   # write src/api/generated/openapi.ts again
+```
+
+- **Types.** `openapi/target.openapi.json` is the contract. After `mise run openapi` changes
+  it, run `mise run plugin-types` and commit both; `mise run plugin` fails when they differ.
+- **Recorded answers.** `scripts/record_plugin_responses.sh` runs `target serve` on fixtures
+  and writes `src/__testUtils__/recorded/`. The component tests replay them through a mock
+  service worker, so the client under test is the real one.
+- **In a browser.** `docs/harness.md`, "Backstage test application": the application with
+  `target serve` behind its proxy.
+- **The canvas.** Cytoscape.js draws on a canvas, which jsdom has not: the component tests
+  check what is handed to Cytoscape.js, and one test lays a graph out headless with dagre.
