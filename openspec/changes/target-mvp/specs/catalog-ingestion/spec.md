@@ -88,7 +88,7 @@ A `401` or `403` response from the catalog SHALL fail the ingest at once, withou
 
 ### Requirement: Rate-limit retry honouring Retry-After
 
-A `429` response SHALL be retried, waiting at least the duration given by its `Retry-After` header before the same request is sent again. The number of retries SHALL be bounded; when it is exhausted the ingest fails with a non-zero exit status and writes no snapshot.
+A `429` response SHALL be retried, waiting at least the duration given by its `Retry-After` header, up to a cap of 120 seconds, before the same request is sent again. A catalog that asks for longer is asked again after the cap. The number of retries SHALL be bounded; when it is exhausted the ingest fails with a non-zero exit status and writes no snapshot.
 
 #### Scenario: One rate-limited page
 

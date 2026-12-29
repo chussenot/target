@@ -18,7 +18,7 @@ updated: 2026-12-29
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, 40 tasks, 45 beads |
 | Gate 2 | passed by instruction, review findings resolved |
-| E Implementation | Slice 1 in progress: 1.1 and 1.2 done |
+| E Implementation | Slice 1 in progress: `bd list --status closed` |
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
