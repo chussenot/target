@@ -15,3 +15,4 @@ pub mod document;
 pub mod dto;
 pub mod model;
 pub mod normalize;
+pub mod projection;
