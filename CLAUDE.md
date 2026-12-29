@@ -35,6 +35,7 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 | `mise run kind -- up` | the kind cluster (`docs/harness.md`) |
 | `mise run fixtures` | checks every fixture against its `expected.json` |
 | `mise run live-test` | ingest and coverage against the Backstage test application |
+| `mise run openapi` | rewrites `openapi/target.openapi.json` from the handlers; `check` only compares |
 | `mise run bench` | time, peak memory and output size of every command at 10,000 entities |
 | `mise run demo` | arrives with Slice 5 |
 

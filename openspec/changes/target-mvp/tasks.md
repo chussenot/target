@@ -41,8 +41,8 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 3.2 Implement snapshots, coverage, targets and dossier endpoints with the envelope, filters, sorting and cursor pagination; verify the matching scenarios
 - [x] 3.3 Implement neighborhood, path, overview, what-if and diff endpoints with their caps and limits; verify the matching scenarios
 - [x] 3.4 Implement the refresh loop, keep-previous, the collapse guard and snapshot pinning; verify against the mock catalog server, including a failing refresh and a collapsing one
-- [ ] 3.5 Generate the OpenAPI document from the handlers, commit it, and add the contract test; verify the test fails when a handler and the committed document differ
-- [ ] 3.6 Extend `docs/demo.md` with curl commands and update `docs/STATUS.md`; verify every documented command runs as written
+- [x] 3.5 Generate the OpenAPI document from the handlers, commit it, and add the contract test; verify the test fails when a handler and the committed document differ
+- [x] 3.6 Extend `docs/demo.md` with curl commands and update `docs/STATUS.md`; verify every documented command runs as written
 
 ## 4. Slice 4: Backstage plugin
 
