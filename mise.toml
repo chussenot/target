@@ -75,6 +75,21 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 """
 
+[tasks.backstage]
+description = "The test application in backstage/: install exactly as yarn.lock has it, then types, lint and build"
+run = [
+  'mkdir -p "$YARN_GLOBAL_FOLDER"',
+  "yarn --cwd backstage install --immutable",
+  "yarn --cwd backstage tsc",
+  "yarn --cwd backstage lint",
+  "yarn --cwd backstage build",
+]
+
+[tasks."backstage-start"]
+description = "Serve the test Backstage on 127.0.0.1:7007 with the example catalog; needs TARGET_CATALOG_TOKEN (8 characters or more)"
+depends = ["backstage"]
+run = "yarn --cwd backstage start"
+
 [tasks.check]
 description = "Run the full CI gate locally, serially, as CI does"
 run = [
@@ -82,6 +97,7 @@ run = [
   "mise run check-docs",
   "mise run lint-scripts",
   "mise run rust",
+  "mise run backstage",
 ]
 
 [tasks.kind]

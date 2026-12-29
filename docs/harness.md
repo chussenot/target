@@ -44,6 +44,8 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `check-docs` | every Markdown file has front matter with `title` and `description` | `ci` |
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
 | `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests; a no-op until the workspace exists | `ci` |
+| `backstage` | `backstage/`: install from `yarn.lock`, types, lint, build | `ci` |
+| `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures`, `bench`, `demo` | arrive with Slices 1, 2 and 5 | |
@@ -56,7 +58,7 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `rust`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
@@ -96,6 +98,24 @@ scripts/kind.sh down
 - `KIND_CLUSTER=name` selects another cluster.
 
 The cluster is for the deployment smoke test of Slice 5. Nothing else needs it.
+
+## Backstage test application
+
+`backstage/` is a Backstage 1.58.0 app for developing TARGET. It is not a Backstage to
+deploy and holds no TARGET plugin yet.
+
+```bash
+TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
+```
+
+- Backend plugins: app, auth with the guest provider, catalog, proxy. SQLite in memory.
+- `backstage/catalog/` is a 15-entity example catalog: two systems in one domain, a
+  `library` component, a database shared by both systems, one dangling `dependsOn`, one API
+  with two providers.
+- The static token is restricted to `catalog.entity.read`, as
+  [ADR 0004](adr/0004-catalog-access.md) requires. The backend refuses to start without it.
+- The proxy endpoint `/target` is configured as in brief §4.3, towards `TARGET_URL`
+  (default `http://127.0.0.1:8080`).
 
 ## From a2p: taken, adapted, left
 

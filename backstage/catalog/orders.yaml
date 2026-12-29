@@ -1,0 +1,97 @@
+# System orders: 2 services, 1 API, 2 resources.
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: orders
+spec:
+  owner: group:default/team-orders
+  domain: commerce
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders-service
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-orders
+  system: orders
+  providesApis: [orders-api]
+  consumesApis: [payments-api]
+  dependsOn:
+    - resource:default/orders-db
+    - resource:default/orders-queue
+    # ledger-db belongs to the system payments: a database shared by two systems.
+    - resource:default/ledger-db
+    - component:default/money-lib
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders-worker
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-orders
+  system: orders
+  dependsOn:
+    - resource:default/orders-queue
+    # Dangling: no entity has this name.
+    - component:default/legacy-mailer
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: orders-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-orders
+  system: orders
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Orders
+      version: 1.0.0
+    paths:
+      /orders:
+        get:
+          operationId: listOrders
+          responses:
+            '200':
+              description: The orders.
+        post:
+          operationId: createOrder
+          responses:
+            '201':
+              description: The order created.
+      /orders/{id}:
+        get:
+          operationId: getOrder
+          parameters:
+            - name: id
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            '200':
+              description: One order.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: orders-db
+spec:
+  type: database
+  owner: group:default/team-orders
+  system: orders
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: orders-queue
+spec:
+  type: queue
+  owner: group:default/team-orders
+  system: orders
