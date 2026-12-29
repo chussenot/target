@@ -43,6 +43,9 @@ jobs:
         with:
           version: ${{ env.MISE_VERSION }}
       - run: mise run backstage
+      # `target` against the backend just built: docs/harness.md, "Live test". rustup
+      # installs the pinned toolchain on first use.
+      - run: mise run live-test
 
   commits:
     # Every commit of a pull request must be conventional: Cocogitto derives the
