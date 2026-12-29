@@ -174,7 +174,7 @@ test.describe('on a snapshot of shared-database', () => {
 
     const filtered = proxied(page, 'targets', { kind: 'resource' });
     await page.getByRole('button', { name: /Kind/ }).click();
-    await page.getByRole('option', { name: /resource/i }).click();
+    await page.getByRole('option', { name: `Resource (${resources.length})` }).click();
     expect((await filtered).status()).toBe(200);
     await page.keyboard.press('Escape');
 
@@ -182,7 +182,7 @@ test.describe('on a snapshot of shared-database', () => {
       .poll(() => tableNames(page))
       .toEqual(resources.map(target => target.name));
     const active = page.getByRole('grid', { name: 'Active facets' });
-    await expect(active).toContainText(/Kind: resource/i);
+    await expect(active).toContainText('Kind: Resource');
     // A facet changes which rows are listed, never a value of a row.
     expect(await row.innerText()).toBe(before);
 
