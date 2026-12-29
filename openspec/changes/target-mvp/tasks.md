@@ -23,8 +23,8 @@ working, tested software. Unless a task names another command, it is verified by
 
 - [x] 2.1 Add the hand-computed analysis expectations (metrics, labels, cycles, islands, cut points) to every shape fixture's `expected.json`, from the `graph-analytics` scenarios; verify `mise run fixtures` checks their consistency with the entity files
 - [x] 2.2 Implement projections D, D-simple and U with the order of operations and the mask; verify the projection scenarios and a property test that ownership and containment edges change no result
-- [ ] 2.3 Implement fan-in, fan-out, blast radius, exposure and cross-boundary sharing; verify against every fixture's `expected.json` and the property "blast radius contains the direct dependents"
-- [ ] 2.4 Implement dependency depth, cycles, islands, articulation points, bridges and `separated`; verify against the fixtures
+- [x] 2.3 Implement fan-in, fan-out, blast radius, exposure and cross-boundary sharing; verify against every fixture's `expected.json` and the property "blast radius contains the direct dependents"
+- [x] 2.4 Implement dependency depth, cycles, islands, articulation points, bridges and `separated`; verify against the fixtures
 - [ ] 2.5 Implement deterministic node and edge betweenness; verify against hand-computed fixtures, against rustworkx-core as an oracle within 1e-6, and bit-identical results at 1, 2, 4 and 8 threads
 - [ ] 2.6 Implement reachability and shortest dependency path with the documented tie-break; verify on `multi-path` and `disconnected`
 - [ ] 2.7 Implement labels with evidence, thresholds, platform marking, ranking and `target targets`; verify one positive and one negative fixture per label
