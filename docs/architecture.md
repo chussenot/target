@@ -129,12 +129,12 @@ erDiagram
 |---|---|
 | Node | `id` (`kind:namespace/name`, lower case), `kind`, `type`, `name` (original case), `namespace`, `title`, `owner`, `system`, `domain` (through the system), `lifecycle`, `tags`, `source` |
 | Raw entity | the original catalog entity per node, minus `spec.definition`; outside the hash, never read by analysis |
-| Edge | `id` (`source class target`), `source`, `target`, `class`, `declared` (relation names seen), `declaredBy` (entity ref or `unknown`), `source` provenance |
+| Edge | `id` (`source class target`), `source`, `target`, `class`, `declared` (relation names seen), `declaredBy` (entity ref or `unknown`), `provenance` |
 | API definition | `sha256`, `bytes`, `format`, `status`, `reason`, `operations[]` |
 | Operation | OpenAPI: `method`, `path`. AsyncAPI: `action` (as the application acts), `channel`. gRPC: `service`, `method`. GraphQL: `root`, `field` |
 | Finding | `kind` (dangling, unknown-relation, undecodable-entity, self-relation, self-consumption, multi-provider-api, dependsOn-api, ...), `subject`, `detail` |
-| Content | `catalogUrl`, `schemaVersion`, `nodes`, `edges`, `definitions`, `findings`, `kindCounts` (including ignored kinds) |
-| Meta | `ingestedAt`, `toolVersion`, `kindsIngested`, `drift` |
+| Content | `schemaVersion`, `nodes`, `edges`, `definitions`, `findings`, `kindCounts` (including ignored kinds) |
+| Meta | `catalogUrl` (the literal `file` for file input), `ingestedAt`, `toolVersion`, `kindsIngested`, `drift` |
 
 Edge classes: `technical`, `infrastructure`, `api-consumption`, `api-provision`, `containment`,
 `ownership`, `unknown`. Relations of class `organisation` are recognized and not stored

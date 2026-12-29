@@ -292,8 +292,9 @@ with their counts. Connectivity results SHALL NOT be worded as propagation.
 
 For a selected entity the plugin SHALL offer a link to the Backstage Catalog Graph page rooted
 at that entity, for free-form relation browsing, and a link to its catalog entity page. The
-plugin SHALL NOT provide its own filters by relation type or by arbitrary kind, nor draw
-ownership or containment relations.
+plugin SHALL NOT provide a free-form query language over relations, nor draw an ownership or
+containment graph, which Catalog Graph covers; its dependency-class filters and kind facet are
+unaffected.
 
 #### Scenario: Link from the dossier panel
 

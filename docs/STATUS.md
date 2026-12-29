@@ -7,16 +7,18 @@ updated: 2026-12-29
 
 # Status
 
-**Stage:** 0, A and B done. **Stopped at Gate 1**, waiting for the operator: see
-[reviews/gate-1.md](reviews/gate-1.md).
+**Stage:** E, implementation, Slice 1. Gates 1 and 2 are passed: see
+[reviews/gate-1.md](reviews/gate-1.md) and [reviews/gate-2.md](reviews/gate-2.md). Work queue: `bd ready`.
 
 | Stage | State |
 |---|---|
 | 0 Bootstrap | done |
 | A Research | done: seven spikes, seven studies in `studies/` |
-| B Architecture | proposed: [architecture.md](architecture.md), 16 ADRs, [risks.md](risks.md) |
-| Gate 1 | **open** |
-| C OpenSpec, D Beads | not started |
+| B Architecture | approved: [architecture.md](architecture.md), 16 ADRs, [risks.md](risks.md) |
+| Gate 1 | approved 2026-12-29 |
+| C OpenSpec, D Beads | done: 8 specs, 40 tasks, 45 beads |
+| Gate 2 | passed by instruction, review findings resolved |
+| E Implementation | Slice 1 in progress: 1.1 and 1.2 done |
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 

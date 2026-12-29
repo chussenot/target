@@ -7,29 +7,30 @@ working, tested software. Unless a task names another command, it is verified by
 ## 1. Slice 1: ingest and coverage
 
 - [x] 1.1 Scaffold the Rust workspace (`target-core` without IO, `target-cli` with the binary `target`), clippy configuration banning `tarjan_scc` and petgraph's `articulation_points`, `cargo deny`; verify `mise run check` runs format, clippy and tests and `target --version` prints
-- [ ] 1.2 Implement the canonical model, RFC 8785 serialization and the content-derived snapshot id; verify with unit tests that key order and set order of the input never change the id
-- [ ] 1.3 Define the fixture format (entity YAML plus `expected.json`) and write `linear-chain`, `star`, `diamond`, `shared-database`, each with the model-exercising entities of brief §11; verify `mise run fixtures` checks every fixture's shape
+- [x] 1.2 Implement the canonical model, RFC 8785 serialization and the content-derived snapshot id; verify with unit tests that key order and set order of the input never change the id
+- [ ] 1.3 Define the fixture format (entity YAML plus `expected.json`) and write the entity files of every shape fixture (`linear-chain`, `star`, `diamond`, `shared-database`, `bridge`, `cycle`, `disconnected`, `multi-path`, `library-pass-through`, `self-consumption`) exactly as spec `graph-analytics` defines them, each with the fixed model-exercising island; verify `mise run fixtures` checks every fixture against its `expected.json` entity and relation counts
 - [ ] 1.4 Implement normalization of entities into nodes, edges, provenance and findings, with fixture `relation-edge-cases`; verify every scenario of spec `canonical-graph-model` up to "Edge provenance" has a passing test
 - [ ] 1.5 Implement API definition records and operation extraction with limits, with fixture `api-definitions`; verify the definition scenarios of `canonical-graph-model`, hostile inputs included
 - [ ] 1.6 Implement the snapshot store: atomic write, latest pointer, last-seen, selection, listing, retention; verify the scenarios of `snapshot-management` except diff
-- [ ] 1.7 Implement the catalog client against a mock catalog server with small pages; verify the scenarios of `catalog-ingestion` for pagination, two passes, drift, retries, authentication failure, zero entities and token hygiene
-- [ ] 1.8 Implement `target ingest` from a catalog and from files, with the common flags; verify two runs on a fixture print the same snapshot id
+- [ ] 1.7 Implement the catalog client against a mock catalog server that serves fixture entities in small pages; verify the client-level behavior of `catalog-ingestion`: pagination to exhaustion, deduplication, two passes, drift, retries, authentication failure, zero entities and token hygiene
+- [ ] 1.8 Implement `target ingest` from a catalog and from files, with the common flags; verify the remaining scenarios of `catalog-ingestion` (snapshot written, id, findings, outcome report) and that a fixture ingested from files and through the mock server gives one snapshot id
 - [ ] 1.9 Implement the coverage report and `target coverage` in table, JSON and Markdown; verify the scenarios of `catalog-coverage`, and that the report on `shared-database` lists the dangling relation, the two-provider API and the excluded library
 - [ ] 1.10 Add a live test against the Backstage test application in `backstage/`: two ingests give one id, coverage matches the example catalog; verify `scripts/live_test.sh` passes locally and document it in `docs/harness.md`
 - [ ] 1.11 Write the Slice 1 demo commands in `docs/demo.md`, the operator instructions for the data gate, and update `docs/STATUS.md`; verify every documented command runs as written
+- [ ] 1.12 Data gate, for the operator: run `target ingest` and `target coverage` on the real catalog with a read-only token, share the report, and decide whether the catalog supports the analysis; verify the decision is recorded in `docs/reviews/data-gate.md`
 
 ## 2. Slice 2: analytics and dossiers
 
-- [ ] 2.1 Write fixtures `bridge`, `cycle`, `disconnected`, `multi-path`, `library-pass-through`, `self-consumption` with the shapes the `graph-analytics` scenarios define and hand-computed `expected.json`; verify `mise run fixtures`
+- [ ] 2.1 Add the hand-computed analysis expectations (metrics, labels, cycles, islands, cut points) to every shape fixture's `expected.json`, from the `graph-analytics` scenarios; verify `mise run fixtures` checks their consistency with the entity files
 - [ ] 2.2 Implement projections D, D-simple and U with the order of operations and the mask; verify the projection scenarios and a property test that ownership and containment edges change no result
 - [ ] 2.3 Implement fan-in, fan-out, blast radius, exposure and cross-boundary sharing; verify against every fixture's `expected.json` and the property "blast radius contains the direct dependents"
 - [ ] 2.4 Implement dependency depth, cycles, islands, articulation points, bridges and `separated`; verify against the fixtures
 - [ ] 2.5 Implement deterministic node and edge betweenness; verify against hand-computed fixtures, against rustworkx-core as an oracle within 1e-6, and bit-identical results at 1, 2, 4 and 8 threads
 - [ ] 2.6 Implement reachability and shortest dependency path with the documented tie-break; verify on `multi-path` and `disconnected`
 - [ ] 2.7 Implement labels with evidence, thresholds, platform marking, ranking and `target targets`; verify one positive and one negative fixture per label
-- [ ] 2.8 Implement what-if removal and `target whatif`; verify the snapshot file is unchanged and the property "removing a node never enlarges anyone's exposure"
+- [ ] 2.8 Implement what-if removal and `target whatif`; verify the snapshot file is unchanged and the property "removing a node never enlarges anyone's exposure", and the `snapshot-management` scenario that analysis commands never write to a snapshot
 - [ ] 2.9 Implement snapshot diff and `target diff`; verify added, removed and changed records between two fixture snapshots
-- [ ] 2.10 Implement the dossier in JSON, its Markdown rendering and `target dossier`; verify golden files for one target per fixture and that every number traces to ids present in the snapshot
+- [ ] 2.10 Implement the dossier in JSON, its Markdown rendering and `target dossier`; verify golden files for one target per fixture and that every number traces to ids present in the snapshot, and the `snapshot-management` scenario that a snapshot alone is enough for `targets` and `dossier`
 - [ ] 2.11 Add the seeded generator for `generated-large`, the invariant property tests, the byte-identical output test across two runs, and `mise run bench`; verify the bench prints timings at 10k/40k
 - [ ] 2.12 Extend `docs/demo.md` with the Slice 2 commands and update `docs/STATUS.md`; verify every documented command runs as written
 

@@ -7,13 +7,19 @@ command identify, select, list, retain and compare snapshots deterministically.
 
 ### Requirement: Content-derived snapshot id
 
-A snapshot id SHALL be the SHA-256 of the canonical serialization of the snapshot's content part only: catalog URL, model schema version, nodes, edges, API definition records, findings and per-kind counts. The serialization SHALL follow RFC 8785, with every set-like array sorted by a named key. Content MUST hold no time and no floating-point value.
+A snapshot id SHALL be the SHA-256 of the canonical serialization of the snapshot's content part only: model schema version, nodes, edges, API definition records, findings and per-kind counts. The catalog URL MUST NOT be part of it. The serialization SHALL follow RFC 8785, with every set-like array sorted by a named key. Content MUST hold no time and no floating-point value.
 
 #### Scenario: Entity order does not change the id
 
 - **GIVEN** the `diamond` fixture and a copy whose entities and relations are listed in a different order
-- **WHEN** both are ingested with the same catalog URL
+- **WHEN** both are ingested
 - **THEN** both ingests print the same snapshot id
+
+#### Scenario: Catalog URL does not change the id
+
+- **GIVEN** the `diamond` fixture served by two mock catalogs at different URLs, and its entity files
+- **WHEN** it is ingested from each catalog and once with `--from-file`
+- **THEN** the three ingests print the same snapshot id
 
 #### Scenario: A model change gives a new id
 
@@ -23,7 +29,7 @@ A snapshot id SHALL be the SHA-256 of the canonical serialization of the snapsho
 
 ### Requirement: Raw entities and metadata outside the id
 
-A snapshot SHALL carry, apart from its content, the raw catalog entity of each node and a metadata part (ingestion time, tool version, kinds ingested, drift). Neither part SHALL influence the id, and no analysis SHALL read the raw part. A change limited to fields outside the canonical model, such as `uid`, `etag`, annotations or relation order, MUST NOT change the id.
+A snapshot SHALL carry, apart from its content, the raw catalog entity of each node and a metadata part (catalog URL, or the literal `file` for file input; ingestion time; tool version; kinds ingested; drift). Neither part SHALL influence the id, and no analysis SHALL read the raw part. A change limited to fields outside the canonical model, such as `uid`, `etag`, annotations or relation order, MUST NOT change the id.
 
 #### Scenario: Volatile fields change
 
@@ -60,7 +66,7 @@ A stored snapshot SHALL never be rewritten: when an ingest produces an id that a
 #### Scenario: Analysis commands leave the file untouched
 
 - **GIVEN** a stored snapshot of `bridge`
-- **WHEN** `target whatif`, `target targets` and `target diff` run on it
+- **WHEN** the commands `target whatif`, `target targets` and `target diff` each run on it
 - **THEN** the snapshot file is byte-identical to what it was
 
 ### Requirement: Last-seen time per snapshot
@@ -75,13 +81,13 @@ The store SHALL keep, for each snapshot id and outside the snapshot file, the ti
 
 ### Requirement: Atomic snapshot write
 
-A snapshot SHALL be written under a temporary name and renamed to its final name only when complete, so that a reader or an interrupted ingest never exposes a partial snapshot under an id. Leftover temporary files MUST NOT be listed or selectable as snapshots.
+A snapshot SHALL become visible under its id only when it is complete: a reader MUST never observe a partial snapshot, and an interrupted write MUST leave no snapshot under that id. Whatever an interrupted write leaves behind MUST NOT be listed or selectable as a snapshot.
 
 #### Scenario: Interrupted write
 
-- **GIVEN** a data directory containing a leftover temporary file from an interrupted ingest
+- **GIVEN** a data directory holding a snapshot of `star`, and an ingest of `cycle` killed while it was writing its snapshot
 - **WHEN** snapshots are listed and `--snapshot latest` is resolved
-- **THEN** the temporary file appears in neither, and the previous latest snapshot is selected
+- **THEN** the listing holds the `star` snapshot only, `latest` selects it, and selecting the id of the `cycle` snapshot fails as unknown
 
 ### Requirement: Latest pointer
 
@@ -147,13 +153,19 @@ The store SHALL list its snapshots with, for each, id, first-ingested time, last
 
 ### Requirement: Retention of the newest snapshots
 
-After a successful ingest the store SHALL keep the newest `N` snapshots by last-seen time, `N` being configurable with a default of 30, and SHALL delete the others together with their last-seen records. The snapshot named by the latest pointer and any pinned id MUST NOT be deleted.
+After a successful ingest the store SHALL keep the newest `N` snapshots by last-seen time, `N` being configurable with a default of 30, and SHALL delete the others together with their last-seen records. A pinned snapshot MUST NOT be deleted: pinned means the target of the latest pointer and the snapshot a running service is currently serving.
 
 #### Scenario: Oldest snapshot removed
 
 - **GIVEN** retention set to 2 and snapshots of `star` and `cycle` in the data directory
 - **WHEN** `diamond` is ingested
 - **THEN** the listing holds `diamond` and `cycle`, and selecting the id of `star` fails as unknown
+
+#### Scenario: Snapshot being served is kept
+
+- **GIVEN** retention set to 1 and a running service that serves the snapshot of `star` and does not refresh meanwhile
+- **WHEN** `target ingest` stores `cycle` and then `diamond` in the same data directory from another process
+- **THEN** the listing holds `diamond`, as latest, and `star`, and no longer `cycle`
 
 #### Scenario: Default retention
 
@@ -163,7 +175,7 @@ After a successful ingest the store SHALL keep the newest `N` snapshots by last-
 
 ### Requirement: Snapshot diff as set arithmetic
 
-`target diff <snapshot-a> <snapshot-b>` SHALL report, by set difference on ids, the nodes and edges present only in A (removed) and only in B (added), each list sorted by id, together with both snapshot ids. Each argument SHALL accept an id, `latest` or a path. The same pair SHALL give byte-identical output on every run.
+`target diff <snapshot-a> <snapshot-b>` SHALL report, by set difference on ids, the nodes and edges present only in A (removed) and only in B (added), each list sorted by id, together with both snapshot ids. Each argument SHALL accept an id, `latest` or a path, and the command `--format table|json|md`. The same pair SHALL give byte-identical output on every run.
 
 #### Scenario: One dependency added
 
@@ -199,5 +211,5 @@ A stored snapshot SHALL contain everything needed to reproduce every analysis an
 #### Scenario: Analysis without network or token
 
 - **GIVEN** a stored snapshot of `shared-database`, no `TARGET_CATALOG_TOKEN` and no reachable catalog
-- **WHEN** `target targets` and `target dossier` run on it
+- **WHEN** the commands `target targets` and `target dossier resource:default/db` run on it
 - **THEN** both succeed and their output is byte-identical to a run made right after the ingest

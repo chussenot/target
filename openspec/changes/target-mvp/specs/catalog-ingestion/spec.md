@@ -136,7 +136,7 @@ The ingest SHALL take entities of kinds Component, API, Resource, System, Domain
 
 #### Scenario: User that owns a component
 
-- **GIVEN** a catalog in which a Component is `ownedBy` a `User`
+- **GIVEN** the fixture `relation-edge-cases`, in which a Component is `ownedBy` a `User`
 - **WHEN** it is ingested
 - **THEN** that user is taken into the snapshot
 
@@ -194,13 +194,14 @@ The ingest SHALL send only `GET` requests, and only to the configured catalog UR
 
 ### Requirement: Offline ingestion from file
 
-`target ingest --from-file <path>` SHALL load Backstage entity YAML, or a canonical graph file, without any network access and without a catalog token, and SHALL pass the result through the same normalization and snapshot steps as a catalog ingest. The same entities ingested from file and from the catalog API under the same catalog URL SHALL give the same snapshot id. A path that cannot be read or parsed SHALL fail with a non-zero exit status and write no snapshot.
+`target ingest --from-file <path>` SHALL load Backstage entity YAML, or a canonical graph file, with no network access and no catalog token, through the same normalization and snapshot steps as a catalog ingest. The same entities from file and from the catalog API, whatever its URL, SHALL give the same snapshot id; a file ingest records `file` as catalog URL in the metadata. An unreadable or unparseable path SHALL fail with a non-zero exit status and write no snapshot.
 
 #### Scenario: Fixture from file equals fixture from the mock catalog
 
 - **GIVEN** the entity YAML of `self-consumption` and a mock catalog serving the same entities
-- **WHEN** it is ingested once with `--from-file` and once from the mock catalog, with the same catalog URL recorded
+- **WHEN** it is ingested once with `--from-file` and once from the mock catalog
 - **THEN** both commands print the same snapshot id
+- **AND** the metadata of the first snapshot written records `file` as its catalog URL
 
 #### Scenario: Canonical graph file
 

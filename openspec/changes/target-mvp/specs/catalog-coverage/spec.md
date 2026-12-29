@@ -31,7 +31,7 @@ byte-identical output in each format, with every list ordered by entity ref.
 
 #### Scenario: Two runs are identical
 
-- **WHEN** `target coverage --format json` runs twice on the same snapshot of the fixture `generated-large`
+- **WHEN** `target coverage --format json` runs twice on the same snapshot of the fixture `bridge`
 - **THEN** the two outputs are byte-identical
 
 #### Scenario: Header names the filter
@@ -60,21 +60,28 @@ see which types to exclude. API and Resource types SHALL be counted the same way
 ### Requirement: Share of components with declared dependency edges
 
 The report SHALL give, as numerator and denominator, the components with at least one
-outgoing edge of a dependency class and those with at least one incoming one. Components of
-an excluded type SHALL be left out of both and counted under the type filter. When the
-denominator is zero the share SHALL read as not applicable, never as 0% or 100%.
+outgoing and those with at least one incoming dependency edge, counted on the stored edges of
+class `technical`, `infrastructure`, `api-consumption` and `api-provision`, self-relations
+left out. Components of an excluded type SHALL be left out of both and counted under the type
+filter. A zero denominator SHALL read as not applicable, never as 0% or 100%.
 
 #### Scenario: Chain ends
 
 - **GIVEN** the fixture `linear-chain`
 - **WHEN** coverage runs on it
-- **THEN** the component at the head of the chain counts as having an outgoing dependency edge and not an incoming one
-- **AND** each share is printed with its numerator and denominator
+- **THEN** `a` counts as having an outgoing dependency edge and not an incoming one, and `d` the reverse
+- **AND** the outgoing share is 3 of 7 (`a`, `b`, `c`) and the incoming share is 5 of 7 (`b`, `c`, `d`, `extra-p1`, `extra-p2`), `extra-lib` being left out of both
+
+#### Scenario: Stored edges count, self-relations do not
+- **GIVEN** the fixture `self-consumption`, where `svc` consumes the API it alone provides, and the fixture `relation-edge-cases`, where a component's only dependency relation is a `dependsOn` to itself
+- **WHEN** coverage runs on each
+- **THEN** `svc` counts as having an outgoing and an incoming dependency edge
+- **AND** the self-depending component counts in neither numerator
 
 #### Scenario: No component in scope
 
-- **GIVEN** a snapshot whose only components are of type `library`
-- **WHEN** coverage runs with the default configuration
+- **GIVEN** the fixture `star`, whose components all have the type `service` or `library`
+- **WHEN** coverage runs with the excluded types set to `library` and `service`
 - **THEN** both shares read as not applicable
 
 ### Requirement: Entities without any dependency edge are listed
@@ -85,9 +92,9 @@ none. Ownership and containment edges SHALL NOT count as dependency edges here.
 
 #### Scenario: Owned but isolated component
 
-- **GIVEN** the fixture `disconnected`, extended in the test with a component that has an owner and a system and no dependency relation
+- **GIVEN** the fixture `disconnected`, where `solo` has an owner and a system and no dependency relation
 - **WHEN** coverage runs on it
-- **THEN** that component is listed among components with no dependency edge
+- **THEN** `solo` is listed among components with no dependency edge, and so is `extra-svc`, whose only dependency relation is dangling
 
 #### Scenario: Shared database is depended on
 
@@ -104,9 +111,9 @@ with several providers whose meaning is ambiguous; the words "redundant", "alter
 
 #### Scenario: Multi-provider API is found
 
-- **GIVEN** the fixture `multi-path`, which contains an API with two providers
+- **GIVEN** the fixture `multi-path`, whose island has `extra-api` provided by `extra-p1` and `extra-p2`
 - **WHEN** coverage runs on it
-- **THEN** that API is listed with both provider refs under APIs with several providers
+- **THEN** `extra-api` is listed with both provider refs under APIs with several providers, and under APIs without a consumer
 - **AND** the output contains none of the words "redundant", "alternative" and "fallback"
 
 #### Scenario: API nobody provides
@@ -145,22 +152,28 @@ relations SHALL appear as recognized and MUST NOT appear as unknown.
 
 The report SHALL give, for each finding kind recorded in the snapshot, its count and its
 subjects with detail: at least `dangling`, `unknown-relation`, `undecodable-entity`,
-`self-relation`, `self-consumption`, `multi-provider-api`, `dependsOn-api` and
-`dependsOn-non-dependency-target`. A kind with no finding SHALL show zero. Each `dangling`
+`self-relation`, `self-consumption`, `multi-provider-api`, `dependsOn-api`,
+`dependsOn-non-dependency-target` and `relation-target-kind-mismatch`. A kind with no finding SHALL show zero. Each `dangling`
 entry SHALL say that the target may have failed catalog processing.
 
 #### Scenario: Dangling relation is found
 
-- **GIVEN** the fixture `cycle`, which declares one relation to a ref that does not exist
+- **GIVEN** the fixture `cycle`, whose `extra-svc` declares `dependsOn` to `component:default/extra-missing`, which does not exist
 - **WHEN** coverage runs on it
-- **THEN** `dangling` has a count of at least one and names the declaring entity, the relation type and the missing ref
+- **THEN** `dangling` has a count of 1 and names `extra-svc`, the relation type `dependsOn` and the missing ref
 - **AND** the entry carries the note about failed catalog processing
 
 #### Scenario: Self-consumption is reported
 
 - **GIVEN** the fixture `self-consumption`
 - **WHEN** coverage runs on it
-- **THEN** `self-consumption` lists the sole-provider case and the several-providers case as separate entries
+- **THEN** `self-consumption` lists the sole-provider cases of `svc` and `dep-svc` and the several-providers case of `p1` as separate entries
+
+#### Scenario: Relation toward the wrong kind is reported
+
+- **GIVEN** the fixture `relation-edge-cases`, where a component declares `consumesApi` toward a Component
+- **WHEN** coverage runs on it
+- **THEN** `relation-target-kind-mismatch` has a count of at least one and names the declaring component, the relation type and the kind found
 
 ### Requirement: Entities without owner or system are listed
 
@@ -187,7 +200,7 @@ configured type that matches no component SHALL be shown with a count of zero.
 
 #### Scenario: Near match is not excluded
 
-- **GIVEN** a snapshot with a component of type `web-library` and the default configuration
+- **GIVEN** the fixture `relation-edge-cases`, which holds a component of type `web-library`, and the default configuration
 - **WHEN** coverage runs on it
 - **THEN** that component is not listed as excluded and `web-library` appears in the component type table
 
@@ -199,7 +212,7 @@ per-owner counts and the per-system counts of a measure each add up to its overa
 
 #### Scenario: Breakdown adds up
 
-- **GIVEN** the fixture `bridge`, whose two clusters belong to different systems
+- **GIVEN** the fixture `bridge`, whose two clusters belong to the systems `left` and `right` and whose island entities declare no system
 - **WHEN** coverage runs on it with `--format json`
 - **THEN** for each measure the per-system counts sum to the overall count, and so do the per-owner counts
 
@@ -217,9 +230,9 @@ entity-supplied strings SHALL be escaped in Markdown output so that they render 
 
 #### Scenario: Sparse catalog gets no verdict
 
-- **GIVEN** a snapshot in which no component declares a dependency
-- **WHEN** coverage runs on it
-- **THEN** the shares show zero over their denominators and the output contains no pass, fail, go or no-go statement
+- **GIVEN** the fixture `disconnected`, where `solo` and `extra-svc` have no dependency edge and three islands share no edge
+- **WHEN** coverage runs on it in every format
+- **THEN** the shares are printed as counts over their denominators and the output contains no pass, fail, go or no-go statement, no score and no grade
 
 #### Scenario: Markup in a title stays text
 

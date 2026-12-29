@@ -12,7 +12,7 @@ The service SHALL expose exactly these routes, all by GET: `/healthz`, `/readyz`
 `/api/v1`: `snapshots`, `snapshots/diff`, `coverage`, `targets`, `dossier`, `graph/neighborhood`,
 `graph/path`, `graph/overview`, `whatif`, `openapi.json`. Entity refs, edge ids and snapshot ids
 SHALL travel as query parameters, never as path segments. A request with any other method MUST
-be refused with a client error and MUST change no state.
+be refused with `405` and MUST change no state.
 
 #### Scenario: Entity ref passed as a query parameter
 
@@ -24,7 +24,7 @@ be refused with a client error and MUST change no state.
 
 - **GIVEN** the service serves a snapshot of `star`
 - **WHEN** a client sends `POST`, `PUT`, `PATCH` or `DELETE` to `/api/v1/whatif`
-- **THEN** the response status is in the 4xx range
+- **THEN** the response status is `405` for each of the four methods
 - **AND** the list returned by `GET /api/v1/snapshots` is the same before and after
 
 ### Requirement: Response envelope
@@ -173,16 +173,22 @@ MUST return `400`. The selection of what is returned SHALL be deterministic.
 ### Requirement: What-if request limits
 
 `GET /api/v1/whatif` SHALL accept repeated `remove` and `removeEdge` parameters, at most 50
-values in total, and MUST return `400` above that or when none is given. Concurrent what-if
-computations SHALL be bounded; a request over the bound MUST get a `429` or `503` problem
-document, not an unbounded queue. A ref or edge id absent from the snapshot returns `404`; one
-present but outside the dependency projection returns `400` with the reason. The result is
-owned by graph-analytics.
+values in total, and `recomputeBetweenness`, and MUST return `400` above that or when none is given. Concurrent what-if
+computations SHALL be bounded: a request over the bound MUST get a `503` problem document
+with `Retry-After`. An absent ref or edge id returns `404`; one outside the
+dependency projection returns `400` with the reason. The result is owned by graph-analytics.
 
 #### Scenario: Too many removals
 
 - **WHEN** a client requests `whatif` with 51 `remove` values
 - **THEN** the response status is `400` with a problem document
+
+#### Scenario: Over the concurrency bound
+
+- **GIVEN** the service serves a snapshot of `bridge` with the what-if concurrency bound set to 1, and one what-if computation is held in progress
+- **WHEN** a second client requests `whatif`
+- **THEN** the response status is `503` with a problem document and a `Retry-After` header
+- **AND** the first request still completes with `200`
 
 #### Scenario: Removal outside the dependency projection
 
@@ -195,6 +201,138 @@ owned by graph-analytics.
 - **GIVEN** the service serves a snapshot of `bridge`
 - **WHEN** a client requests `whatif` removing the bridge edge, then requests `targets`
 - **THEN** both responses carry the same `snapshot.id` and the `targets` body equals the one returned before the what-if request
+
+### Requirement: Snapshot list endpoint
+
+`GET /api/v1/snapshots` SHALL return the snapshots of the data directory, each with the fields
+of the listing owned by snapshot-management (id, first-ingested and last-seen times, tool
+version, node and edge counts, drift, latest), newest last-seen first, and SHALL mark the one
+the service currently serves. It MUST return nothing from inside a snapshot.
+
+#### Scenario: Two stored snapshots
+
+- **GIVEN** a data directory in which `star` then `cycle` were ingested, and the service serves it
+- **WHEN** a client requests `GET /api/v1/snapshots`
+- **THEN** `data` holds two entries, the `cycle` snapshot first, marked latest and currently served, each with its id and both times
+
+### Requirement: Snapshot diff endpoint
+
+`GET /api/v1/snapshots/diff?from=<id>&to=<id>` SHALL return the diff owned by
+snapshot-management between two stored snapshots: both ids, and the added, removed and changed
+nodes and edges, `from` being the older side. A missing parameter MUST return `400` and an id
+that is not stored `404`. The same pair SHALL give a byte-identical body on every request.
+
+#### Scenario: One dependency added
+
+- **GIVEN** stored snapshots `A` of `linear-chain` and `B` of `linear-chain` plus one component that depends on `a`
+- **WHEN** a client requests `GET /api/v1/snapshots/diff?from=A&to=B`
+- **THEN** `data` names both ids and reports one added node, one added edge and nothing removed or changed
+
+#### Scenario: Unknown side
+
+- **GIVEN** a stored snapshot `A` of `linear-chain`
+- **WHEN** a client requests the diff from `A` to an id that is not stored, and then without `to`
+- **THEN** the first response is `404` and the second `400`, both problem documents
+
+### Requirement: Dependency path endpoint
+
+`GET /api/v1/graph/path?from=<ref>&to=<ref>` SHALL return the shortest dependency path owned by
+graph-analytics that follows requires-edges from `from` to `to`: `from` requires `to` along it.
+When `to` cannot be reached the response MUST be `200` with `found: false` and the statement
+"no declared dependency path", never `404`, and MUST NOT offer the reverse direction. A ref
+absent from the snapshot returns `404`.
+
+#### Scenario: Path along the chain
+
+- **GIVEN** the service serves a snapshot of `linear-chain`, where `a → b → c → d`
+- **WHEN** a client requests the path from `a` to `d`
+- **THEN** the response is `200` with `found: true`, the nodes `a`, `b`, `c`, `d` in that order and their three edge ids
+
+#### Scenario: Against the arrow
+
+- **GIVEN** the service serves a snapshot of `linear-chain`
+- **WHEN** a client requests the path from `d` to `a`
+- **THEN** the response is `200` with `found: false`, no node list and the statement "no declared dependency path"
+
+### Requirement: Overview aggregated by system and domain
+
+`GET /api/v1/graph/overview` SHALL return the dependency projection aggregated twice, by system
+and by domain: for each group the count of unmasked nodes, and for each ordered pair of
+different groups the count of dependency edges from one to the other. Entities that declare no
+system, or whose system has no domain, MUST form a group of their own, named as not declared.
+Masked nodes and edges with a masked endpoint are left out and counted in the envelope.
+
+#### Scenario: Shared database by system
+
+- **GIVEN** the service serves a snapshot of `shared-database`
+- **WHEN** a client requests `GET /api/v1/graph/overview`
+- **THEN** the system groups are `orders` 2 nodes, `payments` 1, `shipping` 1, `storefront` 1, `data` 1 and the group without system 4 (`extra-svc`, `extra-api`, `extra-p1`, `extra-p2`)
+- **AND** the edge counts are `orders → data` 2, `payments → data` 1, `shipping → data` 1, `storefront → orders` 2, `storefront → payments` 1, `storefront → shipping` 1, and no other pair
+
+#### Scenario: Shared database by domain
+
+- **GIVEN** the service serves a snapshot of `shared-database`
+- **WHEN** a client requests `GET /api/v1/graph/overview`
+- **THEN** the domain groups are `retail` with 6 nodes and the group without domain with 4, and no edge joins the two
+
+### Requirement: Dossier in Markdown over HTTP
+
+`GET /api/v1/dossier` SHALL accept `format=json` (default) and `format=md`. With `format=md` the
+body SHALL be the Markdown dossier owned by target-dossier, with media type `text/markdown`, and
+the snapshot id SHALL travel in the response header `X-Target-Snapshot`. Any other value MUST
+return `400`. Errors stay problem documents whatever the format asked.
+
+#### Scenario: Markdown dossier of the shared database
+
+- **GIVEN** the service serves a snapshot of `shared-database`
+- **WHEN** a client requests `GET /api/v1/dossier?ref=resource:default/db&format=md`
+- **THEN** the response is `200` with media type `text/markdown`, and `X-Target-Snapshot` holds the snapshot id
+- **AND** the body is byte-identical to the output of `target dossier resource:default/db --format md` on the same snapshot
+
+#### Scenario: Unknown format
+
+- **GIVEN** the service serves a snapshot of `shared-database`
+- **WHEN** a client requests the dossier of `db` with `format=pdf`
+- **THEN** the response status is `400` with a problem document naming `format`
+
+### Requirement: CLI JSON and HTTP bodies are one document
+
+For the same snapshot, configuration and query, the `--format json` output of a CLI command and
+the JSON body of the matching endpoint SHALL be the same document: same envelope, same field
+names, same values, same order. This holds for `coverage`, `targets`, `dossier`, `whatif` and
+`diff`; for a list it holds when the HTTP response carries the whole list in one page.
+
+#### Scenario: Targets of the diamond
+
+- **GIVEN** a data directory holding one snapshot of `diamond`, and the service serving it without refresh
+- **WHEN** `target targets --format json` runs on that data directory and a client requests `GET /api/v1/targets`
+- **THEN** the command output and the response body are the same JSON document, envelope included
+
+#### Scenario: Dossier and what-if of the bridge
+
+- **GIVEN** a data directory holding one snapshot of `bridge`, and the service serving it without refresh
+- **WHEN** the dossier of `l1` and the what-if removing the edge `l1 → r1` are each obtained from the CLI in `json` and from the service
+- **THEN** each pair is the same JSON document
+
+### Requirement: Single read-only container
+
+The service SHALL run as one process, as a non-root user, on a read-only root filesystem,
+writing only under its data directory, and SHALL expose `/healthz` and `/readyz` for probes. It
+SHALL start with an empty data directory, and after a restart on a data directory that holds
+snapshots it SHALL serve the latest stored one before any new ingest completes.
+
+#### Scenario: Empty volume, then restart
+
+- **GIVEN** the container started as a non-root user with a read-only root filesystem, its data directory on an empty volume, and a mock catalog serving `star`
+- **WHEN** its first ingest succeeds
+- **THEN** `/readyz` goes from `503` to `200` and `GET /api/v1/targets` returns the `star` snapshot
+- **AND** after a restart on the same volume with the catalog unreachable, `/readyz` returns `200` and `targets` returns the same `snapshot.id`
+
+#### Scenario: Nothing written outside the data directory
+
+- **GIVEN** the same container after an ingest, a refresh and requests to every endpoint
+- **WHEN** its filesystem is inspected
+- **THEN** every file created or changed lies under the data directory, and no write to the root filesystem was attempted and refused
 
 ### Requirement: Problem JSON errors
 

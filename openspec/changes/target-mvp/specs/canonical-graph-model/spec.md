@@ -53,10 +53,15 @@ distinct edges.
 
 #### Scenario: Both sides of a pair give one edge
 
-- **GIVEN** the fixture `linear-chain`, where a `dependsOn` relation appears on one entity and `dependencyOf` on the other
+- **GIVEN** the fixture `linear-chain`, whose island declares `providesApi` on `extra-p1` and `apiProvidedBy` on `extra-api`
 - **WHEN** the fixture is normalized
-- **THEN** exactly one edge joins the two nodes in that class
-- **AND** its declared relation names are `dependsOn` and `dependencyOf`
+- **THEN** exactly one `api-provision` edge joins `extra-api` and `extra-p1`
+- **AND** its declared relation names are `providesApi` and `apiProvidedBy`
+
+#### Scenario: One side of a pair gives the same edge
+- **GIVEN** the fixture `linear-chain`, where only `a` declares its `dependsOn` to `b` and nothing is declared on `b`
+- **WHEN** the fixture is normalized
+- **THEN** exactly one `technical` edge runs from `a` to `b`
 
 #### Scenario: Two classes between the same nodes stay apart
 
@@ -100,10 +105,10 @@ names SHALL be kept unchanged on the edge.
 
 #### Scenario: API points at its provider
 
-- **GIVEN** the fixture `star`, where a component declares `providesApis` for an API
+- **GIVEN** the fixture `star`, whose island has `extra-p2` providing `extra-api`
 - **WHEN** the fixture is normalized
-- **THEN** the `api-provision` edge has the API as source and the component as target
-- **AND** no `api-provision` edge has that component as source
+- **THEN** the `api-provision` edge has `extra-api` as source and `extra-p2` as target
+- **AND** no `api-provision` edge has `extra-p2` as source
 
 ### Requirement: Containment and ownership are edges that never class as dependencies
 
@@ -114,16 +119,37 @@ edge from entity to owner. Neither SHALL ever receive a dependency class.
 
 #### Scenario: Ownership is not a dependency edge
 
-- **GIVEN** the fixture `linear-chain`, whose components are owned by a group
+- **GIVEN** the fixture `linear-chain`, whose shape components are owned by the group `team-linear-chain` and whose `extra-svc` is owned by `team-extra`
 - **WHEN** the fixture is normalized
 - **THEN** each owned entity has one `ownership` edge to its owner
-- **AND** no `technical`, `infrastructure`, `api-consumption` or `api-provision` edge touches the group
+- **AND** no `technical`, `infrastructure`, `api-consumption` or `api-provision` edge touches either group
 
 #### Scenario: Subcomponent is containment between components
 
 - **GIVEN** the fixture `relation-edge-cases`, where a component declares `subcomponentOf` another component
 - **WHEN** the fixture is normalized
 - **THEN** one `containment` edge runs from the child component to the parent component
+
+### Requirement: API relation whose API side is not an API gives no dependency edge
+
+A `consumesApi` or `providesApi` relation, or its inverse, whose API side resolves to an existing
+entity that is not of kind API SHALL give no dependency edge and one
+`relation-target-kind-mismatch` finding naming the declaring entity, the relation type, the
+target ref and the kind found. The entity on the API side MUST NOT be counted as an API, as a
+provider or as a consumer because of that relation.
+
+#### Scenario: consumesApi toward a Component
+
+- **GIVEN** the fixture `relation-edge-cases`, where a component declares `consumesApi` toward another Component
+- **WHEN** the fixture is normalized
+- **THEN** no `api-consumption` edge joins the two components
+- **AND** one `relation-target-kind-mismatch` finding has the declaring component as subject and names kind Component
+
+#### Scenario: providesApi toward a Resource
+
+- **GIVEN** the fixture `relation-edge-cases`, where a component declares `providesApi` toward a Resource
+- **WHEN** the fixture is normalized
+- **THEN** no `api-provision` edge touches the Resource, and the finding names the relation type `providesApi` and kind Resource
 
 ### Requirement: Organisation relations are recognized and other relations are unknown
 
@@ -149,9 +175,9 @@ reported as dangling.
 
 #### Scenario: Missing target is reported once
 
-- **GIVEN** the fixture `bridge`, which declares one relation to a ref that does not exist
+- **GIVEN** the fixture `bridge`, whose `extra-svc` declares `dependsOn` to `component:default/extra-missing`, which does not exist
 - **WHEN** the fixture is normalized
-- **THEN** exactly one `dangling` finding names that ref
+- **THEN** exactly one `dangling` finding exists, with `extra-svc` as declaring entity and that ref as missing
 - **AND** no node and no edge carry that ref
 
 #### Scenario: Existing entity of an ignored kind is not dangling
@@ -181,10 +207,10 @@ MUST NOT choose, merge or rank the providers.
 
 #### Scenario: Two providers of one API
 
-- **GIVEN** the fixture `diamond`, which contains an API with two providers
+- **GIVEN** the fixture `diamond`, whose island has `extra-api` provided by `extra-p1` and `extra-p2`
 - **WHEN** the fixture is normalized
-- **THEN** that API is the source of exactly two `api-provision` edges
-- **AND** one `multi-provider-api` finding lists the API and both providers
+- **THEN** `extra-api` is the source of exactly two `api-provision` edges
+- **AND** exactly one `multi-provider-api` finding exists, listing `extra-api` and both providers
 
 ### Requirement: Self-consumption is recorded with its provider count
 
@@ -196,16 +222,22 @@ projections is owned by `graph-analytics`.
 
 #### Scenario: Sole provider consuming its own API
 
-- **GIVEN** the fixture `self-consumption`, where a component is the only provider of an API and declares `consumesApi` on it
+- **GIVEN** the fixture `self-consumption`, where `svc` is the only provider of `own-api` and declares `consumesApi` on it
 - **WHEN** the fixture is normalized
-- **THEN** a `self-consumption` finding names the component and the API and states sole provider
+- **THEN** a `self-consumption` finding names `svc` and `own-api` and states sole provider
 - **AND** the `api-consumption` edge and the `api-provision` edge are both stored
 
-#### Scenario: One of several providers requiring the API through dependsOn
+#### Scenario: Sole provider requiring its own API through dependsOn
 
-- **GIVEN** the fixture `self-consumption`, where a component is one of two providers of an API and declares `dependsOn` that API
+- **GIVEN** the fixture `self-consumption`, where `dep-svc` is the only provider of `dep-api` and declares `dependsOn` to it
 - **WHEN** the fixture is normalized
-- **THEN** a `self-consumption` finding names the component and the API and states several providers
+- **THEN** a `self-consumption` finding names `dep-svc`, `dep-api` and the `technical` edge, and states sole provider
+
+#### Scenario: One of several providers consuming the API
+
+- **GIVEN** the fixture `self-consumption`, where `p1` is one of the two providers of `pair-api` and declares `consumesApi` on it
+- **WHEN** the fixture is normalized
+- **THEN** a `self-consumption` finding names `p1` and `pair-api` and states several providers
 
 ### Requirement: Edge provenance names the declaring entity or unknown
 
@@ -216,9 +248,9 @@ edge SHALL read `declared-by: unknown` and MUST NOT guess.
 
 #### Scenario: Declaration on the source side
 
-- **GIVEN** the fixture `linear-chain`, where a component lists another under `dependsOn` without a namespace
+- **GIVEN** the fixture `linear-chain`, where `a` lists `b` under `dependsOn` as `component:b`, without a namespace
 - **WHEN** the fixture is normalized
-- **THEN** the edge's declaring entity is that component
+- **THEN** the declaring entity of the edge `a → b` is `a`
 
 #### Scenario: Declaration on the target side
 
@@ -315,6 +347,6 @@ change the result for any other entity.
 
 #### Scenario: Deep nesting and bad encoding
 
-- **GIVEN** a definition nested deeper than 64 levels and a definition that is not valid UTF-8
-- **WHEN** they are normalized with the fixture `api-definitions`
-- **THEN** the first is `limit-exceeded`, the second is `invalid`, and normalization completes
+- **GIVEN** the fixture `api-definitions`, which holds a YAML definition nested deeper than 64 levels and a definition whose bytes are not valid UTF-8
+- **WHEN** the fixture is normalized
+- **THEN** the first is `limit-exceeded`, the second is `invalid`, and normalization completes with every other API unchanged

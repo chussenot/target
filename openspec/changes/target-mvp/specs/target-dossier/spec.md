@@ -1,8 +1,8 @@
 ## Purpose
 
-Produce, for one target of one snapshot, a dossier that says why it stands out, what its loss could affect, which surfaces to probe, what to ask and what the catalog cannot tell, as a JSON document and a Markdown rendering of that JSON.
+Produce, for one target of one snapshot, a dossier that says why it stands out, what its loss could affect, which surfaces to probe, what to ask and what the catalog cannot tell, as a JSON document and as Markdown and table renderings of that JSON.
 
-Conventions used by the scenarios: fixture entities are named by `metadata.name` in namespace `default`, and the fixture shapes are those defined by the scenarios of `graph-analytics`. Metrics, labels and their evidence come from `graph-analytics`; parsed operations and parse statuses come from the snapshot.
+Conventions used by the scenarios: fixture entities are named by `metadata.name` in namespace `default`, and the fixture shapes and the island that every fixture carries are those defined in `graph-analytics`. Labels are named by their identifier; rendered text uses the display text. Metrics, labels and their evidence come from `graph-analytics`; parsed operations and parse statuses come from the snapshot.
 
 ## ADDED Requirements
 
@@ -28,25 +28,25 @@ The target section SHALL give the entity ref, kind, type, owner, system, domain,
 - **AND** the snapshot section holds the id printed by the ingestion of the fixture
 
 #### Scenario: No base URL configured
-- **WHEN** a dossier is produced with no app base URL configured
+- **WHEN** the dossier of `h` is produced on `star` with no app base URL configured
 - **THEN** the link is absent and the target section states that no base URL is configured
 
 #### Scenario: Entity without owner
-- **GIVEN** a fixture entity that declares no owner
-- **WHEN** its dossier is produced
-- **THEN** the owner is stated as not declared, and no owner is inferred from its system or neighbors
+- **GIVEN** `star`, whose island component `extra-p1` declares no owner and no system
+- **WHEN** the dossier of `extra-p1` is produced
+- **THEN** the owner and the system are each stated as not declared, and none is inferred from its neighbors
 
 ### Requirement: Why section
 The why section SHALL list every label the target carries with the evidence defined by `graph-analytics`: rule, thresholds, value, rank and population where the rule uses a rank, and supporting node and edge ids. It MUST NOT contain a composite score or any label the analysis did not assign.
 
 #### Scenario: Shared database
 - **WHEN** the dossier of `db` is produced on `shared-database` with default thresholds
-- **THEN** the why section lists `shared resource` with 3 systems, 3 owners and the ids `o1`, `o2`, `p1`, `s1`, and `potential SPOF` with value 5 and floor 5
-- **AND** it does not list `fan-in hub`
+- **THEN** the why section lists `shared-resource` with 3 systems, 3 owners and the ids `o1`, `o2`, `p1`, `s1`, and `potential-spof` with value 5 and floor 5
+- **AND** it does not list `fan-in-hub`
 
 #### Scenario: Cycle member
 - **WHEN** the dossier of `x` is produced on `cycle`
-- **THEN** the why section lists `cycle member` with the member ids `x`, `y`, `z`
+- **THEN** the why section lists `cycle-member` with the member ids `x`, `y`, `z`
 
 ### Requirement: Impact section
 The impact section SHALL give the direct dependents, the transitive dependents (the blast radius), and the affected systems, domains and owning teams, each as a count with its ids, and SHALL carry the words "upper bound over declared dependencies". When the blast radius contains an API with several providers the section MUST say so and name the API. Masked nodes MUST NOT be counted.
@@ -57,15 +57,16 @@ The impact section SHALL give the direct dependents, the transitive dependents (
 - **AND** it is worded as an upper bound over declared dependencies
 
 #### Scenario: Through a library
-- **WHEN** the dossier of `db` is produced on `library-pass-through`, where `svc → lib → db`
-- **THEN** the impact section gives 0 direct dependents, 1 dependent reached through an excluded type (`svc`) and 1 transitive dependent, and names `lib` as the excluded type crossed
+- **WHEN** the dossier of `db` is produced on `library-pass-through`, where `svc → lib → db` and `mixed-api → lib`
+- **THEN** the impact section gives 0 direct dependents, 2 dependents reached through an excluded type (`mixed-api`, `svc`) and 2 transitive dependents, and names `lib` as the excluded type crossed
+- **AND** it states that the result passes through the multi-provider API `mixed-api`
 
 #### Scenario: Multi-provider API in the blast radius
 - **WHEN** the dossier of `p2` is produced on `self-consumption`, where `pair-api` is provided by `p1` and `p2`
 - **THEN** the impact section lists `pair-api` and `p1` and states that the result passes through the multi-provider API `pair-api`, whose meaning is ambiguous
 
 ### Requirement: Exposure section
-The exposure section SHALL give what the target itself requires: its direct dependencies and its transitive dependencies, each as a count with ids, and among them the Resources that carry `shared resource`, marked as such. Masked nodes on the way MUST be shown as excluded types and not counted.
+The exposure section SHALL give what the target itself requires: its direct dependencies and its transitive dependencies, each as a count with ids, and among them the Resources that carry `shared-resource`, marked as such. Masked nodes on the way MUST be shown as excluded types and not counted.
 
 #### Scenario: Consumer of the shared database
 - **WHEN** the dossier of `w` is produced on `shared-database`
@@ -104,15 +105,21 @@ The surfaces SHALL list, for a Resource target, the resource itself, and for any
 - **THEN** the surfaces list `db` with its type and the entities that require it: `o1`, `o2`, `p1`, `s1`
 
 ### Requirement: Dependency edge surfaces
-The surfaces SHALL list the dependency edges that end at the target, one entry per consumer with its class edge ids and the edge betweenness of the pair, ordered by betweenness descending then edge id, up to a configurable limit (default 10) with the total stated. The entry is worded as the declared edge that carries the most dependency chains, never as impact.
+The surfaces SHALL list the dependency edges that touch the target on both sides, those it is the source of and those it is the target of, one entry per `(source, target)` pair with its direction, class edge ids, edge betweenness and the labels the edge carries, ordered by betweenness descending then edge id, up to a configurable limit (default 10) with the total stated. An entry is worded as a declared edge that carries dependency chains, never as impact.
 
-#### Scenario: Bridge end
-- **GIVEN** `bridge`, where the only edge ending at `r1` is `l1 → r1`
+#### Scenario: Bridge end on the target side
+- **GIVEN** `bridge`, where `r1` is the target of `l1 → r1` and the source of `r1 → r2` and `r1 → r6`
 - **WHEN** the dossier of `r1` is produced
-- **THEN** the surfaces list the edge `l1 → r1` with its id, class `technical` and the edge betweenness reported by the analysis, and total 1
+- **THEN** the surfaces list, in this order, `l1 → r1` (36 before normalization), `r1 → r2` (28) and `r1 → r6` (7), each with its id and class `technical`, and total 3
+- **AND** the entry `l1 → r1` carries `transit-point` and `cluster-coupling`
+
+#### Scenario: Bridge end on the source side
+- **GIVEN** `bridge`, where `l1` is the source of `l1 → r1` and the target of `l2 → l1` and `l6 → l1`
+- **WHEN** the dossier of `l1` is produced
+- **THEN** the surfaces list, in this order, `l1 → r1` with its labels, `l2 → l1` (28) and `l6 → l1` (7), and total 3
 
 #### Scenario: Equal edges in id order
-- **GIVEN** `shared-database`, where the four edges ending at `db` have equal edge betweenness
+- **GIVEN** `shared-database`, where `db` is the source of no edge and the four edges ending at it have equal edge betweenness
 - **WHEN** the dossier of `db` is produced
 - **THEN** the surfaces list the edges from `o1`, `o2`, `p1`, `s1` in that order, each of class `infrastructure`
 
@@ -193,8 +200,8 @@ The Markdown dossier SHALL be a rendering of the JSON document and nothing else:
 - **THEN** rendering the JSON output alone reproduces the `md` output byte for byte, and the `md` output shows the ten sections
 
 #### Scenario: Hostile entity text
-- **GIVEN** an entity whose title contains `<script>`, a Markdown link and a pipe character
-- **WHEN** its dossier is rendered in `md`
+- **GIVEN** `relation-edge-cases`, which holds a component whose title contains `<script>`, a Markdown link and a pipe character
+- **WHEN** the dossier of that component is rendered in `md`
 - **THEN** the title appears as literal text, with no HTML element, no link and no broken table
 
 ### Requirement: Dossier wording rules
@@ -220,7 +227,7 @@ The same snapshot, tool version and configuration SHALL give byte-identical doss
 - **THEN** each equals its golden file in `json` and in `md`
 
 ### Requirement: Dossier command inputs and errors
-`target dossier <entity-ref>` SHALL accept `--format json|md` and the snapshot selection owned by `snapshot-management`, and normalize the ref as the catalog model does. A ref absent from the snapshot MUST fail as not found. A ref in the snapshot that is not a target (an excluded type, a Group, a System) MUST fail as invalid with the reason. Both failures give a non-zero exit and no partial document.
+`target dossier <entity-ref>` SHALL accept `--format table|json|md`, `table` being a terminal rendering of the same JSON, and the snapshot selection owned by `snapshot-management`, and normalize the ref as the catalog model does. A ref absent from the snapshot MUST fail as not found. A ref in the snapshot that is not a target (an excluded type, a Group, a System) MUST fail as invalid with the reason. Both failures give a non-zero exit and no partial document.
 
 #### Scenario: Unknown ref
 - **WHEN** `target dossier component:default/nope` runs on `linear-chain`
@@ -229,6 +236,10 @@ The same snapshot, tool version and configuration SHALL give byte-identical doss
 #### Scenario: Excluded type
 - **WHEN** `target dossier component:default/lib` runs on `library-pass-through` with the default excluded types
 - **THEN** the command fails as invalid and states that `library` is an excluded type
+
+#### Scenario: Table format
+- **WHEN** `target dossier resource:default/db --format table` runs on `shared-database`
+- **THEN** the output shows the ten sections with the same counts as the `json` output, and "Potential SPOF" as display text
 
 #### Scenario: Ref in another case
 - **WHEN** `target dossier Resource:default/DB` runs on `shared-database`

@@ -36,3 +36,4 @@ Likelihood and impact: H, M, L. Sorted by exposure.
 | R22 | **The API bearer token crosses the cluster network in clear text** | M | M | NetworkPolicy; TLS termination or a mesh is the operator's choice | Operator's cluster policy |
 | R23 | **Cytoscape inside a Backstage page is untested** | L | M | First task of Slice 4; fallback is Backstage's own `DependencyGraph` without compound nodes | Slice 4 |
 | R24 | **Idempotent ids against a live backend are untested** (only reasoned from the field list) | M | M | First acceptance test of Slice 1, against a real Backstage backend | Two ingests, one id |
+| R25 | **Slice 2 starts before the data gate is answered** (operator asked for every bead to be worked through) | M | M | Thresholds are configuration; the coverage report states what the catalog cannot support; bead `tgt-1.12` stays open | The operator's coverage run |
