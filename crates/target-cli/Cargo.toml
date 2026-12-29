@@ -13,6 +13,11 @@ path = "src/main.rs"
 
 [dependencies]
 target-core.workspace = true
+# `target serve`: the router, and the HTTP/1 connections it answers on.
+axum.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+tower.workspace = true
 clap.workspace = true
 # The worker threads of the analysis: the binary builds the pool, the core is handed it.
 rayon.workspace = true
@@ -21,14 +26,22 @@ serde.workspace = true
 serde_json.workspace = true
 # Entity YAML given to `target ingest --from-file`, read under explicit budgets.
 serde-saphyr.workspace = true
+# The digest of the API token: the service keeps no token, and compares digests.
+sha2.workspace = true
+subtle.workspace = true
 thiserror.workspace = true
 # `rt`: the current-thread runtime that drives the catalog client in `target ingest`.
-tokio = { workspace = true, features = ["rt"] }
+# `rt-multi-thread`, `net`, `signal`, `sync`, `macros`: the runtime, the listener, SIGTERM and
+# SIGINT, the shutdown channel and `select!` of `target serve`.
+tokio = { workspace = true, features = ["macros", "net", "rt", "rt-multi-thread", "signal", "sync"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
 
 [dev-dependencies]
 # The generator of `generated-large`, for the tests and for the benchmark (examples/bench.rs).
 target-fixtures.workspace = true
 tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true, features = ["util"] }
 
 [lints]
 workspace = true

@@ -42,6 +42,22 @@ thiserror = "2.0"
 # HTTP/2, no proxy discovery, no body decoding helpers: the client needs none of them.
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
 tokio = { version = "1.55", features = ["time"] }
+# The HTTP service (docs/architecture.md §2). axum is the router only: no default feature,
+# so no form, JSON or multipart extractor (the service reads no request body), no WebSocket
+# and no `axum::serve`, which sets no limit on a request head.
+axum = { version = "0.8.9", default-features = false, features = ["matched-path", "query"] }
+# The HTTP/1 connections of `target serve`, driven directly so that the size of a request
+# head, the number of headers and the time to send them are bounded.
+hyper = { version = "1.13.1", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1.23", default-features = false, features = ["tokio"] }
+# `tower::Service`, the trait the router is called through; `util` in tests only, for
+# `ServiceExt::oneshot`.
+tower = { version = "0.5.3", default-features = false }
+# The logs of `target serve`: one JSON object per record on standard error.
+tracing = { version = "0.1.45", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "json", "registry", "std"] }
+# The constant-time comparison of the API token (docs/architecture.md §8).
+subtle = "2.6.1"
 
 [profile.release]
 lto = "thin"

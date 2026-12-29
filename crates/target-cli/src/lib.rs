@@ -7,4 +7,5 @@ pub mod catalog;
 pub mod cli;
 pub mod ingest;
 pub mod render;
+pub mod serve;
 pub mod store;

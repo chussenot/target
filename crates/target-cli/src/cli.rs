@@ -10,11 +10,13 @@
 //! | 2 | the command line could not be read |
 //!
 //! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`,
-//! `TARGET_APP_BASE_URL` for the entity page link of a dossier and, for an ingest from a
-//! catalog only, `TARGET_CATALOG_TOKEN`. The token has no flag.
+//! `TARGET_APP_BASE_URL` for the entity page link of a dossier, for an ingest from a
+//! catalog only, `TARGET_CATALOG_TOKEN` and, for `serve` only, `TARGET_API_TOKEN`. A token
+//! has no flag.
 
 use std::env;
 use std::io::{self, Write};
+use std::net::SocketAddr;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -37,6 +39,10 @@ use target_core::targets;
 use target_core::whatif::{self, WhatIfRequest};
 
 use crate::render::to_text;
+use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
+use crate::serve::logging::LogLevel;
+use crate::serve::state::Limits;
+use crate::serve::{self, DEFAULT_LISTEN, ServeConfig};
 use crate::store::{
     DATA_DIR_ENV, DEFAULT_RETENTION, LATEST, Selector, SnapshotStore, SystemClock, resolve_data_dir,
 };
@@ -170,6 +176,20 @@ pub enum Command {
     /// what the two snapshots hold: it computes no analysis of either.
     #[command(after_help = EXIT_STATUS_HELP)]
     Diff(DiffArgs),
+
+    /// Serve the read-only HTTP API from the data directory.
+    ///
+    /// The service answers GET only and writes nothing but its log: one JSON object per
+    /// record on standard error. `/healthz` and `/readyz` need no token; every path under
+    /// `/api/` needs the token of the environment variable TARGET_API_TOKEN, sent as
+    /// `Authorization: Bearer <token>`. The token has no flag. Without a token the service
+    /// listens on a loopback address only and refuses to start on any other.
+    ///
+    /// The latest stored snapshot is analysed once at start, off the request path;
+    /// `/readyz` answers 503 until it is, and for ever when the data directory holds none.
+    /// The service stops on SIGTERM or SIGINT, once the requests in flight are answered.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Serve(ServeArgs),
 }
 
 /// `--data-dir`, common to every command.
@@ -725,10 +745,53 @@ pub struct IngestArgs {
     pub retry_backoff_ms: Option<u64>,
 }
 
+/// The arguments of `target serve`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct ServeArgs {
+    /// The address and port to listen on. Anything but a loopback address needs the
+    /// environment variable TARGET_API_TOKEN
+    #[arg(long, value_name = "ADDRESS:PORT", default_value = DEFAULT_LISTEN)]
+    pub listen: SocketAddr,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    #[command(flatten)]
+    pub analysis: AnalysisArgs,
+
+    #[command(flatten)]
+    pub labels: LabelArgs,
+
+    #[command(flatten)]
+    pub threads: ThreadsArg,
+
+    /// How much is logged, on standard error, one JSON object per record
+    #[arg(long, value_enum, value_name = "LEVEL", default_value_t = LogLevel::Info)]
+    pub log_level: LogLevel,
+}
+
+impl ServeArgs {
+    /// The analysis configuration the arguments give: the one of every response.
+    #[must_use]
+    pub fn config(&self) -> AnalysisConfig {
+        self.analysis
+            .config()
+            .with_thresholds(self.labels.thresholds())
+            .with_platform_entities(
+                self.labels
+                    .platform_entity
+                    .iter()
+                    .filter(|entity| !entity.is_empty()),
+            )
+    }
+}
+
 /// Runs the command line of the process and gives its exit status.
 pub fn main() -> ExitCode {
     let cli = Cli::parse();
-    run(&cli, &mut io::stdout().lock(), &mut io::stderr().lock())
+    // Standard error is not locked for the run: the log of `serve` is written to it from
+    // other threads.
+    run(&cli, &mut io::stdout().lock(), &mut io::stderr())
 }
 
 /// Runs a parsed command line, writing to the given streams.
@@ -740,6 +803,28 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Whatif(args) => run_whatif(args, stdout, stderr),
         Command::Diff(args) => run_diff(args, stdout, stderr),
         Command::Dossier(args) => run_dossier(args, stdout, stderr),
+        Command::Serve(args) => run_serve(args, stderr),
+    }
+}
+
+fn run_serve(args: &ServeArgs, stderr: &mut dyn Write) -> ExitCode {
+    let config = ServeConfig {
+        listen: args.listen,
+        data_dir: args.data_dir.resolve(),
+        // From the environment only, and kept as a digest.
+        api_token: ApiToken::from_value(env::var_os(API_TOKEN_ENV)),
+        analysis: args.config(),
+        threads: args.threads.resolve(),
+        log_level: args.log_level,
+        limits: Limits::default(),
+    };
+    match serve::run(config) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            // A stream that cannot be written leaves nothing to report it on.
+            let _ = writeln!(stderr, "error: serve did not start: {error}");
+            ExitCode::from(EXIT_FAILURE)
+        }
     }
 }
 
@@ -1126,7 +1211,8 @@ mod tests {
                 | Command::Targets(_)
                 | Command::Whatif(_)
                 | Command::Diff(_)
-                | Command::Dossier(_) => {
+                | Command::Dossier(_)
+                | Command::Serve(_) => {
                     panic!("coverage was asked")
                 }
             }
@@ -1157,7 +1243,8 @@ mod tests {
             | Command::Coverage(_)
             | Command::Whatif(_)
             | Command::Diff(_)
-            | Command::Dossier(_) => {
+            | Command::Dossier(_)
+            | Command::Serve(_) => {
                 panic!("targets was asked")
             }
         }
@@ -1273,7 +1360,8 @@ mod tests {
             | Command::Coverage(_)
             | Command::Targets(_)
             | Command::Diff(_)
-            | Command::Dossier(_) => {
+            | Command::Dossier(_)
+            | Command::Serve(_) => {
                 panic!("whatif was asked")
             }
         }
@@ -1290,7 +1378,8 @@ mod tests {
                 | Command::Coverage(_)
                 | Command::Targets(_)
                 | Command::Whatif(_)
-                | Command::Diff(_) => panic!("dossier was asked"),
+                | Command::Diff(_)
+                | Command::Serve(_) => panic!("dossier was asked"),
             })
         };
         let defaults = parse(&["resource:default/db"]).expect("valid");
@@ -1435,6 +1524,61 @@ mod tests {
         for flag in ["--token", "--catalog-token"] {
             Cli::try_parse_from(["target", "ingest", "--from-file", "x.yaml", flag, "value"])
                 .expect_err("no such flag");
+        }
+    }
+
+    fn serve_args(arguments: &[&str]) -> ServeArgs {
+        let mut line = vec!["target", "serve"];
+        line.extend_from_slice(arguments);
+        match Cli::try_parse_from(line)
+            .expect("the arguments are valid")
+            .command
+        {
+            Command::Serve(args) => args,
+            Command::Ingest(_)
+            | Command::Coverage(_)
+            | Command::Targets(_)
+            | Command::Whatif(_)
+            | Command::Diff(_)
+            | Command::Dossier(_) => panic!("serve was asked"),
+        }
+    }
+
+    #[test]
+    fn serve_listens_on_loopback_unless_told_otherwise() {
+        let args = serve_args(&[]);
+        assert_eq!(args.listen.to_string(), "127.0.0.1:8080");
+        assert!(args.listen.ip().is_loopback());
+        assert_eq!(args.log_level, LogLevel::Info);
+        assert_eq!(args.config(), AnalysisConfig::default());
+
+        let args = serve_args(&[
+            "--listen",
+            "0.0.0.0:9000",
+            "--log-level",
+            "trace",
+            "--exclude-type",
+            "website",
+            "--separated-floor",
+            "2",
+            "--platform-entity",
+            "Resource:default/DB",
+        ]);
+        assert_eq!(args.listen.to_string(), "0.0.0.0:9000");
+        assert_eq!(args.log_level, LogLevel::Trace);
+        let config = args.config();
+        assert!(config.excluded_types.contains("website"));
+        assert_eq!(config.thresholds.separated_floor, 2);
+        assert!(config.platform_entities.contains("resource:default/db"));
+
+        Cli::try_parse_from(["target", "serve", "--listen", "localhost"]).expect_err("no port");
+    }
+
+    /// Neither token has a flag: both come from the environment only.
+    #[test]
+    fn serve_takes_no_token_on_the_command_line() {
+        for flag in ["--token", "--api-token", "--catalog-token"] {
+            Cli::try_parse_from(["target", "serve", flag, "value"]).expect_err("no such flag");
         }
     }
 }
