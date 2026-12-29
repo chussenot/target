@@ -327,14 +327,40 @@ return `400`. Errors stay problem documents whatever the format asked.
 - **WHEN** a client requests the dossier of `db` with `format=pdf`
 - **THEN** the response status is `400` with a problem document naming `format`
 
+### Requirement: Dossier lists bounded over HTTP
+
+`GET /api/v1/dossier` SHALL accept `listLimit`, 1 to 500, default 20; a value outside MUST
+return `400`. In the JSON body every list that stands beside its count (ids, entities,
+operations) SHALL hold at most that many items, the first in order, and its count SHALL stay
+the exact size of the whole list. With `format=md`, `listLimit` is the list limit of the
+command. The command output keeps whole lists.
+
+#### Scenario: Hub dossier of the large fixture
+
+- **GIVEN** the service serves a snapshot of `generated-large`
+- **WHEN** a client requests the dossier of the target with the highest blast radius, without `listLimit`
+- **THEN** the body is under 200 kB and no list beside a count holds more than 20 items
+- **AND** every such count equals the one `target dossier --format json` prints for that target, whose lists are whole
+
+#### Scenario: List limit chosen
+
+- **GIVEN** the service serves a snapshot of `shared-database`
+- **WHEN** a client requests the dossier of `db` with `listLimit=3`
+- **THEN** `impact.direct.count` is 4 and `impact.direct.ids` holds the first 3 ids of the command output
+
+#### Scenario: List limit outside its range
+
+- **WHEN** a client requests a dossier with `listLimit=0` or `listLimit=501`
+- **THEN** the response status is `400` with a problem document naming `listLimit`
+
 ### Requirement: CLI JSON and HTTP bodies are one document
 
 For the same snapshot, configuration and query, the `--format json` output of a CLI command and
 the JSON body of the matching endpoint SHALL be the same document: same field names, values and
 order. This holds for `coverage`, `targets`, `dossier`, `whatif` and `diff`. The only
-differences: HTTP alone carries `snapshot.lastSeenAt`, which moves at every re-ingest; and the
-`targets` members that "Targets page and facets" names, where the row lists agree once HTTP
-holds them in one page.
+differences: HTTP alone carries `snapshot.lastSeenAt`; the `targets` members that "Targets page
+and facets" names, where the row lists agree once HTTP holds them in one page; and the dossier
+lists that `listLimit` cuts.
 
 #### Scenario: Targets of the diamond
 
