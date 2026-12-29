@@ -5,19 +5,22 @@
 //! need random contents and nothing else of a property-testing crate, a fixed list of seeds
 //! keeps every run identical, and the workspace gains no dependency. A failure names its
 //! seed.
+//!
+//! The generator is shared with the property tests of the metrics, which read the projections
+//! it gives.
 
 use std::collections::BTreeMap;
 
 use super::*;
 use crate::model::{Edge, Node, SCHEMA_VERSION, SOURCE_BACKSTAGE};
 
-const SEEDS: std::ops::Range<u64> = 0..200;
+pub(crate) const SEEDS: std::ops::Range<u64> = 0..200;
 
 /// SplitMix64 (Steele, Lea and Flood): a small generator with a fixed sequence per seed.
-struct Rng(u64);
+pub(crate) struct Rng(pub(crate) u64);
 
 impl Rng {
-    fn next(&mut self) -> u64 {
+    pub(crate) fn next(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
@@ -26,26 +29,26 @@ impl Rng {
     }
 
     /// A number below `bound`, which is small: the bias of the remainder does not matter.
-    fn below(&mut self, bound: usize) -> usize {
+    pub(crate) fn below(&mut self, bound: usize) -> usize {
         usize::try_from(self.next() % (bound as u64)).expect("below a usize")
     }
 
-    fn chance(&mut self, percent: usize) -> bool {
+    pub(crate) fn chance(&mut self, percent: usize) -> bool {
         self.below(100) < percent
     }
 
-    fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
+    pub(crate) fn pick<'a, T>(&mut self, items: &'a [T]) -> &'a T {
         &items[self.below(items.len())]
     }
 
-    fn shuffle<T>(&mut self, items: &mut [T]) {
+    pub(crate) fn shuffle<T>(&mut self, items: &mut [T]) {
         for last in (1..items.len()).rev() {
             items.swap(last, self.below(last + 1));
         }
     }
 }
 
-fn node(id: &str, entity_type: Option<&str>) -> Node {
+pub(crate) fn node(id: &str, entity_type: Option<&str>) -> Node {
     let (kind, rest) = id.split_once(':').expect("a ref");
     let (namespace, name) = rest.split_once('/').expect("a ref");
     Node {
@@ -64,7 +67,7 @@ fn node(id: &str, entity_type: Option<&str>) -> Node {
     }
 }
 
-fn edge(source: &str, class: EdgeClass, target: &str) -> Edge {
+pub(crate) fn edge(source: &str, class: EdgeClass, target: &str) -> Edge {
     Edge::new(
         source,
         class,
@@ -75,7 +78,7 @@ fn edge(source: &str, class: EdgeClass, target: &str) -> Edge {
     )
 }
 
-fn content(nodes: Vec<Node>, edges: Vec<Edge>) -> Content {
+pub(crate) fn content(nodes: Vec<Node>, edges: Vec<Edge>) -> Content {
     Content {
         schema_version: SCHEMA_VERSION,
         nodes,
@@ -86,13 +89,13 @@ fn content(nodes: Vec<Node>, edges: Vec<Edge>) -> Content {
     }
 }
 
-fn build(content: &Content) -> Projection {
+pub(crate) fn build(content: &Content) -> Projection {
     Projection::build(content, &AnalysisConfig::default()).expect("a projection")
 }
 
 /// A random catalog: components (some libraries), APIs, resources, groups and systems, and
 /// dependency edges of every class, self-relations and self-consumptions included.
-fn generated(rng: &mut Rng) -> Content {
+pub(crate) fn generated(rng: &mut Rng) -> Content {
     let mut nodes = Vec::new();
     let mut components = Vec::new();
     let mut apis = Vec::new();
@@ -154,7 +157,7 @@ fn generated(rng: &mut Rng) -> Content {
 
 /// Random ownership and containment edges, between any two nodes of the content: also
 /// between two nodes of D, in both directions, and from a node to itself.
-fn attribute_edges(rng: &mut Rng, content: &Content) -> Vec<Edge> {
+pub(crate) fn attribute_edges(rng: &mut Rng, content: &Content) -> Vec<Edge> {
     let ids: Vec<&str> = content.nodes.iter().map(|node| node.id.as_str()).collect();
     let mut edges: BTreeMap<String, Edge> = BTreeMap::new();
     for _ in 0..rng.below(3 * ids.len()) {

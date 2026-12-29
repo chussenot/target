@@ -47,7 +47,7 @@ use crate::config::AnalysisConfig;
 use crate::model::{Content, EdgeClass};
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 /// The classes of the edges of D.
 pub const DEPENDENCY_CLASSES: [EdgeClass; 4] = [
