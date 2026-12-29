@@ -49,7 +49,8 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
-| `fixtures`, `bench`, `demo` | arrive with Slices 1, 2 and 5 | |
+| `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md`; the same test runs in `rust` | `ci`, through `rust` |
+| `bench`, `demo` | arrive with Slices 2 and 5 | |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
 commands run through mise: worktrees share one build directory, and no `target/` directory
