@@ -49,3 +49,12 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 - `target/` is Cargo's build directory: ignore it only as `/target/`.
 - Spike code in `spikes/` is disposable and never becomes production code.
 - Recurring subagent roles live in `.claude/agents/`.
+
+## Work items
+
+- The plan is `openspec/changes/target-mvp/tasks.md`. Every task is one bead: `bd ready`,
+  `bd show <id>`, `bd update <id> --claim`, `bd close <id>`. `bd prime` prints the workflow.
+- Work on beads in the order of the plan. Close a bead only when its acceptance criteria are
+  met and `mise run check` passes, then tick its task in `tasks.md`.
+- `.beads/issues.jsonl` is the committed export. A new clone rebuilds the database with
+  `bd bootstrap`, never `bd init`.
