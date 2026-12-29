@@ -18,7 +18,7 @@ be refused with `405` and MUST change no state.
 
 - **GIVEN** the service serves a snapshot of `linear-chain`
 - **WHEN** a client sends `GET /api/v1/dossier?ref=<ref of a node of the chain>` with the ref percent-encoded in the query string
-- **THEN** the response status is `200` and `data` describes that node
+- **THEN** the response status is `200` and the `target` section of the dossier describes that node
 
 #### Scenario: Write method refused
 
@@ -29,10 +29,12 @@ be refused with `405` and MUST change no state.
 
 ### Requirement: Response envelope
 
-Every successful JSON response under `/api/v1` except `openapi.json` SHALL carry `snapshot` with
-`id`, `firstIngestedAt`, `lastSeenAt` and `toolVersion`, `analysis` with `excludedTypes`,
-`excludedCounts` and `thresholds`, and the payload under `data`. The envelope fields SHALL be
-the same on every endpoint answered from the same snapshot.
+A successful JSON response under `/api/v1` SHALL carry `snapshot` with `id`, `firstIngestedAt`,
+`lastSeenAt` and `toolVersion`, `analysis` with `excludedTypes`, `excludedCounts` and
+`thresholds`, and its payload, an object or a list, under `data`; the envelope is the same on
+every such endpoint for one snapshot. Exceptions: `openapi.json`; the dossier, whose sections
+stand beside `snapshot` and `analysis` without `data`; the diff, which compares two snapshots
+and names them `from` and `to`.
 
 #### Scenario: Envelope states what was excluded
 
@@ -86,7 +88,7 @@ to 500 or a malformed cursor MUST return `400`.
 
 - **GIVEN** the service serves a snapshot of `generated-large`
 - **WHEN** a client requests `GET /api/v1/targets` without `limit`
-- **THEN** `data` holds 50 items and a next cursor
+- **THEN** `data.targets` holds 50 rows and `data.nextCursor` is present
 
 #### Scenario: Cursor of an evicted snapshot
 
@@ -140,7 +142,7 @@ value that matches nothing returns `200` with an empty list.
 #### Scenario: Filter matching nothing
 
 - **WHEN** a client requests `GET /api/v1/targets?owner=<a ref that owns nothing>`
-- **THEN** the response status is `200` and `data` is an empty list
+- **THEN** the response status is `200` and `data.targets` is an empty list
 
 ### Requirement: Neighborhood cap and truncation marker
 
@@ -217,16 +219,17 @@ the service currently serves. It MUST return nothing from inside a snapshot.
 
 ### Requirement: Snapshot diff endpoint
 
-`GET /api/v1/snapshots/diff?from=<id>&to=<id>` SHALL return the diff owned by
-snapshot-management between two stored snapshots: both ids, and the added, removed and changed
-nodes and edges, `from` being the older side. A missing parameter MUST return `400` and an id
-that is not stored `404`. The same pair SHALL give a byte-identical body on every request.
+`GET /api/v1/snapshots/diff?from=<id>&to=<id>` SHALL return the diff document owned by
+snapshot-management: the two stored snapshots under `from`, the older side, and `to`, and under
+`data` the added, removed and changed nodes and edges. It compares two snapshots, so it carries
+no `snapshot` and no `analysis` member. A missing parameter MUST return `400` and an id that is
+not stored `404`. The same pair SHALL give a byte-identical body on every request.
 
 #### Scenario: One dependency added
 
 - **GIVEN** stored snapshots `A` of `linear-chain` and `B` of `linear-chain` plus one component that depends on `a`
 - **WHEN** a client requests `GET /api/v1/snapshots/diff?from=A&to=B`
-- **THEN** `data` names both ids and reports one added node, one added edge and nothing removed or changed
+- **THEN** the body names both ids under `from` and `to`, and `data` reports one added node, one added edge and nothing removed or changed
 
 #### Scenario: Unknown side
 
