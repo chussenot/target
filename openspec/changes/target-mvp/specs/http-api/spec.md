@@ -298,21 +298,22 @@ return `400`. Errors stay problem documents whatever the format asked.
 ### Requirement: CLI JSON and HTTP bodies are one document
 
 For the same snapshot, configuration and query, the `--format json` output of a CLI command and
-the JSON body of the matching endpoint SHALL be the same document: same envelope, same field
-names, same values, same order. This holds for `coverage`, `targets`, `dossier`, `whatif` and
-`diff`; for a list it holds when the HTTP response carries the whole list in one page.
+the JSON body of the matching endpoint SHALL be the same document: same field names, values and
+order. `snapshot.lastSeenAt` is the one member only HTTP carries: it moves at every re-ingest
+and would break byte-identical CLI output. This holds for `coverage`, `targets`, `dossier`,
+`whatif` and `diff`; for a list, when the HTTP response carries the whole list in one page.
 
 #### Scenario: Targets of the diamond
 
 - **GIVEN** a data directory holding one snapshot of `diamond`, and the service serving it without refresh
 - **WHEN** `target targets --format json` runs on that data directory and a client requests `GET /api/v1/targets`
-- **THEN** the command output and the response body are the same JSON document, envelope included
+- **THEN** the command output and the response body are the same JSON document, envelope included, `snapshot.lastSeenAt` apart
 
 #### Scenario: Dossier and what-if of the bridge
 
 - **GIVEN** a data directory holding one snapshot of `bridge`, and the service serving it without refresh
 - **WHEN** the dossier of `l1` and the what-if removing the edge `l1 → r1` are each obtained from the CLI in `json` and from the service
-- **THEN** each pair is the same JSON document
+- **THEN** each pair is the same JSON document, `snapshot.lastSeenAt` apart
 
 ### Requirement: Single read-only container
 
