@@ -72,7 +72,9 @@ def main():
             args = ["create", title, "--id", epic, "-t", "epic", "-p", "1",
                     "--spec-id", f"{root}/tasks.md",
                     "-d", f"{title}. Tasks {number}.x of {root}/tasks.md."]
-            if number != "1":
+            # Epic 2 does not wait for epic 1: the data gate (1.12) is the operator's and
+            # stays open while Slice 2 proceeds (docs/reviews/gate-2.md, decision 1).
+            if number not in ("1", "2"):
                 args += ["--deps", f"{PREFIX}-{int(number) - 1}"]
             bd(*args)
             continue
