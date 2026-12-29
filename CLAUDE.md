@@ -34,6 +34,7 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 | `mise run check` | commits, front matter, shellcheck, format, clippy with `-D warnings`, tests |
 | `mise run kind -- up` | the kind cluster (`docs/harness.md`) |
 | `mise run fixtures` | checks every fixture against its `expected.json` |
+| `mise run live-test` | ingest and coverage against the Backstage test application |
 | `mise run bench` | arrives with Slice 2 |
 | `mise run demo` | arrives with Slice 5 |
 

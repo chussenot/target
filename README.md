@@ -12,4 +12,5 @@ Software Catalog into a typed dependency graph, ranks the structurally important
 components, APIs, resources and edges, and explains each one in a dossier. It describes
 and prioritizes. It never executes anything.
 
-No implementation yet. See [the brief](docs/BRIEF.md) and [status](docs/STATUS.md).
+Implemented so far: `target ingest` (from a catalog or from files) and `target coverage`.
+See [the demo commands](docs/demo.md), [status](docs/STATUS.md) and [the brief](docs/BRIEF.md).
