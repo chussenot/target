@@ -13,9 +13,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::TOOL_VERSION;
 use crate::analysis::{Analysis, NodeAnalysis, SpreadSize};
 use crate::dto::targets::{
-    BlastRadiusCount, DepthCount, Dimension, EdgeTarget, ExposureCount, FanCount, LabelCount,
-    LabelId, PlatformFilter, PlatformMarking, Population, Populations, Score, SharingCount,
-    SpreadCount, Target, Targets, TargetsQuery, TargetsReport, UPPER_BOUND,
+    BlastRadiusCount, DepthCount, Dimension, EdgeTarget, Evidence, ExposureCount, FanCount, Group,
+    GroupKind, Label, LabelCount, LabelId, PlatformFilter, PlatformMarking, Population,
+    Populations, Sample, Score, SharingCount, SpreadCount, Target, Targets, TargetsQuery,
+    TargetsReport, UPPER_BOUND,
 };
 use crate::dto::{AnalysisInfo, Envelope, SnapshotInfo};
 use crate::model::{Node, Snapshot};
@@ -97,11 +98,11 @@ fn target(analysis: &Analysis, ix: NodeIx, node: &NodeAnalysis, declared: Option
         blast_radius: BlastRadiusCount {
             count: count(node.blast_radius),
             qualifier: UPPER_BOUND.to_owned(),
-            through_multi_provider_api: node
-                .through_multi_provider_api
-                .iter()
-                .map(|&api| projection.node(api).id.clone())
-                .collect(),
+            through_multi_provider_api: Sample::of(
+                node.through_multi_provider_api
+                    .iter()
+                    .map(|&api| projection.node(api).id.clone()),
+            ),
         },
         exposure: ExposureCount {
             count: count(node.exposure),
@@ -172,6 +173,64 @@ fn selected(query: &TargetsQuery, target: &Target) -> bool {
                 .labels
                 .iter()
                 .any(|label| query.labels.contains(&label.id)))
+}
+
+/// The groups that the evidence of `labels` names, each once, by id: the cycles and the
+/// islands of the analysis whose id an evidence holds. This is where the members of a
+/// group are listed, so that no evidence repeats them.
+fn groups<'a>(analysis: &Analysis, labels: impl Iterator<Item = &'a Label>) -> Vec<Group> {
+    let named: BTreeSet<&str> = labels
+        .filter_map(|label| match &label.evidence {
+            Evidence::Cycle { group, .. } => Some(group.as_str()),
+            Evidence::Separation { island, .. } => Some(island.as_str()),
+            Evidence::Rank { .. }
+            | Evidence::Transit { .. }
+            | Evidence::Sharing { .. }
+            | Evidence::BlastRadius { .. } => None,
+        })
+        .collect();
+    if named.is_empty() {
+        return Vec::new();
+    }
+    let projection = analysis.projection();
+    let structure = analysis.structure();
+    let group = |kind: GroupKind, members: &[NodeIx], through: Option<bool>| {
+        let id = Group::id_of(kind, &projection.node(*members.first()?).id);
+        named.contains(id.as_str()).then(|| Group {
+            id,
+            kind,
+            size: count(members.len()),
+            members: members
+                .iter()
+                .map(|&member| projection.node(member).id.clone())
+                .collect(),
+            excluded_type_members: members
+                .iter()
+                .filter(|&&member| projection.is_masked(member))
+                .map(|&member| projection.node(member).id.clone())
+                .collect(),
+            through_multi_provider_api: through,
+        })
+    };
+    let mut groups: Vec<Group> = structure
+        .cycles()
+        .iter()
+        .filter_map(|cycle| {
+            group(
+                GroupKind::Cycle,
+                &cycle.members,
+                Some(cycle.through_multi_provider_api),
+            )
+        })
+        .chain(
+            structure
+                .islands()
+                .iter()
+                .filter_map(|island| group(GroupKind::Island, &island.members, None)),
+        )
+        .collect();
+    groups.sort_by(|a, b| a.id.cmp(&b.id));
+    groups
 }
 
 /// The targets of `snapshot`, read from `analysis`, the analysis of that snapshot, in the
@@ -263,6 +322,13 @@ fn targets(snapshot: &Snapshot, analysis: &Analysis, query: &TargetsQuery) -> Ta
     // The pairs come in the order of source then target: ties stay there.
     edges.sort_by(|a, b| b.betweenness.value.total_cmp(&a.betweenness.value));
 
+    let groups = groups(
+        analysis,
+        rows.iter()
+            .flat_map(|target| &target.labels)
+            .chain(edges.iter().flat_map(|edge| &edge.labels)),
+    );
+
     let populations = analysis.populations();
     let population = |size: usize| Population {
         size: count(size),
@@ -296,5 +362,6 @@ fn targets(snapshot: &Snapshot, analysis: &Analysis, query: &TargetsQuery) -> Ta
             .collect(),
         targets: rows,
         edges,
+        groups,
     }
 }

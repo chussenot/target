@@ -13,7 +13,7 @@ mod common;
 use serde_json::{Value, json};
 use target_core::analysis::{Analysis, NodeAnalysis};
 use target_core::config::{AnalysisConfig, Thresholds};
-use target_core::dto::targets::{Evidence, Label, LabelId};
+use target_core::dto::targets::{Evidence, Group, GroupKind, Label, LabelId, Sample};
 use target_core::model::EdgeClass;
 use target_core::projection::PairIx;
 
@@ -129,9 +129,43 @@ fn pairs_with(analysis: &Analysis, label: LabelId) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The whole list a sample stands for. The lists of the fixtures are shorter than a sample
+/// holds: the sample must say so, and is then every id.
+fn whole(sample: &Sample) -> &[String] {
+    assert!(sample.is_complete(), "{sample:?}");
+    &sample.sample
+}
+
+/// A list of ids as the evidence holds it when nothing is left out.
+fn sample(ids: Vec<String>) -> Sample {
+    let sample = Sample::of(ids.clone());
+    assert_eq!(sample.sample, ids, "the list fits in a sample");
+    sample
+}
+
+/// Every member of the cycle an evidence names: the cycle of the analysis whose group id,
+/// derived from its smallest member, is `group`.
+fn cycle_members(analysis: &Analysis, group: &str) -> Vec<String> {
+    let projection = analysis.projection();
+    let mut found = analysis.structure().cycles().iter().filter(|cycle| {
+        Group::id_of(GroupKind::Cycle, &projection.node(cycle.members[0]).id) == group
+    });
+    let cycle = found
+        .next()
+        .unwrap_or_else(|| panic!("{group} is a cycle of the analysis"));
+    assert!(found.next().is_none(), "{group} names one cycle");
+    cycle
+        .members
+        .iter()
+        .map(|&member| projection.node(member).id.clone())
+        .collect()
+}
+
 /// A label as `expected.json` records it: the identifier and the evidence its rule needs.
-/// A betweenness is given apart: the file holds it as an exact fraction.
-fn recorded(label: &Label) -> (Value, Option<f64>) {
+/// A betweenness is given apart: the file holds it as an exact fraction. The ids the file
+/// records are read where the evidence says they are: in its samples, which must be whole,
+/// and for a cycle in the group it names.
+fn recorded(analysis: &Analysis, label: &Label) -> (Value, Option<f64>) {
     let id = label.id.id();
     match &label.evidence {
         Evidence::Rank {
@@ -143,7 +177,7 @@ fn recorded(label: &Label) -> (Value, Option<f64>) {
             ..
         } => (
             json!({"id": id, "value": value, "floor": floor, "rank": rank,
-                   "population": population, "ids": ids}),
+                   "population": population, "ids": whole(ids)}),
             None,
         ),
         Evidence::Transit {
@@ -161,6 +195,7 @@ fn recorded(label: &Label) -> (Value, Option<f64>) {
             pieces,
             floor,
             edge_ids,
+            ..
         } => {
             let mut value = json!({"id": id, "separated": separated, "pieces": pieces,
                                    "floor": floor});
@@ -169,13 +204,18 @@ fn recorded(label: &Label) -> (Value, Option<f64>) {
             }
             (value, None)
         }
-        Evidence::Cycle { ids, .. } => (json!({"id": id, "ids": ids}), None),
+        Evidence::Cycle { group, size, .. } => {
+            let ids = cycle_members(analysis, group);
+            assert_eq!(*size, ids.len() as u64, "{group}");
+            (json!({"id": id, "ids": ids}), None)
+        }
         Evidence::Sharing {
             systems,
             owners,
             ids,
         } => (
-            json!({"id": id, "systems": systems, "owners": owners, "ids": ids}),
+            json!({"id": id, "systems": whole(systems), "owners": whole(owners),
+                   "ids": whole(ids)}),
             None,
         ),
         Evidence::BlastRadius {
@@ -186,15 +226,16 @@ fn recorded(label: &Label) -> (Value, Option<f64>) {
             through_multi_provider_api,
             ..
         } => (
-            json!({"id": id, "value": value, "floor": floor, "systems": systems,
-                   "owners": owners, "throughMultiProviderApi": through_multi_provider_api}),
+            json!({"id": id, "value": value, "floor": floor, "systems": whole(systems),
+                   "owners": whole(owners),
+                   "throughMultiProviderApi": whole(through_multi_provider_api)}),
             None,
         ),
     }
 }
 
 /// Holds the labels of one node or pair to those `expected.json` records for it.
-fn assert_recorded(found: &[Label], expected: &Value, context: &str) {
+fn assert_recorded(analysis: &Analysis, found: &[Label], expected: &Value, context: &str) {
     let expected = expected.as_array().expect("`labels` is a list");
     assert_eq!(
         found.iter().map(|label| label.id.id()).collect::<Vec<_>>(),
@@ -205,7 +246,7 @@ fn assert_recorded(found: &[Label], expected: &Value, context: &str) {
         "{context}"
     );
     for (label, expected) in found.iter().zip(expected) {
-        let (recorded, betweenness) = recorded(label);
+        let (recorded, betweenness) = recorded(analysis, label);
         let mut expected = expected.clone();
         if let Some(betweenness) = betweenness {
             let fraction = expected
@@ -272,7 +313,7 @@ fn every_fixture_carries_exactly_the_labels_of_its_expected_json() {
             let id = &projection.node(ix).id;
             let recorded = &nodes[id];
             let context = format!("{name}: {id}");
-            assert_recorded(&node.labels, &recorded["labels"], &context);
+            assert_recorded(&analysis, &node.labels, &recorded["labels"], &context);
             assert_eq!(
                 json!(node.fan_in_rank),
                 recorded["fanIn"]["rank"],
@@ -316,6 +357,7 @@ fn every_fixture_carries_exactly_the_labels_of_its_expected_json() {
                 )
                 .unwrap_or_else(|| panic!("{name}: {source} → {target} is an edge of D-simple"));
             assert_recorded(
+                &analysis,
                 analysis.pair_labels(ix),
                 &recorded["labels"],
                 &format!("{name}: {source} → {target}"),
@@ -420,7 +462,7 @@ mod label_evidence_and_thresholds {
                 top_rank: 1,
                 rank: 1,
                 population: 10,
-                ids: components(&["s1", "s2", "s3", "s4", "s5"]),
+                ids: sample(components(&["s1", "s2", "s3", "s4", "s5"])),
             }
         );
     }
@@ -498,7 +540,7 @@ mod hub_labels {
                 ..
             } => {
                 assert_eq!((*value, *rank, *floor), (4, 1, 4));
-                assert_eq!(*ids, components(&["o1", "o2", "p1", "s1"]));
+                assert_eq!(*ids, sample(components(&["o1", "o2", "p1", "s1"])));
             }
             other => panic!("{other:?}"),
         }
@@ -579,6 +621,8 @@ mod cluster_coupling_label {
                     separated: 5,
                     pieces: vec![5, 6],
                     floor: 5,
+                    island: "island:component:default/l1".to_owned(),
+                    island_size: 12,
                     edge_ids: Vec::new(),
                 }
             );
@@ -593,6 +637,8 @@ mod cluster_coupling_label {
                 separated: 6,
                 pieces: vec![6, 6],
                 floor: 5,
+                island: "island:component:default/l1".to_owned(),
+                island_size: 12,
                 edge_ids: vec!["component:default/l1 technical component:default/r1".to_owned()],
             }
         );
@@ -736,13 +782,17 @@ mod potential_spof_label {
                 value: 5,
                 qualifier: "upper bound over declared dependencies".to_owned(),
                 floor: 5,
-                systems: ["orders", "payments", "shipping", "storefront"]
-                    .map(|system| format!("system:default/{system}"))
-                    .to_vec(),
-                owners: ["team-orders", "team-payments", "team-shipping", "team-web"]
-                    .map(|owner| format!("group:default/{owner}"))
-                    .to_vec(),
-                through_multi_provider_api: Vec::new(),
+                systems: sample(
+                    ["orders", "payments", "shipping", "storefront"]
+                        .map(|system| format!("system:default/{system}"))
+                        .to_vec()
+                ),
+                owners: sample(
+                    ["team-orders", "team-payments", "team-shipping", "team-web"]
+                        .map(|owner| format!("group:default/{owner}"))
+                        .to_vec()
+                ),
+                through_multi_provider_api: sample(Vec::new()),
             }
         );
         assert_eq!(LabelId::PotentialSpof.display_text(), "Potential SPOF");
@@ -783,13 +833,17 @@ mod cross_boundary_sharing_and_shared_labels {
         assert_eq!(
             *evidence(&analysis, "db", LabelId::SharedResource),
             Evidence::Sharing {
-                systems: ["orders", "payments", "shipping"]
-                    .map(|system| format!("system:default/{system}"))
-                    .to_vec(),
-                owners: ["team-orders", "team-payments", "team-shipping"]
-                    .map(|owner| format!("group:default/{owner}"))
-                    .to_vec(),
-                ids: components(&["o1", "o2", "p1", "s1"]),
+                systems: sample(
+                    ["orders", "payments", "shipping"]
+                        .map(|system| format!("system:default/{system}"))
+                        .to_vec()
+                ),
+                owners: sample(
+                    ["team-orders", "team-payments", "team-shipping"]
+                        .map(|owner| format!("group:default/{owner}"))
+                        .to_vec()
+                ),
+                ids: sample(components(&["o1", "o2", "p1", "s1"])),
             }
         );
     }
@@ -810,15 +864,15 @@ mod cross_boundary_sharing_and_shared_labels {
         assert_eq!(
             *evidence(&analysis, "own-api", LabelId::SharedApi),
             Evidence::Sharing {
-                systems: vec![
+                systems: sample(vec![
                     "system:default/alpha".to_owned(),
                     "system:default/beta".to_owned()
-                ],
-                owners: vec![
+                ]),
+                owners: sample(vec![
                     "group:default/team-alpha".to_owned(),
                     "group:default/team-beta".to_owned()
-                ],
-                ids: components(&["c1", "c2"]),
+                ]),
+                ids: sample(components(&["c1", "c2"])),
             }
         );
     }
@@ -848,10 +902,16 @@ mod cycles_and_the_cycle_member_label {
             assert_eq!(
                 *evidence(&analysis, member, LabelId::CycleMember),
                 Evidence::Cycle {
-                    ids: members.clone(),
-                    excluded_type_ids: Vec::new(),
+                    group: "cycle:component:default/x".to_owned(),
+                    size: 3,
+                    excluded_type_members: 0,
                     through_multi_provider_api: false,
                 },
+                "{member}"
+            );
+            assert_eq!(
+                cycle_members(&analysis, "cycle:component:default/x"),
+                members,
                 "{member}"
             );
         }

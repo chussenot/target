@@ -8,12 +8,13 @@
 
 use crate::document::{Block, Document, Line, catalog, text};
 use crate::dto::targets::{
-    Dimension, EdgeTarget, Evidence, FanCount, Label, LabelId, PlatformFilter, Target,
-    TargetsQuery, TargetsReport, UPPER_BOUND,
+    Dimension, EdgeTarget, Evidence, FanCount, Group, GroupKind, Label, LabelId, PlatformFilter,
+    Sample, Target, TargetsQuery, TargetsReport, UPPER_BOUND,
 };
 
-/// How many rows of a table and how many ids of an evidence line the table and Markdown
-/// formats show when nothing else is asked. The JSON document always holds them all.
+/// How many rows of a table, how many members of a group and how many ids of an evidence
+/// line the table and Markdown formats show when nothing else is asked. The JSON document
+/// holds every row and every member of a group; an evidence holds a sample in every format.
 pub const DEFAULT_LIST_LIMIT: usize = 50;
 
 /// What a cell holds when there is nothing to say.
@@ -49,14 +50,62 @@ fn refs(line: &mut Line, ids: &[String], limit: usize) {
     }
 }
 
+/// The refs of a sample, separated by commas, capped, and how many of the whole list are
+/// not shown: the total is the one of the whole list, never the length of the sample.
+fn sampled(line: &mut Line, ids: &Sample, limit: usize) {
+    let (shown, _) = capped(&ids.sample, limit);
+    for (position, id) in shown.iter().enumerate() {
+        if position > 0 {
+            line.push(text(", "));
+        }
+        line.push(catalog(id.clone()));
+    }
+    let shown = u64::try_from(shown.len()).unwrap_or(u64::MAX);
+    if ids.total > shown {
+        line.push(text(format!(" and {} more", ids.total - shown)));
+    }
+    if ids.is_empty() {
+        line.push(text("none"));
+    }
+}
+
 /// `<count> <noun> (<refs>)`.
-fn counted_refs(line: &mut Line, noun: &str, ids: &[String], limit: usize) {
-    line.push(text(format!("{} {noun}", ids.len())));
+fn counted_refs(line: &mut Line, noun: &str, ids: &Sample, limit: usize) {
+    line.push(text(format!("{} {noun}", ids.total)));
     if !ids.is_empty() {
         line.push(text(" ("));
-        refs(line, ids, limit);
+        sampled(line, ids, limit);
         line.push(text(")"));
     }
+}
+
+/// One group, as a line: its id, what it is, its size and its members, capped.
+fn group_line(group: &Group, limit: usize) -> Line {
+    let mut line = vec![
+        catalog(group.id.clone()),
+        text(match group.kind {
+            GroupKind::Cycle => format!(
+                ": declared dependencies form a cycle of {} nodes: ",
+                group.size
+            ),
+            GroupKind::Island => format!(
+                ": island of {} nodes of the declared graph, direction dropped: ",
+                group.size
+            ),
+        }),
+    ];
+    refs(&mut line, &group.members, limit);
+    if !group.excluded_type_members.is_empty() {
+        line.push(text(format!(
+            "; {} of an excluded type: ",
+            group.excluded_type_members.len()
+        )));
+        refs(&mut line, &group.excluded_type_members, limit);
+    }
+    if group.through_multi_provider_api == Some(true) {
+        line.push(text("; through a multi-provider API"));
+    }
+    line
 }
 
 const fn dimension_name(dimension: Dimension) -> &'static str {
@@ -284,7 +333,7 @@ fn evidence_line(mut line: Line, label: &Label, limit: usize) -> Line {
                 "{metric} {value}, at least the floor of {floor}, {}; declared neighbours: ",
                 rank_text(*rank, *population, *top_percent, *top_rank)
             )));
-            refs(&mut line, ids, limit);
+            sampled(&mut line, ids, limit);
         }
         Evidence::Transit {
             betweenness,
@@ -315,32 +364,41 @@ fn evidence_line(mut line: Line, label: &Label, limit: usize) -> Line {
             separated,
             pieces,
             floor,
+            island,
+            island_size,
             edge_ids,
         } => {
-            let pieces: Vec<String> = pieces.iter().map(ToString::to_string).collect();
+            let (shown, left_out) = capped(pieces, limit);
+            let mut sizes: Vec<String> = shown.iter().map(ToString::to_string).collect();
+            if left_out > 0 {
+                sizes.push(format!("{left_out} more"));
+            }
             line.push(text(format!(
                 "connectivity of the declared graph, direction dropped: separated \
-                 {separated}, at least s = {floor}, pieces of {}",
-                pieces.join(" and ")
+                 {separated}, at least s = {floor}, pieces of {} out of the {island_size} \
+                 nodes of ",
+                sizes.join(" and ")
             )));
+            line.push(catalog(island.clone()));
             if !edge_ids.is_empty() {
                 line.push(text("; declared edges: "));
                 refs(&mut line, edge_ids, limit);
             }
         }
         Evidence::Cycle {
-            ids,
-            excluded_type_ids,
+            group,
+            size,
+            excluded_type_members,
             through_multi_provider_api,
         } => {
             line.push(text(format!(
-                "declared dependencies form a cycle of {}: ",
-                ids.len()
+                "declared dependencies form a cycle of {size} nodes, "
             )));
-            refs(&mut line, ids, limit);
-            if !excluded_type_ids.is_empty() {
-                line.push(text("; of an excluded type: "));
-                refs(&mut line, excluded_type_ids, limit);
+            line.push(catalog(group.clone()));
+            if *excluded_type_members > 0 {
+                line.push(text(format!(
+                    "; {excluded_type_members} of an excluded type"
+                )));
             }
             if *through_multi_provider_api {
                 line.push(text("; through a multi-provider API"));
@@ -356,7 +414,7 @@ fn evidence_line(mut line: Line, label: &Label, limit: usize) -> Line {
             } else {
                 "direct dependents: "
             }));
-            refs(&mut line, ids, limit);
+            sampled(&mut line, ids, limit);
             line.push(text("; they span "));
             counted_refs(&mut line, "declared systems", systems, limit);
             line.push(text(" and "));
@@ -379,7 +437,7 @@ fn evidence_line(mut line: Line, label: &Label, limit: usize) -> Line {
             counted_refs(&mut line, "declared owners", owners, limit);
             if !through_multi_provider_api.is_empty() {
                 line.push(text("; through a multi-provider API: "));
-                refs(&mut line, through_multi_provider_api, limit);
+                sampled(&mut line, through_multi_provider_api, limit);
             }
         }
     }
@@ -394,9 +452,10 @@ fn edge_name(edge: &EdgeTarget) -> Line {
     ]
 }
 
-/// The targets document as a document. A table shows its first `list_limit` rows and an
-/// evidence line its first `list_limit` ids, each saying how many it leaves out; zero shows
-/// them all. Counts are never capped.
+/// The targets document as a document. A table shows its first `list_limit` rows, a group
+/// its first `list_limit` members and an evidence line the first `list_limit` ids of its
+/// samples, each saying how many it leaves out; zero shows all the response holds. Counts
+/// are never capped.
 #[must_use]
 #[allow(clippy::too_many_lines)]
 pub fn document(report: &TargetsReport, list_limit: usize) -> Document {
@@ -583,6 +642,32 @@ pub fn document(report: &TargetsReport, list_limit: usize) -> Document {
             line: vec![text("Edge label evidence")],
         });
         blocks.push(Block::List(evidence));
+    }
+
+    // The groups the evidence names, each once.
+    if !data.groups.is_empty() {
+        blocks.push(Block::Heading {
+            level: 2,
+            line: vec![text(format!(
+                "Cycles and islands named by the evidence ({})",
+                data.groups.len()
+            ))],
+        });
+        blocks.push(paragraph(
+            "Each group is listed once, under the id the evidence gives. An island describes \
+             connectivity of the declared graph only."
+                .to_owned(),
+        ));
+        let (shown, left_out) = capped(&data.groups, list_limit);
+        blocks.push(Block::List(
+            shown
+                .iter()
+                .map(|group| group_line(group, list_limit))
+                .collect(),
+        ));
+        if left_out > 0 {
+            blocks.push(more(left_out, data.groups.len(), "groups"));
+        }
     }
 
     Document { blocks }

@@ -12,7 +12,7 @@ use rayon::ThreadPoolBuilder;
 
 use super::*;
 use crate::config::Thresholds;
-use crate::dto::targets::Evidence;
+use crate::dto::targets::{Evidence, Sample};
 use crate::model::{EdgeClass, Node};
 use crate::projection::NodeKind;
 use crate::projection::tests::{Rng, SEEDS, attribute_edges, content, edge, generated, node};
@@ -276,8 +276,15 @@ fn a_node_carries_a_label_exactly_when_its_rule_holds() {
                         _ => &node.fan_in.direct,
                     };
                     let names = |set: BTreeSet<String>| set.into_iter().collect::<Vec<_>>();
-                    assert_eq!(*systems, names(distinct(among, |node| &node.system)));
-                    assert_eq!(*owners, names(distinct(among, |node| &node.owner)));
+                    // The exact total and the first ids of the whole sorted list.
+                    assert_eq!(
+                        *systems,
+                        Sample::of(names(distinct(among, |node| &node.system)))
+                    );
+                    assert_eq!(
+                        *owners,
+                        Sample::of(names(distinct(among, |node| &node.owner)))
+                    );
                 }
             }
             seen.extend(carried);
@@ -359,12 +366,24 @@ fn a_masked_member_of_a_cycle_is_marked_and_carries_no_label() {
         assert_eq!(
             node.labels[0].evidence,
             Evidence::Cycle {
-                ids: vec![component("a"), component("b"), component("lib")],
-                excluded_type_ids: vec![component("lib")],
+                group: "cycle:component:default/a".to_owned(),
+                size: 3,
+                excluded_type_members: 1,
                 through_multi_provider_api: false,
             }
         );
     }
+    // The members are those of the cycle the evidence names by its smallest member.
+    let projection = analysis.projection();
+    let cycles = analysis.structure().cycles();
+    assert_eq!(cycles.len(), 1);
+    let members: Vec<&str> = cycles[0]
+        .members
+        .iter()
+        .map(|&member| projection.node(member).id.as_str())
+        .collect();
+    assert_eq!(members, [component("a"), component("b"), component("lib")]);
+    assert!(projection.is_masked(cycles[0].members[2]));
     assert_eq!(
         analysis.tally(LabelId::CycleMember),
         LabelTally { nodes: 2, pairs: 0 }
@@ -407,6 +426,8 @@ fn a_bridge_labels_every_pair_it_joins_with_every_edge_between_its_nodes() {
                 separated: 7,
                 pieces: vec![7, 7],
                 floor: 5,
+                island: "island:component:default/l".to_owned(),
+                island_size: 14,
                 edge_ids: both.clone(),
             }
         );

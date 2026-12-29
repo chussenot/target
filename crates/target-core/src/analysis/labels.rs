@@ -17,7 +17,7 @@
 
 use super::{NodeAnalysis, SpreadSize};
 use crate::config::Thresholds;
-use crate::dto::targets::{Evidence, Label, LabelId, UPPER_BOUND};
+use crate::dto::targets::{Evidence, Group, GroupKind, Label, LabelId, Sample, UPPER_BOUND};
 use crate::metrics::Attributes;
 use crate::metrics::betweenness::Betweenness;
 use crate::metrics::reach::{Fan, Reach};
@@ -74,11 +74,14 @@ impl Interned {
         found
     }
 
-    fn names(&self, values: &[usize]) -> Vec<String> {
-        values
+    /// The names of `values`, which index the sorted names in order: the total and the
+    /// first ones.
+    fn names(&self, values: &[usize]) -> Sample {
+        let names: Vec<&String> = values
             .iter()
-            .filter_map(|&value| self.names.get(value).cloned())
-            .collect()
+            .filter_map(|&value| self.names.get(value))
+            .collect();
+        Sample::of(names.into_iter().cloned())
     }
 }
 
@@ -150,8 +153,24 @@ impl<'a> Labeller<'a> {
         self.projection.node(ix).id.clone()
     }
 
-    fn ids(&self, nodes: &[NodeIx]) -> Vec<String> {
-        nodes.iter().map(|&ix| self.id(ix)).collect()
+    /// The ids of `nodes`, which are in order: the total and the first ones.
+    fn ids(&self, nodes: &[NodeIx]) -> Sample {
+        Sample::of(nodes.iter().map(|&ix| self.id(ix)))
+    }
+
+    /// The id of the group of `kind` whose members, in order, are `members`.
+    fn group(&self, kind: GroupKind, members: &[NodeIx]) -> Option<String> {
+        let smallest = members.first()?;
+        Some(Group::id_of(kind, &self.projection.node(*smallest).id))
+    }
+
+    /// The island of the node at `ix`: the id of its group and its size.
+    fn island(&self, structure: &Structure, ix: NodeIx) -> Option<(String, u64)> {
+        let island = structure.islands().get(structure.island_of(ix)?)?;
+        Some((
+            self.group(GroupKind::Island, &island.members)?,
+            count(island.members.len()),
+        ))
     }
 
     fn spread(&self, dependents: &[NodeIx]) -> Spread {
@@ -360,15 +379,20 @@ impl<'a> Labeller<'a> {
 
         // The shape of the graph: cycles, then the articulation points of U.
         for cycle in structure.cycles() {
-            let masked: Vec<NodeIx> = cycle
+            let Some(group) = self.group(GroupKind::Cycle, &cycle.members) else {
+                continue;
+            };
+            let masked = cycle
                 .members
                 .iter()
-                .copied()
-                .filter(|&member| projection.is_masked(member))
-                .collect();
+                .filter(|&&member| projection.is_masked(member))
+                .count();
+            // The members are in the group of the document, once: an evidence that listed
+            // them would repeat the cycle on each of its members.
             let evidence = Evidence::Cycle {
-                ids: self.ids(&cycle.members),
-                excluded_type_ids: self.ids(&masked),
+                group,
+                size: count(cycle.members.len()),
+                excluded_type_members: count(masked),
                 through_multi_provider_api: cycle.through_multi_provider_api,
             };
             for member in &cycle.members {
@@ -382,6 +406,9 @@ impl<'a> Labeller<'a> {
             if !reaches(point.separated, thresholds.separated_floor) {
                 continue;
             }
+            let Some((island, island_size)) = self.island(structure, point.node) else {
+                continue;
+            };
             // A masked articulation point is reported and never labelled: it has no entry.
             if let Some(Some(node)) = nodes.get_mut(point.node.0) {
                 node.labels.push(Label::new(
@@ -390,6 +417,8 @@ impl<'a> Labeller<'a> {
                         separated: count(point.separated),
                         pieces: point.pieces.iter().copied().map(count).collect(),
                         floor: thresholds.separated_floor,
+                        island,
+                        island_size,
                         edge_ids: Vec::new(),
                     },
                 ));
@@ -449,10 +478,17 @@ impl<'a> Labeller<'a> {
             if !reaches(bridge.separated, thresholds.separated_floor) {
                 continue;
             }
+            let Some((island, island_size)) =
+                self.island(structure, projection.link(bridge.link).a)
+            else {
+                continue;
+            };
             let evidence = Evidence::Separation {
                 separated: count(bridge.separated),
                 pieces: bridge.pieces.iter().copied().map(count).collect(),
                 floor: thresholds.separated_floor,
+                island,
+                island_size,
                 edge_ids: projection
                     .link_edge_ids(bridge.link)
                     .into_iter()

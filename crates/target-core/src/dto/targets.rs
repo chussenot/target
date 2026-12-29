@@ -9,6 +9,30 @@
 //! A blast radius is an upper bound over declared dependencies
 //! (`docs/adr/0011-upper-bound-wording.md`), and every blast radius of this document says so
 //! in its `qualifier`.
+//!
+//! # Size: linear in the snapshot
+//!
+//! The document grows with the nodes and edges of the snapshot, never with their square.
+//! Three rules keep it so:
+//!
+//! 1. **A group is listed once.** A cycle or an island is a [`Group`] of
+//!    [`Targets::groups`], with a stable id, its size and **all** its members. Groups of one
+//!    kind share no member, so the section holds each node at most once per kind. This is
+//!    where the full membership lives: the supporting ids of a `cycle-member` or
+//!    `cluster-coupling` label are read there, by the group id of the evidence.
+//! 2. **Evidence refers and counts.** The [`Evidence`] of a label names its group by id and
+//!    carries the numbers of its rule (size, `separated`, piece sizes, rank, population,
+//!    thresholds). It never holds the members of a group. The pieces a cut point or a
+//!    bridge separates are given as sizes only: their members, listed for every cut point,
+//!    would be quadratic.
+//! 3. **Every other list of ids is a [`Sample`].** Neighbours, dependents, consumers,
+//!    systems, owners and multi-provider APIs, on an evidence or on a target row: the exact
+//!    `total`, and the first [`SAMPLE_SIZE`] ids in sorted order. A sample is complete
+//!    exactly when `total` equals its length. The whole list of one target is one traversal
+//!    of that target (`Analysis::reach`), which is what a view of a single target prints.
+//!
+//! The lists left whole have a fixed bound per row: the class edges between two nodes.
+//! The table and Markdown renderings cap group members as they cap rows.
 
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +43,101 @@ pub type TargetsReport = Envelope<Targets>;
 
 /// What qualifies every blast radius count.
 pub const UPPER_BOUND: &str = "upper bound over declared dependencies";
+
+/// The most ids a [`Sample`] holds.
+pub const SAMPLE_SIZE: usize = 10;
+
+/// A list of ids too long to repeat on every row: its exact size and its first ids.
+///
+/// `sample` is the first [`SAMPLE_SIZE`] ids of the sorted list. It is the whole list
+/// exactly when `total` equals its length; otherwise it must not be read as complete.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Sample {
+    /// The number of ids of the whole list. Exact.
+    pub total: u64,
+    /// The first ids of the whole list, sorted: at most [`SAMPLE_SIZE`].
+    pub sample: Vec<String>,
+}
+
+impl Sample {
+    /// The sample of a sorted list: its size, and its first [`SAMPLE_SIZE`] ids.
+    #[must_use]
+    pub fn of<I>(sorted: I) -> Self
+    where
+        I: IntoIterator<Item = String>,
+        I::IntoIter: ExactSizeIterator,
+    {
+        let sorted = sorted.into_iter();
+        Self {
+            total: u64::try_from(sorted.len()).unwrap_or(u64::MAX),
+            sample: sorted.take(SAMPLE_SIZE).collect(),
+        }
+    }
+
+    /// Whether the whole list is empty.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.total == 0
+    }
+
+    /// Whether `sample` is the whole list.
+    #[must_use]
+    pub fn is_complete(&self) -> bool {
+        u64::try_from(self.sample.len()).is_ok_and(|held| held == self.total)
+    }
+}
+
+/// What a group is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GroupKind {
+    /// A reported cycle: nodes that require each other through declared dependencies.
+    Cycle,
+    /// An island: a connected part of the declared graph, direction dropped.
+    Island,
+}
+
+impl GroupKind {
+    /// The name of the kind: the prefix of the group ids.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Cycle => "cycle",
+            Self::Island => "island",
+        }
+    }
+}
+
+/// A group of nodes that the evidence of labels refers to: listed once, whatever the
+/// number of labels that name it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Group {
+    /// The id: the kind, a colon, and the smallest member ref. The same snapshot and
+    /// configuration give the same id, and two groups of one kind share no member.
+    pub id: String,
+    /// What the group is.
+    pub kind: GroupKind,
+    /// The number of members. Exact.
+    pub size: u64,
+    /// Every member, by ref, sorted, nodes of an excluded type included. The JSON document
+    /// holds them all; the table and the Markdown show the first ones and the total.
+    pub members: Vec<String>,
+    /// The members that have an excluded type, by ref, sorted.
+    pub excluded_type_members: Vec<String>,
+    /// For a cycle, whether it goes through a multi-provider API. Absent on an island.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub through_multi_provider_api: Option<bool>,
+}
+
+impl Group {
+    /// The id of the group of `kind` whose smallest member is `smallest_member`.
+    #[must_use]
+    pub fn id_of(kind: GroupKind, smallest_member: &str) -> String {
+        format!("{}:{smallest_member}", kind.id())
+    }
+}
 
 /// The identifier of a label: lower-case kebab form, in JSON, in filters and in evidence.
 /// The order of the variants is the order of the identifiers.
@@ -146,7 +265,8 @@ pub struct Label {
     pub display_text: String,
     /// The rule, in words.
     pub rule: String,
-    /// The thresholds applied, the values and the supporting ids.
+    /// The thresholds applied, the values, and the supporting ids as a group id or a
+    /// sample.
     pub evidence: Evidence,
 }
 
@@ -164,6 +284,9 @@ impl Label {
 }
 
 /// The evidence of a label. `kind` says which rule it supports.
+///
+/// An evidence is bounded: it holds numbers, the id of a group of [`Targets::groups`], and
+/// [`Sample`]s. See the size rules of this module.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(
     tag = "kind",
@@ -188,8 +311,8 @@ pub enum Evidence {
         rank: u64,
         /// The size of the population: the unmasked nodes of D.
         population: u64,
-        /// The nodes counted, by ref.
-        ids: Vec<String>,
+        /// The nodes counted, by ref: `value` of them.
+        ids: Sample,
     },
     /// `transit-point`: a betweenness, its rank and its floor.
     Transit {
@@ -224,27 +347,33 @@ pub enum Evidence {
         pieces: Vec<u64>,
         /// `s`.
         floor: u64,
+        /// The island that breaks: the id of a group of the document.
+        island: String,
+        /// The number of nodes of that island.
+        island_size: u64,
         /// For a bridge, every D edge between its two nodes, in both directions and all
         /// classes. Empty on a node.
         edge_ids: Vec<String>,
     },
     /// `cycle-member`: the cycle.
     Cycle {
-        /// The members of the cycle, by ref.
-        ids: Vec<String>,
-        /// The members that have an excluded type, by ref.
-        excluded_type_ids: Vec<String>,
+        /// The cycle: the id of a group of the document, which lists its members.
+        group: String,
+        /// The number of members of the cycle.
+        size: u64,
+        /// The number of members that have an excluded type.
+        excluded_type_members: u64,
         /// Whether the cycle goes through a multi-provider API.
         through_multi_provider_api: bool,
     },
     /// `shared-resource`, `shared-api`: who shares it.
     Sharing {
         /// The distinct declared systems of the dependents, by ref.
-        systems: Vec<String>,
+        systems: Sample,
         /// The distinct declared owners of the dependents, by ref.
-        owners: Vec<String>,
+        owners: Sample,
         /// The direct dependents of a Resource, the consumers of an API, by ref.
-        ids: Vec<String>,
+        ids: Sample,
     },
     /// `potential-spof`: the blast radius and whom it spans.
     BlastRadius {
@@ -255,12 +384,12 @@ pub enum Evidence {
         /// The potential-SPOF floor.
         floor: u64,
         /// The distinct declared systems of the transitive dependents, by ref.
-        systems: Vec<String>,
+        systems: Sample,
         /// The distinct declared owners of the transitive dependents, by ref.
-        owners: Vec<String>,
+        owners: Sample,
         /// The multi-provider APIs inside the blast radius, by ref: each of their provision
         /// edges is read as required.
-        through_multi_provider_api: Vec<String>,
+        through_multi_provider_api: Sample,
     },
 }
 
@@ -404,6 +533,10 @@ pub struct Targets {
     /// The dependency edges that carry a label, one per `(source, target)` pair, by edge
     /// betweenness descending, then source and target.
     pub edges: Vec<EdgeTarget>,
+    /// The cycles and islands that the evidence of a label of `targets` or of `edges`
+    /// names, each once with all its members, by id. A filter that leaves out every label
+    /// naming a group leaves out the group.
+    pub groups: Vec<Group>,
 }
 
 /// The populations of the ranks, and the last rank inside the top `p` percent of each.
@@ -505,7 +638,7 @@ pub struct BlastRadiusCount {
     /// What the count is: an upper bound over declared dependencies.
     pub qualifier: String,
     /// The multi-provider APIs inside the blast radius, by ref.
-    pub through_multi_provider_api: Vec<String>,
+    pub through_multi_provider_api: Sample,
 }
 
 /// The count of an exposure.

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use super::*;
 use crate::config::{AnalysisConfig, Thresholds};
-use crate::dto::targets::{Evidence, Label};
+use crate::dto::targets::{Evidence, Label, SAMPLE_SIZE};
 use crate::model::{CATALOG_URL_FILE, Content, EdgeClass, Meta, SCHEMA_VERSION};
 use crate::projection::tests::{edge, node};
 
@@ -369,11 +369,235 @@ fn catalog_text_stays_text_in_markdown() {
         .expect("c is required across two owners");
     match &label.evidence {
         Evidence::BlastRadius { owners, .. } => {
+            assert_eq!(owners.total, 2);
             assert_eq!(
-                owners,
-                &["group:default/[x](http://x)", "group:default/blue"]
+                owners.sample,
+                ["group:default/[x](http://x)", "group:default/blue"]
             );
         }
         other => panic!("{other:?}"),
     }
+}
+
+/// A seeded catalog of `nodes` services and `edges` declared dependencies that holds one
+/// cycle of exactly `ring` members: the ring is the `ring` smallest ids, and every other
+/// edge goes from a node to one of a smaller id, so nothing else closes a cycle. Systems
+/// and owners are spread over the nodes.
+fn large(seed: u64, nodes: usize, edges: usize, ring: usize) -> Snapshot {
+    use crate::projection::tests::Rng;
+
+    let mut rng = Rng(seed);
+    let name = |position: usize| format!("n{position:05}");
+    let services: Vec<Node> = (0..nodes)
+        .map(|position| {
+            let system = format!("s{:02}", rng.below(50));
+            let owner = format!("g{:02}", rng.below(40));
+            service(&name(position), Some(&system), Some(&owner))
+        })
+        .collect();
+    let mut pairs: std::collections::BTreeSet<(usize, usize)> = (0..ring)
+        .map(|position| (position, (position + 1) % ring))
+        .collect();
+    while pairs.len() < edges {
+        let source = 1 + rng.below(nodes - 1);
+        pairs.insert((source, rng.below(source)));
+    }
+    let names: Vec<(String, String)> = pairs
+        .into_iter()
+        .map(|(source, target)| (name(source), name(target)))
+        .collect();
+    let pairs: Vec<(&str, &str)> = names
+        .iter()
+        .map(|(source, target)| (source.as_str(), target.as_str()))
+        .collect();
+    snapshot(services, &pairs)
+}
+
+/// Bead 2.13: the document grows with the snapshot, not with its square. Before the groups
+/// were listed once, this catalog gave hundreds of megabytes: every member of the cycle
+/// repeated every member.
+#[test]
+fn the_document_of_a_large_cycle_grows_linearly_with_the_snapshot() {
+    const NODES: usize = 10_000;
+    const EDGES: usize = 40_000;
+    const RING: usize = 2_500;
+    /// The bytes of indented JSON the document may spend per node and per edge of the
+    /// snapshot: 548 were measured, most of them the row of a target.
+    const BYTES_PER_ELEMENT: usize = 800;
+
+    let snapshot = large(13, NODES, EDGES, RING);
+    let pool = rayon::ThreadPoolBuilder::new().build().expect("a pool");
+    let analysis = Analysis::compute_in(&snapshot.content, &AnalysisConfig::default(), &pool)
+        .expect("a projection");
+    let cycles = analysis.structure().cycles();
+    assert_eq!(cycles.len(), 1);
+    assert_eq!(cycles[0].members.len(), RING);
+
+    let report = report(&snapshot, &analysis, &TargetsQuery::default());
+    assert_eq!(report.data.targets.len(), NODES);
+    // As `target targets --format json` prints it.
+    let json = serde_json::to_string_pretty(&report).expect("JSON");
+    println!(
+        "targets JSON of {NODES} nodes and {EDGES} edges: {} bytes ({} compact)",
+        json.len(),
+        serde_json::to_string(&report).expect("JSON").len()
+    );
+    // The cycle is listed once, and no evidence repeats a member.
+    assert_eq!(
+        report
+            .data
+            .groups
+            .iter()
+            .filter(|group| group.size == 2_500)
+            .count(),
+        1
+    );
+    // An evidence is bounded, whatever the size of what it supports.
+    let longest = report
+        .data
+        .targets
+        .iter()
+        .flat_map(|target| &target.labels)
+        .chain(report.data.edges.iter().flat_map(|edge| &edge.labels))
+        .map(|label| serde_json::to_string(&label.evidence).expect("JSON").len())
+        .max()
+        .expect("a label");
+    assert!(longest < 2_048, "an evidence of {longest} bytes");
+    assert!(json.len() < 50 * 1024 * 1024, "{} bytes", json.len());
+    assert!(
+        json.len() <= BYTES_PER_ELEMENT * (NODES + EDGES),
+        "{} bytes for {} nodes and edges",
+        json.len(),
+        NODES + EDGES
+    );
+}
+
+/// `x → y → z → x` with `in → x`, and a hub with twelve dependents in thirteen systems.
+fn cycle_and_hub() -> Snapshot {
+    let mut nodes = vec![
+        service("x", None, None),
+        service("y", None, None),
+        service("z", None, None),
+        service("in", None, None),
+        service("hub", None, None),
+    ];
+    let mut edges = vec![("x", "y"), ("y", "z"), ("z", "x"), ("in", "x")];
+    let leaves: Vec<String> = (0..12)
+        .map(|position| format!("leaf{position:02}"))
+        .collect();
+    for leaf in &leaves {
+        nodes.push(service(leaf, Some(leaf), Some("red")));
+        edges.push((leaf, "hub"));
+    }
+    snapshot(nodes, &edges)
+}
+
+#[test]
+fn a_group_is_listed_once_and_the_evidence_names_it() {
+    let snapshot = cycle_and_hub();
+    let report = report_of(
+        &snapshot,
+        &AnalysisConfig::default(),
+        &TargetsQuery::default(),
+    );
+    let groups = &report.data.groups;
+    // The cycle, and the island the hub couples: by id.
+    assert_eq!(
+        groups
+            .iter()
+            .map(|group| group.id.as_str())
+            .collect::<Vec<_>>(),
+        ["cycle:component:default/x", "island:component:default/hub"]
+    );
+    let cycle = &groups[0];
+    assert_eq!(cycle.kind, GroupKind::Cycle);
+    assert_eq!(cycle.size, 3);
+    assert_eq!(cycle.members, ["x", "y", "z"].map(component));
+    assert_eq!(cycle.through_multi_provider_api, Some(false));
+    let island = &groups[1];
+    assert_eq!(island.kind, GroupKind::Island);
+    assert_eq!(island.size, 13);
+    assert_eq!(island.members.len(), 13);
+    assert_eq!(island.through_multi_provider_api, None);
+
+    // Every member names the group and holds no member.
+    for member in ["x", "y", "z"] {
+        let target = report
+            .data
+            .targets
+            .iter()
+            .find(|target| target.entity_ref == component(member))
+            .expect("a target");
+        assert_eq!(
+            target.labels[0].evidence,
+            Evidence::Cycle {
+                group: cycle.id.clone(),
+                size: 3,
+                excluded_type_members: 0,
+                through_multi_provider_api: false,
+            }
+        );
+    }
+    // In the rows, a member is named by its own row and by no evidence.
+    let rows = serde_json::to_string(&report.data.targets).expect("JSON");
+    assert_eq!(rows.matches("\"component:default/y\"").count(), 1);
+
+    // A filter that keeps no label naming the cycle leaves the cycle out.
+    let hubs = report_of(
+        &snapshot,
+        &AnalysisConfig::default(),
+        &TargetsQuery {
+            labels: vec![LabelId::FanInHub],
+            ..TargetsQuery::default()
+        },
+    );
+    assert_eq!(refs(&hubs), [component("hub")]);
+    // The hub that is kept still names its island, by its other label.
+    assert_eq!(hubs.data.groups, std::slice::from_ref(island));
+}
+
+#[test]
+fn a_sample_states_the_total_and_never_reads_as_complete() {
+    let snapshot = cycle_and_hub();
+    let report = report_of(
+        &snapshot,
+        &AnalysisConfig::default(),
+        &TargetsQuery::default(),
+    );
+    let hub = &report.data.targets[0];
+    assert_eq!(hub.entity_ref, component("hub"));
+    let Evidence::Rank { value, ids, .. } = &hub.labels[1].evidence else {
+        panic!("{:?}", hub.labels);
+    };
+    assert_eq!(hub.labels[1].id, LabelId::FanInHub);
+    assert_eq!((*value, ids.total), (12, 12));
+    assert_eq!(ids.sample.len(), SAMPLE_SIZE);
+    assert!(!ids.is_complete());
+    assert_eq!(ids.sample[0], component("leaf00"));
+    assert_eq!(ids.sample[9], component("leaf09"));
+    let Evidence::BlastRadius {
+        systems, owners, ..
+    } = &hub.labels[2].evidence
+    else {
+        panic!("{:?}", hub.labels);
+    };
+    assert_eq!((systems.total, systems.sample.len()), (12, SAMPLE_SIZE));
+    assert_eq!((owners.total, owners.is_complete()), (1, true));
+
+    // The rendering counts what the sample leaves out, and caps the members of a group.
+    let whole = document(&report, 0).to_markdown();
+    assert!(
+        whole.contains("`component:default/leaf09` and 2 more"),
+        "{whole}"
+    );
+    assert!(whole.contains("12 declared systems ("));
+    assert!(whole.contains("`system:default/leaf09` and 2 more"));
+    assert!(whole.contains("`component:default/hub`, `component:default/leaf00`"));
+    let capped = document(&report, 2).to_markdown();
+    assert!(capped.contains("`component:default/leaf00`, `component:default/leaf01` and 10 more"));
+    assert!(capped.contains(
+        "`cycle:component:default/x`: declared dependencies form a cycle of 3 nodes: \
+         `component:default/x`, `component:default/y` and 1 more"
+    ));
+    assert!(capped.contains("## Cycles and islands named by the evidence (2)"));
 }

@@ -383,9 +383,10 @@ pub struct TargetsArgs {
     #[arg(long, value_enum, value_name = "ROWS", default_value_t = PlatformRows::All)]
     pub platform: PlatformRows,
 
-    /// How many rows of each table, and how many ids of each evidence line, the table and
-    /// Markdown formats show; 0 shows them all. Counts are never cut, and the JSON format
-    /// always holds everything
+    /// How many rows of each table, members of each group and ids of each evidence line the
+    /// table and Markdown formats show; 0 shows all the JSON format holds. Counts are never
+    /// cut. The JSON format holds every row and every member of a group; an evidence holds
+    /// exact totals and a sample of ids
     #[arg(long, value_name = "N", default_value_t = targets::DEFAULT_LIST_LIMIT)]
     pub list_limit: usize,
 

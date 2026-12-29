@@ -808,6 +808,36 @@ fn filter_by_identifier() {
         );
         assert!(output.contains("label cycle-member"), "{format}");
     }
+    // Each member names the cycle, and the cycle lists its members once: the supporting
+    // node ids of the label are those of the group.
+    for target in items(&document, "/data/targets") {
+        assert_eq!(
+            at(target, "/labels/0/evidence"),
+            &serde_json::json!({
+                "kind": "cycle",
+                "group": "cycle:component:default/x",
+                "size": 3,
+                "excludedTypeMembers": 0,
+                "throughMultiProviderApi": false,
+            })
+        );
+    }
+    assert_eq!(
+        at(&document, "/data/groups"),
+        &serde_json::json!([{
+            "id": "cycle:component:default/x",
+            "kind": "cycle",
+            "size": 3,
+            "members": (["x", "y", "z"].map(id)),
+            "excludedTypeMembers": [],
+            "throughMultiProviderApi": false,
+        }])
+    );
+    for format in ["table", "md"] {
+        let output = rendered(&dir, format, &["--label", "cycle-member"]);
+        assert!(output.contains("cycle of 3 nodes"), "{format}");
+        assert!(output.contains("cycle:component:default/x"), "{format}");
+    }
     // The label filter selects the dependency edges too.
     assert!(items(&document, "/data/edges").is_empty());
     let transit = json_in(&dir, &["--label", "transit-point"]);
@@ -945,7 +975,8 @@ fn evidence_on_a_labelled_target() {
             "topRank": 1,
             "rank": 1,
             "population": 10,
-            "ids": (["s1", "s2", "s3", "s4", "s5"].map(id)),
+            // The whole list: the total is the length of the sample.
+            "ids": {"total": 5, "sample": (["s1", "s2", "s3", "s4", "s5"].map(id))},
         })
     );
     for format in ["table", "md"] {
