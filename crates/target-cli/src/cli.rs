@@ -29,6 +29,7 @@ use target_core::config::{
     AnalysisConfig, DEFAULT_FLOOR, DEFAULT_TOP_PERCENT, MAX_TOP_PERCENT, Thresholds,
 };
 use target_core::coverage::{self, DEFAULT_LIST_LIMIT};
+use target_core::diff;
 use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
 use target_core::targets;
 use target_core::whatif::{self, WhatIfRequest};
@@ -133,6 +134,19 @@ pub enum Command {
     /// nothing is printed on standard output.
     #[command(after_help = EXIT_STATUS_HELP)]
     Whatif(WhatifArgs),
+
+    /// Compare two snapshots: the records one holds and the other does not.
+    ///
+    /// Set arithmetic on ids. A node, an edge or an API definition record present only in
+    /// `<SNAPSHOT_A>` is removed, one present only in `<SNAPSHOT_B>` is added, and one
+    /// present in both with a different record is changed, with the names of the fields
+    /// that differ. Findings are added or removed. Every list is sorted by id. The same
+    /// snapshot given twice gives empty lists.
+    ///
+    /// Both snapshots are read and neither is changed; nothing is stored. The diff compares
+    /// what the two snapshots hold: it computes no analysis of either.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Diff(DiffArgs),
 }
 
 /// `--data-dir`, common to every command.
@@ -543,6 +557,30 @@ impl WhatifArgs {
     }
 }
 
+/// The arguments of `target diff`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct DiffArgs {
+    /// Snapshot A, the one compared from: a full id, `latest`, or the path of a snapshot
+    /// file
+    #[arg(value_name = "SNAPSHOT_A")]
+    pub from: String,
+
+    /// Snapshot B, the one compared to: a full id, `latest`, or the path of a snapshot file
+    #[arg(value_name = "SNAPSHOT_B")]
+    pub to: String,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    #[command(flatten)]
+    pub format: FormatArg,
+
+    /// How many items of each list the table and Markdown formats show; 0 shows them all.
+    /// Counts are never cut, and the JSON format always holds every item
+    #[arg(long, value_name = "N", default_value_t = diff::DEFAULT_LIST_LIMIT)]
+    pub list_limit: usize,
+}
+
 /// The arguments of `target ingest`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct IngestArgs {
@@ -589,6 +627,45 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Coverage(args) => run_coverage(args, stdout, stderr),
         Command::Targets(args) => run_targets(args, stdout, stderr),
         Command::Whatif(args) => run_whatif(args, stdout, stderr),
+        Command::Diff(args) => run_diff(args, stdout, stderr),
+    }
+}
+
+fn run_diff(args: &DiffArgs, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    // A stream that cannot be written leaves nothing to report it on.
+    let failed = |stderr: &mut dyn Write, error: &dyn std::fmt::Display| {
+        let _ = writeln!(stderr, "error: diff failed, no report was made: {error}");
+        ExitCode::from(EXIT_FAILURE)
+    };
+    // The store is opened to read: a diff writes nothing to it.
+    let store = SnapshotStore::open(args.data_dir.resolve());
+    let from = match store.select(&Selector::parse(&args.from)) {
+        Ok(selected) => selected,
+        Err(error) => return failed(stderr, &error),
+    };
+    let to = match store.select(&Selector::parse(&args.to)) {
+        Ok(selected) => selected,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The one document: the other two formats are rendered from it and from nothing else.
+    let report = diff::report(&from.snapshot, &to.snapshot);
+    let rendered = match args.format.format {
+        Format::Json => match serde_json::to_string_pretty(&report) {
+            Ok(mut json) => {
+                json.push('\n');
+                json
+            }
+            Err(error) => return failed(stderr, &error),
+        },
+        Format::Md => diff::document(&report, args.list_limit).to_markdown(),
+        Format::Table => to_text(&diff::document(&report, args.list_limit)),
+    };
+    match stdout
+        .write_all(rendered.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => ExitCode::from(EXIT_FAILURE),
     }
 }
 
@@ -875,7 +952,10 @@ mod tests {
                 Command::Coverage(args) => {
                     args.analysis.config().excluded_types.into_iter().collect()
                 }
-                Command::Ingest(_) | Command::Targets(_) | Command::Whatif(_) => {
+                Command::Ingest(_)
+                | Command::Targets(_)
+                | Command::Whatif(_)
+                | Command::Diff(_) => {
                     panic!("coverage was asked")
                 }
             }
@@ -902,7 +982,7 @@ mod tests {
             .command
         {
             Command::Targets(args) => args,
-            Command::Ingest(_) | Command::Coverage(_) | Command::Whatif(_) => {
+            Command::Ingest(_) | Command::Coverage(_) | Command::Whatif(_) | Command::Diff(_) => {
                 panic!("targets was asked")
             }
         }
@@ -1014,10 +1094,41 @@ mod tests {
             .command
         {
             Command::Whatif(args) => args,
-            Command::Ingest(_) | Command::Coverage(_) | Command::Targets(_) => {
+            Command::Ingest(_) | Command::Coverage(_) | Command::Targets(_) | Command::Diff(_) => {
                 panic!("whatif was asked")
             }
         }
+    }
+
+    #[test]
+    fn diff_takes_two_selectors_and_a_format() {
+        let id = "ab".repeat(32);
+        let line = ["target", "diff", &id, "./b.json", "--format", "md"];
+        let Command::Diff(args) = Cli::try_parse_from(line).expect("valid").command else {
+            panic!("diff was asked")
+        };
+        assert_eq!(
+            Selector::parse(&args.from),
+            Selector::Id(id.parse().expect("an id"))
+        );
+        assert_eq!(
+            Selector::parse(&args.to),
+            Selector::Path(PathBuf::from("./b.json"))
+        );
+        assert_eq!(args.format.format, Format::Md);
+        assert_eq!(args.list_limit, diff::DEFAULT_LIST_LIMIT);
+
+        let Command::Diff(same) = Cli::try_parse_from(["target", "diff", "latest", "latest"])
+            .expect("valid")
+            .command
+        else {
+            panic!("diff was asked")
+        };
+        assert_eq!(Selector::parse(&same.from), Selector::Latest);
+        assert_eq!(same.format.format, Format::Table);
+        Cli::try_parse_from(["target", "diff", "latest"]).expect_err("one snapshot only");
+        Cli::try_parse_from(["target", "diff"]).expect_err("no snapshot");
+        Cli::try_parse_from(["target", "diff", "a", "b", "c"]).expect_err("three snapshots");
     }
 
     #[test]
