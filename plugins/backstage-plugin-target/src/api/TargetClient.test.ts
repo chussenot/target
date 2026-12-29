@@ -2,6 +2,7 @@ import coverage from '../__testUtils__/recorded/shared-database/coverage.json';
 import { registerMswTestHooks } from '@backstage/frontend-test-utils';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import chainPath from '../__testUtils__/recorded/linear-chain/path-a-d.json';
 import cursorGone from '../__testUtils__/recorded/problems/cursor-gone.json';
 import noSnapshot from '../__testUtils__/recorded/problems/no-snapshot.json';
 import notFound from '../__testUtils__/recorded/problems/not-found.json';
@@ -85,6 +86,26 @@ describe('TargetClient', () => {
       expect(request.method).toBe('GET');
       expect(request.url.href.startsWith(`${PROXY_URL}/target/`)).toBe(true);
     }
+  });
+
+  it('asks for the declared dependency path from one entity to another, by GET', async () => {
+    const seen: Seen[] = [];
+    server.use(replay('/graph/path', chainPath, seen));
+
+    await expect(
+      testClient().getPath({
+        from: 'component:default/a',
+        to: 'component:default/d',
+        snapshot: 'abc',
+      }),
+    ).resolves.toEqual(chainPath);
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0].method).toBe('GET');
+    expect(seen[0].url.pathname).toBe('/api/proxy/target/api/v1/graph/path');
+    expect(seen[0].url.search).toBe(
+      '?from=component%3Adefault%2Fa&to=component%3Adefault%2Fd&snapshot=abc',
+    );
   });
 
   it('Proxy base URL is not assumed', async () => {

@@ -8,6 +8,8 @@ import type {
   NeighborhoodResponse,
   OverviewRequest,
   OverviewResponse,
+  PathRequest,
+  PathResponse,
   TargetsRequest,
   TargetsResponse,
   WhatIfRequest,
@@ -39,6 +41,11 @@ export interface TargetApi {
   getOverview(request?: OverviewRequest): Promise<OverviewResponse>;
   /** `GET /api/v1/graph/neighborhood`: the bounded neighbourhood of one entity. */
   getNeighborhood(request: NeighborhoodRequest): Promise<NeighborhoodResponse>;
+  /**
+   * `GET /api/v1/graph/path`: the shortest declared dependency path along which `from`
+   * requires `to`. An answer without a path is a success with `found: false`.
+   */
+  getPath(request: PathRequest): Promise<PathResponse>;
 }
 
 export const targetApiRef = createApiRef<TargetApi>().with({

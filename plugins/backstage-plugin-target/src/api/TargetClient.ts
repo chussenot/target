@@ -10,6 +10,8 @@ import type {
   NeighborhoodResponse,
   OverviewRequest,
   OverviewResponse,
+  PathRequest,
+  PathResponse,
   TargetsRequest,
   TargetsResponse,
   WhatIfRequest,
@@ -70,6 +72,10 @@ export class TargetClient implements TargetApi {
 
   getNeighborhood(request: NeighborhoodRequest): Promise<NeighborhoodResponse> {
     return this.#get('/api/v1/graph/neighborhood', request);
+  }
+
+  getPath(request: PathRequest): Promise<PathResponse> {
+    return this.#get('/api/v1/graph/path', request);
   }
 
   async #get<T>(path: string, query: Record<string, QueryValue>): Promise<T> {

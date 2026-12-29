@@ -30,8 +30,19 @@ export type OverviewRequest = QueryOf<'getOverview'>;
 
 export type NeighborhoodResponse = Schemas['Envelope_Neighborhood'];
 export type NeighborhoodRequest = QueryOf<'getNeighborhood'>;
+export type Neighborhood = Schemas['Neighborhood'];
 export type GraphNode = Schemas['GraphNode'];
 export type GraphEdge = Schemas['GraphEdge'];
+/** Which way a neighbourhood is expanded from its centre. */
+export type Direction = Schemas['Direction'];
+/** A class of dependency edges a neighbourhood can be asked for. */
+export type DependencyClass = NonNullable<
+  NeighborhoodRequest['classes']
+>[number];
+
+export type PathResponse = Schemas['Envelope_PathResult'];
+export type PathRequest = QueryOf<'getPath'>;
+export type PathResult = Schemas['PathResult'];
 
 /** The dossier of one target. Its sections stand beside `snapshot` and `analysis`. */
 export type Dossier = Schemas['Dossier'];
