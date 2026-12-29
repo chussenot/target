@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, and the relation edge cases.
+description: The format of a fixture (entity YAML plus expected.json), the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, and the API definitions.
 status: active
 updated: 2026-12-29
 ---
@@ -158,4 +158,44 @@ not exercise; the other specs name the same entities.
 
 17 entities, 64 relations.
 
-`api-definitions` and `generated-large` arrive with later tasks.
+## `api-definitions`
+
+Not a shape fixture: no island, one Group, and fifteen APIs that have neither provider nor
+consumer. One API per parse status and per definition format of spec `canonical-graph-model`,
+and the hostile definitions that fit in an entity file. A definition is the text of
+`spec.definition`; it is never stored, and the checks of `crates/target-core/tests/api_definitions.rs`
+hold each API to the row below.
+
+| API | `spec.type` | Definition | Status | Operations |
+|---|---|---|---|---|
+| `orders-openapi` | `openapi` | OpenAPI 3.1 YAML with `paths` and `webhooks`, a server host and an example credential | `parsed` | 4 |
+| `billing-swagger` | `openapi` | Swagger 2 JSON with a host | `parsed` | 3 |
+| `events-asyncapi2` | `asyncapi` | AsyncAPI 2.6, `publish` on one channel and `subscribe` on another | `parsed` | 2 |
+| `events-asyncapi3` | `asyncapi` | AsyncAPI 3.0, one `receive` and one `send` operation | `parsed` | 2 |
+| `inventory-grpc` | `grpc` | proto3, two services in package `shop.inventory.v1` | `parsed` | 3 |
+| `catalog-graphql` | `graphql` | a schema that names its query root, with a type extension | `parsed` | 5 |
+| `merge-keys` | `openapi` | OpenAPI YAML whose path items come from `<<:` merge keys | `parsed` | 5 |
+| `partial-ref` | `openapi` | OpenAPI YAML with one `$ref` path item | `partial` | 2 |
+| `no-operations` | `openapi` | OpenAPI YAML with empty `paths` | `no-operations` | 0 |
+| `unresolved-text` | `openapi` | a `$text` object with a URL, not text | `unresolved-placeholder` | 0 |
+| `unsupported-editions` | `grpc` | a protobuf editions file | `unsupported-format` | 0 |
+| `invalid-duplicate-key` | `openapi` | YAML that declares one path twice | `invalid` | 0 |
+| `limit-alias-bomb` | `openapi` | a YAML alias bomb of 566 bytes, 9^10 nodes when expanded | `limit-exceeded` | 0 |
+| `limit-deep-nesting` | `openapi` | YAML nested 70 levels deep | `limit-exceeded` | 0 |
+| `missing-empty` | `openapi` | the empty string | `missing` | 0 |
+
+The host names under `internal.corp.invalid` and the string `fixture-credential-0001` occur only
+inside definitions: the check that no definition text reaches a snapshot searches for them.
+
+What this fixture cannot hold, and where it is tested instead (`crates/target-core/src/apidef/tests.rs`):
+
+- **A definition that is not valid UTF-8.** An entity file is UTF-8 text, and so is the JSON the
+  catalog API returns: a definition read from either is always valid UTF-8. The case exists only
+  for definition bytes read on their own, and is tested on `apidef::record_bytes`.
+- **A definition beyond a size limit** (16 MiB of JSON or YAML, 6 MiB of protobuf, 4 MiB of
+  GraphQL) and **one with more than 10,000 operations**: generated in the tests.
+- An absent definition, a bare URL or path, and the corners of each format.
+
+16 entities, 30 relations.
+
+`generated-large` arrives with a later task.

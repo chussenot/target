@@ -1,0 +1,491 @@
+# Fixture `api-definitions`: one API per parse status and per definition format of spec
+# canonical-graph-model, and the hostile definitions that fit in an entity file.
+# Not a shape fixture: it has no island, and its APIs have neither provider nor consumer.
+# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
+# The group every API names as its owner.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-apis
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: api:default/billing-swagger
+  - type: ownerOf
+    targetRef: api:default/catalog-graphql
+  - type: ownerOf
+    targetRef: api:default/events-asyncapi2
+  - type: ownerOf
+    targetRef: api:default/events-asyncapi3
+  - type: ownerOf
+    targetRef: api:default/invalid-duplicate-key
+  - type: ownerOf
+    targetRef: api:default/inventory-grpc
+  - type: ownerOf
+    targetRef: api:default/limit-alias-bomb
+  - type: ownerOf
+    targetRef: api:default/limit-deep-nesting
+  - type: ownerOf
+    targetRef: api:default/merge-keys
+  - type: ownerOf
+    targetRef: api:default/missing-empty
+  - type: ownerOf
+    targetRef: api:default/no-operations
+  - type: ownerOf
+    targetRef: api:default/orders-openapi
+  - type: ownerOf
+    targetRef: api:default/partial-ref
+  - type: ownerOf
+    targetRef: api:default/unresolved-text
+  - type: ownerOf
+    targetRef: api:default/unsupported-editions
+# OpenAPI 3: `parsed`. Four operations: three under `paths`, one under `webhooks`. The
+# server host and the example credential occur nowhere else in this file.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: orders-openapi
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.1.0
+    info:
+      title: Orders
+      version: 1.0.0
+    servers:
+      - url: https://orders.internal.corp.invalid/v1
+    paths:
+      /orders:
+        get:
+          responses:
+            "200":
+              description: ok
+              content:
+                application/json:
+                  example:
+                    authorization: Bearer fixture-credential-0001
+        post:
+          responses:
+            "201":
+              description: created
+      /orders/{id}:
+        parameters:
+          - name: id
+            in: path
+        delete:
+          responses:
+            "204":
+              description: gone
+        x-internal: true
+    webhooks:
+      orderShipped:
+        post:
+          responses:
+            "200":
+              description: ok
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# Swagger 2, written as JSON: `parsed`, three operations.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: billing-swagger
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    {
+      "swagger": "2.0",
+      "info": {"title": "Billing", "version": "1.0.0"},
+      "host": "billing.internal.corp.invalid",
+      "paths": {
+        "/invoices": {"get": {"responses": {"200": {"description": "ok"}}}},
+        "/invoices/{id}": {
+          "put": {"responses": {"200": {"description": "ok"}}},
+          "patch": {"responses": {"200": {"description": "ok"}}}
+        }
+      }
+    }
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# AsyncAPI 2: `parsed`. Its keywords are the client's: `publish` on `orders/created` is
+# what the application receives, `subscribe` on `orders/cancelled` what it sends.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: events-asyncapi2
+  namespace: default
+spec:
+  type: asyncapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    asyncapi: 2.6.0
+    info:
+      title: Order events
+      version: 1.0.0
+    servers:
+      production:
+        url: broker.internal.corp.invalid:9092
+        protocol: kafka
+    channels:
+      orders/created:
+        publish:
+          message:
+            payload:
+              type: object
+      orders/cancelled:
+        subscribe:
+          message:
+            payload:
+              type: object
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# AsyncAPI 3: `parsed`. The declared actions are kept; the channel is the address of the
+# referenced channel.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: events-asyncapi3
+  namespace: default
+spec:
+  type: asyncapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    asyncapi: 3.0.0
+    info:
+      title: Shipment events
+      version: 1.0.0
+    channels:
+      shipmentRequested:
+        address: shipments/requested
+      shipmentDone:
+        address: shipments/done
+    operations:
+      onShipmentRequested:
+        action: receive
+        channel:
+          $ref: '#/channels/shipmentRequested'
+      announceShipmentDone:
+        action: send
+        channel:
+          $ref: '#/channels/shipmentDone'
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# protobuf: `parsed`. Three RPCs in two services of package `shop.inventory.v1`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: inventory-grpc
+  namespace: default
+spec:
+  type: grpc
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    syntax = "proto3";
+
+    package shop.inventory.v1;
+
+    message StockRequest {
+      string sku = 1;
+    }
+
+    message StockReply {
+      int32 available = 1;
+    }
+
+    service Inventory {
+      rpc GetStock(StockRequest) returns (StockReply);
+      rpc WatchStock(StockRequest) returns (stream StockReply);
+    }
+
+    service Admin {
+      rpc Recount(StockRequest) returns (StockReply);
+    }
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# GraphQL: `parsed`. The schema names its query root `CatalogQuery`; `search` is added by
+# a type extension. Five operations; the fields of `Product` are none.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: catalog-graphql
+  namespace: default
+spec:
+  type: graphql
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    schema {
+      query: CatalogQuery
+      mutation: Mutation
+      subscription: Subscription
+    }
+
+    type CatalogQuery {
+      product(id: ID!): Product
+      products: [Product!]!
+    }
+
+    type Mutation {
+      renameProduct(id: ID!, name: String!): Product
+    }
+
+    type Subscription {
+      productChanged: Product
+    }
+
+    extend type CatalogQuery {
+      search(text: String!): [Product!]!
+    }
+
+    type Product {
+      id: ID!
+      name: String!
+    }
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `partial`: one path item is a `$ref`, which is never followed. The two other operations
+# are still listed.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: partial-ref
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Partial
+      version: 1.0.0
+    paths:
+      /local:
+        get:
+          responses:
+            "200":
+              description: ok
+      /elsewhere:
+        $ref: ./elsewhere.yaml
+      /also-local:
+        post:
+          responses:
+            "200":
+              description: ok
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `no-operations`: recognized, and nothing is declared.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: no-operations
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Nothing yet
+      version: 0.0.1
+    paths: {}
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `unresolved-placeholder`: a `$text` object the catalog did not resolve. Backstage 1.58
+# drops such an entity, so this arrives from file input or another catalog version. The URL
+# is never fetched.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: unresolved-text
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition:
+    $text: https://specs.internal.corp.invalid/payments/openapi.yaml
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `unsupported-format`: a protobuf editions file, which the parser does not read.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: unsupported-editions
+  namespace: default
+spec:
+  type: grpc
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    edition = "2023";
+
+    package shop.pricing;
+
+    message PriceRequest {
+      string sku = 1;
+    }
+
+    message PriceReply {
+      int64 cents = 1;
+    }
+
+    service Pricing {
+      rpc GetPrice(PriceRequest) returns (PriceReply);
+    }
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `invalid`: the YAML declares the key `/twice` twice.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: invalid-duplicate-key
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Twice
+      version: 1.0.0
+    paths:
+      /twice:
+        get:
+          responses: {}
+      /twice:
+        post:
+          responses: {}
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `limit-exceeded`: a YAML alias bomb of 566 bytes. Ten levels of nine aliases each: 9^10
+# nodes when expanded.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: limit-alias-bomb
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.0.3
+    a0: &a0 [x, x, x, x, x, x, x, x, x]
+    a1: &a1 [*a0, *a0, *a0, *a0, *a0, *a0, *a0, *a0, *a0]
+    a2: &a2 [*a1, *a1, *a1, *a1, *a1, *a1, *a1, *a1, *a1]
+    a3: &a3 [*a2, *a2, *a2, *a2, *a2, *a2, *a2, *a2, *a2]
+    a4: &a4 [*a3, *a3, *a3, *a3, *a3, *a3, *a3, *a3, *a3]
+    a5: &a5 [*a4, *a4, *a4, *a4, *a4, *a4, *a4, *a4, *a4]
+    a6: &a6 [*a5, *a5, *a5, *a5, *a5, *a5, *a5, *a5, *a5]
+    a7: &a7 [*a6, *a6, *a6, *a6, *a6, *a6, *a6, *a6, *a6]
+    a8: &a8 [*a7, *a7, *a7, *a7, *a7, *a7, *a7, *a7, *a7]
+    a9: &a9 [*a8, *a8, *a8, *a8, *a8, *a8, *a8, *a8, *a8]
+    paths:
+      /bomb:
+        get: *a9
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `missing`: the definition is empty.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: missing-empty
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: ""
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `parsed`: the path items come from `<<:` merge keys, which are applied. Five operations.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: merge-keys
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Merged
+      version: 1.0.0
+    x-read-write: &read-write
+      get:
+        responses: {}
+      put:
+        responses: {}
+    paths:
+      /settings:
+        <<: *read-write
+      /profile:
+        <<: *read-write
+        delete:
+          responses: {}
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
+# `limit-exceeded`: YAML nested 70 levels deep, beyond the 64 read.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: limit-deep-nesting
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-apis
+  definition: |
+    openapi: 3.0.3
+    paths: {}
+    x-deep: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-apis
