@@ -9,3 +9,4 @@ pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub mod canonical_json;
 pub mod model;
+pub mod normalize;
