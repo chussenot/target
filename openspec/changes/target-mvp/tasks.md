@@ -27,12 +27,13 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 2.4 Implement dependency depth, cycles, islands, articulation points, bridges and `separated`; verify against the fixtures
 - [x] 2.5 Implement deterministic node and edge betweenness; verify against hand-computed fixtures, against rustworkx-core as an oracle within 1e-6, and bit-identical results at 1, 2, 4 and 8 threads
 - [x] 2.6 Implement reachability and shortest dependency path with the documented tie-break; verify on `multi-path` and `disconnected`
-- [ ] 2.7 Implement labels with evidence, thresholds, platform marking, ranking and `target targets`; verify one positive and one negative fixture per label
+- [x] 2.7 Implement labels with evidence, thresholds, platform marking, ranking and `target targets`; verify one positive and one negative fixture per label
 - [ ] 2.8 Implement what-if removal and `target whatif`; verify the snapshot file is unchanged and the property "removing a node never enlarges anyone's exposure", and the `snapshot-management` scenario that analysis commands never write to a snapshot
 - [ ] 2.9 Implement snapshot diff and `target diff`; verify added, removed and changed records between two fixture snapshots
 - [ ] 2.10 Implement the dossier in JSON, its Markdown rendering and `target dossier`; verify golden files for one target per fixture and that every number traces to ids present in the snapshot, and the `snapshot-management` scenario that a snapshot alone is enough for `targets` and `dossier`
 - [ ] 2.11 Add the seeded generator for `generated-large`, the invariant property tests, the byte-identical output test across two runs, and `mise run bench`; verify the bench prints timings at 10k/40k
 - [ ] 2.12 Extend `docs/demo.md` with the Slice 2 commands and update `docs/STATUS.md`; verify every documented command runs as written
+- [ ] 2.13 Bound label evidence so that the targets document grows linearly with the snapshot: a label's evidence names its group once (cycle, island, piece) with its size and a capped, sorted sample of member ids instead of repeating every member on every target; verify a seeded 10,000-node graph holding a 2,500-node cycle gives a targets JSON under 50 MB and that fixture label evidence still matches the oracle
 
 ## 3. Slice 3: HTTP API
 
