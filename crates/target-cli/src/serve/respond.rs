@@ -2,17 +2,24 @@
 //! was computed from: in its envelope, and to the request log.
 
 use axum::http::header::CONTENT_TYPE;
-use axum::http::{HeaderValue, StatusCode};
+use axum::http::{HeaderName, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use serde::Serialize;
 
 use target_core::model::SnapshotId;
 
-use super::problem::ProblemKind;
+use super::problem::{Problem, ProblemKind};
 use super::state::Pinned;
 
 /// The media type of a successful JSON response.
 pub const JSON: &str = "application/json";
+
+/// The media type of a Markdown response.
+pub const MARKDOWN: &str = "text/markdown; charset=utf-8";
+
+/// The response header that carries the snapshot id of a response that is not JSON and so
+/// has no envelope to carry it.
+pub const SNAPSHOT_HEADER: HeaderName = HeaderName::from_static("x-target-snapshot");
 
 /// The snapshot a response was computed from, carried by the response for the request log.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,4 +45,31 @@ pub fn answered_from(mut response: Response, pinned: &Pinned) -> Response {
         .extensions_mut()
         .insert(AnsweredFrom(pinned.id().clone()));
     response
+}
+
+/// A `200` whose body is `text`, a Markdown document computed from `pinned`. The snapshot
+/// id travels in `X-Target-Snapshot`.
+pub fn markdown(pinned: &Pinned, text: String) -> Response {
+    let mut response = (StatusCode::OK, text).into_response();
+    let headers = response.headers_mut();
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static(MARKDOWN));
+    // An id is 64 hexadecimal digits: always a header value.
+    if let Ok(id) = HeaderValue::from_str(pinned.id().as_str()) {
+        headers.insert(SNAPSHOT_HEADER, id);
+    }
+    answered_from(response, pinned)
+}
+
+/// Runs `work` on a thread that serves no request, and gives what it made. A handler reads
+/// a report this way: the executor keeps answering while a large one is built.
+///
+/// # Errors
+///
+/// A `500` when the work panicked. The reason goes to the log, by the panic hook.
+pub async fn off_the_executor<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, Problem> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|_| ProblemKind::Internal.into())
 }

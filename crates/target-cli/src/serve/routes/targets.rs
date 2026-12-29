@@ -1,0 +1,189 @@
+//! `GET /api/v1/targets` (spec `http-api`, "Target sorting with deterministic ties",
+//! "Target facet filters" and "Cursor pagination bound to a snapshot"; spec
+//! `graph-analytics`, "Target ranking and sorting"): the targets document of the snapshot,
+//! the one `target targets --format json` prints, one page of its rows at a time.
+//!
+//! | Parameter | Value |
+//! |---|---|
+//! | `sort` | a dimension, the smallest value first; with a leading `-`, the greatest first. Default `-blast-radius`. Ties are in the order of the entity refs, whatever the direction |
+//! | `kind` | repeatable: keep the targets of one of these kinds (`component`, `api`, `resource`) |
+//! | `system` | repeatable: keep the targets that declare one of these systems, as full entity refs |
+//! | `domain` | repeatable: keep the targets whose system declares one of these domains |
+//! | `owner` | repeatable: keep the targets that declare one of these owners |
+//! | `label` | repeatable: keep the targets, and the dependency edges, that carry one of these labels, by identifier |
+//! | `q` | keep the targets whose name or title holds this text, whatever the case; at most 128 characters |
+//! | `limit` | the most rows of the page: 1 to 500, default 50 |
+//! | `cursor` | the `nextCursor` of the page before |
+//! | `snapshot` | optional: the snapshot to answer from |
+//!
+//! The values of one filter are alternatives; the filters combine conjunctively. A filter
+//! selects rows and changes no value. A value that matches nothing gives an empty list.
+//!
+//! `data.targets` is the page; `data.matched` counts the rows of every page together, and
+//! `data.nextCursor` is present when more rows follow. `data.edges` and `data.groups` are
+//! not paged: every page holds them whole. A response that holds every row in one page is
+//! the document of the command.
+//!
+//! A cursor names its snapshot: a request that follows one is answered from that snapshot,
+//! whatever was refreshed since, and `410` once the service no longer holds it.
+
+use axum::Router;
+use axum::extract::State;
+use axum::response::Response;
+use axum::routing::get;
+
+use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
+use target_core::targets;
+
+use crate::serve::cursor::{Cursor, list_digest};
+use crate::serve::extract::{
+    CURSOR_PARAM, PageParams, Params, Pinned, Ready, SNAPSHOT_PARAM, pinned_of,
+};
+use crate::serve::problem::{Problem, ProblemKind};
+use crate::serve::respond;
+use crate::serve::state::AppState;
+
+/// The name of the parameter that orders the targets.
+pub const SORT_PARAM: &str = "sort";
+/// The name of the parameter that searches the names and titles.
+pub const Q_PARAM: &str = "q";
+/// The most characters of `q`.
+pub const MAX_Q_CHARS: usize = 128;
+
+/// The route of the targets.
+pub fn router() -> Router<AppState> {
+    Router::new().route("/targets", get(list))
+}
+
+fn owned(values: Vec<&str>) -> Vec<String> {
+    values.into_iter().map(str::to_owned).collect()
+}
+
+fn names<T>(all: &[T], id: impl Fn(&T) -> &'static str) -> String {
+    all.iter().map(id).collect::<Vec<_>>().join(", ")
+}
+
+/// The order and the filters the parameters ask.
+fn query_of(params: &Params) -> Result<TargetsQuery, Problem> {
+    let (sort, descending) = match params.one(SORT_PARAM)? {
+        None => (Dimension::BlastRadius, true),
+        Some(asked) => {
+            let (name, descending) = asked
+                .strip_prefix('-')
+                .map_or((asked, false), |name| (name, true));
+            let dimension = Dimension::parse(name).ok_or_else(|| {
+                Problem::invalid_parameter(
+                    SORT_PARAM,
+                    &format!(
+                        "not a dimension; one of: {}, with a leading `-` for the greatest first",
+                        names(&Dimension::ALL, |dimension| dimension.id())
+                    ),
+                )
+            })?;
+            (dimension, descending)
+        }
+    };
+    let labels = params
+        .all("label")
+        .into_iter()
+        .filter(|label| !label.is_empty())
+        .map(|label| {
+            LabelId::parse(label).ok_or_else(|| {
+                Problem::invalid_parameter(
+                    "label",
+                    &format!(
+                        "not a label; one of: {}",
+                        names(&LabelId::ALL, |label| label.id())
+                    ),
+                )
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let q = match params.one(Q_PARAM)? {
+        Some(text) if text.chars().count() > MAX_Q_CHARS => {
+            return Err(Problem::invalid_parameter(
+                Q_PARAM,
+                &format!("at most {MAX_Q_CHARS} characters"),
+            ));
+        }
+        text => text.map(str::to_owned),
+    };
+    Ok(TargetsQuery {
+        sort,
+        descending,
+        kinds: owned(params.all("kind")),
+        systems: owned(params.all("system")),
+        domains: owned(params.all("domain")),
+        owners: owned(params.all("owner")),
+        labels,
+        platform: PlatformFilter::All,
+        q,
+    })
+}
+
+/// The snapshot and the position a request starts from: those of its cursor, or the
+/// snapshot it pins, else the one served, from the first row.
+fn start(
+    state: &AppState,
+    params: &Params,
+    cursor: Option<&str>,
+) -> Result<(Pinned, Option<Cursor>), Problem> {
+    let Some(cursor) = cursor else {
+        return Ok((pinned_of(state, params)?, None));
+    };
+    let cursor = Cursor::decode(cursor)?;
+    if let Some(pinned) = params.one(SNAPSHOT_PARAM)?
+        && pinned != cursor.snapshot.as_str()
+    {
+        return Err(Problem::invalid_parameter(
+            CURSOR_PARAM,
+            "the cursor was issued for another snapshot than `snapshot` names",
+        ));
+    }
+    let pinned = state
+        .held(&cursor.snapshot)
+        .ok_or(ProblemKind::CursorGone)?;
+    Ok((pinned, Some(cursor)))
+}
+
+async fn list(
+    _ready: Ready,
+    State(state): State<AppState>,
+    params: Params,
+) -> Result<Response, Problem> {
+    let page = PageParams::of(&params)?;
+    let query = query_of(&params)?;
+    let (pinned, cursor) = start(&state, &params, page.cursor.as_deref())?;
+    respond::off_the_executor(move || {
+        let mut report = targets::report(&pinned.snapshot, &pinned.analysis, &query);
+        // The list a cursor belongs to: the order and the filters, as the document states
+        // them.
+        let list = list_digest(&serde_json::to_string(&report.data.query).unwrap_or_default());
+        let rows = report.data.targets.len();
+        let offset = match cursor {
+            None => 0,
+            // A cursor is issued only where a row follows.
+            Some(cursor) if cursor.list == list && cursor.offset < rows => cursor.offset,
+            Some(_) => {
+                return Err(Problem::invalid_parameter(
+                    CURSOR_PARAM,
+                    "the cursor was issued for another order or other filters; start again \
+                     without a cursor",
+                ));
+            }
+        };
+        let end = offset.saturating_add(page.limit).min(rows);
+        report.data.targets.truncate(end);
+        report.data.targets.drain(..offset);
+        report.data.next_cursor = (end < rows).then(|| {
+            Cursor {
+                snapshot: pinned.id().clone(),
+                list,
+                offset: end,
+            }
+            .encode()
+        });
+        Ok(respond::json(&pinned, &pinned.stamped(report)))
+    })
+    .await?
+}

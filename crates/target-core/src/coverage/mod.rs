@@ -256,12 +256,16 @@ impl<'a> Tally<'a> {
 ///
 /// The same snapshot, tool version and configuration give the same report, and the report
 /// serializes to the same bytes.
+///
+/// Coverage reads no label. Its envelope states the thresholds and the platform entities
+/// all the same: the `analysis` member is the same object in every report of one snapshot
+/// under one configuration (spec `http-api`, "Response envelope").
 #[must_use]
 pub fn report(snapshot: &Snapshot, config: &AnalysisConfig) -> CoverageReport {
     Envelope {
         tool_version: TOOL_VERSION.to_owned(),
         snapshot: SnapshotInfo::of(snapshot),
-        analysis: AnalysisInfo::of(config, snapshot),
+        analysis: AnalysisInfo::with_labels(config, snapshot),
         data: coverage(snapshot, config),
     }
 }

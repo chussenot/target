@@ -567,10 +567,40 @@ fn header_names_the_filter() {
             .expect("the report is JSON");
     assert_eq!(string(&report, "/snapshot/id"), id.as_str());
     assert_eq!(string(&report, "/toolVersion"), target_core::TOOL_VERSION);
+    // The whole `analysis` member: the type filter, and the thresholds and the platform
+    // entities, which coverage does not read and states all the same, so that the member is
+    // the same object in every report of one snapshot (spec `http-api`, "Response
+    // envelope").
     assert_eq!(
         report["analysis"],
-        serde_json::json!({"excludedTypes": ["library"], "excludedCounts": {"library": 1}})
+        serde_json::json!({
+            "excludedTypes": ["library"],
+            "excludedCounts": {"library": 1},
+            "thresholds": {
+                "topPercent": 5,
+                "fanInFloor": 5,
+                "fanOutFloor": 5,
+                "transitFloor": 5,
+                "potentialSpofFloor": 5,
+                "separatedFloor": 5
+            },
+            "platformEntities": []
+        })
     );
+    let targets: Value = serde_json::from_str(
+        &String::from_utf8(
+            target()
+                .args(["targets", "--format", "json", "--data-dir"])
+                .arg(dir.data_dir())
+                .output()
+                .expect("the binary runs")
+                .stdout,
+        )
+        .expect("UTF-8"),
+    )
+    .expect("the targets are JSON");
+    assert_eq!(report["analysis"], targets["analysis"]);
+    assert_eq!(report["snapshot"], targets["snapshot"]);
 }
 
 // ---------------------------------------------------------------------------------------

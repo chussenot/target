@@ -14,16 +14,20 @@
 //! requests stays on one snapshot across one refresh, and the memory of the service is
 //! bounded by two analyses.
 
+use std::fmt;
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+
 use target_core::analysis::Analysis;
 use target_core::config::AnalysisConfig;
+use target_core::dossier::DossierOptions;
 use target_core::dto::{AnalysisInfo, Envelope, SnapshotInfo};
 use target_core::model::{Snapshot, SnapshotId};
 
 use super::auth::ApiToken;
-use crate::store::Timestamp;
+use crate::store::{SnapshotStore, Timestamp};
 
 /// One snapshot and its analysis, as a request holds them for as long as it runs.
 #[derive(Debug, Clone)]
@@ -49,18 +53,39 @@ impl Pinned {
         self.analysis.config()
     }
 
+    /// What a response of the service says of this snapshot: what a command says of it,
+    /// and `lastSeenAt`, which only the service writes.
+    #[must_use]
+    pub fn info(&self) -> SnapshotInfo {
+        SnapshotInfo {
+            last_seen_at: Some(self.last_seen.to_string()),
+            ..SnapshotInfo::of(&self.snapshot)
+        }
+    }
+
     /// `data` in the envelope of this snapshot: the same `snapshot` and `analysis` members
     /// on every endpoint answered from it (spec `http-api`, "Response envelope").
     #[must_use]
     pub fn envelope<T>(&self, data: T) -> Envelope<T> {
         Envelope {
             tool_version: target_core::TOOL_VERSION.to_owned(),
-            snapshot: SnapshotInfo::of(&self.snapshot),
+            snapshot: self.info(),
             analysis: AnalysisInfo::with_labels(self.config(), &self.snapshot),
             data,
         }
     }
+
+    /// A report of `target-core` computed from this snapshot, as the service answers it:
+    /// the document the matching command prints, with `snapshot.lastSeenAt` beside it.
+    #[must_use]
+    pub fn stamped<T>(&self, mut report: Envelope<T>) -> Envelope<T> {
+        report.snapshot = self.info();
+        report
+    }
 }
+
+/// The most what-if computations at once, unless told otherwise.
+pub const DEFAULT_WHATIF_CONCURRENCY: usize = 2;
 
 /// The bounds the service puts on a request and on its own shutdown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,6 +101,15 @@ pub struct Limits {
     pub request_timeout: Duration,
     /// How long open connections are given to finish once the service is told to stop.
     pub shutdown_grace: Duration,
+    /// The most what-if computations at once. One more is answered `503` with
+    /// `Retry-After`, never queued.
+    pub whatif_concurrency: usize,
+    /// The most requests that read the data directory at once: the snapshot listing and
+    /// the diff, which each read whole snapshot files. One more is answered `503` with
+    /// `Retry-After`.
+    pub store_concurrency: usize,
+    /// The `Retry-After` of such a `503`, in seconds.
+    pub retry_after_seconds: u64,
 }
 
 impl Default for Limits {
@@ -86,6 +120,9 @@ impl Default for Limits {
             head_timeout: Duration::from_secs(10),
             request_timeout: Duration::from_secs(30),
             shutdown_grace: Duration::from_secs(10),
+            whatif_concurrency: DEFAULT_WHATIF_CONCURRENCY,
+            store_concurrency: 2,
+            retry_after_seconds: 1,
         }
     }
 }
@@ -99,10 +136,54 @@ struct Held {
     previous: Option<Pinned>,
 }
 
+/// Called on the thread of a what-if computation, once its place is taken and before it
+/// computes. For tests: it holds a computation in progress.
+#[derive(Clone)]
+pub struct Gate(Arc<dyn Fn() + Send + Sync>);
+
+impl Gate {
+    /// A gate that runs `hold`.
+    pub fn new(hold: impl Fn() + Send + Sync + 'static) -> Self {
+        Self(Arc::new(hold))
+    }
+
+    /// Runs the gate.
+    pub fn pass(&self) {
+        (self.0)();
+    }
+}
+
+impl fmt::Debug for Gate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Gate")
+    }
+}
+
+/// What a state is made of beside the snapshots it will hold.
+#[derive(Debug, Default)]
+pub struct Settings {
+    /// The API token, when one is configured.
+    pub token: Option<ApiToken>,
+    /// The bounds of a request.
+    pub limits: Limits,
+    /// The data directory, for the snapshot listing and the diff. `None`: the service
+    /// stores nothing, lists nothing and has no snapshot to compare.
+    pub store: Option<SnapshotStore>,
+    /// What a dossier is told beside the analysis: the base URL of the Backstage app.
+    pub dossier: DossierOptions,
+    /// For tests: see [`Gate`].
+    pub whatif_gate: Option<Gate>,
+}
+
 #[derive(Debug)]
 struct Inner {
     token: Option<ApiToken>,
     limits: Limits,
+    store: Option<SnapshotStore>,
+    dossier: DossierOptions,
+    whatif_gate: Option<Gate>,
+    whatif_places: Arc<Semaphore>,
+    store_places: Arc<Semaphore>,
     held: RwLock<Held>,
 }
 
@@ -113,16 +194,68 @@ pub struct AppState {
 }
 
 impl AppState {
-    /// A state that serves no snapshot yet.
+    /// A state that serves no snapshot yet and reads no data directory.
     #[must_use]
     pub fn new(token: Option<ApiToken>, limits: Limits) -> Self {
+        Self::with(Settings {
+            token,
+            limits,
+            ..Settings::default()
+        })
+    }
+
+    /// A state that serves no snapshot yet.
+    #[must_use]
+    pub fn with(settings: Settings) -> Self {
         Self {
             inner: Arc::new(Inner {
-                token,
-                limits,
+                whatif_places: Arc::new(Semaphore::new(settings.limits.whatif_concurrency)),
+                store_places: Arc::new(Semaphore::new(settings.limits.store_concurrency)),
+                token: settings.token,
+                limits: settings.limits,
+                store: settings.store,
+                dossier: settings.dossier,
+                whatif_gate: settings.whatif_gate,
                 held: RwLock::new(Held::default()),
             }),
         }
+    }
+
+    /// The data directory, when the service reads one.
+    #[must_use]
+    pub fn store(&self) -> Option<&SnapshotStore> {
+        self.inner.store.as_ref()
+    }
+
+    /// What a dossier is told beside the analysis.
+    #[must_use]
+    pub fn dossier_options(&self) -> &DossierOptions {
+        &self.inner.dossier
+    }
+
+    /// The gate of the what-if computations, when a test set one.
+    #[must_use]
+    pub fn whatif_gate(&self) -> Option<Gate> {
+        self.inner.whatif_gate.clone()
+    }
+
+    /// A place among the what-if computations, held until it is dropped. `None` when
+    /// [`Limits::whatif_concurrency`] of them are running: the request is refused, not
+    /// queued.
+    #[must_use]
+    pub fn whatif_place(&self) -> Option<OwnedSemaphorePermit> {
+        Arc::clone(&self.inner.whatif_places)
+            .try_acquire_owned()
+            .ok()
+    }
+
+    /// The same among the requests that read the data directory
+    /// ([`Limits::store_concurrency`]).
+    #[must_use]
+    pub fn store_place(&self) -> Option<OwnedSemaphorePermit> {
+        Arc::clone(&self.inner.store_places)
+            .try_acquire_owned()
+            .ok()
     }
 
     /// The configured API token, if any.

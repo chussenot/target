@@ -489,6 +489,10 @@ pub struct TargetsQuery {
     pub labels: Vec<LabelId>,
     /// Which rows the platform marking selects.
     pub platform: PlatformFilter,
+    /// Keep the targets whose name or title holds this text, whatever the case. Absent: every
+    /// target. In lower case in the document.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub q: Option<String>,
 }
 
 impl Default for TargetsQuery {
@@ -503,6 +507,7 @@ impl Default for TargetsQuery {
             owners: Vec::new(),
             labels: Vec::new(),
             platform: PlatformFilter::All,
+            q: None,
         }
     }
 }
@@ -520,7 +525,8 @@ pub struct Targets {
     pub excluded_nodes: u64,
     /// The number of targets of the snapshot: the unmasked nodes of D.
     pub total: u64,
-    /// The number of targets the filters keep: the length of `targets`.
+    /// The number of targets the filters keep: the length of `targets` when the document
+    /// holds them all, and of every page together when the service pages them.
     pub matched: u64,
     /// The platform marking and what the platform filter did.
     pub platform: PlatformMarking,
@@ -528,15 +534,20 @@ pub struct Targets {
     /// label, every label present, in the order of the identifiers. Filters do not change
     /// these counts.
     pub label_counts: Vec<LabelCount>,
-    /// The targets the filters keep, in the order asked.
+    /// The targets the filters keep, in the order asked. Over HTTP, one page of them.
     pub targets: Vec<Target>,
     /// The dependency edges that carry a label, one per `(source, target)` pair, by edge
     /// betweenness descending, then source and target.
     pub edges: Vec<EdgeTarget>,
     /// The cycles and islands that the evidence of a label of `targets` or of `edges`
     /// names, each once with all its members, by id. A filter that leaves out every label
-    /// naming a group leaves out the group.
+    /// naming a group leaves out the group. Never paged: over HTTP every page holds the
+    /// groups, and the edges, of the whole list.
     pub groups: Vec<Group>,
+    /// Over HTTP, when more targets follow this page: the cursor of the next page. Absent
+    /// from the last page and from the output of a command, which holds every target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_cursor: Option<String>,
 }
 
 /// The populations of the ranks, and the last rank inside the top `p` percent of each.

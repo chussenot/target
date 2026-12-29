@@ -17,14 +17,16 @@ use crate::model::{Snapshot, SnapshotId};
 pub mod coverage;
 pub mod diff;
 pub mod dossier;
+pub mod snapshots;
 pub mod targets;
 pub mod whatif;
 
 /// The snapshot a response was read from.
 ///
-/// The last-seen time of `docs/architecture.md` §7 is not here: the store keeps it outside
-/// the snapshot and it moves at every ingest of an unchanged catalog, so it cannot be part
-/// of an output that is the same for the same snapshot.
+/// The last-seen time of `docs/architecture.md` §7 is the one member only the HTTP service
+/// writes: the store keeps it outside the snapshot and it moves at every ingest of an
+/// unchanged catalog, so the output of a command, which is the same bytes for the same
+/// snapshot, leaves it out. Everything else is the same in both.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SnapshotInfo {
@@ -32,6 +34,10 @@ pub struct SnapshotInfo {
     pub id: SnapshotId,
     /// When the content was first ingested, as the snapshot records it.
     pub first_ingested_at: String,
+    /// The time of the most recent ingest that produced this snapshot. Written by the HTTP
+    /// service only; absent from the output of a command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_seen_at: Option<String>,
     /// The version of the tool that made the snapshot.
     pub tool_version: String,
     /// The catalog the entities were read from, or `file`.
@@ -49,6 +55,7 @@ impl SnapshotInfo {
         Self {
             id: snapshot.id.clone(),
             first_ingested_at: snapshot.meta.ingested_at.clone(),
+            last_seen_at: None,
             tool_version: snapshot.meta.tool_version.clone(),
             catalog_url: snapshot.meta.catalog_url.clone(),
             kinds_ingested: snapshot.meta.kinds_ingested.clone(),
@@ -66,11 +73,12 @@ pub struct AnalysisInfo {
     /// The number of components each excluded type excludes in this snapshot. A type that
     /// matches no component has a count of zero.
     pub excluded_counts: BTreeMap<String, u64>,
-    /// The thresholds of the labels. Present in every response that reads the labels.
+    /// The thresholds of the labels. Present in every response of a command and of the
+    /// service.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub thresholds: Option<ThresholdsInfo>,
-    /// The configured platform entities, by ref. Present in every response that reads the
-    /// labels; empty when the operator marks none.
+    /// The configured platform entities, by ref. Present in every response of a command
+    /// and of the service; empty when the operator marks none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub platform_entities: Option<Vec<String>>,
 }
@@ -107,8 +115,10 @@ impl From<Thresholds> for ThresholdsInfo {
 }
 
 impl AnalysisInfo {
-    /// The configuration of a response that reads the labels: the excluded types as
-    /// [`AnalysisInfo::of`] gives them, the thresholds and the platform entities.
+    /// The configuration of a response: the excluded types as [`AnalysisInfo::of`] gives
+    /// them, the thresholds and the platform entities. Every response carries this one, so
+    /// that the `analysis` member is the same on every endpoint answered from one snapshot
+    /// (spec `http-api`, "Response envelope").
     #[must_use]
     pub fn with_labels(config: &AnalysisConfig, snapshot: &Snapshot) -> Self {
         Self {

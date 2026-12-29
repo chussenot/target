@@ -4,6 +4,7 @@
 //! | Module | Holds |
 //! |---|---|
 //! | [`routes`] | the routes, one module per resource |
+//! | [`cursor`] | the cursor of a paged list: opaque, checked, bound to a snapshot |
 //! | [`extract`] | the extractors the handlers share: query parameters, the pinned snapshot, the page |
 //! | [`respond`] | how a handler answers from a pinned snapshot |
 //! | [`problem`] | the RFC 9457 problem documents, the only form of an error |
@@ -42,8 +43,10 @@ use tokio::task::JoinSet;
 use tower::Service;
 
 use target_core::config::AnalysisConfig;
+use target_core::dossier::DossierOptions;
 
 pub mod auth;
+pub mod cursor;
 pub mod extract;
 pub mod load;
 pub mod logging;
@@ -59,7 +62,7 @@ use load::{Analyst, LoadError};
 use logging::LogLevel;
 use problem::ProblemKind;
 use refresh::{Every, RefreshConfig, Refresher, mark_serving};
-use state::{AppState, Limits, Pinned};
+use state::{AppState, Limits, Pinned, Settings};
 
 use crate::catalog::{CatalogClient, CatalogError, CatalogToken, TokioSleeper};
 use crate::store::{SnapshotStore, SystemClock};
@@ -88,6 +91,9 @@ pub struct ServeConfig {
     pub log_level: LogLevel,
     /// The bounds of a request.
     pub limits: Limits,
+    /// The base URL of the Backstage app: a dossier then links to the entity page of its
+    /// target. `None`: no link.
+    pub app_base_url: Option<String>,
     /// The refresh from a catalog. `None`: the service serves the data directory as it is.
     pub refresh: Option<RefreshConfig>,
     /// The value of the environment variable `TARGET_CATALOG_TOKEN`, as the caller read it.
@@ -243,7 +249,21 @@ async fn serve(
         listen: config.listen,
         source,
     })?;
-    let state = AppState::new(config.api_token, config.limits);
+    let retention = config
+        .refresh
+        .as_ref()
+        .map_or(crate::store::DEFAULT_RETENTION, |refresh| refresh.retention);
+    let store = SnapshotStore::open(config.data_dir).with_retention(retention);
+    let state = AppState::with(Settings {
+        token: config.api_token,
+        limits: config.limits,
+        store: Some(store.clone()),
+        dossier: DossierOptions {
+            app_base_url: config.app_base_url,
+            ..DossierOptions::default()
+        },
+        whatif_gate: None,
+    });
     tracing::info!(
         address = %address,
         token_required = state.token().is_some(),
@@ -260,11 +280,6 @@ async fn serve(
     });
 
     let analyst = Arc::new(analyst);
-    let retention = config
-        .refresh
-        .as_ref()
-        .map_or(crate::store::DEFAULT_RETENTION, |refresh| refresh.retention);
-    let store = SnapshotStore::open(config.data_dir).with_retention(retention);
     let refresher = match (config.refresh, catalog) {
         (Some(refresh), Some(client)) => {
             tracing::info!(

@@ -42,7 +42,7 @@ use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
 use crate::serve::logging::LogLevel;
 use crate::serve::refresh::{DEFAULT_COLLAPSE_PERCENT, DEFAULT_REFRESH_INTERVAL, RefreshConfig};
-use crate::serve::state::Limits;
+use crate::serve::state::{DEFAULT_WHATIF_CONCURRENCY, Limits};
 use crate::serve::{self, DEFAULT_LISTEN, ServeConfig};
 use crate::store::{
     DATA_DIR_ENV, DEFAULT_RETENTION, LATEST, Selector, SnapshotStore, SystemClock, resolve_data_dir,
@@ -305,10 +305,31 @@ pub struct CoverageArgs {
     #[command(flatten)]
     pub analysis: AnalysisArgs,
 
+    #[command(flatten)]
+    pub labels: LabelArgs,
+
     /// How many items of each list the table and Markdown formats show; 0 shows them all.
     /// Counts are never cut, and the JSON format always holds every item
     #[arg(long, value_name = "N", default_value_t = DEFAULT_LIST_LIMIT)]
     pub list_limit: usize,
+}
+
+impl CoverageArgs {
+    /// The analysis configuration the arguments give. Coverage reads no label: the
+    /// thresholds and the platform entities are stated in its envelope, which is the same
+    /// in every report of one snapshot under one configuration.
+    #[must_use]
+    pub fn config(&self) -> AnalysisConfig {
+        self.analysis
+            .config()
+            .with_thresholds(self.labels.thresholds())
+            .with_platform_entities(
+                self.labels
+                    .platform_entity
+                    .iter()
+                    .filter(|entity| !entity.is_empty()),
+            )
+    }
 }
 
 /// The thresholds of the labels and the platform entities, common to every command that
@@ -515,6 +536,8 @@ impl TargetsArgs {
                 PlatformRows::Only => PlatformFilter::Only,
                 PlatformRows::Hide => PlatformFilter::Hide,
             },
+            // The text filter is asked of the service only.
+            q: None,
         }
     }
 }
@@ -757,6 +780,14 @@ pub struct IngestArgs {
     pub retry_backoff_ms: Option<u64>,
 }
 
+/// A number of computations at once: 1 to 64.
+fn parse_concurrency(value: &str) -> Result<usize, String> {
+    match value.parse::<usize>() {
+        Ok(bound) if (1..=64).contains(&bound) => Ok(bound),
+        _ => Err("not a bound; write a number from 1 to 64".to_owned()),
+    }
+}
+
 /// The arguments of `target serve`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct ServeArgs {
@@ -780,6 +811,20 @@ pub struct ServeArgs {
     /// How much is logged, on standard error, one JSON object per record
     #[arg(long, value_enum, value_name = "LEVEL", default_value_t = LogLevel::Info)]
     pub log_level: LogLevel,
+
+    /// The base URL of the Backstage app: every dossier then links to the entity page of
+    /// its target [default: the environment variable TARGET_APP_BASE_URL, else no link]
+    #[arg(long, value_name = "URL")]
+    pub app_base_url: Option<String>,
+
+    /// The most what-if computations at once; one more is answered 503 with Retry-After
+    #[arg(
+        long,
+        value_name = "N",
+        default_value_t = DEFAULT_WHATIF_CONCURRENCY,
+        value_parser = parse_concurrency
+    )]
+    pub whatif_concurrency: usize,
 
     /// The URL of the Backstage backend to read again on an interval
     /// [default: the environment variable TARGET_CATALOG_URL, else no refresh]
@@ -849,6 +894,25 @@ impl ServeArgs {
         })
     }
 
+    /// The base URL of the Backstage app: the flag, else `environment`, the value of the
+    /// environment variable `TARGET_APP_BASE_URL`, else none.
+    #[must_use]
+    pub fn app_base_url(&self, environment: Option<String>) -> Option<String> {
+        self.app_base_url
+            .clone()
+            .or(environment)
+            .filter(|url| !url.trim().is_empty())
+    }
+
+    /// The bounds of a request the arguments give.
+    #[must_use]
+    pub fn limits(&self) -> Limits {
+        Limits {
+            whatif_concurrency: self.whatif_concurrency,
+            ..Limits::default()
+        }
+    }
+
     /// The analysis configuration the arguments give: the one of every response.
     #[must_use]
     pub fn config(&self) -> AnalysisConfig {
@@ -899,7 +963,8 @@ fn run_serve(args: &ServeArgs, stderr: &mut dyn Write) -> ExitCode {
         analysis: args.config(),
         threads: args.threads.resolve(),
         log_level: args.log_level,
-        limits: Limits::default(),
+        limits: args.limits(),
+        app_base_url: args.app_base_url(env::var(APP_BASE_URL_ENV).ok()),
         refresh,
         catalog_token,
     };
@@ -1118,7 +1183,7 @@ fn run_coverage(args: &CoverageArgs, stdout: &mut dyn Write, stderr: &mut dyn Wr
         }
     };
     // The one document: the other two formats are rendered from it and from nothing else.
-    let report = coverage::report(&selected.snapshot, &args.analysis.config());
+    let report = coverage::report(&selected.snapshot, &args.config());
     let rendered = match args.format.format {
         Format::Json => match serde_json::to_string_pretty(&report) {
             Ok(mut json) => {
@@ -1289,9 +1354,7 @@ mod tests {
                 .expect("the arguments are valid")
                 .command
             {
-                Command::Coverage(args) => {
-                    args.analysis.config().excluded_types.into_iter().collect()
-                }
+                Command::Coverage(args) => args.config().excluded_types.into_iter().collect(),
                 Command::Ingest(_)
                 | Command::Targets(_)
                 | Command::Whatif(_)
@@ -1314,6 +1377,32 @@ mod tests {
         );
         assert!(excluded(&["--exclude-type", ""]).is_empty());
         Cli::try_parse_from(["target", "coverage", "--format", "xml"]).expect_err("no such format");
+    }
+
+    /// Coverage reads no label, and states the thresholds and the platform entities in its
+    /// envelope like every other command: it takes them.
+    #[test]
+    fn coverage_takes_the_thresholds_and_the_platform_entities() {
+        let config = |arguments: &[&str]| -> AnalysisConfig {
+            let mut line = vec!["target", "coverage"];
+            line.extend_from_slice(arguments);
+            match Cli::try_parse_from(line).expect("valid arguments").command {
+                Command::Coverage(args) => args.config(),
+                _ => panic!("coverage was asked"),
+            }
+        };
+        assert_eq!(config(&[]), AnalysisConfig::default());
+        let given = config(&[
+            "--top-percent",
+            "10",
+            "--separated-floor",
+            "2",
+            "--platform-entity",
+            "Resource:default/DB",
+        ]);
+        assert_eq!(given.thresholds.top_percent, 10);
+        assert_eq!(given.thresholds.separated_floor, 2);
+        assert!(given.platform_entities.contains("resource:default/db"));
     }
 
     fn targets_args(arguments: &[&str]) -> TargetsArgs {
@@ -1412,6 +1501,7 @@ mod tests {
                 owners: vec!["group:default/team-data".to_owned()],
                 labels: vec![LabelId::PotentialSpof, LabelId::SharedApi],
                 platform: PlatformFilter::Hide,
+                q: None,
             }
         );
         assert_eq!(args.threads.resolve(), 3);
@@ -1658,6 +1748,34 @@ mod tests {
         assert!(config.platform_entities.contains("resource:default/db"));
 
         Cli::try_parse_from(["target", "serve", "--listen", "localhost"]).expect_err("no port");
+    }
+
+    #[test]
+    fn serve_takes_the_app_base_url_from_the_flag_then_the_environment() {
+        let args = serve_args(&[]);
+        assert_eq!(args.app_base_url(None), None);
+        assert_eq!(args.app_base_url(Some("  ".to_owned())), None);
+        assert_eq!(
+            args.app_base_url(Some("https://from.environment".to_owned())),
+            Some("https://from.environment".to_owned())
+        );
+        let args = serve_args(&["--app-base-url", "https://from.flag"]);
+        assert_eq!(
+            args.app_base_url(Some("https://from.environment".to_owned())),
+            Some("https://from.flag".to_owned())
+        );
+    }
+
+    #[test]
+    fn serve_bounds_the_what_if_computations() {
+        assert_eq!(serve_args(&[]).limits(), Limits::default());
+        assert_eq!(Limits::default().whatif_concurrency, 2);
+        let args = serve_args(&["--whatif-concurrency", "1"]);
+        assert_eq!(args.limits().whatif_concurrency, 1);
+        for refused in ["0", "65", "-1", "many"] {
+            Cli::try_parse_from(["target", "serve", "--whatif-concurrency", refused])
+                .expect_err(refused);
+        }
     }
 
     #[test]

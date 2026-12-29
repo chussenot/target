@@ -63,6 +63,11 @@ fn normalized_query(query: &TargetsQuery) -> TargetsQuery {
         owners: normalized(&query.owners),
         labels: labels.into_iter().collect(),
         platform: query.platform,
+        q: query
+            .q
+            .as_ref()
+            .map(|text| text.trim().to_lowercase())
+            .filter(|text| !text.is_empty()),
     }
 }
 
@@ -173,6 +178,14 @@ fn selected(query: &TargetsQuery, target: &Target) -> bool {
                 .labels
                 .iter()
                 .any(|label| query.labels.contains(&label.id)))
+        && query.q.as_ref().is_none_or(|text| {
+            // The query is in lower case already: see `normalized_query`.
+            target.name.to_lowercase().contains(text)
+                || target
+                    .title
+                    .as_ref()
+                    .is_some_and(|title| title.to_lowercase().contains(text))
+        })
 }
 
 /// The groups that the evidence of `labels` names, each once, by id: the cycles and the
@@ -363,5 +376,6 @@ fn targets(snapshot: &Snapshot, analysis: &Analysis, query: &TargetsQuery) -> Ta
         targets: rows,
         edges,
         groups,
+        next_cursor: None,
     }
 }
