@@ -873,9 +873,9 @@ fn forbidden_words_on_every_fixture() {
 // Spec `snapshot-management`, requirement: Snapshot immutability
 // ---------------------------------------------------------------------------------------
 
-/// Scenario: Analysis commands leave the file untouched. `target diff` joins them when it
-/// exists; `target coverage` is held to the same rule. Not only the file: nothing of the
-/// data directory is written, created or removed.
+/// Scenario: Analysis commands leave the file untouched: `target whatif`, `target targets`
+/// and `target diff`; `target coverage` is held to the same rule. Not only the file:
+/// nothing of the data directory is written, created or removed.
 #[test]
 fn analysis_commands_leave_the_file_untouched() {
     let dir = TempDir::with("bridge");
@@ -885,8 +885,19 @@ fn analysis_commands_leave_the_file_untouched() {
     let before = tree(&data_dir);
     assert!(before.len() >= 3, "{before:?}");
 
-    let commands: [(&str, &[&str]); 5] = [
+    let id = file
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .expect("the file is named after the snapshot id")
+        .to_owned();
+    let path = file.display().to_string();
+    let commands: [(&str, &[&str]); 8] = [
         ("targets", &[]),
+        // By `latest`, by id and by path: the three ways a diff reads the stored file.
+        ("diff", &["latest", "latest"]),
+        ("diff", &[&id, &path]),
+        // A refused diff writes nothing either.
+        ("diff", &["latest", "./no-such-snapshot.json"]),
         ("whatif", &["--remove-edge", BRIDGE_EDGE]),
         (
             "whatif",
@@ -906,7 +917,9 @@ fn analysis_commands_leave_the_file_untouched() {
             let mut all = arguments.to_vec();
             all.extend(["--format", format]);
             let run = run(command, &data_dir, &all);
-            assert!(run.code == Some(0) || all.contains(&"component:default/nope"));
+            let refused =
+                all.contains(&"component:default/nope") || all.contains(&"./no-such-snapshot.json");
+            assert_eq!(run.code, Some(if refused { 1 } else { 0 }), "{all:?}");
             let context = format!("after `target {command} {}`", all.join(" "));
             assert!(
                 fs::read(&file).expect("the stored snapshot") == stored,
