@@ -1,5 +1,5 @@
 import type { Dossier, DossierConfidence, Evidence, Sample } from '../../../api';
-import { declaredOrNot } from '../../../components';
+import { declaredOrNot, formatNumber } from '../../../components';
 import { UPPER_BOUND } from '../../../wording';
 
 /** The most items of one list the panel shows. What is left out is counted in words. */
@@ -30,17 +30,6 @@ export function sampleText(sample: Sample): string {
   }
   const hidden = moreNotShown(sample.total - sample.sample.length);
   return `${sample.total}: ${sample.sample.join(', ')}${hidden ? ` and ${hidden}` : ''}`;
-}
-
-/**
- * A count as it is, a share with four decimals. A share too small for four decimals keeps
- * three significant digits: a value that is not zero is never written as zero.
- */
-export function formatNumber(value: number): string {
-  if (Number.isInteger(value)) {
-    return String(value);
-  }
-  return Math.abs(value) < 0.0001 ? value.toExponential(2) : value.toFixed(4);
 }
 
 /** One line of evidence: what was measured, and its value, both as text. */

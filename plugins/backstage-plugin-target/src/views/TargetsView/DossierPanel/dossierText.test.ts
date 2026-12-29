@@ -10,7 +10,6 @@ import {
   definitionText,
   evidenceFacts,
   LIST_LIMIT,
-  formatNumber,
   moreNotShown,
   operationText,
   sampleText,
@@ -188,12 +187,6 @@ describe('the text of a dossier', () => {
       'inventory.Stock.Reserve',
     );
     expect(operationText({ root: 'Query', field: 'product' })).toBe('Query product');
-  });
-
-  it('never writes a share that is not zero as zero', () => {
-    expect(formatNumber(5)).toBe('5');
-    expect(formatNumber(0.013888)).toBe('0.0139');
-    expect(formatNumber(0.0000291736057346)).toBe('2.92e-5');
   });
 
   it('cuts a long text and says how much of it is left out', () => {

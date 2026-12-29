@@ -8,7 +8,7 @@ import {
   type ColumnConfig,
 } from '@backstage/ui';
 import type { Dimension, Target, TargetsSort } from '../../api';
-import { displayName, shortRef } from '../../components';
+import { displayName, formatNumber, shortRef } from '../../components';
 import { UPPER_BOUND } from '../../wording';
 
 /** A row of the table: a target of the API, with the key the table needs. */
@@ -69,11 +69,6 @@ export const DIMENSIONS: readonly {
     value: target => target.sharing.transitive.owners,
   },
 ];
-
-/** A count as it is, a share with at most four decimals. */
-function formatValue(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(4);
-}
 
 /** The dimension and the direction of a `sort` parameter. */
 export function parseSort(sort: TargetsSort): {
@@ -191,7 +186,7 @@ export function targetColumns(
             </span>
           </Column>
         ),
-        cell: row => <CellText title={formatValue(value(row))} />,
+        cell: row => <CellText title={formatNumber(value(row))} />,
       }),
     ),
   ];

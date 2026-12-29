@@ -1,6 +1,6 @@
 import { Badge, Flex, Text } from '@backstage/ui';
 import type { Dossier } from '../../../api';
-import { declaredOrNot } from '../../../components';
+import { declaredOrNot, formatNumber } from '../../../components';
 import { UPPER_BOUND } from '../../../wording';
 import {
   breakdownRows,
@@ -9,7 +9,6 @@ import {
   confidenceChecks,
   definitionText,
   evidenceFacts,
-  formatNumber,
   operationText,
 } from './dossierText';
 import {

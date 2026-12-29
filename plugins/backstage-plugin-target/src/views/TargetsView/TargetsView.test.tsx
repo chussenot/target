@@ -202,6 +202,25 @@ describe('TargetsView', () => {
       );
     });
 
+    // tgt-4.8: a betweenness of 0.0000291... was shown as 0.0000, a value that is not zero
+    // written as zero. The table writes a share as the dossier panel does.
+    it('never shows a share that is not zero as zero', async () => {
+      server.use(replay('/targets', largePage1));
+      await render(5);
+      await waitFor(() => expect(shownRefs()).toHaveLength(5));
+
+      const small = largePage1.data.targets.filter(
+        target => target.betweenness.value > 0 && target.betweenness.value < 0.0001,
+      );
+      expect(small.length).toBeGreaterThan(0);
+      expect(within(table()).queryAllByText('0.0000')).toEqual([]);
+      const row = within(table())
+        .getByText(small[0].ref)
+        .closest('tr')!;
+      expect(small[0].betweenness.value).toBe(0.0000291678723736);
+      expect(within(row).getByText('2.92e-5')).toBeInTheDocument();
+    });
+
     it('offers no further rows after the last page', async () => {
       server.use(...sharedDatabaseService());
 
