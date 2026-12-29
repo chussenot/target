@@ -12,6 +12,7 @@ pub mod apidef;
 pub mod canonical_json;
 pub mod config;
 pub mod coverage;
+pub mod diff;
 pub mod document;
 pub mod dto;
 pub mod metrics;

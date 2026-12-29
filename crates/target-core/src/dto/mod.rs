@@ -15,6 +15,7 @@ use crate::config::{AnalysisConfig, Thresholds};
 use crate::model::{Snapshot, SnapshotId};
 
 pub mod coverage;
+pub mod diff;
 pub mod targets;
 pub mod whatif;
 
