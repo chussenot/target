@@ -9,8 +9,9 @@
 //! | 1 | it failed; one line on standard error says why, and nothing was stored |
 //! | 2 | the command line could not be read |
 //!
-//! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`
-//! and, for an ingest from a catalog only, `TARGET_CATALOG_TOKEN`. The token has no flag.
+//! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`,
+//! `TARGET_APP_BASE_URL` for the entity page link of a dossier and, for an ingest from a
+//! catalog only, `TARGET_CATALOG_TOKEN`. The token has no flag.
 
 use std::env;
 use std::io::{self, Write};
@@ -30,6 +31,7 @@ use target_core::config::{
 };
 use target_core::coverage::{self, DEFAULT_LIST_LIMIT};
 use target_core::diff;
+use target_core::dossier::{self, DossierOptions};
 use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
 use target_core::targets;
 use target_core::whatif::{self, WhatIfRequest};
@@ -41,6 +43,10 @@ use crate::store::{
 
 /// The environment variable that names the catalog when `--catalog-url` is not given.
 pub const CATALOG_URL_ENV: &str = "TARGET_CATALOG_URL";
+
+/// The environment variable that names the Backstage app when `--app-base-url` is not
+/// given: the base of the entity page link of a dossier.
+pub const APP_BASE_URL_ENV: &str = "TARGET_APP_BASE_URL";
 
 /// The exit status of a command that failed.
 pub const EXIT_FAILURE: u8 = 1;
@@ -134,6 +140,23 @@ pub enum Command {
     /// nothing is printed on standard output.
     #[command(after_help = EXIT_STATUS_HELP)]
     Whatif(WhatifArgs),
+
+    /// Write the dossier of one target: why it stands out, what its loss could affect, which
+    /// surfaces to probe, what to ask and what the catalog cannot tell.
+    ///
+    /// The target is one Component, API or Resource, named by its ref
+    /// (`resource:default/db`). The dossier has ten sections, always in this order: target,
+    /// snapshot, analysis configuration, why, impact, exposure, surfaces to probe,
+    /// investigation questions, unknowns and confidence. The impact is an upper bound over
+    /// declared dependencies: every declared dependency is read as required, and what
+    /// nobody declared is in no count. Every count stands beside the ids it counts.
+    ///
+    /// The snapshot is read and never changed, and nothing is stored. The same snapshot,
+    /// ref and configuration give the same bytes. A ref the snapshot does not hold fails
+    /// as not found; a Group, a System or a component of an excluded type fails as invalid.
+    /// Either way nothing is printed on standard output.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Dossier(DossierArgs),
 
     /// Compare two snapshots: the records one holds and the other does not.
     ///
@@ -557,6 +580,94 @@ impl WhatifArgs {
     }
 }
 
+/// The arguments of `target dossier`.
+#[derive(Debug, Clone, PartialEq, Args)]
+pub struct DossierArgs {
+    /// The target: the ref of a Component, an API or a Resource, such as
+    /// `resource:default/db`. Read in any case; the namespace `default` may be left out
+    #[arg(value_name = "ENTITY_REF")]
+    pub entity_ref: String,
+
+    #[command(flatten)]
+    pub snapshot: SnapshotArg,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    #[command(flatten)]
+    pub format: FormatArg,
+
+    #[command(flatten)]
+    pub analysis: AnalysisArgs,
+
+    #[command(flatten)]
+    pub labels: LabelArgs,
+
+    /// The base URL of the Backstage app: the dossier then links to the entity page of the
+    /// target [default: the environment variable TARGET_APP_BASE_URL, else no link]
+    #[arg(long, value_name = "URL")]
+    pub app_base_url: Option<String>,
+
+    /// The most dependency edges the surfaces list, by edge betweenness and then edge id
+    #[arg(long, value_name = "N", default_value_t = dossier::DEFAULT_EDGE_LIMIT)]
+    pub edge_limit: usize,
+
+    /// The least share of the direct neighbours of the target that must declare a
+    /// dependency edge themselves for that confidence check to pass, between 0 and 1
+    #[arg(long, value_name = "SHARE", default_value_t = dossier::DEFAULT_NEIGHBOR_SHARE,
+          value_parser = parse_share)]
+    pub neighbor_share: f64,
+
+    /// How many ids of each list and rows of each table the table and Markdown formats
+    /// show; 0 shows them all. Counts are never cut, and the JSON format always holds
+    /// everything
+    #[arg(long, value_name = "N", default_value_t = dossier::DEFAULT_LIST_LIMIT)]
+    pub list_limit: usize,
+
+    #[command(flatten)]
+    pub threads: ThreadsArg,
+}
+
+/// A share between 0 and 1.
+fn parse_share(value: &str) -> Result<f64, String> {
+    match value.parse::<f64>() {
+        Ok(share) if (0.0..=1.0).contains(&share) => Ok(share),
+        _ => Err("not a share; write a number between 0 and 1, for example 0.5".to_owned()),
+    }
+}
+
+impl DossierArgs {
+    /// The analysis configuration the arguments give.
+    #[must_use]
+    pub fn config(&self) -> AnalysisConfig {
+        self.analysis
+            .config()
+            .with_thresholds(self.labels.thresholds())
+            .with_platform_entities(
+                self.labels
+                    .platform_entity
+                    .iter()
+                    .filter(|entity| !entity.is_empty()),
+            )
+    }
+
+    /// What the dossier is told beside the analysis: the flag for the base URL, else the
+    /// environment variable `TARGET_APP_BASE_URL`, else none.
+    #[must_use]
+    pub fn options(&self) -> DossierOptions {
+        let from_environment = || env::var(APP_BASE_URL_ENV).ok();
+        DossierOptions {
+            app_base_url: self
+                .app_base_url
+                .clone()
+                .or_else(from_environment)
+                .filter(|url| !url.trim().is_empty()),
+            edge_limit: self.edge_limit,
+            neighbor_share_threshold: self.neighbor_share,
+        }
+    }
+}
+
 /// The arguments of `target diff`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct DiffArgs {
@@ -628,6 +739,65 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Targets(args) => run_targets(args, stdout, stderr),
         Command::Whatif(args) => run_whatif(args, stdout, stderr),
         Command::Diff(args) => run_diff(args, stdout, stderr),
+        Command::Dossier(args) => run_dossier(args, stdout, stderr),
+    }
+}
+
+fn run_dossier(args: &DossierArgs, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    // A stream that cannot be written leaves nothing to report it on.
+    let failed = |stderr: &mut dyn Write, error: &dyn std::fmt::Display| {
+        let _ = writeln!(
+            stderr,
+            "error: dossier failed, no dossier was made: {error}"
+        );
+        ExitCode::from(EXIT_FAILURE)
+    };
+    // The store is opened to read: a dossier writes nothing to it.
+    let store = SnapshotStore::open(args.data_dir.resolve());
+    let selected = match store.select(&args.snapshot.selector()) {
+        Ok(selected) => selected,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The number of threads comes from here: the analysis reads no environment.
+    let pool = match rayon::ThreadPoolBuilder::new()
+        .num_threads(args.threads.resolve())
+        .build()
+    {
+        Ok(pool) => pool,
+        Err(error) => return failed(stderr, &error),
+    };
+    let analysis = match Analysis::compute_in(&selected.snapshot.content, &args.config(), &pool) {
+        Ok(analysis) => analysis,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The one document: the other two formats are rendered from it and from nothing else.
+    // A ref that is not a target gives no document at all.
+    let made = match dossier::dossier(
+        &selected.snapshot,
+        &analysis,
+        &args.entity_ref,
+        &args.options(),
+    ) {
+        Ok(made) => made,
+        Err(error) => return failed(stderr, &error),
+    };
+    let rendered = match args.format.format {
+        Format::Json => match serde_json::to_string_pretty(&made) {
+            Ok(mut json) => {
+                json.push('\n');
+                json
+            }
+            Err(error) => return failed(stderr, &error),
+        },
+        Format::Md => dossier::document(&made, args.list_limit).to_markdown(),
+        Format::Table => to_text(&dossier::document(&made, args.list_limit)),
+    };
+    match stdout
+        .write_all(rendered.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => ExitCode::from(EXIT_FAILURE),
     }
 }
 
@@ -955,7 +1125,8 @@ mod tests {
                 Command::Ingest(_)
                 | Command::Targets(_)
                 | Command::Whatif(_)
-                | Command::Diff(_) => {
+                | Command::Diff(_)
+                | Command::Dossier(_) => {
                     panic!("coverage was asked")
                 }
             }
@@ -982,7 +1153,11 @@ mod tests {
             .command
         {
             Command::Targets(args) => args,
-            Command::Ingest(_) | Command::Coverage(_) | Command::Whatif(_) | Command::Diff(_) => {
+            Command::Ingest(_)
+            | Command::Coverage(_)
+            | Command::Whatif(_)
+            | Command::Diff(_)
+            | Command::Dossier(_) => {
                 panic!("targets was asked")
             }
         }
@@ -1094,10 +1269,74 @@ mod tests {
             .command
         {
             Command::Whatif(args) => args,
-            Command::Ingest(_) | Command::Coverage(_) | Command::Targets(_) | Command::Diff(_) => {
+            Command::Ingest(_)
+            | Command::Coverage(_)
+            | Command::Targets(_)
+            | Command::Diff(_)
+            | Command::Dossier(_) => {
                 panic!("whatif was asked")
             }
         }
+    }
+
+    #[test]
+    fn dossier_takes_a_ref_and_the_analysis_configuration() {
+        let parse = |arguments: &[&str]| {
+            let mut line = vec!["target", "dossier"];
+            line.extend_from_slice(arguments);
+            Cli::try_parse_from(line).map(|cli| match cli.command {
+                Command::Dossier(args) => args,
+                Command::Ingest(_)
+                | Command::Coverage(_)
+                | Command::Targets(_)
+                | Command::Whatif(_)
+                | Command::Diff(_) => panic!("dossier was asked"),
+            })
+        };
+        let defaults = parse(&["resource:default/db"]).expect("valid");
+        assert_eq!(defaults.entity_ref, "resource:default/db");
+        assert_eq!(defaults.format.format, Format::Table);
+        assert_eq!(defaults.snapshot.selector(), Selector::Latest);
+        assert_eq!(defaults.edge_limit, dossier::DEFAULT_EDGE_LIMIT);
+        assert_eq!(defaults.list_limit, dossier::DEFAULT_LIST_LIMIT);
+        assert!((defaults.neighbor_share - dossier::DEFAULT_NEIGHBOR_SHARE).abs() < f64::EPSILON);
+        assert_eq!(defaults.config(), AnalysisConfig::default());
+
+        let asked = parse(&[
+            "api:default/a",
+            "--format",
+            "md",
+            "--app-base-url",
+            "https://backstage.example.com",
+            "--edge-limit",
+            "3",
+            "--neighbor-share",
+            "0.75",
+            "--exclude-type",
+            "website",
+            "--platform-entity",
+            "component:default/gateway",
+        ])
+        .expect("valid");
+        let options = asked.options();
+        assert_eq!(
+            options.app_base_url.as_deref(),
+            Some("https://backstage.example.com")
+        );
+        assert_eq!(options.edge_limit, 3);
+        assert!((options.neighbor_share_threshold - 0.75).abs() < f64::EPSILON);
+        let config = asked.config();
+        assert!(config.excluded_types.contains("website"));
+        assert!(
+            config
+                .platform_entities
+                .contains("component:default/gateway")
+        );
+
+        // A ref is required, and a share is between 0 and 1.
+        parse(&[]).expect_err("no ref");
+        parse(&["api:default/a", "--neighbor-share", "2"]).expect_err("not a share");
+        parse(&["api:default/a", "--neighbor-share", "half"]).expect_err("not a number");
     }
 
     #[test]
