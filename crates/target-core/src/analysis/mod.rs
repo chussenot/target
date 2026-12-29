@@ -24,6 +24,8 @@
 //! `O(n + m)` memory beside the labels and the working memory of the betweenness. On a
 //! pool, the nodes are shared between the threads and collected in the order of the nodes.
 
+use std::collections::BTreeSet;
+
 use rayon::ThreadPool;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
@@ -34,7 +36,7 @@ use crate::metrics::betweenness::{Betweenness, NodeScore};
 use crate::metrics::reach::{Fan, Reach};
 use crate::metrics::structure::{Depth, Structure};
 use crate::model::Content;
-use crate::projection::{NodeIx, PairIx, Projection, ProjectionError};
+use crate::projection::{EdgeIx, NodeIx, PairIx, Projection, ProjectionError};
 
 mod labels;
 
@@ -110,6 +112,7 @@ pub struct Analysis {
     attributes: Attributes,
     structure: Structure,
     betweenness: Betweenness,
+    betweenness_computed: bool,
     /// By node index; `None` for a masked node.
     nodes: Vec<Option<NodeAnalysis>>,
     /// By index of the edges of D-simple.
@@ -146,9 +149,48 @@ impl Analysis {
         pool: Option<&ThreadPool>,
     ) -> Result<Self, ProjectionError> {
         let projection = Projection::build(content, config)?;
+        Ok(Self::of(projection, content, config, pool, true))
+    }
+
+    /// The analysis of this content without the nodes `removed_nodes` and the D edges
+    /// `removed_edges` of its projection: what a what-if compares with `self`. `content` is
+    /// the content `self` was computed from; it is read for the declared attributes and is
+    /// not changed, and neither is `self`. The removal is a mask over the projection
+    /// ([`Projection::without`]): the indices of the result are its own.
+    ///
+    /// The betweenness is the costly part. Unless `recompute_betweenness` is set it is left
+    /// at zero: the result then says so by [`Analysis::betweenness_computed`], and its
+    /// betweenness values, ranks and `transit-point` labels must not be read.
+    #[must_use]
+    pub fn without(
+        &self,
+        content: &Content,
+        removed_nodes: &BTreeSet<NodeIx>,
+        removed_edges: &BTreeSet<EdgeIx>,
+        recompute_betweenness: bool,
+        pool: Option<&ThreadPool>,
+    ) -> Self {
+        let projection = self.projection.without(removed_nodes, removed_edges);
+        Self::of(
+            projection,
+            content,
+            &self.config,
+            pool,
+            recompute_betweenness,
+        )
+    }
+
+    fn of(
+        projection: Projection,
+        content: &Content,
+        config: &AnalysisConfig,
+        pool: Option<&ThreadPool>,
+        with_betweenness: bool,
+    ) -> Self {
         let attributes = Attributes::read(&projection, content);
         let structure = Structure::compute(&projection);
         let betweenness = match pool {
+            _ if !with_betweenness => Betweenness::not_computed(&projection),
             Some(pool) => Betweenness::compute_in(&projection, pool),
             None => Betweenness::compute(&projection),
         };
@@ -177,15 +219,23 @@ impl Analysis {
         };
         let (nodes, pair_labels) = labeller.finish(reached, &structure, &betweenness);
 
-        Ok(Self {
+        Self {
             config: config.clone(),
             projection,
             attributes,
             structure,
             betweenness,
+            betweenness_computed: with_betweenness,
             nodes,
             pair_labels,
-        })
+        }
+    }
+
+    /// Whether the betweenness of this analysis was computed. It always is, except in the
+    /// reduced analysis of a what-if that was not asked to recompute it.
+    #[must_use]
+    pub const fn betweenness_computed(&self) -> bool {
+        self.betweenness_computed
     }
 
     /// The configuration the analysis was computed under.

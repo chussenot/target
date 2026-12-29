@@ -120,6 +120,15 @@ impl Betweenness {
         Self::from_sums(projection, &total)
     }
 
+    /// The betweenness of `projection` left uncomputed: the populations, and a value of
+    /// zero with rank 1 for every node and edge. A what-if that was not asked to recompute
+    /// the betweenness uses it, and then reads no value, no rank and no `transit-point`
+    /// label from it.
+    #[must_use]
+    pub fn not_computed(projection: &Projection) -> Self {
+        Self::from_sums(projection, &Sums::zero(&Graph::of(projection)))
+    }
+
     /// `n`: the number of unmasked nodes, the population of the normalization and of the
     /// node ranks.
     #[must_use]

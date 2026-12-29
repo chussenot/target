@@ -35,7 +35,7 @@
 //! a traversal that follows the lists visits in id order.
 //!
 //! The structure is plain sorted vectors, not a `petgraph::StableDiGraph`. The projection is
-//! built once and never mutated (a what-if builds another), so stable indices under removal
+//! built once and never mutated (a what-if builds another, [`Projection::without`]), so stable indices under removal
 //! buy nothing; the analyses need dense indices in id order, both directions of D-simple and
 //! the merged class edges of each pair, which `petgraph` would only hold beside its own
 //! indices; and the algorithms the catalogue needs are written in this crate in any case
@@ -295,6 +295,25 @@ impl Projection {
             })
             .collect();
 
+        Ok(Self::assemble(
+            config.excluded_types.clone(),
+            nodes,
+            index,
+            edges,
+            providers,
+            dropped,
+        ))
+    }
+
+    /// D-simple, U and every adjacency list, from the nodes and the edges of D.
+    fn assemble(
+        excluded_types: BTreeSet<String>,
+        nodes: Vec<ProjectedNode>,
+        index: BTreeMap<String, NodeIx>,
+        edges: Vec<DependencyEdge>,
+        providers: BTreeMap<NodeIx, Vec<String>>,
+        dropped: Vec<DroppedEdge>,
+    ) -> Self {
         let pairs = merge_pairs(&edges);
         let mut outgoing = vec![Vec::new(); nodes.len()];
         let mut incoming = vec![Vec::new(); nodes.len()];
@@ -323,8 +342,8 @@ impl Projection {
             list.sort_unstable_by_key(|link: &LinkIx| other_end(&links[link.0], NodeIx(node)));
         }
 
-        Ok(Self {
-            excluded_types: config.excluded_types.clone(),
+        Self {
+            excluded_types,
             nodes,
             index,
             edges,
@@ -336,7 +355,70 @@ impl Projection {
             incident,
             providers,
             dropped,
-        })
+        }
+    }
+
+    /// The projections without the nodes `removed_nodes` and the D edges `removed_edges`:
+    /// the mask of a what-if. Nothing of `self`, and nothing of the content it was built
+    /// from, is changed.
+    ///
+    /// A removed node goes with every edge that has it as an end. The nodes that stay keep
+    /// their id, their kind and their type mask, in the same order, under new indices: an
+    /// index of `self` is not an index of the result, and [`Projection::index_of`] maps by
+    /// id. The decisions of [`Projection::build`] stand as they were taken on the content:
+    /// the declared providers of an API are still those the content declares, an edge left
+    /// out of D stays out, and a removed provider makes no other provider a sole one. An
+    /// index that is not one of `self` removes nothing.
+    #[must_use]
+    pub fn without(
+        &self,
+        removed_nodes: &BTreeSet<NodeIx>,
+        removed_edges: &BTreeSet<EdgeIx>,
+    ) -> Self {
+        let mut renumbered: Vec<Option<NodeIx>> = Vec::with_capacity(self.nodes.len());
+        let mut nodes = Vec::new();
+        for (position, node) in self.nodes.iter().enumerate() {
+            if removed_nodes.contains(&NodeIx(position)) {
+                renumbered.push(None);
+            } else {
+                renumbered.push(Some(NodeIx(nodes.len())));
+                nodes.push(node.clone());
+            }
+        }
+        let kept = |ix: NodeIx| renumbered.get(ix.0).copied().flatten();
+        let index = nodes
+            .iter()
+            .enumerate()
+            .map(|(position, node)| (node.id.clone(), NodeIx(position)))
+            .collect();
+        // The edges stay in the order of their ids.
+        let edges = self
+            .edges
+            .iter()
+            .enumerate()
+            .filter(|(position, _)| !removed_edges.contains(&EdgeIx(*position)))
+            .filter_map(|(_, edge)| {
+                Some(DependencyEdge {
+                    id: edge.id.clone(),
+                    source: kept(edge.source)?,
+                    target: kept(edge.target)?,
+                    class: edge.class,
+                })
+            })
+            .collect();
+        let providers = self
+            .providers
+            .iter()
+            .filter_map(|(api, providers)| Some((kept(*api)?, providers.clone())))
+            .collect();
+        Self::assemble(
+            self.excluded_types.clone(),
+            nodes,
+            index,
+            edges,
+            providers,
+            self.dropped.clone(),
+        )
     }
 
     /// The excluded types the mask was applied with.
@@ -411,6 +493,16 @@ impl Projection {
     #[must_use]
     pub fn edges(&self) -> &[DependencyEdge] {
         &self.edges
+    }
+
+    /// The index of the D edge `id`, when it is an edge of D.
+    #[must_use]
+    pub fn edge_index_of(&self, id: &str) -> Option<EdgeIx> {
+        // The edges are in the order of their ids.
+        self.edges
+            .binary_search_by(|edge| edge.id.as_str().cmp(id))
+            .ok()
+            .map(EdgeIx)
     }
 
     /// The D edge at `ix`.
