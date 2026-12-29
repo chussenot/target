@@ -24,10 +24,10 @@ use target_core::model::{CATALOG_URL_FILE, Content, SnapshotId};
 use target_core::normalize::{Normalized, entity_ref, normalize_with_undecoded};
 
 use crate::catalog::{
-    CatalogClient, CatalogError, CatalogToken, FETCHED_KINDS, FetchOptions, FetchReport,
-    TokioSleeper,
+    CatalogClient, CatalogError, CatalogFetch, CatalogToken, FETCHED_KINDS, FetchOptions,
+    FetchReport, TokioSleeper,
 };
-use crate::store::{Clock, Origin, SnapshotStore, StoreError};
+use crate::store::{Clock, Origin, SnapshotStore, StoreError, Timestamp};
 
 pub mod input;
 
@@ -83,6 +83,8 @@ pub struct Outcome {
     pub id: SnapshotId,
     /// Whether a snapshot file was written; false when the id was already stored.
     pub created: bool,
+    /// The time of this ingest, recorded as the last-seen time of the id.
+    pub last_seen: Timestamp,
     /// The catalog URL, or `file`: what the metadata of a new snapshot records.
     pub catalog_url: String,
     /// The data directory.
@@ -182,8 +184,8 @@ impl Outcome {
 }
 
 /// What was read, ready for the store.
-struct Read {
-    content: Content,
+pub(crate) struct Read {
+    pub(crate) content: Content,
     raw: BTreeMap<String, Value>,
     origin: Origin,
     fetch: Option<FetchReport>,
@@ -211,6 +213,23 @@ pub fn ingest(
         },
     };
 
+    let store = SnapshotStore::open(&request.data_dir).with_retention(request.retention);
+    store_read(read, &store, clock)
+}
+
+/// Stores what was read as one snapshot of `store`, makes it the latest and applies the
+/// retention of the store: the second half of an ingest. The refresh of `target serve`
+/// calls it once its collapse guard has accepted what was read.
+///
+/// # Errors
+///
+/// [`IngestError::Store`]. The data directory then holds the snapshots and the latest
+/// pointer it held before.
+pub(crate) fn store_read(
+    read: Read,
+    store: &SnapshotStore,
+    clock: &dyn Clock,
+) -> Result<Outcome, IngestError> {
     let mut findings: BTreeMap<String, u64> = BTreeMap::new();
     for finding in &read.content.findings {
         *findings.entry(finding.kind.clone()).or_default() += 1;
@@ -222,7 +241,6 @@ pub fn ingest(
     let kinds_ingested = read.origin.kinds_ingested.clone();
     let drift = read.origin.drift;
 
-    let store = SnapshotStore::open(&request.data_dir).with_retention(request.retention);
     let ingested = store.ingest(read.content, read.raw, read.origin, clock)?;
     let (removed, retention_error) = match ingested.retention {
         Ok(removed) => (removed, None),
@@ -231,8 +249,9 @@ pub fn ingest(
     Ok(Outcome {
         id: ingested.id,
         created: ingested.created,
+        last_seen: ingested.last_seen,
         catalog_url,
-        data_dir: request.data_dir.clone(),
+        data_dir: store.data_dir().to_path_buf(),
         nodes,
         edges,
         findings,
@@ -265,7 +284,12 @@ fn read_catalog(
         .build()
         .map_err(|_| IngestError::Runtime)?;
     let fetched = runtime.block_on(client.fetch())?;
+    Ok(read_fetched(url, fetched))
+}
 
+/// What a fetch of the catalog at `url` read, normalized: the step between the catalog
+/// client and the store. It reads no clock and touches no file.
+pub(crate) fn read_fetched(url: &str, fetched: CatalogFetch) -> Read {
     let undecoded: Vec<Option<String>> = fetched
         .undecodable
         .into_iter()
@@ -273,7 +297,7 @@ fn read_catalog(
         .collect();
     let Normalized { content, raw } =
         normalize_with_undecoded(&fetched.entities, &fetched.existing_refs, &undecoded);
-    Ok(Read {
+    Read {
         content,
         raw,
         origin: Origin {
@@ -283,7 +307,7 @@ fn read_catalog(
             drift: fetched.drift,
         },
         fetch: Some(fetched.report),
-    })
+    }
 }
 
 /// Entities read from files, split as the two passes of the catalog client split a catalog:

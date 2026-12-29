@@ -9,14 +9,21 @@
 //! | [`problem`] | the RFC 9457 problem documents, the only form of an error |
 //! | [`state`] | the snapshot served and its analysis, replaced in one step |
 //! | [`load`] | the one place where an analysis is computed, off the request path |
+//! | [`refresh`] | the refresh loop: the catalog read again on an interval, the collapse guard |
 //! | [`middleware`] | the layers: request record, `GET` only, no body, token, timeout |
 //! | [`auth`] | the API token, kept as a digest and compared in constant time |
 //! | [`logging`] | one JSON object per record on standard error |
 //!
-//! The service answers `GET` only and writes nothing but its log. Without an API token it
-//! listens on a loopback address or not at all ([`check_listen`]). It stops on SIGTERM or
-//! SIGINT: it stops accepting, lets the requests in flight finish, then ends.
+//! The service answers `GET` only. Without an API token it listens on a loopback address or
+//! not at all ([`check_listen`]). It stops on SIGTERM or SIGINT: it stops accepting, lets
+//! the requests in flight finish, then ends.
+//!
+//! What it writes: its log, on standard error; in the data directory, the `serving` record
+//! that keeps retention from the snapshot it serves, written when it serves one and removed
+//! when it stops; and, with a catalog configured, the snapshots its refresh ingests. Without
+//! a catalog it serves the latest snapshot the data directory held when it started.
 
+use std::ffi::OsString;
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -42,6 +49,7 @@ pub mod load;
 pub mod logging;
 pub mod middleware;
 pub mod problem;
+pub mod refresh;
 pub mod respond;
 pub mod routes;
 pub mod state;
@@ -50,9 +58,11 @@ use auth::{API_TOKEN_ENV, ApiToken};
 use load::{Analyst, LoadError};
 use logging::LogLevel;
 use problem::ProblemKind;
-use state::{AppState, Limits};
+use refresh::{Every, RefreshConfig, Refresher, mark_serving};
+use state::{AppState, Limits, Pinned};
 
-use crate::store::SnapshotStore;
+use crate::catalog::{CatalogClient, CatalogError, CatalogToken, TokioSleeper};
+use crate::store::{SnapshotStore, SystemClock};
 
 /// The address the service listens on when none is given: loopback.
 pub const DEFAULT_LISTEN: &str = "127.0.0.1:8080";
@@ -78,6 +88,11 @@ pub struct ServeConfig {
     pub log_level: LogLevel,
     /// The bounds of a request.
     pub limits: Limits,
+    /// The refresh from a catalog. `None`: the service serves the data directory as it is.
+    pub refresh: Option<RefreshConfig>,
+    /// The value of the environment variable `TARGET_CATALOG_TOKEN`, as the caller read it.
+    /// Read for a refresh only.
+    pub catalog_token: Option<OsString>,
 }
 
 /// Why the service did not start. Once it listens, it fails no more: what goes wrong is
@@ -107,6 +122,11 @@ pub enum ServeError {
     /// The analysis could not be set up.
     #[error(transparent)]
     Load(#[from] LoadError),
+    /// A catalog is configured and cannot be read from: its token is missing, or its URL
+    /// cannot be used. A catalog that does not answer is not this: the service starts and
+    /// its refresh fails until the catalog answers.
+    #[error(transparent)]
+    Catalog(#[from] CatalogError),
 }
 
 /// The loopback rule (spec `http-api`, "Loopback-only without a token"): without a token,
@@ -176,25 +196,43 @@ async fn no_api_route(State(state): State<AppState>) -> Response {
 ///
 /// # Errors
 ///
-/// A [`ServeError`] when it cannot start. Nothing was listened on then, but for
-/// [`ServeError::Runtime`] and [`ServeError::Load`], which come before the socket too.
-pub fn run(config: ServeConfig) -> Result<(), ServeError> {
+/// A [`ServeError`] when it cannot start. Nothing was listened on then: every check comes
+/// before the socket.
+pub fn run(mut config: ServeConfig) -> Result<(), ServeError> {
     // Before anything is opened.
     check_listen(config.listen, config.api_token.is_some())?;
     let analyst = Analyst::new(config.analysis.clone(), config.threads)?;
+    // The catalog token is checked before any request is sent, and the URL with it.
+    let catalog = match &config.refresh {
+        Some(refresh) => {
+            let token = CatalogToken::from_value(config.catalog_token.take())?;
+            Some(CatalogClient::with(
+                &refresh.catalog_url,
+                token,
+                refresh.fetch.clone(),
+                TokioSleeper,
+            )?)
+        }
+        None => None,
+    };
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .map_err(ServeError::Runtime)?;
     logging::install(config.log_level);
     let limits = config.limits;
-    let served = runtime.block_on(serve(config, analyst));
-    // A load that is still computing is not waited for longer than the connections were.
+    let served = runtime.block_on(serve(config, analyst, catalog));
+    // A load or a refresh still computing is not waited for longer than the connections
+    // were.
     runtime.shutdown_timeout(limits.shutdown_grace);
     served
 }
 
-async fn serve(config: ServeConfig, analyst: Analyst) -> Result<(), ServeError> {
+async fn serve(
+    config: ServeConfig,
+    analyst: Analyst,
+    catalog: Option<CatalogClient>,
+) -> Result<(), ServeError> {
     let listener = TcpListener::bind(config.listen)
         .await
         .map_err(|source| ServeError::Bind {
@@ -209,6 +247,7 @@ async fn serve(config: ServeConfig, analyst: Analyst) -> Result<(), ServeError> 
     tracing::info!(
         address = %address,
         token_required = state.token().is_some(),
+        refresh = config.refresh.is_some(),
         "listening"
     );
 
@@ -220,35 +259,104 @@ async fn serve(config: ServeConfig, analyst: Analyst) -> Result<(), ServeError> 
         let _ = stop.send(true);
     });
 
-    let store = SnapshotStore::open(config.data_dir);
-    let background = tokio::spawn(load_stored(state.clone(), store, Arc::new(analyst)));
+    let analyst = Arc::new(analyst);
+    let retention = config
+        .refresh
+        .as_ref()
+        .map_or(crate::store::DEFAULT_RETENTION, |refresh| refresh.retention);
+    let store = SnapshotStore::open(config.data_dir).with_retention(retention);
+    let refresher = match (config.refresh, catalog) {
+        (Some(refresh), Some(client)) => {
+            tracing::info!(
+                interval_ms = u64::try_from(refresh.interval.as_millis()).unwrap_or(u64::MAX),
+                collapse_threshold_percent = refresh.collapse_percent,
+                retention = refresh.retention,
+                "the catalog is read again on an interval"
+            );
+            let refresher = Refresher::new(
+                state.clone(),
+                store.clone(),
+                client,
+                refresh.catalog_url,
+                Arc::clone(&analyst),
+                Arc::new(SystemClock),
+                refresh.collapse_percent,
+            );
+            Some((Arc::new(refresher), refresh.interval))
+        }
+        _ => {
+            tracing::info!("no catalog is configured: the data directory is served as it is");
+            None
+        }
+    };
+    let background = tokio::spawn(background(state.clone(), store.clone(), analyst, refresher));
 
     serve_connections(listener, app(state), config.limits, stopped).await;
     background.abort();
+    // The service serves nothing any more: retention is free of it.
+    let cleared = tokio::task::spawn_blocking(move || mark_serving(&store, None)).await;
+    if let Ok(Err(warning)) = cleared {
+        tracing::warn!(reason = warning, "stopping");
+    }
     tracing::info!("stopped");
     Ok(())
 }
 
+/// What the service does beside answering: it loads the latest stored snapshot, then, with
+/// a catalog, refreshes for ever. One at a time: the first refresh starts once the stored
+/// snapshot is served, so that a restart serves it before any new ingest completes.
+async fn background(
+    state: AppState,
+    store: SnapshotStore,
+    analyst: Arc<Analyst>,
+    refresher: Option<(Arc<Refresher>, Duration)>,
+) {
+    load_stored(state, store, analyst).await;
+    if let Some((refresher, interval)) = refresher {
+        refresh::run(refresher, Every::new(interval)).await;
+    }
+}
+
+/// What the load at start found, and what it could not write.
+type Loaded = (Result<Option<Pinned>, LoadError>, Option<String>);
+
 /// Loads the latest stored snapshot, if there is one, and serves it. Runs beside the
 /// listener: the probes answer while the analysis is computed, and `/readyz` says `503`
-/// until it is.
+/// until it is. The serving record of the store is set to what is served: a record left by
+/// a service that did not stop cleanly is replaced or removed.
 async fn load_stored(state: AppState, store: SnapshotStore, analyst: Arc<Analyst>) {
-    let loaded = tokio::task::spawn_blocking(move || analyst.load_latest(&store)).await;
+    let serving = state.clone();
+    let loaded = tokio::task::spawn_blocking(move || -> Loaded {
+        let loaded = analyst.load_latest(&store);
+        let served = match &loaded {
+            Ok(Some(pinned)) => {
+                serving.promote(pinned.clone());
+                Some(pinned.id())
+            }
+            _ => None,
+        };
+        let warning = mark_serving(&store, served).err();
+        (loaded, warning)
+    })
+    .await;
     match loaded {
-        Ok(Ok(Some(pinned))) => {
-            tracing::info!(
-                snapshot = pinned.id().as_str(),
-                nodes = pinned.snapshot.content.nodes.len(),
-                edges = pinned.snapshot.content.edges.len(),
-                "serving the latest stored snapshot"
-            );
-            state.promote(pinned);
-        }
-        Ok(Ok(None)) => {
-            tracing::info!("the data directory holds no snapshot: not ready");
-        }
-        Ok(Err(error)) => {
-            tracing::error!(reason = %error, "the latest stored snapshot cannot be served: not ready");
+        Ok((loaded, warning)) => {
+            match loaded {
+                Ok(Some(pinned)) => tracing::info!(
+                    snapshot = pinned.id().as_str(),
+                    nodes = pinned.snapshot.content.nodes.len(),
+                    edges = pinned.snapshot.content.edges.len(),
+                    "serving the latest stored snapshot"
+                ),
+                Ok(None) => tracing::info!("the data directory holds no snapshot: not ready"),
+                Err(error) => tracing::error!(
+                    reason = %error,
+                    "the latest stored snapshot cannot be served: not ready"
+                ),
+            }
+            if let Some(warning) = warning {
+                tracing::warn!(reason = warning, "the latest stored snapshot");
+            }
         }
         Err(_) => {
             tracing::error!("loading the latest stored snapshot was interrupted: not ready");

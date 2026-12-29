@@ -33,9 +33,16 @@
 //! | an entity on two pages | put it twice in the entities |
 //! | a malformed entity | put any JSON value in the entities |
 //! | an entity too deep to decode | `.raw_item(text)`: the text is spliced into the page as it is |
+//! | a catalog that changes, shrinks or starts to fail while a service reads it | `catalog.reconfigure(MockConfig::serving(...))` |
+//! | a catalog that takes its time | `catalog.hold()`, then `catalog.release()` |
 //!
 //! `When::Request(n)` counts every request the server receives, from 0, faults included: a
 //! fault on request `n` is answered once, and the repeat of that request is request `n + 1`.
+//! [`MockCatalog::reconfigure`] replaces what is served and how it misbehaves from the next
+//! request on; the requests received so far stay recorded and counted.
+//!
+//! While the mock is held ([`MockCatalog::hold`]) a request is received and recorded, and
+//! its answer waits for [`MockCatalog::release`].
 //!
 //! Drift: every served entity gets a `metadata.etag` unless it has one. A listing starts with
 //! a request without cursor; a fetch starts two, one per pass. `Drift::FirstAttempt` changes
@@ -52,7 +59,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, JoinHandle};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 
@@ -251,6 +258,7 @@ pub struct MockCatalog {
     address: SocketAddr,
     state: Arc<Mutex<State>>,
     stop: Arc<AtomicBool>,
+    held: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
 }
 
@@ -266,16 +274,18 @@ impl MockCatalog {
             generation: 0,
         }));
         let stop = Arc::new(AtomicBool::new(false));
+        let held = Arc::new(AtomicBool::new(false));
         let thread = {
             let (state, stop) = (Arc::clone(&state), Arc::clone(&stop));
+            let held = Arc::clone(&held);
             thread::spawn(move || {
                 for stream in listener.incoming() {
                     if stop.load(Ordering::SeqCst) {
                         break;
                     }
                     if let Ok(stream) = stream {
-                        let state = Arc::clone(&state);
-                        thread::spawn(move || serve(stream, &state));
+                        let (state, held) = (Arc::clone(&state), Arc::clone(&held));
+                        thread::spawn(move || serve(stream, &state, &held));
                     }
                 }
             })
@@ -284,8 +294,29 @@ impl MockCatalog {
             address,
             state,
             stop,
+            held,
             thread: Some(thread),
         }
+    }
+
+    /// Replaces what the mock serves and how it misbehaves, from the next request on. A
+    /// listing in progress continues over the new entities.
+    pub fn reconfigure(&self, config: MockConfig) {
+        let mut state = lock(&self.state);
+        state.config = config;
+        state.listings = 0;
+        state.generation = 0;
+    }
+
+    /// From now on a request is received and recorded, and its answer waits for
+    /// [`MockCatalog::release`].
+    pub fn hold(&self) {
+        self.held.store(true, Ordering::SeqCst);
+    }
+
+    /// Lets the answers that wait go, and those of later requests.
+    pub fn release(&self) {
+        self.held.store(false, Ordering::SeqCst);
     }
 
     /// The catalog URL to configure: `http://127.0.0.1:<port>`.
@@ -306,6 +337,7 @@ impl MockCatalog {
 
 impl Drop for MockCatalog {
     fn drop(&mut self) {
+        self.held.store(false, Ordering::SeqCst);
         self.stop.store(true, Ordering::SeqCst);
         // Wakes the accept loop so that it sees the flag.
         drop(TcpStream::connect(self.address));
@@ -345,14 +377,20 @@ impl Response {
     }
 }
 
-fn serve(stream: TcpStream, state: &Mutex<State>) {
+fn serve(stream: TcpStream, state: &Mutex<State>, held: &AtomicBool) {
     let Some(request) = read_request(&stream) else {
         return;
     };
+    let index = {
+        let mut state = lock(state);
+        state.requests.push(request.clone());
+        state.requests.len() - 1
+    };
+    while held.load(Ordering::SeqCst) {
+        thread::sleep(Duration::from_millis(1));
+    }
     let response = {
         let mut state = lock(state);
-        let index = state.requests.len();
-        state.requests.push(request.clone());
         let fault = state
             .config
             .faults

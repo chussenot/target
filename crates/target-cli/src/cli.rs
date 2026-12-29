@@ -41,6 +41,7 @@ use target_core::whatif::{self, WhatIfRequest};
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
 use crate::serve::logging::LogLevel;
+use crate::serve::refresh::{DEFAULT_COLLAPSE_PERCENT, DEFAULT_REFRESH_INTERVAL, RefreshConfig};
 use crate::serve::state::Limits;
 use crate::serve::{self, DEFAULT_LISTEN, ServeConfig};
 use crate::store::{
@@ -186,7 +187,18 @@ pub enum Command {
     /// listens on a loopback address only and refuses to start on any other.
     ///
     /// The latest stored snapshot is analysed once at start, off the request path;
-    /// `/readyz` answers 503 until it is, and for ever when the data directory holds none.
+    /// `/readyz` answers 503 until a snapshot is served.
+    ///
+    /// With a catalog (`--catalog-url`, or the environment variable TARGET_CATALOG_URL) the
+    /// service reads it again on an interval, one refresh at a time, with the token of the
+    /// environment variable TARGET_CATALOG_TOKEN. A refresh that fails, that reads zero
+    /// entities, or that reads fewer entities than the collapse threshold allows changes
+    /// nothing: the previous snapshot stays served and the log says why. Without a catalog
+    /// the service serves the data directory as it is.
+    ///
+    /// A request may name `snapshot=<id>`: the service holds the snapshot it serves and the
+    /// one it served before the last refresh, and answers 404 for any other id.
+    ///
     /// The service stops on SIGTERM or SIGINT, once the requests in flight are answered.
     #[command(after_help = EXIT_STATUS_HELP)]
     Serve(ServeArgs),
@@ -768,9 +780,75 @@ pub struct ServeArgs {
     /// How much is logged, on standard error, one JSON object per record
     #[arg(long, value_enum, value_name = "LEVEL", default_value_t = LogLevel::Info)]
     pub log_level: LogLevel,
+
+    /// The URL of the Backstage backend to read again on an interval
+    /// [default: the environment variable TARGET_CATALOG_URL, else no refresh]
+    #[arg(long, value_name = "URL")]
+    pub catalog_url: Option<String>,
+
+    /// The seconds between two refreshes. The first one starts with the service; a refresh
+    /// that takes longer than the interval delays the next one
+    #[arg(
+        long,
+        value_name = "SECONDS",
+        default_value_t = DEFAULT_REFRESH_INTERVAL.as_secs(),
+        value_parser = clap::value_parser!(u64).range(1..)
+    )]
+    pub refresh_interval: u64,
+
+    /// The collapse guard: a refresh that reads fewer than this share, in percent, of the
+    /// entities of the snapshot being served is refused, and the previous snapshot stays.
+    /// 0 turns the guard off; zero entities is refused whatever this says
+    #[arg(
+        long,
+        value_name = "PERCENT",
+        default_value_t = DEFAULT_COLLAPSE_PERCENT,
+        value_parser = clap::value_parser!(u32).range(0..=100)
+    )]
+    pub collapse_threshold: u32,
+
+    /// How many snapshots to keep after each refresh, by last-seen time; the latest and the
+    /// one the service serves are always kept
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_RETENTION)]
+    pub retention: usize,
+
+    /// For tests only: the time between two refreshes, in milliseconds, instead of
+    /// `--refresh-interval`.
+    #[arg(long, value_name = "MS", hide = true)]
+    pub refresh_interval_ms: Option<u64>,
+
+    /// For tests only: the delay before the first repeat of a failed catalog request, in
+    /// milliseconds.
+    #[arg(long, value_name = "MS", hide = true)]
+    pub retry_backoff_ms: Option<u64>,
 }
 
 impl ServeArgs {
+    /// The refresh the arguments and `catalog_url_environment`, the value of the
+    /// environment variable `TARGET_CATALOG_URL`, give: `None` without a catalog.
+    #[must_use]
+    pub fn refresh(&self, catalog_url_environment: Option<String>) -> Option<RefreshConfig> {
+        let catalog_url = self
+            .catalog_url
+            .clone()
+            .or(catalog_url_environment)
+            .filter(|url| !url.is_empty())?;
+        let mut fetch = FetchOptions::default();
+        if let Some(millis) = self.retry_backoff_ms {
+            fetch.backoff_base = Duration::from_millis(millis);
+        }
+        Some(RefreshConfig {
+            catalog_url,
+            interval: self.refresh_interval_ms.map_or_else(
+                || Duration::from_secs(self.refresh_interval),
+                Duration::from_millis,
+            ),
+            collapse_percent: self.collapse_threshold,
+            retention: self.retention,
+            fetch,
+        })
+    }
+
     /// The analysis configuration the arguments give: the one of every response.
     #[must_use]
     pub fn config(&self) -> AnalysisConfig {
@@ -808,6 +886,11 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
 }
 
 fn run_serve(args: &ServeArgs, stderr: &mut dyn Write) -> ExitCode {
+    let refresh = args.refresh(env::var(CATALOG_URL_ENV).ok());
+    // The catalog token is read for a refresh only, and from the environment only.
+    let catalog_token = refresh
+        .as_ref()
+        .and_then(|_| env::var_os(CATALOG_TOKEN_ENV));
     let config = ServeConfig {
         listen: args.listen,
         data_dir: args.data_dir.resolve(),
@@ -817,6 +900,8 @@ fn run_serve(args: &ServeArgs, stderr: &mut dyn Write) -> ExitCode {
         threads: args.threads.resolve(),
         log_level: args.log_level,
         limits: Limits::default(),
+        refresh,
+        catalog_token,
     };
     match serve::run(config) {
         Ok(()) => ExitCode::SUCCESS,
@@ -1551,6 +1636,7 @@ mod tests {
         assert!(args.listen.ip().is_loopback());
         assert_eq!(args.log_level, LogLevel::Info);
         assert_eq!(args.config(), AnalysisConfig::default());
+        assert_eq!(args.refresh(None), None, "no catalog, no refresh");
 
         let args = serve_args(&[
             "--listen",
@@ -1572,6 +1658,50 @@ mod tests {
         assert!(config.platform_entities.contains("resource:default/db"));
 
         Cli::try_parse_from(["target", "serve", "--listen", "localhost"]).expect_err("no port");
+    }
+
+    #[test]
+    fn serve_refreshes_when_a_catalog_is_named_with_the_defaults_of_the_spec() {
+        let from_flag = serve_args(&["--catalog-url", "http://flag"])
+            .refresh(Some("http://environment".to_owned()))
+            .expect("a refresh");
+        assert_eq!(from_flag.catalog_url, "http://flag");
+        assert_eq!(from_flag.interval, Duration::from_secs(300));
+        assert_eq!(from_flag.collapse_percent, 50);
+        assert_eq!(from_flag.retention, 30);
+        assert_eq!(from_flag.fetch, FetchOptions::default());
+
+        let from_environment = serve_args(&[])
+            .refresh(Some("http://environment".to_owned()))
+            .expect("a refresh");
+        assert_eq!(from_environment.catalog_url, "http://environment");
+        assert_eq!(serve_args(&[]).refresh(Some(String::new())), None);
+
+        let configured = serve_args(&[
+            "--catalog-url",
+            "http://flag",
+            "--refresh-interval",
+            "60",
+            "--collapse-threshold",
+            "80",
+            "--retention",
+            "3",
+        ])
+        .refresh(None)
+        .expect("a refresh");
+        assert_eq!(configured.interval, Duration::from_secs(60));
+        assert_eq!(configured.collapse_percent, 80);
+        assert_eq!(configured.retention, 3);
+
+        for refused in [
+            &["--refresh-interval", "0"][..],
+            &["--collapse-threshold", "101"][..],
+            &["--collapse-threshold", "-1"][..],
+        ] {
+            let mut line = vec!["target", "serve"];
+            line.extend_from_slice(refused);
+            Cli::try_parse_from(line).expect_err("out of range");
+        }
     }
 
     /// Neither token has a flag: both come from the environment only.

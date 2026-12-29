@@ -6,6 +6,13 @@
 //! a [`Pinned`] from the state, which is a pair of shared pointers, and answers from it. A
 //! request that took its [`Pinned`] before a replacement keeps answering from the snapshot it
 //! took, whole: no response mixes two snapshots.
+//!
+//! The state holds two analysed snapshots at most: the current one and the one that was
+//! current before it (spec `http-api`, "Snapshot pinning"). A request that names
+//! `snapshot=<id>` is answered from either; any other id is not held, whatever the data
+//! directory stores. Two is the rule of `docs/architecture.md` §7: a view made of several
+//! requests stays on one snapshot across one refresh, and the memory of the service is
+//! bounded by two analyses.
 
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
@@ -83,11 +90,20 @@ impl Default for Limits {
     }
 }
 
+/// The analysed snapshots the service holds.
+#[derive(Debug, Default)]
+struct Held {
+    /// The one unpinned requests are answered from.
+    current: Option<Pinned>,
+    /// The one that was current before it.
+    previous: Option<Pinned>,
+}
+
 #[derive(Debug)]
 struct Inner {
     token: Option<ApiToken>,
     limits: Limits,
-    current: RwLock<Option<Pinned>>,
+    held: RwLock<Held>,
 }
 
 /// The state every handler shares. Cloning it is cloning a pointer.
@@ -104,7 +120,7 @@ impl AppState {
             inner: Arc::new(Inner {
                 token,
                 limits,
-                current: RwLock::new(None),
+                held: RwLock::new(Held::default()),
             }),
         }
     }
@@ -126,9 +142,10 @@ impl AppState {
     pub fn current(&self) -> Option<Pinned> {
         // The lock is held for the time of a clone, and nothing panics while holding it.
         self.inner
-            .current
+            .held
             .read()
             .unwrap_or_else(PoisonError::into_inner)
+            .current
             .clone()
     }
 
@@ -138,18 +155,115 @@ impl AppState {
         self.current().is_some()
     }
 
-    /// The snapshot of this id, when the service holds it.
+    /// The snapshot of this id, when the service holds it: the current one or the one
+    /// before it.
     #[must_use]
     pub fn held(&self, id: &SnapshotId) -> Option<Pinned> {
-        self.current().filter(|current| current.id() == id)
+        let held = self
+            .inner
+            .held
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        [&held.current, &held.previous]
+            .into_iter()
+            .flatten()
+            .find(|pinned| pinned.id() == id)
+            .cloned()
     }
 
-    /// Makes `loaded` the snapshot the service serves, in one step.
+    /// Makes `loaded` the snapshot the service serves, in one step. The one it served
+    /// becomes the previous one, and the previous one is let go. When `loaded` is the
+    /// snapshot already served, seen again, only its last-seen time moves.
     pub fn promote(&self, loaded: Pinned) {
-        *self
+        let mut held = self
             .inner
-            .current
+            .held
             .write()
-            .unwrap_or_else(PoisonError::into_inner) = Some(loaded);
+            .unwrap_or_else(PoisonError::into_inner);
+        match held.current.replace(loaded) {
+            Some(replaced) if held.current.as_ref().map(Pinned::id) != Some(replaced.id()) => {
+                held.previous = Some(replaced);
+            }
+            _ => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+
+    use target_core::model::{Content, Meta, SCHEMA_VERSION};
+
+    use super::*;
+
+    /// A snapshot whose id depends on `mark`, analysed.
+    fn pinned(mark: u64, last_seen: u64) -> Pinned {
+        let content = Content {
+            schema_version: SCHEMA_VERSION,
+            nodes: Vec::new(),
+            edges: Vec::new(),
+            definitions: BTreeMap::new(),
+            findings: Vec::new(),
+            kind_counts: BTreeMap::from([("component".to_owned(), mark)]),
+        };
+        let meta = Meta {
+            catalog_url: "file".to_owned(),
+            ingested_at: Timestamp::UNIX_EPOCH.to_string(),
+            tool_version: target_core::TOOL_VERSION.to_owned(),
+            kinds_ingested: Vec::new(),
+            drift: false,
+        };
+        let snapshot = Snapshot::new(content, BTreeMap::new(), meta).expect("a snapshot");
+        let analysis =
+            Analysis::compute(&snapshot.content, &AnalysisConfig::default()).expect("an analysis");
+        Pinned {
+            snapshot: Arc::new(snapshot),
+            analysis: Arc::new(analysis),
+            last_seen: Timestamp::from_unix_millis(last_seen).expect("a time"),
+        }
+    }
+
+    #[test]
+    fn the_state_holds_the_current_snapshot_and_the_one_before_it() {
+        let state = AppState::new(None, Limits::default());
+        assert!(!state.is_ready());
+        let (a, b, c) = (pinned(1, 1), pinned(2, 2), pinned(3, 3));
+        assert!(state.held(a.id()).is_none());
+
+        state.promote(a.clone());
+        assert_eq!(state.current().expect("current").id(), a.id());
+        state.promote(b.clone());
+        assert_eq!(state.current().expect("current").id(), b.id());
+        assert!(state.held(a.id()).is_some(), "the previous one is held");
+        state.promote(c.clone());
+        assert!(state.held(a.id()).is_none(), "two refreshes ago is not");
+        assert!(state.held(b.id()).is_some());
+        assert_eq!(state.current().expect("current").id(), c.id());
+    }
+
+    #[test]
+    fn a_snapshot_seen_again_keeps_the_previous_one_and_moves_its_last_seen_time() {
+        let state = AppState::new(None, Limits::default());
+        let (a, b) = (pinned(1, 1), pinned(2, 2));
+        state.promote(a.clone());
+        state.promote(b.clone());
+        state.promote(Pinned {
+            last_seen: Timestamp::from_unix_millis(9).expect("a time"),
+            ..b.clone()
+        });
+        let current = state.current().expect("current");
+        assert_eq!(current.id(), b.id());
+        assert_eq!(current.last_seen.unix_millis(), 9);
+        assert!(Arc::ptr_eq(&current.analysis, &b.analysis));
+        assert!(
+            state.held(a.id()).is_some(),
+            "the previous one is still held"
+        );
+
+        // Back to the one before: the two change places.
+        state.promote(a.clone());
+        assert_eq!(state.current().expect("current").id(), a.id());
+        assert!(state.held(b.id()).is_some());
     }
 }
