@@ -24,6 +24,7 @@ updated: 2026-12-29
 | `partOf` Component → Component (`subcomponentOf`) | `containment`, never a path; kept distinct from system membership by target kind |
 | Relation to a ref absent from pass 2 | Coverage finding `dangling`, with the note that the target may have failed catalog processing |
 | Provenance | Declaring entity derived from `spec` (normalized refs). When it cannot be derived: `declared-by: unknown` |
+| API with several providers | Finding `multi-provider-api`. Each `api-provision` edge is kept and read as required (§3.3). Dossiers and what-if results that cross such an API say so |
 | Excluded component types | Configurable list of exact type names, default `["library"]`. Coverage prints every component type with its count so the operator can extend it |
 
 ## Alternatives

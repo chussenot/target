@@ -9,21 +9,26 @@ updated: 2026-12-29
 
 ## Context
 
-With `providesApi` reversed (API requires provider) and `consumesApi` (consumer requires API), a
-component that declares both for one API forms a two-node strongly connected component. It would
-be reported as a mutual dependency and labelled `cycle member`, which is noise.
+With `providesApi` reversed (API requires provider), a component that also requires the API it
+provides forms a two-node strongly connected component and would be labelled `cycle member`.
+It can require it through `consumesApi` or through `dependsOn` (ADR 0016).
 
 ## Decision
 
-When a component is the **only** provider of an API it also consumes, the consumption edge is
-excluded from D and reported by coverage as `self-consumption`. When the API has other
-providers, the edge is kept (it is the only record that the component needs them), and a cycle
-formed this way carries the note "via a multi-provider API". Other cycles through APIs are real.
+Provider sets are read from the snapshot, before any type filter or mask.
+
+1. **Sole provider.** When a component is the only provider of an API, every edge from that
+   component to that API, whatever its class, is left out of D and reported by coverage as
+   `self-consumption`.
+2. **Several providers.** The edge is kept: it is the only record that the component needs the
+   other providers. A strongly connected component made of exactly one component and APIs it
+   provides is not reported as a cycle and gives no `cycle member` label; coverage reports it.
+3. Any larger cycle is reported, with the note "through a multi-provider API" when it holds one.
 
 ## Alternatives
 
 | Option | Price |
 |---|---|
-| Exclude only for a sole provider (chosen) | One conditional rule to specify and test |
-| Keep and filter cycles of this shape | Edge still distorts betweenness and depth |
-| Keep as is | False cycles |
+| Rules above (chosen) | Two conditional rules to specify and fixture |
+| Drop the edge in every case | With two providers, the self-consuming one loses its declared need for the other |
+| Keep everything | False cycles on a common, legitimate pattern |

@@ -100,8 +100,8 @@ High for the proxy behaviour and dev setup (run). Medium for full-app installati
 
 ## Effect on the design
 
-- **Contradiction:** the repository pins Node 22 (`mise.toml`, `docs/STATUS.md`); Backstage
-  1.58.0 needs Node 24.15 or later. Recommendation: pin `node = "24"` before Slice 4.
+- The repository pinned Node 22 when this spike ran; Backstage 1.58.0 needs Node 24.15 or later.
+  `mise.toml` now pins `node = "24"`.
 - The proxy snippet in §4.3 is correct as written. Tests should expect 404 for refused methods.
   Probe `target serve` health directly, since HEAD is refused.
 - Keep the guest sign-in module in the plugin's `dev/`; `mise run demo` needs it.

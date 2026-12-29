@@ -118,3 +118,5 @@ High for library rejection and limit behavior that was run. Medium for the limit
 3. Coverage's "API without a parseable definition" should break down by status.
 4. Commit a fixture per status, plus alias-bomb and merge-key cases.
 5. protox-parse lacks editions; report it as unsupported until it does.
+6. Added after spike 1: Backstage 1.58.0 drops an entity whose `$text` cannot be resolved, so
+   `unresolved-placeholder` is expected only from `--from-file` input or other catalog versions.

@@ -14,8 +14,12 @@ updated: 2026-12-29
 ## Decision
 
 Cytoscape.js 3.35.1, canvas renderer, `cytoscape-dagre` layouts. Server-side subgraphs capped at
-500 elements with a `truncated` marker. Compound grouping by system is a toggle. The whole
+500 elements with a `truncated` marker. Systems and domains render as compound nodes, as §4.6
+asks; a toggle switches grouping off, because it multiplies layout time by 2 to 3.5. The whole
 catalog is never drawn; the overview is aggregated.
+
+**Not verified:** Cytoscape running inside a Backstage page. Neither library depends on React,
+so no conflict is expected; it is the first task of Slice 4, and this ADR is revisited if it fails.
 
 ## Alternatives
 

@@ -7,14 +7,18 @@ updated: 2026-12-29
 
 # Status
 
-**Stage:** 0 done, A in progress. **Next gate:** Gate 1.
+**Stage:** 0, A and B done. **Stopped at Gate 1**, waiting for the operator: see
+[reviews/gate-1.md](reviews/gate-1.md).
 
 | Stage | State |
 |---|---|
 | 0 Bootstrap | done |
-| A Research | in progress |
-| B Architecture | not started |
-| Gate 1 | not reached |
+| A Research | done: seven spikes, seven studies in `studies/` |
+| B Architecture | proposed: [architecture.md](architecture.md), 16 ADRs, [risks.md](risks.md) |
+| Gate 1 | **open** |
+| C OpenSpec, D Beads | not started |
+
+Nothing is pushed: commits are local only (brief §0).
 
 ## Toolchain (checked 2026-12-29)
 
@@ -22,6 +26,8 @@ updated: 2026-12-29
 |---|---|
 | rustc / cargo | 1.100.1 (pinned) |
 | Node | 24 (pinned in mise; Backstage 1.58 refuses 22) |
+| Backstage (pinned for spikes) | 1.58.0 |
+| petgraph / rustworkx-core | 0.8.3 / 0.18.1 |
 | Cocogitto | 7.0.0 |
 | Go (spike comparison only) | 1.27.5 |
 | OpenSpec | 2.5.0 (`openspec init --tools claude`; single `spec-driven` schema) |

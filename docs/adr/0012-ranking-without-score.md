@@ -12,7 +12,8 @@ updated: 2026-12-29
 No composite. The table shows each dimension and sorts by any; default order is blast radius
 descending, then entity ref. Each label prints its rule, threshold, value, rank and population.
 Thresholds are configurable. Operators can mark platform entities: they are badged and
-filterable, never dropped and never re-weighted.
+filterable, never dropped and never re-weighted. Platform marking is not in the brief; it is
+listed as a departure at Gate 1.
 
 ## Alternatives
 

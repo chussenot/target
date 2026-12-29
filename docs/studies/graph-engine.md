@@ -52,7 +52,7 @@ Versions, latest on crates.io on 2026-12-29: [petgraph 0.8.3](https://docs.rs/pe
 |---|---|---|
 | Sequential (`usize::MAX`), repeated | 0 | 0 |
 | Parallel, 1 thread, 3 runs | 0 | 0 |
-| Parallel, 2/4/8 threads, 3 runs each | 2,359–2,599 nodes; 8,504–9,052 edges | 2.7e-14 |
+| Parallel, 2/4/8 threads, 3 runs each | about 2,300–2,600 nodes; about 7,800–9,100 edges (varies per run) | 2.7e-14 |
 | Sequential, edges inserted in reverse | 1,584 nodes | 4.9e-16 |
 | Hand-written chunked Brandes, 1/2/4/8 threads | 0 between runs | 0 |
 

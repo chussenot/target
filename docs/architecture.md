@@ -127,20 +127,22 @@ erDiagram
 
 | Record | Fields |
 |---|---|
-| Node | `id` (`kind:namespace/name`, lower case), `kind`, `type`, `name` (original case), `namespace`, `title`, `owner`, `system`, `domain` (through the system), `lifecycle`, `tags`, `source`, `entity` (original, minus `uid`, `etag`, `status`, `spec.definition`) |
+| Node | `id` (`kind:namespace/name`, lower case), `kind`, `type`, `name` (original case), `namespace`, `title`, `owner`, `system`, `domain` (through the system), `lifecycle`, `tags`, `source` |
+| Raw entity | the original catalog entity per node, minus `spec.definition`; outside the hash, never read by analysis |
 | Edge | `id` (`source class target`), `source`, `target`, `class`, `declared` (relation names seen), `declaredBy` (entity ref or `unknown`), `source` provenance |
 | API definition | `sha256`, `bytes`, `format`, `status`, `reason`, `operations[]` |
 | Operation | OpenAPI: `method`, `path`. AsyncAPI: `action` (as the application acts), `channel`. gRPC: `service`, `method`. GraphQL: `root`, `field` |
-| Finding | `kind` (dangling, unknown-relation, undecodable-entity, self-relation, dependsOn-api, ...), `subject`, `detail` |
-| Content | `schemaVersion`, `nodes`, `edges`, `findings`, `typeFilter`, `kindCounts` (including ignored kinds) |
-| Meta | `catalogUrl`, `ingestedAt`, `toolVersion`, `drift`, `passes` |
+| Finding | `kind` (dangling, unknown-relation, undecodable-entity, self-relation, self-consumption, multi-provider-api, dependsOn-api, ...), `subject`, `detail` |
+| Content | `catalogUrl`, `schemaVersion`, `nodes`, `edges`, `definitions`, `findings`, `kindCounts` (including ignored kinds) |
+| Meta | `ingestedAt`, `toolVersion`, `kindsIngested`, `drift` |
 
 Edge classes: `technical`, `infrastructure`, `api-consumption`, `api-provision`, `containment`,
 `ownership`, `unknown`. Relations of class `organisation` are recognized and not stored
 ([ADR 0016](adr/0016-relation-mapping-extensions.md)).
 
-Identity ([ADR 0005](adr/0005-snapshot-files.md)): the id covers `content` only. Canonical JSON
-sorts object keys and sorts arrays by id. `content` holds no floating-point value and no time.
+Identity ([ADR 0005](adr/0005-snapshot-files.md)): the id covers `content` only, serialized by
+RFC 8785 with set-like arrays sorted by a named key. `content` holds no floating-point value and
+no time. The type filter and thresholds are analysis configuration, printed in every output.
 A node appears once; a relation pair gives one edge; different classes between the same pair
 stay distinct edges.
 
@@ -149,17 +151,21 @@ stay distinct edges.
 ```mermaid
 flowchart LR
   SNAP[snapshot edges] -->|classes technical, infrastructure, api-consumption, api-provision| F[kind and type filter]
-  F -->|contract excluded nodes, drop self loops, drop sole-provider self-consumption| D[D: StableDiGraph, parallel classes kept]
+  F -->|mask excluded types, drop self loops, drop sole-provider self-consumption| D[D: StableDiGraph, parallel classes kept]
   D -->|merge parallel edges| DS[D-simple]
   DS -->|drop direction| U[U: simple undirected]
 ```
 
 - **D** holds Component, API and Resource nodes. An edge `u → v` means u requires v.
-- A node of an excluded type is **contracted**: its dependents are connected to its
-  dependencies, and the edge records `via` ([ADR 0010](adr/0010-excluded-types-pass-through.md)).
+- A node of an excluded type stays in D as a **masked pass-through**: paths cross it, but it is
+  never a target and never counted ([ADR 0010](adr/0010-excluded-types-pass-through.md)).
   This departs from the brief.
-- A component that is the sole provider of an API it consumes does not get the consumption edge
-  ([ADR 0014](adr/0014-self-consumption-and-cycles.md)).
+- Order of operations: (1) provider sets are read from the snapshot; (2) edges from a sole
+  provider to its own API are left out ([ADR 0014](adr/0014-self-consumption-and-cycles.md));
+  (3) self-relations are dropped; (4) the type mask is applied.
+- An API with several providers keeps every provision edge, each read as required (§3.3). It is
+  a coverage finding, and any blast radius, potential-SPOF evidence or what-if result that
+  crosses one carries `throughMultiProviderApi` with the API ids.
 - Containment and ownership never enter D or U. A property test asserts that adding or removing
   them changes no D or U result.
 - **D-simple** feeds degrees and betweenness; **U** feeds connectivity only. A U result is never
@@ -172,14 +178,14 @@ summation order are fixed.
 
 | Metric | Graph | Implementation | Output |
 |---|---|---|---|
-| Fan-in, fan-out | D-simple | neighbor counts | integers, with neighbor ids |
+| Fan-in, fan-out | D-simple | neighbor counts | `direct` and `viaExcluded`, with neighbor ids |
 | Blast radius | D | reverse BFS per node, buffers reused, parallel over nodes | node ids (start excluded); counts by kind, system, domain, owner |
 | Exposure | D | forward BFS per node | same shape |
 | Dependency depth | D condensed | `kosaraju_scc`, then longest-path DP over the condensation, both directions | `above`, `below` |
 | Betweenness, node and edge | D-simple | hand-written chunked Brandes ([ADR 0009](adr/0009-deterministic-betweenness.md)); directed, endpoints excluded, normalized | 12 significant digits |
 | Cycles | D | `kosaraju_scc`, components larger than one | member ids, sorted |
 | Islands | U | `rustworkx_core::connectivity::connected_components` | components sorted by size, then smallest id |
-| Articulation points, bridges | U | `rustworkx_core::connectivity` | ids, with the component sizes left by removal |
+| Articulation points, bridges | U | `rustworkx_core::connectivity`; `separated` and piece sizes by a hand-written block-cut tree pass | ids, `separated`, piece sizes |
 | Cross-boundary sharing | D + attributes | distinct systems, domains, owners among direct and transitive dependents | counts and lists |
 | Reachability, shortest path | D | `has_path_connecting`; BFS with id-ordered tie-break | path as node and edge ids |
 
@@ -195,11 +201,11 @@ Memory was not measured.
 | Label | Draft rule |
 |---|---|
 | `fan-in hub`, `fan-out hub` | rank in the top `p`% **and** value ≥ floor |
-| `transit point` | betweenness rank in the top `p`%, value > 0, fan-in ≥ 1 and fan-out ≥ 1 |
+| `transit point` | node: betweenness rank in the top `p`%, value > 0, fan-in ≥ 1 and fan-out ≥ 1. Edge: edge betweenness rank in the top `p`%, value > 0 |
 | `shared resource` | Resource whose direct dependents span ≥ 2 systems or ≥ 2 owners |
 | `shared API` | API whose consumers span ≥ 2 systems or ≥ 2 owners |
-| `cluster coupling` | articulation point or bridge whose removal leaves ≥ 2 components of ≥ `k` nodes ([ADR 0015](adr/0015-coupling-labels.md)) |
-| `cycle member` | member of a strongly connected component larger than one |
+| `cluster coupling` | articulation point or bridge with `separated ≥ s` ([ADR 0015](adr/0015-coupling-labels.md)). The only other label an edge can carry |
+| `cycle member` | member of a reported cycle (ADR 0014 excludes a component with only its own APIs) |
 | `potential SPOF` | transitive dependents ≥ floor **and** they span ≥ 2 systems or ≥ 2 owners |
 
 Every label prints its rule, thresholds, value, rank and population. Wording rules of brief §6
@@ -211,8 +217,9 @@ apply, with "upper bound over declared dependencies"
 Clone D (`StableGraph`, indices stay valid), remove the requested nodes and edges, and report:
 entities that lost a required dependency (directly and transitively), impact by system, domain
 and owner, change in U's components, change in cycles. Centralities are recomputed only on
-request. The snapshot is never modified. Removing a contracted edge is addressed by its
-`source class target` id like any other.
+request. The snapshot is never modified. A masked node can be removed like any other; the
+result says it is an excluded type. A ref or edge id absent from the snapshot is `404`; one
+present in the snapshot but outside D (an owner, a containment edge) is `400` with the reason.
 
 ## 7. API contract
 
@@ -221,9 +228,10 @@ Additions and rules:
 
 | Rule | Detail |
 |---|---|
-| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `excluded: {types, counts}`, then `data` |
+| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data` |
+| Snapshot pinning | Optional `snapshot=<id>` on every endpoint. `serve` keeps the current and the previous analysis in memory, so a view made of several requests can stay on one snapshot across a refresh |
 | Refs | Query parameters only |
-| Pagination | `limit` (default 50, max 500) and an opaque `cursor` bound to a snapshot id. After a refresh, an old cursor returns `410 Gone` |
+| Pagination | `limit` (default 50, max 500) and an opaque `cursor` bound to a snapshot id. A cursor for a snapshot no longer in memory returns `410 Gone` |
 | Sorting | `sort=<dimension>` with `-` for descending; ties by entity ref |
 | Neighborhood | `depth` max 3, at most 500 elements, `truncated: true` and per-node `hiddenNeighbors` counts when capped |
 | What-if | At most 50 `remove` and `removeEdge` values; concurrent what-if requests are limited |
@@ -244,6 +252,7 @@ Additions and rules:
 | Logs | Structured JSON; no response bodies from the catalog; no entity payloads |
 | Supply chain | `cargo deny` (advisories, licenses) in `mise run check`; serde-saphyr pinned exactly |
 | Egress | Only the configured catalog URL. Redirects to another host are not followed |
+| Transport | The proxy reaches `serve` over plain HTTP inside the cluster, carrying the bearer token. NetworkPolicy limits who can connect; it does not encrypt. TLS on `serve` or a mesh is the operator's choice and is not built in the MVP ([R22](risks.md)) |
 
 Out of scope by design: per-user permissions, write paths, multi-tenancy.
 
@@ -274,7 +283,8 @@ flowchart TB
   creates a full file, so retention is required, not optional.
 - Probes go to `/healthz` and `/readyz` directly, not through the proxy.
 - Configuration by flags and environment: catalog URL, tokens, listen address, data directory,
-  refresh interval, collapse threshold, excluded types, label thresholds, platform entities.
+  refresh interval, collapse threshold, excluded types, label thresholds, platform entities,
+retention, and the Backstage app base URL used for entity links in dossiers.
 
 ## 10. Frontend
 
@@ -292,7 +302,7 @@ flowchart TB
 
 | Brief §11 item | Where |
 |---|---|
-| Fixtures 1-8 with expected properties | `fixtures/<name>/` entity YAML + `expected.json`; additions from the studies: service → library → resource, sole-provider self-consumption, shared database that is not an articulation point, `dependsOn` to an API and to a Group, one definition per parse status |
+| Fixtures 1-8 with expected properties | `fixtures/<name>/` entity YAML + `expected.json`; additions from the studies and the review: service → library → resource, a pair joined directly and through a library, sole-provider and multi-provider self-consumption (by `consumesApi` and by `dependsOn`), shared database that is not an articulation point, an articulation point with a leaf beside a second island, `dependsOn` to an API and to a Group, one definition per parse status |
 | Fixture 9 | seeded generator in `target-core` test support, invariants only |
 | Unit and property tests | `target-core` |
 | Mock catalog | `target-cli` tests: small pages, 401, 403-as-empty, 429 with `Retry-After`, 5xx, change between passes |
