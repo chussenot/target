@@ -1,0 +1,321 @@
+//! The command line of `target`: the arguments, the environment they fall back on, what is
+//! printed and the exit status. The work is in the other modules of this crate.
+//!
+//! Exit status of every command:
+//!
+//! | Status | Means |
+//! |---|---|
+//! | 0 | the command did what it was asked |
+//! | 1 | it failed; one line on standard error says why, and nothing was stored |
+//! | 2 | the command line could not be read |
+//!
+//! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`
+//! and, for an ingest from a catalog only, `TARGET_CATALOG_TOKEN`. The token has no flag.
+
+use std::env;
+use std::io::{self, Write};
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::time::Duration;
+
+use clap::{Args, Parser, Subcommand, ValueEnum};
+
+use crate::catalog::{CATALOG_TOKEN_ENV, FetchOptions};
+use crate::ingest::{IngestRequest, Source, ingest};
+use crate::store::{
+    DATA_DIR_ENV, DEFAULT_RETENTION, LATEST, Selector, SystemClock, resolve_data_dir,
+};
+
+/// The environment variable that names the catalog when `--catalog-url` is not given.
+pub const CATALOG_URL_ENV: &str = "TARGET_CATALOG_URL";
+
+/// The exit status of a command that failed.
+pub const EXIT_FAILURE: u8 = 1;
+/// The exit status of a command line that could not be read. clap uses the same.
+pub const EXIT_USAGE: u8 = 2;
+
+const EXIT_STATUS_HELP: &str = "\
+Exit status:
+  0  the command did what it was asked
+  1  it failed: one line on standard error says why, and nothing was stored
+  2  the command line could not be read";
+
+/// Backstage topology and structural resilience intelligence. Read-only: TARGET reads a
+/// catalog and writes only its own snapshot files.
+#[derive(Debug, Parser)]
+#[command(
+    name = "target",
+    version = target_core::TOOL_VERSION,
+    subcommand_required = true,
+    arg_required_else_help = true,
+    after_help = EXIT_STATUS_HELP
+)]
+pub struct Cli {
+    /// What to do.
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+/// The commands of `target`.
+#[derive(Debug, Subcommand)]
+pub enum Command {
+    /// Read a catalog, or files, and store one snapshot of it.
+    ///
+    /// From a catalog (`--catalog-url`, or the environment variable TARGET_CATALOG_URL),
+    /// the token is read from the environment variable TARGET_CATALOG_TOKEN and from
+    /// nowhere else; it needs the `catalog.entity.read` permission only. From files
+    /// (`--from-file`), no network and no token are used.
+    ///
+    /// Standard output starts with the line `snapshot <id>`. An unchanged catalog gives
+    /// the same id again and leaves the stored file untouched.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Ingest(IngestArgs),
+}
+
+/// `--data-dir`, common to every command.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Args)]
+pub struct DataDirArg {
+    /// The directory that holds the snapshots. Created by `ingest` when missing
+    /// [default: the environment variable TARGET_DATA_DIR, else `data`]
+    #[arg(long, value_name = "DIR")]
+    pub data_dir: Option<PathBuf>,
+}
+
+impl DataDirArg {
+    /// The data directory: the flag, else the environment variable `TARGET_DATA_DIR`, else
+    /// `data` under the working directory.
+    #[must_use]
+    pub fn resolve(&self) -> PathBuf {
+        resolve_data_dir(
+            self.data_dir.as_deref(),
+            env::var_os(DATA_DIR_ENV).as_deref(),
+        )
+    }
+}
+
+/// `--snapshot`, common to every command that reads a snapshot.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct SnapshotArg {
+    /// The snapshot to read: a full id, `latest`, or the path of a snapshot file
+    #[arg(long, value_name = "ID|latest|PATH", default_value = LATEST)]
+    pub snapshot: String,
+}
+
+impl SnapshotArg {
+    /// What the value selects.
+    #[must_use]
+    pub fn selector(&self) -> Selector {
+        Selector::parse(&self.snapshot)
+    }
+}
+
+/// The output formats of the commands that report.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
+pub enum Format {
+    /// Aligned text, for a terminal.
+    #[default]
+    Table,
+    /// JSON, the same document the HTTP API serves.
+    Json,
+    /// Markdown.
+    Md,
+}
+
+/// `--format`, common to every command that reports.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Args)]
+pub struct FormatArg {
+    /// The output format
+    #[arg(long, value_enum, value_name = "FORMAT", default_value_t = Format::Table)]
+    pub format: Format,
+}
+
+/// The arguments of `target ingest`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct IngestArgs {
+    /// The URL of the Backstage backend to read, for example https://backstage.example.com
+    /// [default: the environment variable TARGET_CATALOG_URL]
+    #[arg(long, value_name = "URL", conflicts_with = "from_file")]
+    pub catalog_url: Option<String>,
+
+    /// Read files instead of a catalog: an entity YAML file (one entity per document, as
+    /// the catalog API returns it), a directory of `.yaml` files such as a fixture
+    /// directory, or a canonical graph file (JSON with `nodes` and `edges`)
+    #[arg(long, value_name = "PATH")]
+    pub from_file: Option<PathBuf>,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    /// How many snapshots to keep, by last-seen time; the latest and the one a running
+    /// service serves are always kept
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_RETENTION)]
+    pub retention: usize,
+
+    /// Print the numbers of the catalog fetch on standard error
+    #[arg(long, short)]
+    pub verbose: bool,
+
+    /// For tests only: the delay before the first repeat of a failed request, in
+    /// milliseconds. Each later repeat doubles it. A `Retry-After` is honoured whatever
+    /// this says.
+    #[arg(long, value_name = "MS", hide = true)]
+    pub retry_backoff_ms: Option<u64>,
+}
+
+/// Runs the command line of the process and gives its exit status.
+pub fn main() -> ExitCode {
+    let cli = Cli::parse();
+    run(&cli, &mut io::stdout().lock(), &mut io::stderr().lock())
+}
+
+/// Runs a parsed command line, writing to the given streams.
+pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    match &cli.command {
+        Command::Ingest(args) => run_ingest(args, stdout, stderr),
+    }
+}
+
+fn run_ingest(args: &IngestArgs, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    let from_environment = || env::var(CATALOG_URL_ENV).ok().filter(|url| !url.is_empty());
+    let source = if let Some(path) = &args.from_file {
+        Source::File(path.clone())
+    } else if let Some(url) = args.catalog_url.clone().or_else(from_environment) {
+        Source::Catalog { url }
+    } else {
+        // A stream that cannot be written leaves nothing to report it on.
+        let _ = writeln!(
+            stderr,
+            "error: nothing to ingest: give `--catalog-url <URL>` (or set {CATALOG_URL_ENV}) or `--from-file <PATH>`"
+        );
+        return ExitCode::from(EXIT_USAGE);
+    };
+    // The token is read for a catalog only, and from the environment only.
+    let token = match source {
+        Source::Catalog { .. } => env::var_os(CATALOG_TOKEN_ENV),
+        Source::File(_) => None,
+    };
+    let mut fetch = FetchOptions::default();
+    if let Some(millis) = args.retry_backoff_ms {
+        fetch.backoff_base = Duration::from_millis(millis);
+    }
+    let request = IngestRequest {
+        source,
+        data_dir: args.data_dir.resolve(),
+        retention: args.retention,
+        fetch,
+    };
+
+    match ingest(&request, token, &SystemClock) {
+        Ok(outcome) => {
+            if args.verbose {
+                let _ = write!(stderr, "{}", outcome.details());
+            }
+            if outcome.drift {
+                let _ = writeln!(
+                    stderr,
+                    "warning: the catalog changed between the two passes of every attempt; the snapshot records drift"
+                );
+            }
+            if let Some(error) = &outcome.retention_error {
+                let _ = writeln!(
+                    stderr,
+                    "warning: the snapshot is stored and is the latest, but retention could not finish: {error}"
+                );
+            }
+            match write!(stdout, "{}", outcome.report()).and_then(|()| stdout.flush()) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(_) => ExitCode::from(EXIT_FAILURE),
+            }
+        }
+        Err(error) => {
+            let _ = writeln!(
+                stderr,
+                "error: ingest failed, no snapshot was written: {error}"
+            );
+            ExitCode::from(EXIT_FAILURE)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::*;
+
+    /// A command that takes the three common arguments, as the read commands will.
+    #[derive(Debug, Parser)]
+    struct Reader {
+        #[command(flatten)]
+        data_dir: DataDirArg,
+        #[command(flatten)]
+        snapshot: SnapshotArg,
+        #[command(flatten)]
+        format: FormatArg,
+    }
+
+    #[test]
+    fn the_common_arguments_have_their_defaults() {
+        let reader = Reader::try_parse_from(["reader"]).expect("no argument is required");
+        assert_eq!(reader.data_dir.data_dir, None);
+        assert_eq!(reader.snapshot.selector(), Selector::Latest);
+        assert_eq!(reader.format.format, Format::Table);
+    }
+
+    #[test]
+    fn the_common_arguments_are_read() {
+        let id = "ab".repeat(32);
+        let reader = Reader::try_parse_from([
+            "reader",
+            "--data-dir",
+            "/somewhere",
+            "--snapshot",
+            &id,
+            "--format",
+            "md",
+        ])
+        .expect("the arguments are valid");
+        assert_eq!(reader.data_dir.resolve(), Path::new("/somewhere"));
+        assert_eq!(
+            reader.snapshot.selector(),
+            Selector::Id(id.parse().expect("an id"))
+        );
+        assert_eq!(reader.format.format, Format::Md);
+
+        let by_path = Reader::try_parse_from(["reader", "--snapshot", "./star.json"])
+            .expect("the arguments are valid");
+        assert_eq!(
+            by_path.snapshot.selector(),
+            Selector::Path(PathBuf::from("./star.json"))
+        );
+        for format in ["table", "json", "md"] {
+            Reader::try_parse_from(["reader", "--format", format]).expect("a known format");
+        }
+        Reader::try_parse_from(["reader", "--format", "yaml"]).expect_err("an unknown format");
+    }
+
+    #[test]
+    fn ingest_takes_a_catalog_or_a_file_never_both() {
+        Cli::try_parse_from(["target", "ingest", "--from-file", "x.yaml"]).expect("a file");
+        Cli::try_parse_from(["target", "ingest", "--catalog-url", "http://localhost"])
+            .expect("a catalog");
+        Cli::try_parse_from([
+            "target",
+            "ingest",
+            "--from-file",
+            "x.yaml",
+            "--catalog-url",
+            "http://localhost",
+        ])
+        .expect_err("both");
+    }
+
+    /// The token has no flag: it comes from the environment only.
+    #[test]
+    fn no_flag_takes_the_token() {
+        for flag in ["--token", "--catalog-token"] {
+            Cli::try_parse_from(["target", "ingest", "--from-file", "x.yaml", flag, "value"])
+                .expect_err("no such flag");
+        }
+    }
+}

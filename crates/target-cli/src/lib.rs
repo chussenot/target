@@ -4,4 +4,6 @@
 //! service use it directly.
 
 pub mod catalog;
+pub mod cli;
+pub mod ingest;
 pub mod store;

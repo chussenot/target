@@ -1,13 +1,7 @@
-//! The `target` binary.
+//! The `target` binary. Everything is in the library: see `target_cli::cli`.
 
-use clap::Parser;
+use std::process::ExitCode;
 
-/// Backstage topology and structural resilience intelligence. Read-only: TARGET reads a
-/// catalog and writes only its own snapshot files.
-#[derive(Debug, Parser)]
-#[command(name = "target", version = target_core::TOOL_VERSION, about)]
-struct Cli {}
-
-fn main() {
-    Cli::parse();
+fn main() -> ExitCode {
+    target_cli::cli::main()
 }
