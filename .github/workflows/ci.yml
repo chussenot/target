@@ -31,6 +31,7 @@ jobs:
       # rustup reads rust-toolchain.toml and installs the pinned toolchain on first use.
       - run: mise run check-docs
       - run: mise run lint-scripts
+      - run: mise run openspec-check
       - run: mise run rust
 
   backstage:

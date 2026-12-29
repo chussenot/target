@@ -63,6 +63,11 @@ base="$(git merge-base origin/main HEAD)" || { echo "commits-check: no common an
 cog check --ignore-merge-commits "$base..HEAD"
 """
 
+[tasks."openspec-check"]
+description = "Validate every OpenSpec spec and open change, strictly"
+env = { OPENSPEC_TELEMETRY = "0" }
+run = "openspec validate --all --strict"
+
 [tasks.rust]
 description = "Format check, clippy with warnings as errors, tests; says so when there is no workspace yet"
 run = """
@@ -96,6 +101,7 @@ run = [
   "mise run commits-check",
   "mise run check-docs",
   "mise run lint-scripts",
+  "mise run openspec-check",
   "mise run rust",
   "mise run backstage",
 ]

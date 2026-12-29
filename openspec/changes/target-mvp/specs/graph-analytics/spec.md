@@ -341,7 +341,7 @@ The system SHALL label an unmasked node `fan-in hub` when its `direct` fan-in ra
 - **THEN** `w` carries `fan-out hub` with value 4 and rank 1, and `o1` does not
 
 ### Requirement: Transit point label
-The system SHALL label an unmasked node `transit point` when its betweenness ranks in the top `p` percent of unmasked D nodes, is at least the transit floor before normalization, and its fan-in and its fan-out, `direct` plus `viaExcluded`, are each at least 1. It SHALL label a dependency edge `transit point` when its edge betweenness ranks in the top `p` percent of D node pairs and is at least the transit floor before normalization. The label MUST be worded as a transit point of declared dependency chains, not as impact.
+The system SHALL label an unmasked node `transit point` when its betweenness ranks in the top `p` percent of unmasked D nodes, reaches the transit floor before normalization, and its fan-in and fan-out, `direct` plus `viaExcluded`, are each at least 1. It SHALL label a dependency edge `transit point` when its edge betweenness ranks in the top `p` percent of D node pairs and reaches the same floor. The wording MUST say transit of declared dependency chains, not impact.
 
 #### Scenario: Bridge ends and bridge edge
 - **GIVEN** `bridge` with its two six-node clusters joined by `l1 → r1`
