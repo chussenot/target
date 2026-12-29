@@ -32,6 +32,14 @@ pub(super) fn parse_ref(
     Some(format!("{kind}:{namespace}/{name}").to_lowercase())
 }
 
+/// A full ref as a person writes it, `kind:[namespace/]name` in any case, made the node id
+/// `kind:namespace/name` in lower case with the default namespace made explicit. `None`
+/// when the kind or the name is missing or a part is malformed.
+#[must_use]
+pub fn normalized_ref(written: &str) -> Option<String> {
+    parse_ref(written.trim(), None, DEFAULT_NAMESPACE)
+}
+
 /// The kind of a normalized ref.
 pub(super) fn kind_of(entity_ref: &str) -> &str {
     entity_ref.split_once(':').map_or("", |(kind, _)| kind)

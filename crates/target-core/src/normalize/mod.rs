@@ -40,7 +40,7 @@ use crate::model::{
 
 mod refs;
 
-pub use refs::{DEFAULT_NAMESPACE, entity_ref};
+pub use refs::{DEFAULT_NAMESPACE, entity_ref, normalized_ref};
 use refs::{kind_of, parse_ref, valid_part};
 
 /// The kinds of finding the normalization records.

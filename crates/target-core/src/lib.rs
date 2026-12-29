@@ -14,6 +14,7 @@ pub mod config;
 pub mod coverage;
 pub mod diff;
 pub mod document;
+pub mod dossier;
 pub mod dto;
 pub mod metrics;
 pub mod model;

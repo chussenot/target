@@ -16,6 +16,7 @@ use crate::model::{Snapshot, SnapshotId};
 
 pub mod coverage;
 pub mod diff;
+pub mod dossier;
 pub mod targets;
 pub mod whatif;
 
