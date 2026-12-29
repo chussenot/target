@@ -1,0 +1,90 @@
+# System payments: 2 services, 1 library, 1 API with two providers, 1 resource.
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: payments
+spec:
+  owner: group:default/team-payments
+  domain: commerce
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-service
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-payments
+  system: payments
+  providesApis: [payments-api]
+  dependsOn:
+    - resource:default/ledger-db
+    - component:default/money-lib
+---
+# Second provider of payments-api.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-gateway
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/team-payments
+  system: payments
+  providesApis: [payments-api]
+  dependsOn:
+    - component:default/payments-service
+---
+# A library: outside TARGET's dependency projection by default.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: money-lib
+spec:
+  type: library
+  lifecycle: production
+  owner: group:default/team-payments
+  system: payments
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-payments
+  system: payments
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Payments
+      version: 1.0.0
+    paths:
+      /payments:
+        post:
+          operationId: createPayment
+          responses:
+            '201':
+              description: The payment created.
+      /payments/{id}:
+        get:
+          operationId: getPayment
+          parameters:
+            - name: id
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            '200':
+              description: One payment.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ledger-db
+spec:
+  type: database
+  owner: group:default/team-payments
+  system: payments

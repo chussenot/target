@@ -1,0 +1,29 @@
+{
+  "name": "root",
+  "private": true,
+  "packageManager": "yarn@4.19.0",
+  "engines": {
+    "node": "^26.13.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "tsc": "tsc",
+    "lint": "backstage-cli repo lint --max-warnings 0",
+    "build": "yarn workspace app build",
+    "start": "yarn workspace backend start"
+  },
+  "devDependencies": {
+    "@backstage/cli": "^0.37.0",
+    "@backstage/cli-defaults": "^0.1.9",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.0.0",
+    "jest": "^30.5.0",
+    "typescript": "~5.9.0"
+  },
+  "resolutions": {
+    "@types/react": "^18",
+    "@types/react-dom": "^18"
+  }
+}

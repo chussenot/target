@@ -12,7 +12,7 @@ each decision has an [ADR](adr/). Where this document and the brief differ, the 
 an ADR and is listed in [the gate packet](reviews/gate-1.md). Risks are in [risks.md](risks.md).
 
 Pinned versions: Rust 1.100.1, petgraph 0.8.3, rustworkx-core 0.18.1, Backstage 1.58.0
-(catalog-backend 4.1.0, React 18.3.1), Node 24, Cytoscape.js 3.35.1.
+(catalog-backend 4.1.0, React 18.3.1), Node 26, Cytoscape.js 3.35.1.
 
 ## 1. Context
 

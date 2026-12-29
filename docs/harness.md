@@ -1,0 +1,127 @@
+---
+title: Development harness
+description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster and the Backstage test application.
+status: active
+updated: 2026-12-29
+---
+
+# Development harness
+
+Adapted from the harness of [a2p](https://github.com/chussenot/a2p), same owner. What was
+taken, adapted and left is listed at the end.
+
+## Tools
+
+`mise install` installs everything from `mise.lock`; `mise run check` is the whole local CI.
+
+| Tool | Version | For |
+|---|---|---|
+| Rust | 1.100.1 (`rust-toolchain.toml`, through rustup) | the product |
+| Node | 26.15.1 | OpenSpec, `backstage/` |
+| Yarn | 4.19.0 | `backstage/` |
+| OpenSpec | 2.5.0 | specifications (Stage C) |
+| Beads (`bd`) | 1.4.2 | work queue (Stage D) |
+| Cocogitto | 7.0.0 | commit gate, releases |
+| shellcheck | 0.12.0 | `lint-scripts` |
+| kind, kubectl | 0.33.0, 1.37.4 | deployment smoke test |
+| jq | 1.8.2 | scripts |
+
+Pinned, never `latest`. `[settings] locked = true` makes mise install from `mise.lock` and
+nothing else: each download is a recorded URL with its checksum.
+
+### Bump a pinned tool
+
+Edit the pin in `mise.toml`, run `MISE_LOCKED=0 mise lock`, commit both files. The mise version is
+written in `mise.toml`, the session hook and the workflows; `scripts/pins_test.sh` fails
+when they disagree. `mise run outdated` lists what has a newer release.
+
+## Tasks
+
+| Task | Does | In CI |
+|---|---|---|
+| `check` | every gate below, serially | |
+| `commits-check` | every commit since `main` is a conventional commit | `ci` (pull requests) |
+| `check-docs` | every Markdown file has front matter with `title` and `description` | `ci` |
+| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
+| `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests; a no-op until the workspace exists | `ci` |
+| `backstage` | `backstage/`: install from `yarn.lock`, types, lint, build | `ci` |
+| `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
+| `kind -- up \| load IMAGE... \| down` | the kind cluster | |
+| `outdated` | pinned tools with a newer release | `tools` (weekly) |
+| `fixtures`, `bench`, `demo` | arrive with Slices 1, 2 and 5 | |
+
+`CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
+commands run through mise: worktrees share one build directory, and no `target/` directory
+appears in the tree.
+
+## Workflows
+
+| Workflow | Runs |
+|---|---|
+| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage`; on pull requests, `cog check` on every commit |
+| `tools.yml` | weekly: keeps one issue open listing outdated pins |
+| `dependabot.yml` | weekly pull requests for the pinned action SHAs |
+
+Actions are pinned by commit SHA. There is no automatic merge: the review gates of the brief
+(§12.2) are on.
+
+## Commits and pull requests
+
+- Conventional commits. `cog check` rejects a pull request with a commit it cannot parse.
+- **No `Co-Authored-By` trailer** and no other attribution line for an AI tool.
+  `.claude/settings.json` sets the attribution to empty.
+- Pull requests follow `.github/pull_request_template.md`: Why, What, Decisions taken,
+  Checked, Not checked.
+
+## Cloud sessions
+
+`.claude/hooks/session-start.sh` runs at the start of a Claude Code cloud session and only
+there. It installs the pinned mise (checked against its sha256) and the pinned tools,
+bootstraps the beads database once the repository has one, probes the hosts the work needs,
+and starts the Docker daemon. With `TARGET_KIND=up` in the environment's variables it also
+starts the kind cluster.
+
+## Containers and the kind cluster
+
+```bash
+scripts/kind.sh up                 # cluster `target`, context kind-target, about 40 s
+scripts/kind.sh load IMAGE...      # pull on the host, copy into the node
+scripts/kind.sh down
+```
+
+- `scripts/kind.yaml` has two settings without which no cluster starts on a cloud machine
+  (cgroup v1, and `oom_score_adj`).
+- A node has no outbound network in a cloud session, so a pod cannot pull: `load` the image
+  first, and give it a version tag or `imagePullPolicy: IfNotPresent`.
+- Do not use `kind load docker-image`: it fails with Docker's containerd image store.
+- Give containers `--memory`. The machine has 4 cores and 16 GB without swap.
+- `KIND_CLUSTER=name` selects another cluster.
+
+The cluster is for the deployment smoke test of Slice 5. Nothing else needs it.
+
+## Backstage test application
+
+`backstage/` is a Backstage 1.58.0 app for developing TARGET. It is not a Backstage to
+deploy and holds no TARGET plugin yet.
+
+```bash
+TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
+```
+
+- Backend plugins: app, auth with the guest provider, catalog, proxy. SQLite in memory.
+- `backstage/catalog/` is a 15-entity example catalog: two systems in one domain, a
+  `library` component, a database shared by both systems, one dangling `dependsOn`, one API
+  with two providers.
+- The static token is restricted to `catalog.entity.read`, as
+  [ADR 0004](adr/0004-catalog-access.md) requires. The backend refuses to start without it.
+- The proxy endpoint `/target` is configured as in brief §4.3, towards `TARGET_URL`
+  (default `http://127.0.0.1:8080`).
+
+## From a2p: taken, adapted, left
+
+| | Items |
+|---|---|
+| Taken | locked mise pins, `scripts/kind.sh`, `scripts/kind.yaml`, pull request template, Cocogitto hooks and changelog template, `commits-check`, `pins_test.sh`, `outdated.sh` with `tools.yml`, Dependabot for actions |
+| Adapted | session hook (no pact, recount or Ponytail), `ci.yml` (Rust gates), `check-docs.sh` (front matter keys only), shared build directory (Cargo instead of Go), Backstage test application (no a2p plugin; proxy and example catalog added) |
+| Left | `scripts/platform.sh` and `platform/` (Argo CD, Crossplane, GitLab, runner, Terraform, database), automatic merge, "decide, do not ask", the Diátaxis and MkDocs rules, the resource sampler and `trim.sh` |
+| Later | `.beads/` hooks and `.gitattributes` with Stage D; pact and recount if Stage E runs several agents |

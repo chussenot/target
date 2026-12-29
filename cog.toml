@@ -1,7 +1,25 @@
-# Cocogitto owns versions and the changelog (brief §14).
+# Cocogitto: conventional commits, version bumps and CHANGELOG.md (brief §14).
 tag_prefix = "v"
-branch_whitelist = ["main"]
+
+# The whole history is conventional from the first commit; the first bump reads
+# it all. Later bumps start from the previous tag.
+from_latest_tag = false
 ignore_merge_commits = true
+ignore_fixup_commits = true
+
+# Releases are cut from main only.
+branch_whitelist = ["main"]
+
+# A release commit is a green commit: the same gates as CI, before cog writes
+# the version commit and the tag. Nothing is pushed by the bump.
+pre_bump_hooks = ["mise run check"]
+post_bump_hooks = []
 
 [changelog]
 path = "CHANGELOG.md"
+# The release section, without author names (changelog.tera).
+template = "changelog.tera"
+remote = "github.com"
+owner = "chussenot"
+repository = "target"
+authors = []
