@@ -161,6 +161,13 @@ radii only. A label holds its identifier and the evidence its rule needs: `value
 sharing; `separated`, `pieces` and `floor` for `cluster-coupling`, with `edgeIds` on an edge;
 `ids` (the members) for `cycle-member`.
 
+This is the form of `expected.json`, which the oracle writes: whole lists, repeated on every
+node. It is not the form the tool prints. In the output of `target targets` and of `target
+dossier`, an id list of a label's evidence is `{"total": n, "sample": [...]}`, and the evidence
+of `cycle-member` holds no `ids` at all: it names the cycle (`group`, `size`), whose members are
+listed once: under `groups` of the targets document, and under `supporting` of the label in the
+why section of a dossier.
+
 ### Readings
 
 Where the spec, the architecture and the ADRs leave a choice, the values follow these readings.
