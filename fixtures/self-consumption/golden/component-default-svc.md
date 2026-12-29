@@ -97,7 +97,7 @@ Operations are listed in the order of the snapshot and are not ranked. Each has 
 Fixed templates, filled with ids and counts of the sections above.
 
 - If `api:default/own-api` is unavailable, do its 2 consumers fail, degrade or serve stale data? Start with consumers outside `alpha`: `component:default/c2`.
-- `component:default/svc` has 1 declared direct dependent: `api:default/own-api`. Does it fail open, serve cached data or treat `component:default/svc` as optional?
+- `component:default/svc` has 2 declared dependents, directly or as consumers of an API it provides: `component:default/c1` and `component:default/c2`. Which of them fail open, serve cached data or treat `component:default/svc` as optional?
 
 ## Unknowns
 
@@ -110,7 +110,7 @@ What the catalog cannot tell about this target.
 
 ## Confidence
 
-- **Catalog completeness:** medium (1 of 4 checks failed)
+- **Catalog completeness:** high (0 of 4 checks failed)
 
 Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.
 
@@ -119,4 +119,4 @@ Completeness of the catalog around the target, from four pass or fail checks. It
 | Owner declared | passed | `group:default/team-alpha` |
 | System declared | passed | `system:default/alpha` |
 | Every definition of its own or provided APIs parsed | passed | 1 of 1 parsed in full |
-| Direct neighbours that declare a dependency edge themselves | failed | 0 of 1 (at least a share of 0.5) |
+| Direct neighbours that declare a dependency edge themselves | passed | 2 of 2 (at least a share of 0.5): `component:default/c1`, `component:default/c2` |

@@ -1608,6 +1608,136 @@ fn confidence_wording() {
 }
 
 // ---------------------------------------------------------------------------------------
+// A provided API is looked through
+// ---------------------------------------------------------------------------------------
+
+/// The mitigation question of a dossier, if it holds one.
+fn mitigation(dossier: &Value) -> Option<&Value> {
+    list(&dossier["questions"])
+        .iter()
+        .find(|question| question["template"] == "mitigation")
+}
+
+#[test]
+fn provider_of_a_consumed_api() {
+    let dossier = dossier_of("self-consumption", "component:default/svc");
+    let confidence = &dossier["confidence"];
+    let neighbors = &confidence["neighborsDeclaring"];
+    assert_eq!(neighbors["passed"], true);
+    assert_eq!(ids(&neighbors["neighbors"]), components(&["c1", "c2"]));
+    assert_eq!(ids(&neighbors["declaring"]), components(&["c1", "c2"]));
+    assert_eq!(confidence["level"], "high");
+    assert_eq!(confidence["failedChecks"], 0);
+
+    let question = mitigation(&dossier).expect("the mitigation question");
+    let expected = "`component:default/svc` has 2 declared dependents, directly or as consumers \
+                    of an API it provides: `component:default/c1` and `component:default/c2`. \
+                    Which of them fail open, serve cached data or treat `component:default/svc` \
+                    as optional?";
+    assert_eq!(question["text"], expected);
+    // The target, the dependents and the API they were read through, in id order.
+    assert_eq!(
+        strings(&question["ids"]),
+        [
+            "api:default/own-api",
+            "component:default/c1",
+            "component:default/c2",
+            "component:default/svc"
+        ]
+    );
+
+    // The impact is what D holds: the API requires its provider.
+    assert_eq!(ids(&dossier["impact"]["direct"]), ["api:default/own-api"]);
+
+    let markdown = markdown_of("self-consumption", "component:default/svc");
+    assert!(
+        markdown.contains(&format!("\n- {expected}\n")),
+        "{markdown}"
+    );
+    let section = markdown_section(&markdown, "Confidence");
+    assert!(
+        section.contains("- **Catalog completeness:** high (0 of 4 checks failed)"),
+        "{section}"
+    );
+    assert!(
+        section.contains(
+            "| Direct neighbours that declare a dependency edge themselves | passed | 2 of 2 \
+             (at least a share of 0.5): `component:default/c1`, `component:default/c2` |"
+        ),
+        "{section}"
+    );
+}
+
+#[test]
+fn provider_that_alone_consumes_its_api() {
+    let dir = store_of("self-consumption");
+
+    // `p1` provides `pair-api` and is its only consumer: nothing stands for the API.
+    let p1 = document(&dir, "component:default/p1", &[]);
+    let neighbors = &p1["confidence"]["neighborsDeclaring"];
+    assert_eq!(neighbors["passed"], false);
+    assert_eq!(ids(&neighbors["neighbors"]), Vec::<String>::new());
+    assert_eq!(ids(&neighbors["declaring"]), Vec::<String>::new());
+    assert!(mitigation(&p1).is_none(), "{:?}", question_texts(&p1));
+
+    // `p2` provides it too: the consumer `p1` stands for the API.
+    let p2 = document(&dir, "component:default/p2", &[]);
+    let neighbors = &p2["confidence"]["neighborsDeclaring"];
+    assert_eq!(neighbors["passed"], true);
+    assert_eq!(ids(&neighbors["neighbors"]), components(&["p1"]));
+    assert_eq!(ids(&neighbors["declaring"]), components(&["p1"]));
+    let question = mitigation(&p2).expect("the mitigation question");
+    assert_eq!(
+        question["text"],
+        "`component:default/p2` has 1 declared dependent, directly or as a consumer of an API it \
+         provides: `component:default/p1`. Does it fail open, serve cached data or treat \
+         `component:default/p2` as optional?"
+    );
+    assert_eq!(
+        strings(&question["ids"]),
+        [
+            "api:default/pair-api",
+            "component:default/p1",
+            "component:default/p2"
+        ]
+    );
+
+    // A sole provider that requires its own API by `dependsOn`, with no consumer: the same.
+    let dep_svc = document(&dir, "component:default/dep-svc", &[]);
+    assert_eq!(
+        ids(&dep_svc["confidence"]["neighborsDeclaring"]["neighbors"]),
+        Vec::<String>::new()
+    );
+    assert!(mitigation(&dep_svc).is_none());
+}
+
+#[test]
+fn an_api_target_keeps_its_neighbors() {
+    let dossier = dossier_of("self-consumption", "api:default/own-api");
+    let neighbors = &dossier["confidence"]["neighborsDeclaring"];
+    assert_eq!(
+        ids(&neighbors["neighbors"]),
+        components(&["c1", "c2", "svc"])
+    );
+    assert_eq!(neighbors["passed"], true);
+    let question = mitigation(&dossier).expect("the mitigation question");
+    assert_eq!(
+        question["text"],
+        "`api:default/own-api` has 2 declared direct dependents: `component:default/c1` and \
+         `component:default/c2`. Which of them fail open, serve cached data or treat \
+         `api:default/own-api` as optional?"
+    );
+    assert_eq!(
+        strings(&question["ids"]),
+        [
+            "api:default/own-api",
+            "component:default/c1",
+            "component:default/c2"
+        ]
+    );
+}
+
+// ---------------------------------------------------------------------------------------
 // Traceability of every number
 // ---------------------------------------------------------------------------------------
 

@@ -270,19 +270,25 @@
     },
     {
       "template": "mitigation",
-      "text": "`component:default/svc` has 1 declared direct dependent: `api:default/own-api`. Does it fail open, serve cached data or treat `component:default/svc` as optional?",
+      "text": "`component:default/svc` has 2 declared dependents, directly or as consumers of an API it provides: `component:default/c1` and `component:default/c2`. Which of them fail open, serve cached data or treat `component:default/svc` as optional?",
       "parts": [
         {
           "id": "component:default/svc"
         },
         {
-          "text": " has 1 declared direct dependent: "
+          "text": " has 2 declared dependents, directly or as consumers of an API it provides: "
         },
         {
-          "id": "api:default/own-api"
+          "id": "component:default/c1"
         },
         {
-          "text": ". Does it fail open, serve cached data or treat "
+          "text": " and "
+        },
+        {
+          "id": "component:default/c2"
+        },
+        {
+          "text": ". Which of them fail open, serve cached data or treat "
         },
         {
           "id": "component:default/svc"
@@ -293,6 +299,8 @@
       ],
       "ids": [
         "api:default/own-api",
+        "component:default/c1",
+        "component:default/c2",
         "component:default/svc"
       ]
     }
@@ -340,9 +348,9 @@
     }
   ],
   "confidence": {
-    "level": "medium",
+    "level": "high",
     "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
-    "failedChecks": 1,
+    "failedChecks": 0,
     "ownerDeclared": {
       "passed": true,
       "declared": "group:default/team-alpha"
@@ -365,16 +373,20 @@
       }
     },
     "neighborsDeclaring": {
-      "passed": false,
+      "passed": true,
       "neighbors": {
-        "count": 1,
+        "count": 2,
         "ids": [
-          "api:default/own-api"
+          "component:default/c1",
+          "component:default/c2"
         ]
       },
       "declaring": {
-        "count": 0,
-        "ids": []
+        "count": 2,
+        "ids": [
+          "component:default/c1",
+          "component:default/c2"
+        ]
       },
       "threshold": 0.5
     }

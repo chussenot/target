@@ -453,7 +453,8 @@ pub enum QuestionTemplate {
     SharedResource,
     /// Can any member of a cycle start alone.
     Cycle,
-    /// Which direct dependents fail open, serve cached data or treat it as optional.
+    /// Which dependents fail open, serve cached data or treat it as optional: the direct
+    /// dependents, an API the target provides replaced by the nodes that require that API.
     Mitigation,
 }
 
@@ -576,7 +577,8 @@ pub struct NeighborsCheck {
     /// least `threshold`.
     pub passed: bool,
     /// The input: the direct neighbours of the target, on both sides, nodes of an excluded
-    /// type left out.
+    /// type left out. An API the target provides is not one of them: the nodes that
+    /// directly require that API take its place.
     pub neighbors: Ids,
     /// The input: the neighbours that declare at least one dependency edge themselves.
     pub declaring: Ids,

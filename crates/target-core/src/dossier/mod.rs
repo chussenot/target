@@ -19,6 +19,10 @@
 //! | unknowns | four fixed entries, and three that apply to what the sections hold |
 //! | confidence | four pass or fail checks, each with its input |
 //!
+//! An API the target provides is its own surface. The neighbour check of the confidence and
+//! the mitigation question do not count it as a neighbour or as a dependent: the nodes that
+//! directly require the API take its place. The impact section keeps what D holds.
+//!
 //! A dossier holds no time but those of the snapshot and no generated prose: every sentence
 //! is a fixed wording of this module, filled with ids and counts.
 //!
@@ -937,26 +941,47 @@ impl Builder<'_> {
             questions.push(phrase.question(QuestionTemplate::Cycle, members));
         }
 
-        // (4) The direct dependents of the target.
-        let dependents = self.ids(&self.node.fan_in.direct).ids;
+        // (4) The dependents of the target: its direct dependents, an API it provides
+        // replaced by what requires that API.
+        let (dependents, through) = self.looked_through(&self.node.fan_in.direct);
+        let dependents = self.ids(&dependents).ids;
         if !dependents.is_empty() {
             let target = self.id(self.ix).to_owned();
+            let one = dependents.len() == 1;
             let phrase = Phrase::default()
                 .id(target.clone())
-                .text(if dependents.len() == 1 {
-                    " has 1 declared direct dependent: ".to_owned()
-                } else {
-                    format!(" has {} declared direct dependents: ", dependents.len())
+                .text(match (through.is_empty(), one) {
+                    (true, true) => " has 1 declared direct dependent: ".to_owned(),
+                    (true, false) => {
+                        format!(" has {} declared direct dependents: ", dependents.len())
+                    }
+                    (false, true) => " has 1 declared dependent, directly or as a consumer of \
+                                      an API it provides: "
+                        .to_owned(),
+                    (false, false) => format!(
+                        " has {} declared dependents, directly or as consumers of an API it \
+                         provides: ",
+                        dependents.len()
+                    ),
                 })
-                .ids(&dependents, "direct dependents")
-                .text(if dependents.len() == 1 {
+                .ids(
+                    &dependents,
+                    if through.is_empty() {
+                        "direct dependents"
+                    } else {
+                        "dependents"
+                    },
+                )
+                .text(if one {
                     ". Does it fail open, serve cached data or treat "
                 } else {
                     ". Which of them fail open, serve cached data or treat "
                 })
                 .id(target.clone())
                 .text(" as optional?");
-            let ids = std::iter::once(target).chain(dependents);
+            let ids = std::iter::once(target)
+                .chain(dependents)
+                .chain(self.ids(&through).ids);
             questions.push(phrase.question(QuestionTemplate::Mitigation, ids));
         }
         questions
@@ -1009,6 +1034,42 @@ impl Builder<'_> {
         unknowns
     }
 
+    /// Whether the node at `api` is an API the target is a declared provider of: its own
+    /// surface, not a neighbour (spec `target-dossier`, "A provided API is looked through").
+    fn provides(&self, api: NodeIx) -> bool {
+        self.projection.node(api).kind == NodeKind::Api
+            && self
+                .projection
+                .declared_providers(api)
+                .iter()
+                .any(|provider| provider == self.id(self.ix))
+    }
+
+    /// `nodes` with every API the target provides replaced by the unmasked nodes that
+    /// directly require that API, the target itself left out; in order, each once. Beside
+    /// them, the APIs that were replaced, in order.
+    fn looked_through(&self, nodes: &[NodeIx]) -> (Vec<NodeIx>, Vec<NodeIx>) {
+        let (mut seen, mut through) = (BTreeSet::new(), BTreeSet::new());
+        for &node in nodes {
+            if !self.provides(node) {
+                seen.insert(node);
+                continue;
+            }
+            through.insert(node);
+            let consumers = self
+                .analysis
+                .node(node)
+                .map_or(&[][..], |api| api.fan_in.direct.as_slice());
+            seen.extend(
+                consumers
+                    .iter()
+                    .copied()
+                    .filter(|&consumer| consumer != self.ix && !self.provides(consumer)),
+            );
+        }
+        (seen.into_iter().collect(), through.into_iter().collect())
+    }
+
     /// Whether the node at `neighbour` declares at least one dependency edge itself: one
     /// edge of D that touches it names it as the entity that declared the relation.
     fn declares(&self, neighbour: NodeIx) -> bool {
@@ -1044,7 +1105,9 @@ impl Builder<'_> {
             not_parsed: Ids::of(not_parsed),
         };
 
-        let neighbours: BTreeSet<NodeIx> = self
+        // On both sides. An API the target provides is not one of them: what requires that
+        // API stands for it.
+        let direct: Vec<NodeIx> = self
             .node
             .fan_in
             .direct
@@ -1052,7 +1115,7 @@ impl Builder<'_> {
             .chain(&self.node.fan_out.direct)
             .copied()
             .collect();
-        let neighbours: Vec<NodeIx> = neighbours.into_iter().collect();
+        let (neighbours, _) = self.looked_through(&direct);
         let declaring: Vec<NodeIx> = neighbours
             .iter()
             .copied()
