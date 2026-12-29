@@ -1,0 +1,6 @@
+{
+  "type": "urn:target:problem:not-found",
+  "title": "Not in the snapshot",
+  "status": 404,
+  "detail": "`component:default/nope` is not an entity of the snapshot"
+}

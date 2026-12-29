@@ -1,0 +1,615 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "7fa81ca54fc7a13319081157f038c290f5ff5802a4adfa5ffc014b693762bb1e",
+    "firstIngestedAt": "2026-12-29T19:53:48.790Z",
+    "lastSeenAt": "2026-12-29T19:53:48.790Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 3
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "sort": "blast-radius",
+      "descending": true,
+      "kinds": [],
+      "systems": [],
+      "domains": [],
+      "owners": [],
+      "labels": [],
+      "platform": "all"
+    },
+    "populations": {
+      "nodes": {
+        "size": 9,
+        "topRank": 1
+      },
+      "edges": {
+        "size": 4,
+        "topRank": 1
+      }
+    },
+    "excludedNodes": 3,
+    "total": 9,
+    "matched": 9,
+    "platform": {
+      "marked": 0,
+      "notATarget": [],
+      "filteredOut": 0
+    },
+    "labelCounts": [
+      {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-in-hub",
+        "displayText": "Fan-in hub",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-out-hub",
+        "displayText": "Fan-out hub",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "targets": 0,
+        "edges": 0
+      }
+    ],
+    "targets": [
+      {
+        "ref": "resource:default/db",
+        "kind": "resource",
+        "type": "database",
+        "name": "db",
+        "title": null,
+        "owner": "group:default/team-library-pass-through",
+        "system": "system:default/library-pass-through",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/mixed-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 2,
+          "rank": 5
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 3,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/cache",
+        "kind": "component",
+        "type": "service",
+        "name": "cache",
+        "title": null,
+        "owner": "group:default/team-library-pass-through",
+        "system": "system:default/library-pass-through",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 2,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-p1",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p1",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-p2",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p2",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/svc",
+        "kind": "component",
+        "type": "service",
+        "name": "svc",
+        "title": null,
+        "owner": "group:default/team-library-pass-through",
+        "system": "system:default/library-pass-through",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/mixed-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 1,
+          "rank": 4
+        },
+        "depth": {
+          "above": 1,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/extra-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "extra-api",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 5
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/mixed-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "mixed-api",
+        "title": null,
+        "owner": "group:default/team-library-pass-through",
+        "system": "system:default/library-pass-through",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 5
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 1,
+          "rank": 2
+        },
+        "depth": {
+          "above": 0,
+          "below": 3
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/app",
+        "kind": "component",
+        "type": "service",
+        "name": "app",
+        "title": null,
+        "owner": "group:default/team-library-pass-through",
+        "system": "system:default/library-pass-through",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 5
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "depth": {
+          "above": 0,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-svc",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-svc",
+        "title": null,
+        "owner": "group:default/team-extra",
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 5
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 4
+        },
+        "depth": {
+          "above": 0,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      }
+    ],
+    "edges": [],
+    "groups": []
+  }
+}
