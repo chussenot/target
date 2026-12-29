@@ -2,17 +2,20 @@
 //! (`docs/architecture.md` §7). Every response is an [`Envelope`]: the snapshot it was read
 //! from, the analysis configuration in force, then the data.
 //!
-//! A response holds no floating-point value and no time other than what the snapshot itself
-//! records: the same snapshot, tool version and configuration serialize to the same bytes.
+//! A response holds no time other than what the snapshot itself records, and no
+//! floating-point value other than a betweenness, which is rounded to 12 significant digits
+//! and computed in a fixed order (`docs/adr/0009-deterministic-betweenness.md`): the same
+//! snapshot, tool version and configuration serialize to the same bytes.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::config::AnalysisConfig;
+use crate::config::{AnalysisConfig, Thresholds};
 use crate::model::{Snapshot, SnapshotId};
 
 pub mod coverage;
+pub mod targets;
 
 /// The snapshot a response was read from.
 ///
@@ -60,9 +63,58 @@ pub struct AnalysisInfo {
     /// The number of components each excluded type excludes in this snapshot. A type that
     /// matches no component has a count of zero.
     pub excluded_counts: BTreeMap<String, u64>,
+    /// The thresholds of the labels. Present in every response that reads the labels.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thresholds: Option<ThresholdsInfo>,
+    /// The configured platform entities, by ref. Present in every response that reads the
+    /// labels; empty when the operator marks none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub platform_entities: Option<Vec<String>>,
+}
+
+/// The thresholds of the labels, as a response prints them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ThresholdsInfo {
+    /// `p`: the top percent of a rank-based label.
+    pub top_percent: u32,
+    /// The fan-in floor.
+    pub fan_in_floor: u64,
+    /// The fan-out floor.
+    pub fan_out_floor: u64,
+    /// The transit floor, compared with a betweenness before normalization.
+    pub transit_floor: u64,
+    /// The potential-SPOF floor.
+    pub potential_spof_floor: u64,
+    /// `s`: the `separated` floor.
+    pub separated_floor: u64,
+}
+
+impl From<Thresholds> for ThresholdsInfo {
+    fn from(thresholds: Thresholds) -> Self {
+        Self {
+            top_percent: thresholds.top_percent,
+            fan_in_floor: thresholds.fan_in_floor,
+            fan_out_floor: thresholds.fan_out_floor,
+            transit_floor: thresholds.transit_floor,
+            potential_spof_floor: thresholds.potential_spof_floor,
+            separated_floor: thresholds.separated_floor,
+        }
+    }
 }
 
 impl AnalysisInfo {
+    /// The configuration of a response that reads the labels: the excluded types as
+    /// [`AnalysisInfo::of`] gives them, the thresholds and the platform entities.
+    #[must_use]
+    pub fn with_labels(config: &AnalysisConfig, snapshot: &Snapshot) -> Self {
+        Self {
+            thresholds: Some(config.thresholds.into()),
+            platform_entities: Some(config.platform_entities.iter().cloned().collect()),
+            ..Self::of(config, snapshot)
+        }
+    }
+
     /// The configuration, with the number of components of `snapshot` each type excludes.
     #[must_use]
     pub fn of(config: &AnalysisConfig, snapshot: &Snapshot) -> Self {
@@ -86,6 +138,8 @@ impl AnalysisInfo {
         Self {
             excluded_types: config.excluded_types.iter().cloned().collect(),
             excluded_counts,
+            thresholds: None,
+            platform_entities: None,
         }
     }
 }

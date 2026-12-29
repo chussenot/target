@@ -195,6 +195,20 @@ impl<'a> Reach<'a> {
         })
     }
 
+    /// The transitive dependents of the node at `ix`: the nodes of its blast radius, in
+    /// order, without the counts a [`BlastRadius`] carries. `None` for a masked node and
+    /// for an index that is not one of the projection.
+    pub fn transitive_dependents(&mut self, ix: NodeIx) -> Option<Vec<NodeIx>> {
+        self.reached(ix, Direction::Dependents)
+    }
+
+    /// The transitive requirements of the node at `ix`: the nodes of its exposure, in
+    /// order, without the counts an [`Exposure`] carries. `None` for a masked node and for
+    /// an index that is not one of the projection.
+    pub fn transitive_requirements(&mut self, ix: NodeIx) -> Option<Vec<NodeIx>> {
+        self.reached(ix, Direction::Requirements)
+    }
+
     /// The cross-boundary sharing of the node at `ix`. `None` for a masked node and for an
     /// index that is not one of the projection.
     ///
