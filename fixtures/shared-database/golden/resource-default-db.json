@@ -1,0 +1,602 @@
+{
+  "target": {
+    "ref": "resource:default/db",
+    "kind": "resource",
+    "type": "database",
+    "name": "db",
+    "namespace": "default",
+    "title": null,
+    "owner": "group:default/team-data",
+    "system": "system:default/data",
+    "domain": "domain:default/retail",
+    "lifecycle": null,
+    "notDeclared": [
+      "lifecycle"
+    ],
+    "platform": false,
+    "entityPage": {
+      "url": null,
+      "baseUrl": null,
+      "note": "No app base URL is configured: no link to the entity page."
+    }
+  },
+  "snapshot": {
+    "id": "4745972665a3131640f6d21b89d1723e8aa4d671682f1c12206ae5d4b1c03ec7",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "toolVersion": "0.1.0",
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "excludedNodes": 1,
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": [],
+    "edgeLimit": 10,
+    "neighborShareThreshold": 0.5
+  },
+  "why": [
+    {
+      "label": {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+        "evidence": {
+          "kind": "blastRadius",
+          "value": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "floor": 5,
+          "systems": {
+            "total": 4,
+            "sample": [
+              "system:default/orders",
+              "system:default/payments",
+              "system:default/shipping",
+              "system:default/storefront"
+            ]
+          },
+          "owners": {
+            "total": 4,
+            "sample": [
+              "group:default/team-orders",
+              "group:default/team-payments",
+              "group:default/team-shipping",
+              "group:default/team-web"
+            ]
+          },
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        }
+      },
+      "supporting": {
+        "nodes": {
+          "count": 5,
+          "ids": [
+            "component:default/o1",
+            "component:default/o2",
+            "component:default/p1",
+            "component:default/s1",
+            "component:default/w"
+          ]
+        },
+        "systems": {
+          "count": 4,
+          "ids": [
+            "system:default/orders",
+            "system:default/payments",
+            "system:default/shipping",
+            "system:default/storefront"
+          ]
+        },
+        "owners": {
+          "count": 4,
+          "ids": [
+            "group:default/team-orders",
+            "group:default/team-payments",
+            "group:default/team-shipping",
+            "group:default/team-web"
+          ]
+        }
+      }
+    },
+    {
+      "label": {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+        "evidence": {
+          "kind": "sharing",
+          "systems": {
+            "total": 3,
+            "sample": [
+              "system:default/orders",
+              "system:default/payments",
+              "system:default/shipping"
+            ]
+          },
+          "owners": {
+            "total": 3,
+            "sample": [
+              "group:default/team-orders",
+              "group:default/team-payments",
+              "group:default/team-shipping"
+            ]
+          },
+          "ids": {
+            "total": 4,
+            "sample": [
+              "component:default/o1",
+              "component:default/o2",
+              "component:default/p1",
+              "component:default/s1"
+            ]
+          }
+        }
+      },
+      "supporting": {
+        "nodes": {
+          "count": 4,
+          "ids": [
+            "component:default/o1",
+            "component:default/o2",
+            "component:default/p1",
+            "component:default/s1"
+          ]
+        },
+        "systems": {
+          "count": 3,
+          "ids": [
+            "system:default/orders",
+            "system:default/payments",
+            "system:default/shipping"
+          ]
+        },
+        "owners": {
+          "count": 3,
+          "ids": [
+            "group:default/team-orders",
+            "group:default/team-payments",
+            "group:default/team-shipping"
+          ]
+        }
+      }
+    }
+  ],
+  "impact": {
+    "qualifier": "upper bound over declared dependencies",
+    "direct": {
+      "count": 4,
+      "ids": [
+        "component:default/o1",
+        "component:default/o2",
+        "component:default/p1",
+        "component:default/s1"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 5,
+      "entities": [
+        {
+          "ref": "component:default/o1",
+          "kind": "component",
+          "system": "system:default/orders",
+          "domain": "domain:default/retail",
+          "owner": "group:default/team-orders"
+        },
+        {
+          "ref": "component:default/o2",
+          "kind": "component",
+          "system": "system:default/orders",
+          "domain": "domain:default/retail",
+          "owner": "group:default/team-orders"
+        },
+        {
+          "ref": "component:default/p1",
+          "kind": "component",
+          "system": "system:default/payments",
+          "domain": "domain:default/retail",
+          "owner": "group:default/team-payments"
+        },
+        {
+          "ref": "component:default/s1",
+          "kind": "component",
+          "system": "system:default/shipping",
+          "domain": "domain:default/retail",
+          "owner": "group:default/team-shipping"
+        },
+        {
+          "ref": "component:default/w",
+          "kind": "component",
+          "system": "system:default/storefront",
+          "domain": "domain:default/retail",
+          "owner": "group:default/team-web"
+        }
+      ]
+    },
+    "systems": {
+      "count": 4,
+      "ids": [
+        "system:default/orders",
+        "system:default/payments",
+        "system:default/shipping",
+        "system:default/storefront"
+      ]
+    },
+    "domains": {
+      "count": 1,
+      "ids": [
+        "domain:default/retail"
+      ]
+    },
+    "owners": {
+      "count": 4,
+      "ids": [
+        "group:default/team-orders",
+        "group:default/team-payments",
+        "group:default/team-shipping",
+        "group:default/team-web"
+      ]
+    },
+    "byKind": {
+      "component": 5
+    },
+    "bySystem": {
+      "system:default/orders": 2,
+      "system:default/payments": 1,
+      "system:default/shipping": 1,
+      "system:default/storefront": 1
+    },
+    "byDomain": {
+      "domain:default/retail": 5
+    },
+    "byOwner": {
+      "group:default/team-orders": 2,
+      "group:default/team-payments": 1,
+      "group:default/team-shipping": 1,
+      "group:default/team-web": 1
+    },
+    "undeclaredSystem": 0,
+    "undeclaredOwner": 0,
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "throughMultiProviderApi": []
+  },
+  "exposure": {
+    "direct": {
+      "count": 0,
+      "ids": []
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 0,
+      "entities": []
+    },
+    "sharedResources": {
+      "count": 0,
+      "ids": []
+    },
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "surfaces": {
+    "apis": [],
+    "resources": [
+      {
+        "resource": "resource:default/db",
+        "isTarget": true,
+        "type": "database",
+        "shared": true,
+        "requiredBy": {
+          "count": 4,
+          "entities": [
+            {
+              "ref": "component:default/o1",
+              "kind": "component",
+              "system": "system:default/orders",
+              "domain": "domain:default/retail",
+              "owner": "group:default/team-orders"
+            },
+            {
+              "ref": "component:default/o2",
+              "kind": "component",
+              "system": "system:default/orders",
+              "domain": "domain:default/retail",
+              "owner": "group:default/team-orders"
+            },
+            {
+              "ref": "component:default/p1",
+              "kind": "component",
+              "system": "system:default/payments",
+              "domain": "domain:default/retail",
+              "owner": "group:default/team-payments"
+            },
+            {
+              "ref": "component:default/s1",
+              "kind": "component",
+              "system": "system:default/shipping",
+              "domain": "domain:default/retail",
+              "owner": "group:default/team-shipping"
+            }
+          ]
+        }
+      }
+    ],
+    "edges": {
+      "total": 4,
+      "limit": 10,
+      "listed": [
+        {
+          "source": "component:default/o1",
+          "target": "resource:default/db",
+          "direction": "incoming",
+          "classes": [
+            "infrastructure"
+          ],
+          "edgeIds": [
+            "component:default/o1 infrastructure resource:default/db"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0138888888889,
+            "beforeNormalization": 1.25,
+            "rank": 1
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/o2",
+          "target": "resource:default/db",
+          "direction": "incoming",
+          "classes": [
+            "infrastructure"
+          ],
+          "edgeIds": [
+            "component:default/o2 infrastructure resource:default/db"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0138888888889,
+            "beforeNormalization": 1.25,
+            "rank": 1
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/p1",
+          "target": "resource:default/db",
+          "direction": "incoming",
+          "classes": [
+            "infrastructure"
+          ],
+          "edgeIds": [
+            "component:default/p1 infrastructure resource:default/db"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0138888888889,
+            "beforeNormalization": 1.25,
+            "rank": 1
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/s1",
+          "target": "resource:default/db",
+          "direction": "incoming",
+          "classes": [
+            "infrastructure"
+          ],
+          "edgeIds": [
+            "component:default/s1 infrastructure resource:default/db"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0138888888889,
+            "beforeNormalization": 1.25,
+            "rank": 1
+          },
+          "labels": []
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "template": "shared-resource",
+      "text": "`resource:default/db` is required by components of 3 teams across 3 systems. What happens to each when it is slow rather than down?",
+      "parts": [
+        {
+          "id": "resource:default/db"
+        },
+        {
+          "text": " is required by components of 3 teams across 3 systems. What happens to each when it is slow rather than down?"
+        }
+      ],
+      "ids": [
+        "component:default/o1",
+        "component:default/o2",
+        "component:default/p1",
+        "component:default/s1",
+        "group:default/team-orders",
+        "group:default/team-payments",
+        "group:default/team-shipping",
+        "resource:default/db",
+        "system:default/orders",
+        "system:default/payments",
+        "system:default/shipping"
+      ]
+    },
+    {
+      "template": "mitigation",
+      "text": "`resource:default/db` has 4 declared direct dependents: `component:default/o1`, `component:default/o2`, `component:default/p1` and `component:default/s1`. Which of them fail open, serve cached data or treat `resource:default/db` as optional?",
+      "parts": [
+        {
+          "id": "resource:default/db"
+        },
+        {
+          "text": " has 4 declared direct dependents: "
+        },
+        {
+          "id": "component:default/o1"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/o2"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/p1"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/s1"
+        },
+        {
+          "text": ". Which of them fail open, serve cached data or treat "
+        },
+        {
+          "id": "resource:default/db"
+        },
+        {
+          "text": " as optional?"
+        }
+      ],
+      "ids": [
+        "component:default/o1",
+        "component:default/o2",
+        "component:default/p1",
+        "component:default/s1",
+        "resource:default/db"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "runtime-redundancy",
+      "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production.",
+      "parts": [
+        {
+          "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "dependency-criticality",
+      "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required.",
+      "parts": [
+        {
+          "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "operation-usage",
+      "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations.",
+      "parts": [
+        {
+          "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "undeclared-dependencies",
+      "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger.",
+      "parts": [
+        {
+          "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger."
+        }
+      ],
+      "ids": []
+    }
+  ],
+  "confidence": {
+    "level": "high",
+    "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
+    "failedChecks": 0,
+    "ownerDeclared": {
+      "passed": true,
+      "declared": "group:default/team-data"
+    },
+    "systemDeclared": {
+      "passed": true,
+      "declared": "system:default/data"
+    },
+    "definitionsParsed": {
+      "passed": true,
+      "apis": {
+        "count": 0,
+        "ids": []
+      },
+      "notParsed": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "neighborsDeclaring": {
+      "passed": true,
+      "neighbors": {
+        "count": 4,
+        "ids": [
+          "component:default/o1",
+          "component:default/o2",
+          "component:default/p1",
+          "component:default/s1"
+        ]
+      },
+      "declaring": {
+        "count": 4,
+        "ids": [
+          "component:default/o1",
+          "component:default/o2",
+          "component:default/p1",
+          "component:default/s1"
+        ]
+      },
+      "threshold": 0.5
+    }
+  }
+}

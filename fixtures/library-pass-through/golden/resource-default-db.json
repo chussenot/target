@@ -1,0 +1,311 @@
+{
+  "target": {
+    "ref": "resource:default/db",
+    "kind": "resource",
+    "type": "database",
+    "name": "db",
+    "namespace": "default",
+    "title": null,
+    "owner": "group:default/team-library-pass-through",
+    "system": "system:default/library-pass-through",
+    "domain": null,
+    "lifecycle": null,
+    "notDeclared": [
+      "domain",
+      "lifecycle"
+    ],
+    "platform": false,
+    "entityPage": {
+      "url": null,
+      "baseUrl": null,
+      "note": "No app base URL is configured: no link to the entity page."
+    }
+  },
+  "snapshot": {
+    "id": "7fa81ca54fc7a13319081157f038c290f5ff5802a4adfa5ffc014b693762bb1e",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "toolVersion": "0.1.0",
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 3
+    },
+    "excludedNodes": 3,
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": [],
+    "edgeLimit": 10,
+    "neighborShareThreshold": 0.5
+  },
+  "why": [],
+  "impact": {
+    "qualifier": "upper bound over declared dependencies",
+    "direct": {
+      "count": 0,
+      "ids": []
+    },
+    "viaExcludedType": {
+      "count": 2,
+      "ids": [
+        "api:default/mixed-api",
+        "component:default/svc"
+      ]
+    },
+    "transitive": {
+      "count": 2,
+      "entities": [
+        {
+          "ref": "api:default/mixed-api",
+          "kind": "api",
+          "system": "system:default/library-pass-through",
+          "domain": null,
+          "owner": "group:default/team-library-pass-through"
+        },
+        {
+          "ref": "component:default/svc",
+          "kind": "component",
+          "system": "system:default/library-pass-through",
+          "domain": null,
+          "owner": "group:default/team-library-pass-through"
+        }
+      ]
+    },
+    "systems": {
+      "count": 1,
+      "ids": [
+        "system:default/library-pass-through"
+      ]
+    },
+    "domains": {
+      "count": 0,
+      "ids": []
+    },
+    "owners": {
+      "count": 1,
+      "ids": [
+        "group:default/team-library-pass-through"
+      ]
+    },
+    "byKind": {
+      "api": 1,
+      "component": 1
+    },
+    "bySystem": {
+      "system:default/library-pass-through": 2
+    },
+    "byDomain": {},
+    "byOwner": {
+      "group:default/team-library-pass-through": 2
+    },
+    "undeclaredSystem": 0,
+    "undeclaredOwner": 0,
+    "throughExcludedType": {
+      "count": 1,
+      "ids": [
+        "component:default/lib"
+      ]
+    },
+    "throughMultiProviderApi": [
+      {
+        "api": "api:default/mixed-api",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib",
+            "component:default/svc"
+          ]
+        }
+      }
+    ]
+  },
+  "exposure": {
+    "direct": {
+      "count": 0,
+      "ids": []
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 0,
+      "entities": []
+    },
+    "sharedResources": {
+      "count": 0,
+      "ids": []
+    },
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "surfaces": {
+    "apis": [],
+    "resources": [
+      {
+        "resource": "resource:default/db",
+        "isTarget": true,
+        "type": "database",
+        "shared": false,
+        "requiredBy": {
+          "count": 0,
+          "entities": []
+        }
+      }
+    ],
+    "edges": {
+      "total": 1,
+      "limit": 10,
+      "listed": [
+        {
+          "source": "component:default/lib",
+          "target": "resource:default/db",
+          "direction": "incoming",
+          "classes": [
+            "infrastructure"
+          ],
+          "edgeIds": [
+            "component:default/lib infrastructure resource:default/db"
+          ],
+          "excludedTypeEnd": true,
+          "betweenness": {
+            "value": 0.0277777777778,
+            "beforeNormalization": 2.0,
+            "rank": null
+          },
+          "labels": []
+        }
+      ]
+    }
+  },
+  "questions": [],
+  "unknowns": [
+    {
+      "id": "runtime-redundancy",
+      "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production.",
+      "parts": [
+        {
+          "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "dependency-criticality",
+      "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required.",
+      "parts": [
+        {
+          "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "operation-usage",
+      "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations.",
+      "parts": [
+        {
+          "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "undeclared-dependencies",
+      "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger.",
+      "parts": [
+        {
+          "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/mixed-api` declares the providers `component:default/lib` and `component:default/svc`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/mixed-api"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/mixed-api",
+        "component:default/lib",
+        "component:default/svc"
+      ]
+    }
+  ],
+  "confidence": {
+    "level": "medium",
+    "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
+    "failedChecks": 1,
+    "ownerDeclared": {
+      "passed": true,
+      "declared": "group:default/team-library-pass-through"
+    },
+    "systemDeclared": {
+      "passed": true,
+      "declared": "system:default/library-pass-through"
+    },
+    "definitionsParsed": {
+      "passed": true,
+      "apis": {
+        "count": 0,
+        "ids": []
+      },
+      "notParsed": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "neighborsDeclaring": {
+      "passed": false,
+      "neighbors": {
+        "count": 0,
+        "ids": []
+      },
+      "declaring": {
+        "count": 0,
+        "ids": []
+      },
+      "threshold": 0.5
+    }
+  }
+}

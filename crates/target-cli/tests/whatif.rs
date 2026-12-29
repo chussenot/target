@@ -874,7 +874,7 @@ fn forbidden_words_on_every_fixture() {
 // ---------------------------------------------------------------------------------------
 
 /// Scenario: Analysis commands leave the file untouched: `target whatif`, `target targets`
-/// and `target diff`; `target coverage` is held to the same rule. Not only the file:
+/// and `target diff`; `target dossier` and `target coverage` are held to the same rule. Not only the file:
 /// nothing of the data directory is written, created or removed.
 #[test]
 fn analysis_commands_leave_the_file_untouched() {
@@ -891,8 +891,11 @@ fn analysis_commands_leave_the_file_untouched() {
         .expect("the file is named after the snapshot id")
         .to_owned();
     let path = file.display().to_string();
-    let commands: [(&str, &[&str]); 8] = [
+    let commands: [(&str, &[&str]); 10] = [
         ("targets", &[]),
+        ("dossier", &["component:default/r1"]),
+        // A refused dossier writes nothing either.
+        ("dossier", &["component:default/nope"]),
         // By `latest`, by id and by path: the three ways a diff reads the stored file.
         ("diff", &["latest", "latest"]),
         ("diff", &[&id, &path]),

@@ -3,7 +3,9 @@
 # a YAML front matter block that has non-empty `title` and `description` keys
 # (docs/BRIEF.md §14). An agent role under .claude/agents/ has `name` where others
 # have `title`: Claude Code reads that key. Tool-owned Markdown is not checked: CHANGELOG.md,
-# .github/, openspec/, .beads/, .agents/ and the skills under .claude/.
+# .github/, openspec/, .beads/, .agents/ and the skills under .claude/. Nor are the golden
+# dossiers under fixtures/<name>/golden/: they are the bytes `target dossier --format md`
+# prints, compared byte for byte by a test, and cannot carry a front matter.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,7 +18,7 @@ fail() {
 while IFS= read -r -d '' file; do
   [ -f "$file" ] || continue
   case "$file" in
-    CHANGELOG.md | AGENTS.md | .github/* | openspec/* | .beads/* | .agents/* | .claude/skills/*) continue ;;
+    CHANGELOG.md | AGENTS.md | .github/* | openspec/* | .beads/* | .agents/* | .claude/skills/* | fixtures/*/golden/*) continue ;;
   esac
   if [ "$(head -n 1 -- "$file")" != "---" ]; then
     fail "$file: no front matter"

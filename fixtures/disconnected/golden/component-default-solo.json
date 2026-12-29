@@ -1,0 +1,219 @@
+{
+  "target": {
+    "ref": "component:default/solo",
+    "kind": "component",
+    "type": "service",
+    "name": "solo",
+    "namespace": "default",
+    "title": null,
+    "owner": "group:default/team-disconnected",
+    "system": "system:default/disconnected",
+    "domain": null,
+    "lifecycle": "production",
+    "notDeclared": [
+      "domain"
+    ],
+    "platform": false,
+    "entityPage": {
+      "url": null,
+      "baseUrl": null,
+      "note": "No app base URL is configured: no link to the entity page."
+    }
+  },
+  "snapshot": {
+    "id": "55b1f2a7a186fd4f7a1414d55f7daeb216a01049cefe922068e8d1b41ca8da59",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "toolVersion": "0.1.0",
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "excludedNodes": 1,
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": [],
+    "edgeLimit": 10,
+    "neighborShareThreshold": 0.5
+  },
+  "why": [],
+  "impact": {
+    "qualifier": "upper bound over declared dependencies",
+    "direct": {
+      "count": 0,
+      "ids": []
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 0,
+      "entities": []
+    },
+    "systems": {
+      "count": 0,
+      "ids": []
+    },
+    "domains": {
+      "count": 0,
+      "ids": []
+    },
+    "owners": {
+      "count": 0,
+      "ids": []
+    },
+    "byKind": {},
+    "bySystem": {},
+    "byDomain": {},
+    "byOwner": {},
+    "undeclaredSystem": 0,
+    "undeclaredOwner": 0,
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "throughMultiProviderApi": []
+  },
+  "exposure": {
+    "direct": {
+      "count": 0,
+      "ids": []
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 0,
+      "entities": []
+    },
+    "sharedResources": {
+      "count": 0,
+      "ids": []
+    },
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "surfaces": {
+    "apis": [],
+    "resources": [],
+    "edges": {
+      "total": 0,
+      "limit": 10,
+      "listed": []
+    }
+  },
+  "questions": [],
+  "unknowns": [
+    {
+      "id": "runtime-redundancy",
+      "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production.",
+      "parts": [
+        {
+          "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "dependency-criticality",
+      "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required.",
+      "parts": [
+        {
+          "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "operation-usage",
+      "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations.",
+      "parts": [
+        {
+          "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "undeclared-dependencies",
+      "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger.",
+      "parts": [
+        {
+          "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "sparse-relations",
+      "text": "No dependency relation is declared around the target, so an empty impact may reflect an incomplete descriptor.",
+      "parts": [
+        {
+          "text": "No dependency relation is declared around the target, so an empty impact may reflect an incomplete descriptor."
+        }
+      ],
+      "ids": []
+    }
+  ],
+  "confidence": {
+    "level": "medium",
+    "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
+    "failedChecks": 1,
+    "ownerDeclared": {
+      "passed": true,
+      "declared": "group:default/team-disconnected"
+    },
+    "systemDeclared": {
+      "passed": true,
+      "declared": "system:default/disconnected"
+    },
+    "definitionsParsed": {
+      "passed": true,
+      "apis": {
+        "count": 0,
+        "ids": []
+      },
+      "notParsed": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "neighborsDeclaring": {
+      "passed": false,
+      "neighbors": {
+        "count": 0,
+        "ids": []
+      },
+      "declaring": {
+        "count": 0,
+        "ids": []
+      },
+      "threshold": 0.5
+    }
+  }
+}

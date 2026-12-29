@@ -21,8 +21,26 @@ runs in `mise run check`; the oracle does not.
 ```text
 fixtures/<name>/entities.yaml   the catalog entities, one YAML document each
 fixtures/<name>/expected.json   what is known about them: `catalog` written by hand, `analysis` as below
+fixtures/<name>/golden/         the golden dossiers of one named target, as JSON and as Markdown
 fixtures/tools/oracle.py        the test oracle of `analysis`; `tools` is not a fixture
 ```
+
+## Golden dossiers
+
+`golden/<kind>-<namespace>-<name>.json` and `.md` are the bytes `target dossier <ref>` prints in
+the `json` and `md` formats, with the default configuration, for a snapshot of the fixture
+ingested at `2026-01-01T00:00:00.000Z`. The test `golden_files` of
+`crates/target-cli/tests/dossier.rs` lists the targets and compares bytes; it never writes a
+golden file by itself. After a change of the dossier that is meant, write them again and read
+the diff, which is what a reader of a dossier will see change:
+
+```sh
+TARGET_UPDATE_GOLDEN=1 cargo test -p target-cli --test dossier golden_files
+```
+
+A golden file holds the tool version: a version bump rewrites all of them. The Markdown files
+are exempt from the front matter gate (`scripts/check-docs.sh`), since they are compared byte
+for byte.
 
 ## `entities.yaml`
 
