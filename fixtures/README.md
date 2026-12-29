@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the rules the fixture check enforces, the ten shape fixtures and the island each of them carries.
+description: The format of a fixture (entity YAML plus expected.json), the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, and the relation edge cases.
 status: active
 updated: 2026-12-29
 ---
@@ -45,7 +45,7 @@ the `spec` fields of the fixture, and the check fails otherwise.
 Choices the specs leave open, the same in every shape fixture:
 
 - `metadata` holds `name` and `namespace: default` only. The volatile fields (`uid`, `etag`,
-  annotations) are left out.
+  annotations) are left out. Outside the shape fixtures an entity may also carry a `title`.
 - `spec.owner` is written as a full ref (`group:default/team-star`); `spec.system` and
   `spec.domain` as a bare name (`star`), as catalogs commonly do; `providesApis` and
   `consumesApis` as a bare API name; `dependsOn` as `kind:default/name`. One entry differs on
@@ -133,4 +133,29 @@ Dependency relations only; `u → v` means u requires v. Counts include the isla
 | `library-pass-through` | `svc → lib → db`, `app → cache`, `app → lib2 → cache`, API `mixed-api` provided by `svc` and `lib` | 15 | 51 |
 | `self-consumption` | `own-api`, `dep-api` and `pair-api` with providers that also require them | 21 | 67 |
 
-`relation-edge-cases`, `api-definitions` and `generated-large` arrive with later tasks.
+## `relation-edge-cases`
+
+Not a shape fixture: no island, and `relations` holds two relations that no `spec` field
+declares. One entity or relation per rule of spec `canonical-graph-model` that the shapes do
+not exercise; the other specs name the same entities.
+
+| Entity | What it exercises |
+|---|---|
+| Component `Orders-API`, written `Orders-API` by `checkout` and `orders-api` by `events-db` | one node for refs that differ only in case, the name in its original case |
+| Component `checkout`, `dependsOn` and `consumesApis` toward API `payments-api` | two classes between the same pair; `dependsOn` to an API |
+| API `payments-api` | an API with a consumer and no provider |
+| Component `needs-team`, `dependsOn` Group `team-edge` | `dependsOn` to a Group |
+| Component `orders-worker`, `subcomponentOf` `Orders-API` | containment between two components |
+| Component `wrong-consumer`, `consumesApis` Component `orders-worker` | `consumesApi` toward a Component |
+| Component `wrong-provider`, `providesApis` Resource `events-db` | `providesApi` toward a Resource |
+| Component `watcher`, relations `observes` to `checkout` and `dependsOn` to `events-db`, neither in a `spec` | a custom relation type; a relation with no matching declaration |
+| Component `legacy-job`, `dependsOn` Location `legacy-host` and `resource:default/missing-db` | an existing entity of a kind that is not ingested; the dangling target |
+| Component `loop`, `dependsOn` itself, no owner, no system | the self-relation; an entity with no owner |
+| Component `solo-owned`, owned by User `alice`, no system | a User taken as an owner; an owner without a system |
+| User `alice`, `memberOf` `team-edge` | an organisation relation |
+| Component `ui-kit`, type `web-library`, title with Markdown link and table syntax | a type close to an excluded one; markup in a title |
+| Resource `events-db`, `dependencyOf` `orders-api` | a declaration on the target side |
+
+17 entities, 64 relations.
+
+`api-definitions` and `generated-large` arrive with later tasks.

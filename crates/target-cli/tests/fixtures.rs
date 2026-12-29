@@ -37,6 +37,9 @@ struct Entity {
 struct Metadata {
     name: String,
     namespace: String,
+    /// Only where a spec asks for one: `relation-edge-cases` has a title with markup.
+    #[serde(default)]
+    title: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
