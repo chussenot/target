@@ -14,16 +14,23 @@
 
 use std::env;
 use std::io::{self, Write};
+use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::thread;
 use std::time::Duration;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use crate::catalog::{CATALOG_TOKEN_ENV, FetchOptions};
 use crate::ingest::{IngestRequest, Source, ingest};
-use target_core::config::AnalysisConfig;
+use target_core::analysis::Analysis;
+use target_core::config::{
+    AnalysisConfig, DEFAULT_FLOOR, DEFAULT_TOP_PERCENT, MAX_TOP_PERCENT, Thresholds,
+};
 use target_core::coverage::{self, DEFAULT_LIST_LIMIT};
+use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
+use target_core::targets;
 
 use crate::render::to_text;
 use crate::store::{
@@ -88,6 +95,23 @@ pub enum Command {
     /// it, with the same counts, and show the first items of each list.
     #[command(after_help = EXIT_STATUS_HELP)]
     Coverage(CoverageArgs),
+
+    /// List the targets of a snapshot: every Component, API and Resource of the declared
+    /// dependency graph, each dimension on its own, with its labels and their evidence.
+    ///
+    /// The output states the snapshot, the tool version, the excluded component types, the
+    /// thresholds, the platform entities, the order and the filters. Each row holds the
+    /// blast radius (an upper bound over declared dependencies), the exposure, the fan-in
+    /// and fan-out, the depth, the betweenness and the declared systems and owners among
+    /// the dependents. There is no combined score: sort by any dimension with `--sort`.
+    /// The dependency edges that carry a label are listed apart, and so is the number of
+    /// targets that carry each label.
+    ///
+    /// A filter selects rows and changes no value: every value, rank and population is
+    /// computed on the whole snapshot. The JSON format holds everything. The table and
+    /// Markdown formats are rendered from it and show the first rows.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Targets(TargetsArgs),
 }
 
 /// `--data-dir`, common to every command.
@@ -197,6 +221,213 @@ pub struct CoverageArgs {
     pub list_limit: usize,
 }
 
+/// The thresholds of the labels and the platform entities, common to every command that
+/// reads the labels. They are printed in every output.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct LabelArgs {
+    /// `p`: a rank-based label needs a rank in the top `p` percent of its population, and
+    /// at least rank 1 is always inside
+    #[arg(
+        long,
+        value_name = "PERCENT",
+        default_value_t = DEFAULT_TOP_PERCENT,
+        value_parser = clap::value_parser!(u32).range(0..=i64::from(MAX_TOP_PERCENT))
+    )]
+    pub top_percent: u32,
+
+    /// The least direct fan-in of the label fan-in-hub
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_FLOOR)]
+    pub fan_in_floor: u64,
+
+    /// The least direct fan-out of the label fan-out-hub
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_FLOOR)]
+    pub fan_out_floor: u64,
+
+    /// The least betweenness, before normalization, of the label transit-point
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_FLOOR)]
+    pub transit_floor: u64,
+
+    /// The least blast radius, an upper bound over declared dependencies, of a Potential
+    /// SPOF
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_FLOOR)]
+    pub potential_spof_floor: u64,
+
+    /// `s`: the least number of nodes the label cluster-coupling needs separated from the
+    /// largest piece of an island
+    #[arg(long, value_name = "N", default_value_t = DEFAULT_FLOOR)]
+    pub separated_floor: u64,
+
+    /// An entity to mark as a platform entity, as a full entity ref such as
+    /// `resource:default/db`; repeat the flag or separate the refs with commas. A marked
+    /// entity is shown with a badge; the mark changes no value, no rank, no label and no
+    /// order
+    #[arg(long, value_name = "REF", value_delimiter = ',')]
+    pub platform_entity: Vec<String>,
+}
+
+impl LabelArgs {
+    /// The thresholds the arguments give.
+    #[must_use]
+    pub const fn thresholds(&self) -> Thresholds {
+        Thresholds {
+            top_percent: self.top_percent,
+            fan_in_floor: self.fan_in_floor,
+            fan_out_floor: self.fan_out_floor,
+            transit_floor: self.transit_floor,
+            potential_spof_floor: self.potential_spof_floor,
+            separated_floor: self.separated_floor,
+        }
+    }
+}
+
+/// `--threads`, common to every command that computes an analysis.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Args)]
+pub struct ThreadsArg {
+    /// The number of worker threads of the analysis. The output is the same, byte for
+    /// byte, whatever the number [default: the parallelism available to the process]
+    #[arg(long, value_name = "N")]
+    pub threads: Option<NonZeroUsize>,
+}
+
+impl ThreadsArg {
+    /// The number of worker threads: the flag, else what the system says is available,
+    /// else one.
+    #[must_use]
+    pub fn resolve(&self) -> usize {
+        self.threads
+            .or_else(|| thread::available_parallelism().ok())
+            .map_or(1, NonZeroUsize::get)
+    }
+}
+
+/// Which targets the platform marking selects.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
+pub enum PlatformRows {
+    /// Every target, marked or not.
+    #[default]
+    All,
+    /// The marked targets only.
+    Only,
+    /// Every target but the marked ones; the output says how many were filtered out.
+    Hide,
+}
+
+fn parse_dimension(value: &str) -> Result<Dimension, String> {
+    Dimension::parse(value).ok_or_else(|| {
+        let known: Vec<&str> = Dimension::ALL.iter().map(|known| known.id()).collect();
+        format!("not a dimension; one of: {}", known.join(", "))
+    })
+}
+
+fn parse_label(value: &str) -> Result<LabelId, String> {
+    LabelId::parse(value).ok_or_else(|| {
+        let known: Vec<&str> = LabelId::ALL.iter().map(|known| known.id()).collect();
+        format!("not a label; one of: {}", known.join(", "))
+    })
+}
+
+/// The arguments of `target targets`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct TargetsArgs {
+    #[command(flatten)]
+    pub snapshot: SnapshotArg,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    #[command(flatten)]
+    pub format: FormatArg,
+
+    #[command(flatten)]
+    pub analysis: AnalysisArgs,
+
+    #[command(flatten)]
+    pub labels: LabelArgs,
+
+    /// The dimension to sort by, the greatest value first; ties are in the order of the
+    /// entity refs. One of: blast-radius, exposure, fan-in, fan-out, depth-above,
+    /// depth-below, betweenness, dependent-systems, dependent-owners
+    #[arg(long, value_name = "DIMENSION", default_value = "blast-radius", value_parser = parse_dimension)]
+    pub sort: Dimension,
+
+    /// Sort with the smallest value first
+    #[arg(long)]
+    pub ascending: bool,
+
+    /// Keep the targets of this kind: component, api or resource; repeat the flag or
+    /// separate the kinds with commas
+    #[arg(long, value_name = "KIND", value_delimiter = ',')]
+    pub kind: Vec<String>,
+
+    /// Keep the targets that declare this system, as a full entity ref such as
+    /// `system:default/orders`; repeatable
+    #[arg(long, value_name = "REF", value_delimiter = ',')]
+    pub system: Vec<String>,
+
+    /// Keep the targets whose system declares this domain, as a full entity ref; repeatable
+    #[arg(long, value_name = "REF", value_delimiter = ',')]
+    pub domain: Vec<String>,
+
+    /// Keep the targets that declare this owner, as a full entity ref such as
+    /// `group:default/team-orders`; repeatable
+    #[arg(long, value_name = "REF", value_delimiter = ',')]
+    pub owner: Vec<String>,
+
+    /// Keep the targets, and the dependency edges, that carry this label, by identifier:
+    /// potential-spof, transit-point, fan-in-hub, fan-out-hub, cycle-member,
+    /// cluster-coupling, shared-resource or shared-api; repeatable
+    #[arg(long, value_name = "LABEL", value_delimiter = ',', value_parser = parse_label)]
+    pub label: Vec<LabelId>,
+
+    /// Which targets the platform marking selects
+    #[arg(long, value_enum, value_name = "ROWS", default_value_t = PlatformRows::All)]
+    pub platform: PlatformRows,
+
+    /// How many rows of each table, and how many ids of each evidence line, the table and
+    /// Markdown formats show; 0 shows them all. Counts are never cut, and the JSON format
+    /// always holds everything
+    #[arg(long, value_name = "N", default_value_t = targets::DEFAULT_LIST_LIMIT)]
+    pub list_limit: usize,
+
+    #[command(flatten)]
+    pub threads: ThreadsArg,
+}
+
+impl TargetsArgs {
+    /// The analysis configuration the arguments give.
+    #[must_use]
+    pub fn config(&self) -> AnalysisConfig {
+        self.analysis
+            .config()
+            .with_thresholds(self.labels.thresholds())
+            .with_platform_entities(
+                self.labels
+                    .platform_entity
+                    .iter()
+                    .filter(|entity| !entity.is_empty()),
+            )
+    }
+
+    /// The order and the filters the arguments give.
+    #[must_use]
+    pub fn query(&self) -> TargetsQuery {
+        TargetsQuery {
+            sort: self.sort,
+            descending: !self.ascending,
+            kinds: self.kind.clone(),
+            systems: self.system.clone(),
+            domains: self.domain.clone(),
+            owners: self.owner.clone(),
+            labels: self.label.clone(),
+            platform: match self.platform {
+                PlatformRows::All => PlatformFilter::All,
+                PlatformRows::Only => PlatformFilter::Only,
+                PlatformRows::Hide => PlatformFilter::Hide,
+            },
+        }
+    }
+}
+
 /// The arguments of `target ingest`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct IngestArgs {
@@ -241,6 +472,52 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
     match &cli.command {
         Command::Ingest(args) => run_ingest(args, stdout, stderr),
         Command::Coverage(args) => run_coverage(args, stdout, stderr),
+        Command::Targets(args) => run_targets(args, stdout, stderr),
+    }
+}
+
+fn run_targets(args: &TargetsArgs, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    // A stream that cannot be written leaves nothing to report it on.
+    let failed = |stderr: &mut dyn Write, error: &dyn std::fmt::Display| {
+        let _ = writeln!(stderr, "error: targets failed, no report was made: {error}");
+        ExitCode::from(EXIT_FAILURE)
+    };
+    let store = SnapshotStore::open(args.data_dir.resolve());
+    let selected = match store.select(&args.snapshot.selector()) {
+        Ok(selected) => selected,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The number of threads comes from here: the analysis reads no environment.
+    let pool = match rayon::ThreadPoolBuilder::new()
+        .num_threads(args.threads.resolve())
+        .build()
+    {
+        Ok(pool) => pool,
+        Err(error) => return failed(stderr, &error),
+    };
+    let analysis = match Analysis::compute_in(&selected.snapshot.content, &args.config(), &pool) {
+        Ok(analysis) => analysis,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The one document: the other two formats are rendered from it and from nothing else.
+    let report = targets::report(&selected.snapshot, &analysis, &args.query());
+    let rendered = match args.format.format {
+        Format::Json => match serde_json::to_string_pretty(&report) {
+            Ok(mut json) => {
+                json.push('\n');
+                json
+            }
+            Err(error) => return failed(stderr, &error),
+        },
+        Format::Md => targets::document(&report, args.list_limit).to_markdown(),
+        Format::Table => to_text(&targets::document(&report, args.list_limit)),
+    };
+    match stdout
+        .write_all(rendered.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => ExitCode::from(EXIT_FAILURE),
     }
 }
 
@@ -432,7 +709,7 @@ mod tests {
                 Command::Coverage(args) => {
                     args.analysis.config().excluded_types.into_iter().collect()
                 }
-                Command::Ingest(_) => panic!("coverage was asked"),
+                Command::Ingest(_) | Command::Targets(_) => panic!("coverage was asked"),
             }
         };
         assert_eq!(excluded(&[]), ["library"]);
@@ -447,6 +724,116 @@ mod tests {
         );
         assert!(excluded(&["--exclude-type", ""]).is_empty());
         Cli::try_parse_from(["target", "coverage", "--format", "xml"]).expect_err("no such format");
+    }
+
+    fn targets_args(arguments: &[&str]) -> TargetsArgs {
+        let mut line = vec!["target", "targets"];
+        line.extend_from_slice(arguments);
+        match Cli::try_parse_from(line)
+            .expect("the arguments are valid")
+            .command
+        {
+            Command::Targets(args) => args,
+            Command::Ingest(_) | Command::Coverage(_) => panic!("targets was asked"),
+        }
+    }
+
+    #[test]
+    fn targets_has_the_defaults_of_the_spec() {
+        let args = targets_args(&[]);
+        assert_eq!(args.config(), AnalysisConfig::default());
+        assert_eq!(args.query(), TargetsQuery::default());
+        assert_eq!(args.format.format, Format::Table);
+        assert_eq!(args.snapshot.selector(), Selector::Latest);
+        assert!(args.threads.resolve() >= 1);
+    }
+
+    #[test]
+    fn targets_takes_the_thresholds_the_marking_the_order_and_the_filters() {
+        let args = targets_args(&[
+            "--top-percent",
+            "10",
+            "--fan-in-floor",
+            "1",
+            "--fan-out-floor",
+            "2",
+            "--transit-floor",
+            "3",
+            "--potential-spof-floor",
+            "4",
+            "--separated-floor",
+            "6",
+            "--platform-entity",
+            "Resource:default/DB,component:default/gateway",
+            "--exclude-type",
+            "",
+            "--sort",
+            "fan-in",
+            "--ascending",
+            "--kind",
+            "resource,api",
+            "--system",
+            "system:default/orders",
+            "--domain",
+            "domain:default/retail",
+            "--owner",
+            "group:default/team-data",
+            "--label",
+            "potential-spof",
+            "--label",
+            "shared-api",
+            "--platform",
+            "hide",
+            "--threads",
+            "3",
+        ]);
+        let config = args.config();
+        assert!(config.excluded_types.is_empty());
+        assert_eq!(
+            config.thresholds,
+            Thresholds {
+                top_percent: 10,
+                fan_in_floor: 1,
+                fan_out_floor: 2,
+                transit_floor: 3,
+                potential_spof_floor: 4,
+                separated_floor: 6,
+            }
+        );
+        assert_eq!(
+            config.platform_entities.iter().collect::<Vec<_>>(),
+            ["component:default/gateway", "resource:default/db"]
+        );
+        assert_eq!(
+            args.query(),
+            TargetsQuery {
+                sort: Dimension::FanIn,
+                descending: false,
+                kinds: vec!["resource".to_owned(), "api".to_owned()],
+                systems: vec!["system:default/orders".to_owned()],
+                domains: vec!["domain:default/retail".to_owned()],
+                owners: vec!["group:default/team-data".to_owned()],
+                labels: vec![LabelId::PotentialSpof, LabelId::SharedApi],
+                platform: PlatformFilter::Hide,
+            }
+        );
+        assert_eq!(args.threads.resolve(), 3);
+    }
+
+    #[test]
+    fn targets_refuses_what_is_not_a_dimension_a_label_a_percent_or_a_thread_count() {
+        for wrong in [
+            ["--sort", "score"],
+            ["--label", "Potential SPOF"],
+            ["--top-percent", "101"],
+            ["--threads", "0"],
+            ["--platform", "drop"],
+            ["--fan-in-floor", "-1"],
+        ] {
+            let mut line = vec!["target", "targets"];
+            line.extend_from_slice(&wrong);
+            Cli::try_parse_from(line).expect_err(wrong[1]);
+        }
     }
 
     /// The token has no flag: it comes from the environment only.
