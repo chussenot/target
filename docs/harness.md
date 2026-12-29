@@ -47,6 +47,7 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests; a no-op until the workspace exists | `ci` |
 | `backstage` | `backstage/`: install from `yarn.lock`, types, lint, build | `ci` |
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
+| `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md`; the same test runs in `rust` | `ci`, through `rust` |
@@ -60,7 +61,7 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage` then `live-test`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
@@ -118,6 +119,39 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
   [ADR 0004](adr/0004-catalog-access.md) requires. The backend refuses to start without it.
 - The proxy endpoint `/target` is configured as in brief §4.3, towards `TARGET_URL`
   (default `http://127.0.0.1:8080`).
+
+### Live test
+
+```bash
+mise run backstage    # once: the dependencies and the build of backstage/
+mise run live-test    # about 30 s after that
+```
+
+`scripts/live_test.sh` is the only test that runs `target` against a real catalog backend;
+every other test uses a mock catalog or files. It is not part of `mise run check`: it needs
+the Node dependencies of `backstage/` installed and built, and port 7007 free. In CI it is
+a step of the `backstage` job, after the build.
+
+It builds the `target` binary, starts the backend with `yarn start` and a token generated
+for the run, waits until the catalog holds every entity of `backstage/catalog/` and has
+stopped changing, and prints one line per check:
+
+| Check | Proves |
+|---|---|
+| Two ingests print one snapshot id; the second says `already stored` | Idempotent ingestion against a live backend (risk R24) |
+| The backend is restarted, the entities get new uids, a third ingest prints the same id; the data directory holds one snapshot | `uid`, `etag` and the other volatile fields are outside the id |
+| `target coverage --format json` against the catalog files: entities by kind, the three `Location` entities counted and not ingested, `money-lib` excluded as a `library`, the dangling `dependsOn` to `legacy-mailer`, `payments-api` with two declared providers | The coverage report states what the catalog declares. The expected values are computed from `backstage/catalog/*.yaml` and `app-config.yaml` by `scripts/live_test_expected.js`, not copied from a run |
+| Without `TARGET_CATALOG_TOKEN`, and with a token the backend refuses (`401`): exit status 1, the cause on standard error, no snapshot | Authentication failures against the real API |
+| The token occurs in no output of any run and in no file of the data directories | The token is neither logged nor stored |
+
+The backend it started is stopped on every exit, and its files are in a temporary directory
+removed at the end; `LIVE_TEST_KEEP=1` keeps it, with the backend's log and the output of
+every `target` run. `LIVE_TEST_START_TIMEOUT` (seconds, default 240) bounds one start of the
+backend. The test refuses to run when something already listens on `127.0.0.1:7007`.
+
+It does not cover: a PostgreSQL-backed catalog, a catalog that changes during the ingest,
+rate limiting, pagination over more than one page (the example catalog has 18 entities).
+The mock-catalog tests of `crates/target-cli/tests/` cover the last three.
 
 ## From a2p: taken, adapted, left
 
