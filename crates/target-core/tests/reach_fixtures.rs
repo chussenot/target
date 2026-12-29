@@ -541,9 +541,9 @@ fn blast_radius_through_a_multi_provider_api() {
     assert!(of_api.through_multi_provider_api.is_empty());
 }
 
-/// The scenario names `generated-large`, which arrives with a later task: the same property
-/// is held here on every fixture, and on generated catalogs by the property tests of
-/// `metrics::reach`.
+/// The scenario names `generated-large`: it is held on it in
+/// `crates/target-cli/tests/generated_large.rs`. The same property is held here on every
+/// fixture, and on generated catalogs by the property tests of `metrics::reach`.
 #[test]
 fn blast_radius_contains_the_direct_dependents() {
     for fixture in SHAPE_FIXTURES

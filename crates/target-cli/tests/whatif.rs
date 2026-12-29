@@ -8,8 +8,8 @@
 //! starts the binary. The JSON format is the document the two others are rendered from:
 //! most scenarios are read there, and held to the table and the Markdown where the wording
 //! matters. The properties on generated catalogs, "Removal never enlarges an exposure"
-//! among them, are in `crates/target-core/src/whatif/tests.rs`: `generated-large` arrives
-//! with its generator.
+//! among them, are in `crates/target-core/src/whatif/tests.rs`, and on `generated-large`
+//! itself in `generated_large.rs`.
 
 use std::collections::BTreeMap;
 use std::fs;

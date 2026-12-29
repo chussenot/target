@@ -90,7 +90,8 @@ fn ids(projection: &Projection, nodes: &[NodeIx]) -> BTreeSet<String> {
 
 /// Spec `graph-analytics`, scenario "Removal never enlarges an exposure", on the generated
 /// catalogs: the exposure and the blast radius of every remaining node are subsets of what
-/// they were. `generated-large` arrives with its generator (task 2.11).
+/// they were. The same scenario on `generated-large` itself is in
+/// `crates/target-cli/tests/generated_large.rs`.
 #[test]
 fn removal_never_enlarges_an_exposure() {
     let config = AnalysisConfig::default();
