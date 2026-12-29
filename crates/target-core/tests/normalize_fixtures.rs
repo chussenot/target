@@ -1,5 +1,6 @@
 //! The scenarios of spec `canonical-graph-model`, from "Node identity" through "Edge
-//! provenance", on the fixture entity files. One test per scenario, named after it.
+//! provenance", on the fixture entity files. One test per scenario, named after it. The
+//! scenarios of the definition requirements are in `api_definitions.rs`.
 //!
 //! The entity files are read here, in the test: `target-core` itself does no IO.
 
@@ -8,7 +9,9 @@ use std::fs;
 use std::path::Path;
 
 use serde_json::Value;
-use target_core::model::{Content, DECLARED_BY_UNKNOWN, Edge, EdgeClass, Finding, Node};
+use target_core::model::{
+    Content, DECLARED_BY_UNKNOWN, Edge, EdgeClass, Finding, Node, ParseStatus,
+};
 use target_core::normalize::{Normalized, entity_ref, finding, normalize};
 
 const SHAPE_FIXTURES: [&str; 10] = [
@@ -195,15 +198,19 @@ fn domain_is_resolved_through_the_system() {
     assert_eq!((lib.system.as_deref(), lib.domain.as_deref()), (None, None));
 }
 
-/// The scenario names the fixture `api-definitions`, which arrives with task 1.5. Until
-/// then it is checked on every fixture that exists: each of them holds an API with an
-/// inline definition.
+/// The scenario is about the fixture `api-definitions`, whose definitions are text in six
+/// syntaxes, one empty string and one `$text` object. The other fixtures, each with an API
+/// that holds an inline definition, are checked the same way.
 #[test]
 fn stored_entity_holds_no_definition_text() {
-    for fixture in SHAPE_FIXTURES.into_iter().chain(["relation-edge-cases"]) {
+    for fixture in ["api-definitions", "relation-edge-cases"]
+        .into_iter()
+        .chain(SHAPE_FIXTURES)
+    {
         let entities = entities(fixture);
         let normalized = normalize_all(&entities);
         let mut apis = 0;
+        let mut texts = Vec::new();
         for original in &entities {
             let id = entity_ref(original).expect("a fixture entity has a ref");
             let Some(stored) = normalized.raw.get(&id) else {
@@ -212,10 +219,10 @@ fn stored_entity_holds_no_definition_text() {
             let mut expected = original.clone();
             if original["kind"] == "API" {
                 apis += 1;
-                let definition = original["spec"]["definition"]
-                    .as_str()
-                    .expect("a fixture API has a definition");
-                assert!(!definition.is_empty());
+                let definition = original["spec"]
+                    .get("definition")
+                    .unwrap_or_else(|| panic!("{fixture} {id} declares a definition"));
+                texts.extend(definition.as_str().map(str::to_owned));
                 assert!(stored["spec"].get("definition").is_none(), "{fixture} {id}");
                 expected["spec"]
                     .as_object_mut()
@@ -227,7 +234,7 @@ fn stored_entity_holds_no_definition_text() {
         }
         assert!(apis >= 1, "{fixture} holds an API");
         // The raw entities are those of the nodes, and nothing of a definition is left
-        // anywhere in the result.
+        // anywhere in the result: no `definition` field, and no definition text.
         let node_ids: Vec<&String> = normalized.content.nodes.iter().map(|n| &n.id).collect();
         assert_eq!(normalized.raw.keys().collect::<Vec<_>>(), node_ids);
         let everything = format!(
@@ -235,8 +242,17 @@ fn stored_entity_holds_no_definition_text() {
             serde_json::to_string(&normalized.content).expect("content is JSON"),
             serde_json::to_string(&normalized.raw).expect("raw is JSON")
         );
-        assert!(!everything.contains("openapi: 3.0.3"), "{fixture}");
+        assert!(!everything.contains("openapi: 3."), "{fixture}");
         assert!(!everything.contains("\"definition\""), "{fixture}");
+        assert!(!everything.contains("$text"), "{fixture}");
+        for text in texts.iter().filter(|text| !text.is_empty()) {
+            let escaped = serde_json::to_string(text).expect("a string is JSON");
+            assert!(!everything.contains(escaped.trim_matches('"')), "{fixture}");
+        }
+        if fixture == "api-definitions" {
+            assert_eq!(apis, 15);
+            assert_eq!(texts.len(), 14, "one definition is a `$text` object");
+        }
     }
 }
 
@@ -965,9 +981,15 @@ fn relation_edge_cases_gives_exactly_these_records() {
         Some("UI kit [docs](https://example.invalid/ui-kit) | v2")
     );
     assert_eq!(ui_kit.lifecycle.as_deref(), Some("production"));
-    assert!(
-        content.definitions.is_empty(),
-        "records arrive with task 1.5"
+    // One record per API node, and the fixture holds one API.
+    let recorded: Vec<(&str, ParseStatus)> = content
+        .definitions
+        .iter()
+        .map(|(id, definition)| (id.as_str(), definition.status))
+        .collect();
+    assert_eq!(
+        recorded,
+        [("api:default/payments-api", ParseStatus::Parsed)]
     );
 }
 

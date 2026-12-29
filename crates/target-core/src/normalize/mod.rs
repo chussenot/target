@@ -7,6 +7,10 @@
 //! (`docs/studies/relation-semantics.md`); `spec` is read only to tell which entity declared
 //! a relation. The result does not depend on the order of the entities or of their relations.
 //!
+//! `spec.definition` is removed from every stored entity. Each API node gets one definition
+//! record in its place, built by [`crate::apidef`]: an API without a definition has a record
+//! too, with the status `missing`.
+//!
 //! What each finding holds:
 //!
 //! | Kind | Subject | Detail |
@@ -28,6 +32,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value};
 
+use crate::apidef;
 use crate::model::{
     Content, DECLARED_BY_UNKNOWN, Edge, EdgeClass, Finding, Node, SCHEMA_VERSION, SOURCE_BACKSTAGE,
     edge_id,
@@ -75,6 +80,9 @@ pub mod finding {
 
 /// The kinds that always become nodes, in lower case.
 pub const INGESTED_KINDS: [&str; 6] = ["api", "component", "domain", "group", "resource", "system"];
+
+/// The kind whose entities carry a definition record.
+const API_KIND: &str = "api";
 
 /// The kind that becomes a node only when it is referenced as an owner.
 pub const OWNER_ONLY_KIND: &str = "user";
@@ -276,12 +284,22 @@ pub fn normalize(entities: &[Value], existing_refs: &BTreeSet<String>) -> Normal
     find_api_patterns(&mut facts);
 
     let mut raw = BTreeMap::new();
+    let mut definitions = BTreeMap::new();
     for (id, entity) in &nodes {
         let mut stored = entity.value.clone();
-        // The seam of task 1.5: the definition leaves the entity here, and its record
-        // (hash, size, format, status, operations) is built from it into
-        // `Content::definitions`. Until then it is dropped unread.
-        let _definition = take_definition(&mut stored);
+        // The definition leaves the entity here. Of an API it leaves a record: hash, size,
+        // format, status, reason and operations. Its text is stored nowhere.
+        let definition = take_definition(&mut stored);
+        if entity.kind == API_KIND {
+            let declared_type = entity
+                .spec
+                .and_then(|spec| spec.get("type"))
+                .and_then(Value::as_str);
+            definitions.insert(
+                id.clone(),
+                apidef::record(definition.as_ref(), declared_type),
+            );
+        }
         raw.insert(id.clone(), stored);
     }
 
@@ -313,7 +331,7 @@ pub fn normalize(entities: &[Value], existing_refs: &BTreeSet<String>) -> Normal
             .map(|entity| build_node(entity, &facts))
             .collect(),
         edges,
-        definitions: BTreeMap::new(),
+        definitions,
         findings: facts.findings.into_iter().collect(),
         kind_counts,
     };

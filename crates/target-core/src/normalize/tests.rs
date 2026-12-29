@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use serde_json::{Value, json};
 
 use super::*;
+use crate::model::{DefinitionFormat, ParseStatus};
 
 fn entity(kind: &str, name: &str, spec: Value, relations: &[(&str, &str)]) -> Value {
     let relations: Vec<Value> = relations
@@ -113,7 +114,14 @@ fn node_carries_the_catalog_attributes() {
         raw["spec"],
         json!({"type": "openapi", "lifecycle": "production"})
     );
-    assert!(normalized.content.definitions.is_empty());
+    // The API has one record of its definition, which declares no operation.
+    let definitions: Vec<&String> = normalized.content.definitions.keys().collect();
+    assert_eq!(definitions, ["api:shop/orders"]);
+    let record = &normalized.content.definitions["api:shop/orders"];
+    assert_eq!(record.bytes, 14);
+    assert_eq!(record.format, DefinitionFormat::Openapi);
+    assert_eq!(record.status, ParseStatus::NoOperations);
+    assert!(record.operations.is_empty());
 }
 
 #[test]
