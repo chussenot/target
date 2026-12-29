@@ -223,16 +223,19 @@ present in the snapshot but outside D (an owner, a containment edge) is `400` wi
 
 ## 7. API contract
 
-One set of response types (`dto`) serves CLI JSON and HTTP. Endpoints are those of brief §9.
-Additions and rules:
+One set of response types (`dto`) serves CLI JSON and HTTP: for one snapshot, configuration and
+query, the body of an endpoint is the document the matching command prints, apart from the
+differences the table names. Endpoints are those of brief §9. Additions and rules:
 
 | Rule | Detail |
 |---|---|
-| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data` |
+| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data`. `lastSeenAt` is carried over HTTP only. Three exceptions: `openapi.json` has no envelope; the sections of a dossier stand beside `snapshot` and `analysis`, without `data`; the diff compares two snapshots and names them `from` and `to` |
 | Snapshot pinning | Optional `snapshot=<id>` on every endpoint. `serve` keeps the current and the previous analysis in memory, so a view made of several requests can stay on one snapshot across a refresh |
 | Refs | Query parameters only |
 | Pagination | `limit` (default 50, max 500) and an opaque `cursor` bound to a snapshot id. A cursor for a snapshot no longer in memory returns `410 Gone` |
 | Sorting | `sort=<dimension>` with `-` for descending; ties by entity ref |
+| Targets page and facets | Filters `kind`, `system`, `domain`, `owner`, `label` and `q` (a substring of the name or title) select rows and change no value or rank. A page over HTTP carries no edge list, and of the cycles and islands only those its rows cite, each with its size and a sample of its members. Every page carries `facets`: for kind, system, domain, owner and label, each value with the number of targets of the whole snapshot that have it, whatever the filters. The command output keeps the edges and every member |
+| Dossier | `format=json` or `md`. Over HTTP `listLimit` (1 to 500, default 20) bounds every list that stands beside its count; the count stays the exact size of the whole list. The command output keeps whole lists |
 | Neighborhood | `depth` max 3, at most 500 elements, `truncated: true` and per-node `hiddenNeighbors` counts when capped |
 | What-if | At most 50 `remove` and `removeEdge` values; concurrent what-if requests are limited |
 | Errors | RFC 9457 problem JSON; unknown ref is `404`; invalid parameter is `400` |
