@@ -19,5 +19,8 @@ the declared graph loses without some nodes and edges; the snapshot is never cha
 `target dossier` (for one target: why it stands out, its impact as an upper bound over
 declared dependencies, the surfaces to probe, questions, unknowns and catalog completeness).
 That is Slices 1 and 2: the analysis on the command line, held by fixtures and by a generated
-catalog of 10,000 entities that `mise run bench` measures. The HTTP API is next.
+catalog of 10,000 entities that `mise run bench` measures. Slice 3, the HTTP API, has begun:
+`target serve` listens (GET only, bearer token from `TARGET_API_TOKEN`, loopback only without
+one), answers `/healthz` and `/readyz`, reads the catalog again on an interval and keeps the
+previous snapshot when a refresh fails or collapses. Its data endpoints are next.
 See [the demo commands](docs/demo.md), [status](docs/STATUS.md) and [the brief](docs/BRIEF.md).
