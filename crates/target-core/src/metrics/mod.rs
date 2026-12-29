@@ -6,6 +6,7 @@
 //! | [`reach`] | fan-in and fan-out, blast radius, exposure, cross-boundary sharing | D-simple |
 //! | [`structure`] | dependency depth, cycles | D-simple |
 //! | [`betweenness`] | node and edge betweenness, their ranks | D-simple |
+//! | [`path`] | reachability, the shortest dependency path | D-simple |
 //! | [`structure`] | islands, articulation points, bridges and `separated` | U |
 //!
 //! A masked node (`docs/adr/0010-excluded-types-pass-through.md`) is crossed by every
@@ -20,6 +21,7 @@ use crate::model::Content;
 use crate::projection::{NodeIx, Projection};
 
 pub mod betweenness;
+pub mod path;
 pub mod reach;
 pub mod structure;
 
