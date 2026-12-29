@@ -58,3 +58,25 @@ pub fn normalize_all(entities: &[Value]) -> Normalized {
 pub fn content(fixture: &str) -> Content {
     normalize_all(&entities(fixture)).content
 }
+
+/// The id of the Component `name` of a fixture.
+pub fn component(name: &str) -> String {
+    format!("component:default/{name}")
+}
+
+/// The id of the API `name` of a fixture.
+pub fn api(name: &str) -> String {
+    format!("api:default/{name}")
+}
+
+/// The id of the Resource `name` of a fixture.
+pub fn resource(name: &str) -> String {
+    format!("resource:default/{name}")
+}
+
+/// The ids of the Components `names`, in the order of the ids.
+pub fn components(names: &[&str]) -> Vec<String> {
+    let mut ids: Vec<String> = names.iter().map(|name| component(name)).collect();
+    ids.sort_unstable();
+    ids
+}
