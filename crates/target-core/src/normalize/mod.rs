@@ -84,6 +84,10 @@ pub mod finding {
 /// The kinds that always become nodes, in lower case.
 pub const INGESTED_KINDS: [&str; 6] = ["api", "component", "domain", "group", "resource", "system"];
 
+/// The organisation relation types: recognized, never stored as edges and never reported
+/// as unknown (`docs/adr/0016-relation-mapping-extensions.md`).
+pub const ORGANISATION_RELATIONS: [&str; 4] = ["childOf", "hasMember", "memberOf", "parentOf"];
+
 /// The kind whose entities carry a definition record.
 const API_KIND: &str = "api";
 
@@ -146,7 +150,7 @@ impl RelationType {
             "hasPart" => (Pair::PartOf, false),
             "ownedBy" => (Pair::OwnedBy, true),
             "ownerOf" => (Pair::OwnedBy, false),
-            "memberOf" | "hasMember" | "childOf" | "parentOf" => return Self::Organisation,
+            name if ORGANISATION_RELATIONS.contains(&name) => return Self::Organisation,
             _ => return Self::Unknown,
         };
         Self::Paired { pair, forward }
