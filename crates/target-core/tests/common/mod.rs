@@ -1,0 +1,60 @@
+//! What the fixture tests of this crate share: reading the entity files of `fixtures/` and
+//! normalizing them. The files are read here, in the tests: `target-core` itself does no IO.
+
+// Each test binary uses its own part of this module.
+#![allow(dead_code)]
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+use target_core::model::Content;
+use target_core::normalize::{Normalized, entity_ref, normalize};
+
+/// The fixtures that hold a shape and the island (spec `graph-analytics`, conventions).
+pub const SHAPE_FIXTURES: [&str; 10] = [
+    "linear-chain",
+    "star",
+    "diamond",
+    "shared-database",
+    "bridge",
+    "cycle",
+    "disconnected",
+    "multi-path",
+    "library-pass-through",
+    "self-consumption",
+];
+
+/// The path of a file of a fixture.
+pub fn fixture_path(fixture: &str, file: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures")
+        .join(fixture)
+        .join(file)
+}
+
+/// The entities of a fixture, as the catalog API would return them.
+pub fn entities(fixture: &str) -> Vec<Value> {
+    let yaml = fs::read_to_string(fixture_path(fixture, "entities.yaml"))
+        .unwrap_or_else(|error| panic!("{fixture}: {error}"));
+    serde_saphyr::from_multiple(&yaml).unwrap_or_else(|error| panic!("{fixture}: {error}"))
+}
+
+/// The `expected.json` of a fixture.
+pub fn expected(fixture: &str) -> Value {
+    let json = fs::read_to_string(fixture_path(fixture, "expected.json"))
+        .unwrap_or_else(|error| panic!("{fixture}: {error}"));
+    serde_json::from_str(&json).unwrap_or_else(|error| panic!("{fixture}: {error}"))
+}
+
+/// Normalizes entities the way a file ingest does: every entity of the file exists.
+pub fn normalize_all(entities: &[Value]) -> Normalized {
+    let existing: BTreeSet<String> = entities.iter().filter_map(entity_ref).collect();
+    normalize(entities, &existing)
+}
+
+/// The normalized content of a fixture.
+pub fn content(fixture: &str) -> Content {
+    normalize_all(&entities(fixture)).content
+}

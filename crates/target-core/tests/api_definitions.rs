@@ -5,6 +5,8 @@
 //! whose bytes are not valid UTF-8 cannot be written in an entity file, which is UTF-8 text:
 //! that half of "Deep nesting and bad encoding" goes through `apidef::record_bytes`.
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
@@ -12,7 +14,9 @@ use std::path::Path;
 use serde_json::Value;
 use target_core::apidef;
 use target_core::model::{ApiDefinition, DefinitionFormat, Operation, ParseStatus};
-use target_core::normalize::{Normalized, entity_ref, normalize};
+use target_core::normalize::entity_ref;
+
+use common::normalize_all;
 
 const FIXTURE: &str = "api-definitions";
 
@@ -35,20 +39,8 @@ const STATUSES: [(&str, ParseStatus); 15] = [
     ("unsupported-editions", ParseStatus::UnsupportedFormat),
 ];
 
-/// The entities of the fixture, as the catalog API would return them.
 fn entities() -> Vec<Value> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
-        .join(FIXTURE)
-        .join("entities.yaml");
-    let yaml = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{FIXTURE}: {error}"));
-    serde_saphyr::from_multiple(&yaml).unwrap_or_else(|error| panic!("{FIXTURE}: {error}"))
-}
-
-/// Normalizes entities the way a file ingest does: every entity of the file exists.
-fn normalize_all(entities: &[Value]) -> Normalized {
-    let existing: BTreeSet<String> = entities.iter().filter_map(entity_ref).collect();
-    normalize(entities, &existing)
+    common::entities(FIXTURE)
 }
 
 fn definitions() -> BTreeMap<String, ApiDefinition> {

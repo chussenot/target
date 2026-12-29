@@ -4,28 +4,17 @@
 //!
 //! The entity files are read here, in the test: `target-core` itself does no IO.
 
+mod common;
+
 use std::collections::BTreeSet;
-use std::fs;
-use std::path::Path;
 
 use serde_json::Value;
 use target_core::model::{
     Content, DECLARED_BY_UNKNOWN, Edge, EdgeClass, Finding, Node, ParseStatus,
 };
-use target_core::normalize::{Normalized, entity_ref, finding, normalize};
+use target_core::normalize::{entity_ref, finding};
 
-const SHAPE_FIXTURES: [&str; 10] = [
-    "linear-chain",
-    "star",
-    "diamond",
-    "shared-database",
-    "bridge",
-    "cycle",
-    "disconnected",
-    "multi-path",
-    "library-pass-through",
-    "self-consumption",
-];
+use common::{SHAPE_FIXTURES, content, entities, normalize_all};
 
 const DEPENDENCY_CLASSES: [EdgeClass; 4] = [
     EdgeClass::Technical,
@@ -33,26 +22,6 @@ const DEPENDENCY_CLASSES: [EdgeClass; 4] = [
     EdgeClass::ApiConsumption,
     EdgeClass::ApiProvision,
 ];
-
-/// The entities of a fixture, as the catalog API would return them.
-fn entities(fixture: &str) -> Vec<Value> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
-        .join(fixture)
-        .join("entities.yaml");
-    let yaml = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{fixture}: {error}"));
-    serde_saphyr::from_multiple(&yaml).unwrap_or_else(|error| panic!("{fixture}: {error}"))
-}
-
-/// Normalizes entities the way a file ingest does: every entity of the file exists.
-fn normalize_all(entities: &[Value]) -> Normalized {
-    let existing: BTreeSet<String> = entities.iter().filter_map(entity_ref).collect();
-    normalize(entities, &existing)
-}
-
-fn content(fixture: &str) -> Content {
-    normalize_all(&entities(fixture)).content
-}
 
 fn node<'a>(content: &'a Content, id: &str) -> &'a Node {
     let found: Vec<&Node> = content.nodes.iter().filter(|node| node.id == id).collect();
