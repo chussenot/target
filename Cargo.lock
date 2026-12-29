@@ -1740,6 +1740,7 @@ dependencies = [
  "serde-saphyr",
  "serde_json",
  "target-core",
+ "target-fixtures",
  "thiserror",
  "tokio",
 ]
@@ -1758,6 +1759,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "thiserror",
+]
+
+[[package]]
+name = "target-fixtures"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

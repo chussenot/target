@@ -26,6 +26,8 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 
 [dev-dependencies]
+# The generator of `generated-large`, for the tests and for the benchmark (examples/bench.rs).
+target-fixtures.workspace = true
 tokio = { workspace = true, features = ["macros", "rt"] }
 
 [lints]
