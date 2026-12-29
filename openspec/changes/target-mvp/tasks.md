@@ -21,7 +21,7 @@ working, tested software. Unless a task names another command, it is verified by
 
 ## 2. Slice 2: analytics and dossiers
 
-- [ ] 2.1 Add the hand-computed analysis expectations (metrics, labels, cycles, islands, cut points) to every shape fixture's `expected.json`, from the `graph-analytics` scenarios; verify `mise run fixtures` checks their consistency with the entity files
+- [x] 2.1 Add the hand-computed analysis expectations (metrics, labels, cycles, islands, cut points) to every shape fixture's `expected.json`, from the `graph-analytics` scenarios; verify `mise run fixtures` checks their consistency with the entity files
 - [ ] 2.2 Implement projections D, D-simple and U with the order of operations and the mask; verify the projection scenarios and a property test that ownership and containment edges change no result
 - [ ] 2.3 Implement fan-in, fan-out, blast radius, exposure and cross-boundary sharing; verify against every fixture's `expected.json` and the property "blast radius contains the direct dependents"
 - [ ] 2.4 Implement dependency depth, cycles, islands, articulation points, bridges and `separated`; verify against the fixtures
