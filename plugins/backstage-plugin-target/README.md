@@ -52,6 +52,8 @@ which adds the user's Backstage credentials, and the proxy adds the token on the
 | `src/components/` | what both views share: the snapshot banner, the loading and error states, the Cytoscape canvas |
 | `src/views/<View>/` | one directory per view, with its tests beside it |
 | `src/views/TargetsView/` | `useTargetsList` (order, facets, pages, one snapshot), `facets.ts`, `columns.tsx`, `TargetsFacets.tsx`, and `TargetsView.tsx` that only lays them out |
+| `src/views/TargetsView/DossierPanel/` | the dossier of the target selected in the table (`?ref=` of the Targets address), on the snapshot of the table: `useDossier`, `dossierText.ts` (the words and the caps of every list), `parts.tsx`, `sections.tsx`, `DossierPanel.tsx` |
+| `src/views/TargetsView/WhatIf/` | the what-if of the selected target: `removals.ts` (at most 50, refused here before any request), `useWhatIf`, `WhatIfSection.tsx` (before and after; says that nothing was modified) |
 | `src/wording.ts`, `src/wording.test.ts` | the fixed words, and the search of every source file for the forbidden ones |
 | `src/__testUtils__/` | the test support and `recorded/`, answers of `target serve` on fixtures |
 

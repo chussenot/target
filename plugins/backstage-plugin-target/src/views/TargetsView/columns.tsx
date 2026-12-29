@@ -101,11 +101,11 @@ export function nextSort(current: TargetsSort, column: string): TargetsSort {
 
 /**
  * The columns: who the target is, as the catalog declares it, then one column per ranking
- * dimension. Only the dimensions sort, and they sort in the API. `explorerHref` gives the
- * address of the Topology Explorer centred on a target, when the application has that route.
+ * dimension. Only the dimensions sort, and they sort in the API. The name of a target selects
+ * it: `dossierHref` gives the address of the Targets view with its dossier open.
  */
 export function targetColumns(
-  explorerHref?: (target: Target) => string,
+  dossierHref?: (target: Target) => string,
 ): ColumnConfig<Row>[] {
   return [
     {
@@ -117,7 +117,7 @@ export function targetColumns(
         <CellText
           title={displayName(row)}
           description={row.ref}
-          href={explorerHref?.(row)}
+          href={dossierHref?.(row)}
         />
       ),
     },

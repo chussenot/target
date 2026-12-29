@@ -1,11 +1,19 @@
+import { ReactRouterV6PageRouter } from '@backstage/frontend-adapter-react-router-v6';
 import { useApi, useRouteRef } from '@backstage/frontend-plugin-api';
 import { Button, Container, Flex, Link, Table, Text } from '@backstage/ui';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { targetApiRef, type Target } from '../../api';
 import { LoadingState, ProblemState, SnapshotBanner } from '../../components';
-import { explorerLocation, explorerRouteRef } from '../../routes';
+import {
+  DOSSIER_REF_PARAM,
+  dossierLocation,
+  explorerRouteRef,
+  targetsRouteRef,
+} from '../../routes';
 import { UPPER_BOUND } from '../../wording';
 import { nextSort, parseSort, targetColumns, type Row } from './columns';
+import { DossierPanel } from './DossierPanel';
 import { activeFacets, facetOptions, NO_OPTIONS } from './facets';
 import { TargetsFacets } from './TargetsFacets';
 import { useTargetsList } from './useTargetsList';
@@ -17,23 +25,44 @@ const PAGE_SIZE = 50;
  * The Targets view: the targets of one snapshot in a table, ranked and filtered by the API.
  * A column header asks the API for that order, a facet for that filter, and "Load more rows"
  * for the next page with the cursor of the last one. Nothing is ranked or scored here.
+ *
+ * The name of a target selects it: its entity ref goes into the address as `ref`, and the
+ * dossier panel opens above the table, on the snapshot the table is pinned to.
  */
 export function TargetsView(props: { pageSize?: number }) {
+  return (
+    <ReactRouterV6PageRouter>
+      <TargetsContent pageSize={props.pageSize} />
+    </ReactRouterV6PageRouter>
+  );
+}
+
+function TargetsContent(props: { pageSize?: number }) {
   const api = useApi(targetApiRef);
   const explorerPath = useRouteRef(explorerRouteRef);
+  const targetsPath = useRouteRef(targetsRouteRef);
   const list = useTargetsList(api, props.pageSize ?? PAGE_SIZE);
   const { first, rows, sort, facets } = list;
+  const [params, setParams] = useSearchParams();
+  const selected = params.get(DOSSIER_REF_PARAM) || undefined;
+  const closeDossier = useCallback(
+    () =>
+      setParams(current => {
+        const next = new URLSearchParams(current);
+        next.delete(DOSSIER_REF_PARAM);
+        return next;
+      }),
+    [setParams],
+  );
 
-  const snapshotId = first?.snapshot.id;
   const columns = useMemo(
     () =>
       targetColumns(
-        explorerPath && snapshotId
-          ? (target: Target) =>
-              explorerLocation(explorerPath(), target.ref, snapshotId)
+        targetsPath
+          ? (target: Target) => dossierLocation(targetsPath(), target.ref)
           : undefined,
       ),
-    [explorerPath, snapshotId],
+    [targetsPath],
   );
   const data = useMemo<Row[]>(
     () => rows.map(target => ({ ...target, id: target.ref })),
@@ -72,7 +101,17 @@ export function TargetsView(props: { pageSize?: number }) {
               {rows.length} of {first.data.matched} matching targets shown;
               the snapshot has {first.data.total}. Every value is read from
               declared dependencies, and a blast radius is an {UPPER_BOUND}.
+              Select the name of a target to open its dossier.
             </Text>
+            {selected && (
+              <DossierPanel
+                key={`${selected} ${first.snapshot.id}`}
+                entityRef={selected}
+                snapshot={first.snapshot.id}
+                onClose={closeDossier}
+                onStale={list.reload}
+              />
+            )}
             <Table
               columnConfig={columns}
               data={data}

@@ -6,9 +6,8 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { setupServer } from 'msw/node';
 import plugin from '.';
-import coverage from './__testUtils__/recorded/shared-database/coverage.json';
+import dossier from './__testUtils__/recorded/shared-database/dossier-db.json';
 import neighborhood from './__testUtils__/recorded/shared-database/neighborhood-db.json';
-import overview from './__testUtils__/recorded/shared-database/overview.json';
 import sharedDatabase from './__testUtils__/recorded/shared-database/targets.json';
 import { replay, testApi, type Seen } from './__testUtils__/api';
 
@@ -30,11 +29,7 @@ describe('the TARGET plugin', () => {
   });
 
   it('Entry opens the Targets view', async () => {
-    server.use(
-      replay('/targets', sharedDatabase),
-      replay('/graph/overview', overview),
-      replay('/coverage', coverage),
-    );
+    server.use(replay('/targets', sharedDatabase));
     await renderTestApp({
       features: [plugin],
       apis: [testApi()],
@@ -63,12 +58,14 @@ describe('the TARGET plugin', () => {
     expect(seen[0].url.searchParams.get('ref')).toBe('resource:default/db');
   });
 
-  it('reaches the Topology Explorer from the Targets view', async () => {
+  // Spec topology-visualization, "Dossier panel", scenario "From dossier to explorer", in
+  // the application: the name of a target opens its dossier, whose link opens the explorer.
+  it('reaches the Topology Explorer from the Targets view, through the dossier of a target', async () => {
+    const seen: Seen[] = [];
     server.use(
       replay('/targets', sharedDatabase),
-      replay('/graph/overview', overview),
-      replay('/coverage', coverage),
-      replay('/graph/neighborhood', neighborhood),
+      replay('/dossier', dossier, seen),
+      replay('/graph/neighborhood', neighborhood, seen),
     );
     await renderTestApp({
       features: [plugin],
@@ -77,7 +74,17 @@ describe('the TARGET plugin', () => {
     });
 
     await userEvent.click(await screen.findByRole('link', { name: 'db' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Dossier of db' }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Open in the Topology Explorer' }),
+    );
 
+    expect(seen.map(request => request.url.searchParams.get('snapshot'))).toEqual([
+      sharedDatabase.snapshot.id,
+      sharedDatabase.snapshot.id,
+    ]);
     expect(await screen.findByTestId('target-explorer-centre')).toHaveTextContent(
       'Centred on db',
     );

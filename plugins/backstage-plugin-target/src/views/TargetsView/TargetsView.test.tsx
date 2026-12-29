@@ -20,13 +20,16 @@ import starByFanInAscending from '../../__testUtils__/recorded/star/targets-by-f
 import starByFanIn from '../../__testUtils__/recorded/star/targets-by-fan-in.json';
 import star from '../../__testUtils__/recorded/star/targets.json';
 import { problem, replay, testApi, type Seen } from '../../__testUtils__/api';
-import { explorerRouteRef } from '../../routes';
+import { explorerRouteRef, targetsRouteRef } from '../../routes';
 import { TargetsView } from './TargetsView';
 
 const render = (pageSize?: number) =>
   renderInTestApp(<TargetsView pageSize={pageSize} />, {
     apis: [testApi()],
-    mountedRoutes: { '/target/explorer': explorerRouteRef },
+    mountedRoutes: {
+      '/target/targets': targetsRouteRef,
+      '/target/explorer': explorerRouteRef,
+    },
   });
 
 /** The entity refs of the rows shown, top to bottom. */
@@ -211,16 +214,20 @@ describe('TargetsView', () => {
       );
     });
 
-    it('links a target to the Topology Explorer, on the same snapshot', async () => {
+    it('makes the name of a target the way to its dossier, in the address of the view', async () => {
       server.use(...sharedDatabaseService());
 
       await render();
 
       const link = await screen.findByRole('link', { name: 'db' });
       const href = new URL(link.getAttribute('href')!, 'http://backstage.test');
-      expect(href.pathname).toBe('/target/explorer');
+      expect(href.pathname).toBe('/target/targets');
       expect(href.searchParams.get('ref')).toBe('resource:default/db');
-      expect(href.searchParams.get('snapshot')).toBe(sharedDatabase.snapshot.id);
+      // No dossier is open, and none was asked for, before a target is selected.
+      expect(screen.queryByTestId('target-dossier-panel')).toBeNull();
+      expect(
+        screen.getByRole('link', { name: 'Open the Topology Explorer' }),
+      ).toHaveAttribute('href', '/target/explorer');
     });
   });
 
