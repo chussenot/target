@@ -4,6 +4,8 @@
 //! | Module | Metrics | Projection read |
 //! |---|---|---|
 //! | [`reach`] | fan-in and fan-out, blast radius, exposure, cross-boundary sharing | D-simple |
+//! | [`structure`] | dependency depth, cycles | D-simple |
+//! | [`structure`] | islands, articulation points, bridges and `separated` | U |
 //!
 //! A masked node (`docs/adr/0010-excluded-types-pass-through.md`) is crossed by every
 //! traversal and is in no reported set and no count. A blast radius is an upper bound over
@@ -17,6 +19,7 @@ use crate::model::Content;
 use crate::projection::{NodeIx, Projection};
 
 pub mod reach;
+pub mod structure;
 
 /// The declared owner, system and domain of every node of a projection: what the counts by
 /// system, domain and owner and the cross-boundary sharing read beside the graph.
