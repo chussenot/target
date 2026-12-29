@@ -7,8 +7,8 @@ updated: 2026-12-29
 
 # Status
 
-**Stage:** E, implementation. Slice 2 is done; Slice 3, the HTTP API, is next (`tgt-3.1`,
-`target serve`). Gates 1 and 2 are passed: see [reviews/gate-1.md](reviews/gate-1.md) and
+**Stage:** E, implementation. Slice 3, the HTTP API, is done; Slice 4, the Backstage plugin, is
+next (`tgt-4.1`). Gates 1 and 2 are passed: see [reviews/gate-1.md](reviews/gate-1.md) and
 [reviews/gate-2.md](reviews/gate-2.md). Work queue: `bd ready`.
 
 | Stage | State |
@@ -19,7 +19,7 @@ updated: 2026-12-29
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, 40 tasks, 45 beads |
 | Gate 2 | passed by instruction, review findings resolved |
-| E Implementation | Slice 1 done except the data gate (`tgt-1.12`, the operator's): `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalog and `mise run bench`; every command is in the [demo](demo.md). Slice 3 next |
+| E Implementation | Slice 1 done except the data gate (`tgt-1.12`, the operator's): `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalog and `mise run bench`; every command is in the [demo](demo.md). Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document, each with its curl command in the demo. Slice 4 next |
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
@@ -36,9 +36,28 @@ Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allo
   checking the snapshot is about 0.4 s of each command; the whole analysis is 0.16 s on one
   thread, betweenness 0.05 s of it. The baseline is recorded by `tgt-5.2`.
 
-Still open before the MVP: the data gate (`tgt-1.12`); Slice 3, the HTTP API; Slice 4, the
-Backstage plugin; Slice 5, verification. The scenarios of specs `http-api` and
-`topology-visualization` that name `generated-large` belong to Slices 3 and 4.
+## Slice 3, as it stands
+
+- `target serve`: one read-only process, `GET` only, a bearer token from `TARGET_API_TOKEN` and
+  loopback only without one, problem documents (RFC 9457) for every refusal, one JSON log
+  record per request and per refresh. It reads the catalog again on an interval and keeps the
+  previous snapshot when a refresh fails or collapses.
+- The endpoints under `/api/v1`: `snapshots`, `snapshots/diff`, `coverage`, `targets` (sorted,
+  filtered, paged by a cursor bound to its snapshot), `dossier` (JSON or Markdown),
+  `graph/neighborhood` (at most 500 elements), `graph/path`, `graph/overview`, `whatif` and
+  `openapi.json`. A JSON body is the document the matching command prints.
+- The contract: [openapi/target.openapi.json](../openapi/target.openapi.json) is generated from
+  the handlers and from the response types, served at `/api/v1/openapi.json` and committed.
+  `mise run check` fails when the two differ, when a route is served and not described or the
+  reverse, or when a real response of a fixture does not validate against its schema;
+  `mise run openapi` writes the copy. Slice 4 generates the plugin's types from that file.
+- Not held yet, of spec `http-api`, "Single read-only container": the scenario "Nothing written
+  outside the data directory", and the container itself in "Empty volume, then restart", which
+  is held on a plain process. Both need the image of `tgt-5.3`.
+
+Still open before the MVP: the data gate (`tgt-1.12`); Slice 4, the Backstage plugin; Slice 5,
+verification. The scenarios of spec `topology-visualization` that name `generated-large` belong
+to Slice 4.
 
 ## Toolchain (checked 2026-12-29)
 
