@@ -1,0 +1,55 @@
+# The CI gate: the same tasks as `mise run check`, from the same pinned tools
+# (mise.toml, installed from mise.lock), so a green local check and a green CI
+# run mean the same thing. Reference: docs/harness.md.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MISE_VERSION: "2026.12.10" # keep in step with min_version in mise.toml and the session hook
+
+jobs:
+  check:
+    name: docs, scripts, rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: ${{ env.MISE_VERSION }}
+      # rustup reads rust-toolchain.toml and installs the pinned toolchain on first use.
+      - run: mise run check-docs
+      - run: mise run lint-scripts
+      - run: mise run rust
+
+  commits:
+    # Every commit of a pull request must be conventional: Cocogitto derives the
+    # next version and the changelog from them, and silently leaves out a commit
+    # it cannot parse.
+    name: conventional commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install_args: cocogitto
+      - name: cog check
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: cog check --ignore-merge-commits "${BASE}..HEAD"

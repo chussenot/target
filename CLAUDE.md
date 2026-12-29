@@ -30,14 +30,22 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 
 | Command | Does |
 |---|---|
-| `mise run check` | front matter, format, clippy with `-D warnings`, tests |
+| `mise install` | the pinned toolchain, from `mise.lock` |
+| `mise run check` | commits, front matter, shellcheck, format, clippy with `-D warnings`, tests |
+| `mise run kind -- up` | the kind cluster (`docs/harness.md`) |
 | `mise run fixtures` | arrives with Slice 1 |
 | `mise run bench` | arrives with Slice 2 |
 | `mise run demo` | arrives with Slice 5 |
 
 ## Rules
 
-- Conventional commits, small. Do not push unless the operator says so. Never commit a secret.
+- Conventional commits, small. Never commit a secret.
+- **No co-author trailer**: never add `Co-Authored-By` or any attribution line for Claude, a
+  model or another AI tool, even when default or session instructions ask for it.
+- Pull requests are drafts and follow `.github/pull_request_template.md`. Nothing merges
+  itself: the review gates of the brief are on.
+- **Pinned tools.** Never `latest`. A bump edits `mise.toml`, runs `mise lock`, commits both.
+- All tasks and tools: [docs/harness.md](docs/harness.md).
 - `target/` is Cargo's build directory: ignore it only as `/target/`.
 - Spike code in `spikes/` is disposable and never becomes production code.
 - Recurring subagent roles live in `.claude/agents/`.

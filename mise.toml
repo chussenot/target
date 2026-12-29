@@ -1,21 +1,96 @@
+# The development environment in one file: every tool a gate or a task calls,
+# pinned, and every gate as a task. `mise install` then `mise run check` is the
+# whole local CI.
+#
+# Pinned, never `latest`. mise.lock records the download URL and sha256 of each
+# tool for each platform, and `locked` makes mise install from it and nothing
+# else. A cloud session answers api.github.com for this repository only, and a
+# locked install never asks the API. A bump is: edit the pin here, `mise lock`,
+# commit both.
+min_version = "2026.12.10"
+
+[settings]
+locked = true
+
 [tools]
-# Rust is pinned in rust-toolchain.toml and not repeated here.
-node = "24"
+# Rust is pinned in rust-toolchain.toml and installed by rustup, not here.
+# Node, for OpenSpec and for backstage/. Backstage 1.58 needs ^24.15 or ^26.13.
+node = "26.15.1"
+# Yarn, for backstage/ only. Named by its backend so that mise.lock has a checksum.
+"aqua:yarnpkg/berry" = "4.19.0"
+# OpenSpec, the specification workflow (brief §12.1 Stage C).
+"npm:@fission-ai/openspec" = "2.5.0"
+# bd (beads), the work queue (brief §12.1 Stage D).
+"github:gastownhall/beads" = "1.4.2"
+# Cocogitto: `cog check` is the conventional-commit gate, `cog bump` cuts a release.
+cocogitto = "7.0.0"
+# shellcheck, for `mise run lint-scripts`.
+shellcheck = "0.12.0"
+# kind and the kubectl of its node image, for the deployment smoke test.
+# Bump both together, with scripts/kind.yaml.
+kind = "0.33.0"
+kubectl = "1.37.4"
+jq = "1.8.2"
+
+[env]
+# Machine-local settings (gitignored). A missing .env loads nothing.
+_.file = ".env"
+# One Cargo build directory for every worktree, outside the repository: agents
+# do not each keep a copy, and no `target/` directory appears in the tree.
+CARGO_TARGET_DIR = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/cargo"
+# Yarn's cache and the one copy of the packages of backstage/.
+YARN_GLOBAL_FOLDER = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/yarn"
+
+[tasks."check-docs"]
+description = "Fail if a Markdown file lacks front matter with a title and a description"
+run = "scripts/check-docs.sh"
+
+[tasks."lint-scripts"]
+description = "shellcheck the scripts and hooks at warning severity, then their self-tests"
+run = [
+  "shellcheck --severity=warning scripts/*.sh .claude/hooks/*.sh",
+  "scripts/pins_test.sh",
+]
+
+[tasks."commits-check"]
+description = "Check that every commit since main is a conventional commit, as CI does on a pull request; skipped, saying so, without origin/main"
+run = """
+if ! git rev-parse --verify --quiet origin/main >/dev/null; then
+  echo "commits-check: skipped, this clone has no origin/main to compare with (git fetch origin main)"
+  exit 0
+fi
+base="$(git merge-base origin/main HEAD)" || { echo "commits-check: no common ancestor with origin/main (shallow clone?)"; exit 1; }
+cog check --ignore-merge-commits "$base..HEAD"
+"""
+
+[tasks.rust]
+description = "Format check, clippy with warnings as errors, tests; says so when there is no workspace yet"
+run = """
+if [ ! -f Cargo.toml ]; then
+  echo "rust: no workspace yet, implementation starts in Stage E"
+  exit 0
+fi
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+"""
 
 [tasks.check]
-description = "Format, lint with warnings as errors, tests"
-run = """
-#!/usr/bin/env bash
-set -euo pipefail
-scripts/check-frontmatter.sh
-if [ -f Cargo.toml ]; then
-  cargo fmt --all --check
-  cargo clippy --workspace --all-targets -- -D warnings
-  cargo test --workspace
-else
-  echo "no Rust workspace yet: implementation starts in Stage E"
-fi
-"""
+description = "Run the full CI gate locally, serially, as CI does"
+run = [
+  "mise run commits-check",
+  "mise run check-docs",
+  "mise run lint-scripts",
+  "mise run rust",
+]
+
+[tasks.kind]
+description = "The kind cluster of this machine: mise run kind -- up | load IMAGE... | down"
+run = "scripts/kind.sh"
+
+[tasks.outdated]
+description = "List the pinned tools that have a newer release"
+run = "scripts/outdated.sh"
 
 [tasks.fixtures]
 description = "Generate fixtures (Slice 1)"
