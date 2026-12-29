@@ -4,6 +4,8 @@
 /spikes/*/target/
 
 node_modules/
+# Yarn's install state. The workspace root is the repository root: backstage/ and plugins/.
+/.yarn/
 /spikes/**/dist/
 /spikes/**/data/
 

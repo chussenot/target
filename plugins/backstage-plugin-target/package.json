@@ -1,0 +1,66 @@
+{
+  "name": "@internal/backstage-plugin-target",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "package.json": [
+        "package.json"
+      ]
+    }
+  },
+  "backstage": {
+    "role": "frontend-plugin",
+    "pluginId": "target"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint --max-warnings 0",
+    "test": "backstage-cli package test --watchAll=false",
+    "tsc": "tsc",
+    "types": "openapi-typescript ../../openapi/target.openapi.json --output src/api/generated/openapi.ts",
+    "types:check": "openapi-typescript ../../openapi/target.openapi.json --output src/api/generated/openapi.ts --check"
+  },
+  "dependencies": {
+    "@backstage/frontend-adapter-react-router-v6": "0.2.1",
+    "@backstage/frontend-plugin-api": "1.1.0",
+    "@backstage/ui": "0.20.1",
+    "@remixicon/react": "4.9.0",
+    "cytoscape": "3.35.1",
+    "cytoscape-dagre": "4.1.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.30.2"
+  },
+  "devDependencies": {
+    "@backstage/cli": "0.37.0",
+    "@backstage/frontend-test-utils": "1.0.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/cytoscape-dagre": "2.3.4",
+    "@types/jest": "30.0.0",
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "msw": "2.9.0",
+    "openapi-typescript": "7.13.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.6",
+    "typescript": "5.9.3"
+  },
+  "files": [
+    "dist"
+  ]
+}

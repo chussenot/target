@@ -164,7 +164,7 @@ for tool in cargo node yarn jq curl setsid; do
     exit 1
   }
 done
-if [[ ! -d "$repo/backstage/node_modules" || ! -d "$repo/backstage/packages/app/dist" ]]; then
+if [[ ! -d "$repo/node_modules" || ! -d "$repo/backstage/packages/app/dist" ]]; then
   echo "live-test: backstage/ is not installed and built: run \`mise run backstage\` first" >&2
   exit 1
 fi
