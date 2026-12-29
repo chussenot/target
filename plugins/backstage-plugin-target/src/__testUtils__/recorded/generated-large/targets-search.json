@@ -1,0 +1,2906 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9",
+    "firstIngestedAt": "2026-12-29T21:41:11.174Z",
+    "lastSeenAt": "2026-12-29T21:41:11.174Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 549
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "sort": "blast-radius",
+      "descending": true,
+      "kinds": [],
+      "systems": [],
+      "domains": [],
+      "owners": [],
+      "labels": [],
+      "platform": "all",
+      "q": "db-0000"
+    },
+    "populations": {
+      "nodes": {
+        "size": 9066,
+        "topRank": 454
+      },
+      "edges": {
+        "size": 18691,
+        "topRank": 935
+      }
+    },
+    "excludedNodes": 549,
+    "total": 9066,
+    "matched": 5,
+    "platform": {
+      "marked": 0,
+      "notATarget": [],
+      "filteredOut": 0
+    },
+    "labelCounts": [
+      {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "targets": 13,
+        "edges": 0
+      },
+      {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "targets": 25,
+        "edges": 0
+      },
+      {
+        "id": "fan-in-hub",
+        "displayText": "Fan-in hub",
+        "targets": 561,
+        "edges": 0
+      },
+      {
+        "id": "fan-out-hub",
+        "displayText": "Fan-out hub",
+        "targets": 832,
+        "edges": 0
+      },
+      {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "targets": 3001,
+        "edges": 0
+      },
+      {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "targets": 722,
+        "edges": 0
+      },
+      {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "targets": 580,
+        "edges": 0
+      },
+      {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "targets": 454,
+        "edges": 935
+      }
+    ],
+    "facets": {
+      "kind": [
+        {
+          "value": "api",
+          "count": 1865
+        },
+        {
+          "value": "component",
+          "count": 6190
+        },
+        {
+          "value": "resource",
+          "count": 1011
+        }
+      ],
+      "system": [
+        {
+          "value": "system:default/sys-0001",
+          "count": 102
+        },
+        {
+          "value": "system:default/sys-0002",
+          "count": 77
+        },
+        {
+          "value": "system:default/sys-0003",
+          "count": 93
+        },
+        {
+          "value": "system:default/sys-0004",
+          "count": 78
+        },
+        {
+          "value": "system:default/sys-0005",
+          "count": 51
+        },
+        {
+          "value": "system:default/sys-0006",
+          "count": 65
+        },
+        {
+          "value": "system:default/sys-0007",
+          "count": 60
+        },
+        {
+          "value": "system:default/sys-0008",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0009",
+          "count": 60
+        },
+        {
+          "value": "system:default/sys-0010",
+          "count": 65
+        },
+        {
+          "value": "system:default/sys-0011",
+          "count": 70
+        },
+        {
+          "value": "system:default/sys-0012",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0013",
+          "count": 55
+        },
+        {
+          "value": "system:default/sys-0014",
+          "count": 48
+        },
+        {
+          "value": "system:default/sys-0015",
+          "count": 51
+        },
+        {
+          "value": "system:default/sys-0016",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0017",
+          "count": 55
+        },
+        {
+          "value": "system:default/sys-0018",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0019",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0020",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0021",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0022",
+          "count": 46
+        },
+        {
+          "value": "system:default/sys-0023",
+          "count": 56
+        },
+        {
+          "value": "system:default/sys-0024",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0025",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0026",
+          "count": 51
+        },
+        {
+          "value": "system:default/sys-0027",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0028",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0029",
+          "count": 50
+        },
+        {
+          "value": "system:default/sys-0030",
+          "count": 53
+        },
+        {
+          "value": "system:default/sys-0031",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0032",
+          "count": 50
+        },
+        {
+          "value": "system:default/sys-0033",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0034",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0035",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0036",
+          "count": 46
+        },
+        {
+          "value": "system:default/sys-0037",
+          "count": 45
+        },
+        {
+          "value": "system:default/sys-0038",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0039",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0040",
+          "count": 54
+        },
+        {
+          "value": "system:default/sys-0041",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0042",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0043",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0044",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0045",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0046",
+          "count": 47
+        },
+        {
+          "value": "system:default/sys-0047",
+          "count": 47
+        },
+        {
+          "value": "system:default/sys-0048",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0049",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0050",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0051",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0052",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0053",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0054",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0055",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0056",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0057",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0058",
+          "count": 39
+        },
+        {
+          "value": "system:default/sys-0059",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0060",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0061",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0062",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0063",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0064",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0065",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0066",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0067",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0068",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0069",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0070",
+          "count": 35
+        },
+        {
+          "value": "system:default/sys-0071",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0072",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0073",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0074",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0075",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0076",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0077",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0078",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0079",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0080",
+          "count": 50
+        },
+        {
+          "value": "system:default/sys-0081",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0082",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0083",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0084",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0085",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0086",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0087",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0088",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0089",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0090",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0091",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0092",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0093",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0094",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0095",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0096",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0097",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0098",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0099",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0100",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0101",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0102",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0103",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0104",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0105",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0106",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0107",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0108",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0109",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0110",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0111",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0112",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0113",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0114",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0115",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0116",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0117",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0118",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0119",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0120",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0121",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0122",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0123",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0124",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0125",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0126",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0127",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0128",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0129",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0130",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0131",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0132",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0133",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0134",
+          "count": 35
+        },
+        {
+          "value": "system:default/sys-0135",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0136",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0137",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0138",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0139",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0140",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0141",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0142",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0143",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0144",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0145",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0146",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0147",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0148",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0149",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0150",
+          "count": 35
+        },
+        {
+          "value": "system:default/sys-0151",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0152",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0153",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0154",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0155",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0156",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0157",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0158",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0159",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0160",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0161",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0162",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0163",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0164",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0165",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0166",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0167",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0168",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0169",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0170",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0171",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0172",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0173",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0174",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0175",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0176",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0177",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0178",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0179",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0180",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0181",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0182",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0183",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0184",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0185",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0186",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0187",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0188",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0189",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0190",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0191",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0192",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0193",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0194",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0195",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0196",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0197",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0198",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0199",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0200",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0201",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0202",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0203",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0204",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0205",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0206",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0207",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0208",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0209",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0210",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0211",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0212",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0213",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0214",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0215",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0216",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0217",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0218",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0219",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0220",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0221",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0222",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0223",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0224",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0225",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0226",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0227",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0228",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0229",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0230",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0231",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0232",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0233",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0234",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0235",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0236",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0237",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0238",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0239",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0240",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0241",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0242",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0243",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0244",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0245",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0246",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0247",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0248",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0249",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0250",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0251",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0252",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0253",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0254",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0255",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0256",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0257",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0258",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0259",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0260",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0261",
+          "count": 14
+        },
+        {
+          "value": "system:default/sys-0262",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0263",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0264",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0265",
+          "count": 14
+        },
+        {
+          "value": "system:default/sys-0266",
+          "count": 11
+        },
+        {
+          "value": "system:default/sys-0267",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0268",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0269",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0270",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0271",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0272",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0273",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0274",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0275",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0276",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0277",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0278",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0279",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0280",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0281",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0282",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0283",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0284",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0285",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0286",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0287",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0288",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0289",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0290",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0291",
+          "count": 14
+        },
+        {
+          "value": "system:default/sys-0292",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0293",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0294",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0295",
+          "count": 10
+        },
+        {
+          "value": "system:default/sys-0296",
+          "count": 12
+        },
+        {
+          "value": "system:default/sys-0297",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0298",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0299",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0300",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0301",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0302",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0303",
+          "count": 23
+        }
+      ],
+      "domain": [
+        {
+          "value": "domain:default/domain-01",
+          "count": 791
+        },
+        {
+          "value": "domain:default/domain-02",
+          "count": 561
+        },
+        {
+          "value": "domain:default/domain-03",
+          "count": 520
+        },
+        {
+          "value": "domain:default/domain-04",
+          "count": 521
+        },
+        {
+          "value": "domain:default/domain-05",
+          "count": 456
+        },
+        {
+          "value": "domain:default/domain-06",
+          "count": 469
+        },
+        {
+          "value": "domain:default/domain-07",
+          "count": 436
+        },
+        {
+          "value": "domain:default/domain-08",
+          "count": 423
+        },
+        {
+          "value": "domain:default/domain-09",
+          "count": 393
+        },
+        {
+          "value": "domain:default/domain-10",
+          "count": 300
+        },
+        {
+          "value": "domain:default/domain-11",
+          "count": 328
+        },
+        {
+          "value": "domain:default/domain-12",
+          "count": 233
+        },
+        {
+          "value": "domain:default/domain-13",
+          "count": 281
+        },
+        {
+          "value": "domain:default/domain-14",
+          "count": 349
+        },
+        {
+          "value": "domain:default/domain-15",
+          "count": 270
+        },
+        {
+          "value": "domain:default/domain-16",
+          "count": 282
+        },
+        {
+          "value": "domain:default/domain-17",
+          "count": 251
+        },
+        {
+          "value": "domain:default/domain-18",
+          "count": 210
+        },
+        {
+          "value": "domain:default/domain-19",
+          "count": 256
+        },
+        {
+          "value": "domain:default/domain-20",
+          "count": 199
+        }
+      ],
+      "owner": [
+        {
+          "value": "group:default/team-001",
+          "count": 137
+        },
+        {
+          "value": "group:default/team-002",
+          "count": 63
+        },
+        {
+          "value": "group:default/team-003",
+          "count": 125
+        },
+        {
+          "value": "group:default/team-004",
+          "count": 158
+        },
+        {
+          "value": "group:default/team-005",
+          "count": 182
+        },
+        {
+          "value": "group:default/team-006",
+          "count": 115
+        },
+        {
+          "value": "group:default/team-007",
+          "count": 117
+        },
+        {
+          "value": "group:default/team-008",
+          "count": 172
+        },
+        {
+          "value": "group:default/team-009",
+          "count": 139
+        },
+        {
+          "value": "group:default/team-010",
+          "count": 91
+        },
+        {
+          "value": "group:default/team-011",
+          "count": 183
+        },
+        {
+          "value": "group:default/team-012",
+          "count": 227
+        },
+        {
+          "value": "group:default/team-013",
+          "count": 96
+        },
+        {
+          "value": "group:default/team-014",
+          "count": 73
+        },
+        {
+          "value": "group:default/team-015",
+          "count": 92
+        },
+        {
+          "value": "group:default/team-016",
+          "count": 156
+        },
+        {
+          "value": "group:default/team-017",
+          "count": 130
+        },
+        {
+          "value": "group:default/team-018",
+          "count": 71
+        },
+        {
+          "value": "group:default/team-019",
+          "count": 199
+        },
+        {
+          "value": "group:default/team-020",
+          "count": 101
+        },
+        {
+          "value": "group:default/team-021",
+          "count": 159
+        },
+        {
+          "value": "group:default/team-022",
+          "count": 24
+        },
+        {
+          "value": "group:default/team-023",
+          "count": 247
+        },
+        {
+          "value": "group:default/team-024",
+          "count": 308
+        },
+        {
+          "value": "group:default/team-025",
+          "count": 169
+        },
+        {
+          "value": "group:default/team-026",
+          "count": 138
+        },
+        {
+          "value": "group:default/team-027",
+          "count": 135
+        },
+        {
+          "value": "group:default/team-028",
+          "count": 176
+        },
+        {
+          "value": "group:default/team-029",
+          "count": 224
+        },
+        {
+          "value": "group:default/team-030",
+          "count": 100
+        },
+        {
+          "value": "group:default/team-031",
+          "count": 83
+        },
+        {
+          "value": "group:default/team-032",
+          "count": 106
+        },
+        {
+          "value": "group:default/team-033",
+          "count": 199
+        },
+        {
+          "value": "group:default/team-034",
+          "count": 190
+        },
+        {
+          "value": "group:default/team-035",
+          "count": 301
+        },
+        {
+          "value": "group:default/team-036",
+          "count": 125
+        },
+        {
+          "value": "group:default/team-037",
+          "count": 153
+        },
+        {
+          "value": "group:default/team-038",
+          "count": 198
+        },
+        {
+          "value": "group:default/team-039",
+          "count": 123
+        },
+        {
+          "value": "group:default/team-040",
+          "count": 71
+        },
+        {
+          "value": "group:default/team-041",
+          "count": 288
+        },
+        {
+          "value": "group:default/team-042",
+          "count": 96
+        },
+        {
+          "value": "group:default/team-043",
+          "count": 25
+        },
+        {
+          "value": "group:default/team-044",
+          "count": 125
+        },
+        {
+          "value": "group:default/team-045",
+          "count": 98
+        },
+        {
+          "value": "group:default/team-046",
+          "count": 134
+        },
+        {
+          "value": "group:default/team-047",
+          "count": 98
+        },
+        {
+          "value": "group:default/team-048",
+          "count": 143
+        },
+        {
+          "value": "group:default/team-049",
+          "count": 132
+        },
+        {
+          "value": "group:default/team-050",
+          "count": 114
+        },
+        {
+          "value": "group:default/team-051",
+          "count": 129
+        },
+        {
+          "value": "group:default/team-052",
+          "count": 137
+        },
+        {
+          "value": "group:default/team-053",
+          "count": 151
+        },
+        {
+          "value": "group:default/team-054",
+          "count": 205
+        },
+        {
+          "value": "group:default/team-055",
+          "count": 242
+        },
+        {
+          "value": "group:default/team-056",
+          "count": 49
+        },
+        {
+          "value": "group:default/team-057",
+          "count": 142
+        },
+        {
+          "value": "group:default/team-058",
+          "count": 128
+        },
+        {
+          "value": "group:default/team-059",
+          "count": 108
+        },
+        {
+          "value": "group:default/team-060",
+          "count": 64
+        },
+        {
+          "value": "group:default/team-061",
+          "count": 174
+        },
+        {
+          "value": "group:default/team-062",
+          "count": 168
+        }
+      ],
+      "label": [
+        {
+          "value": "cluster-coupling",
+          "count": 13
+        },
+        {
+          "value": "cycle-member",
+          "count": 25
+        },
+        {
+          "value": "fan-in-hub",
+          "count": 561
+        },
+        {
+          "value": "fan-out-hub",
+          "count": 832
+        },
+        {
+          "value": "potential-spof",
+          "count": 3001
+        },
+        {
+          "value": "shared-api",
+          "count": 722
+        },
+        {
+          "value": "shared-resource",
+          "count": 580
+        },
+        {
+          "value": "transit-point",
+          "count": 454
+        }
+      ]
+    },
+    "targets": [
+      {
+        "ref": "resource:default/db-00001",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00001",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 6334,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 95,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 396,
+          "viaExcluded": 43,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 7780
+        },
+        "depth": {
+          "above": 32,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 4919
+        },
+        "sharing": {
+          "direct": {
+            "systems": 203,
+            "domains": 20,
+            "owners": 61
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 7,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                9196
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 396,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 1,
+              "population": 9066,
+              "ids": {
+                "total": 396,
+                "sample": [
+                  "component:default/job-00057",
+                  "component:default/job-00179",
+                  "component:default/job-00487",
+                  "component:default/job-00727",
+                  "component:default/job-00797",
+                  "component:default/job-00838",
+                  "component:default/job-00977",
+                  "component:default/job-01078",
+                  "component:default/job-01520",
+                  "component:default/job-02216"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 6334,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 95,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 203,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010",
+                  "system:default/sys-0011"
+                ]
+              },
+              "owners": {
+                "total": 61,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "ids": {
+                "total": 396,
+                "sample": [
+                  "component:default/job-00057",
+                  "component:default/job-00179",
+                  "component:default/job-00487",
+                  "component:default/job-00727",
+                  "component:default/job-00797",
+                  "component:default/job-00838",
+                  "component:default/job-00977",
+                  "component:default/job-01078",
+                  "component:default/job-01520",
+                  "component:default/job-02216"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/db-00002",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00002",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5917,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 93,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 268,
+          "viaExcluded": 27,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4800
+        },
+        "depth": {
+          "above": 31,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0000291678723736,
+          "beforeNormalization": 2396.58290043,
+          "rank": 136
+        },
+        "sharing": {
+          "direct": {
+            "systems": 156,
+            "domains": 20,
+            "owners": 57
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 11,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                4,
+                9192
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 268,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 2,
+              "population": 9066,
+              "ids": {
+                "total": 268,
+                "sample": [
+                  "component:default/job-00006",
+                  "component:default/job-00068",
+                  "component:default/job-00106",
+                  "component:default/job-00468",
+                  "component:default/job-01078",
+                  "component:default/job-01641",
+                  "component:default/job-01753",
+                  "component:default/job-03016",
+                  "component:default/job-03795",
+                  "component:default/job-05385"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5917,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 93,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 156,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010",
+                  "system:default/sys-0011"
+                ]
+              },
+              "owners": {
+                "total": 57,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010",
+                  "group:default/team-011",
+                  "group:default/team-012"
+                ]
+              },
+              "ids": {
+                "total": 268,
+                "sample": [
+                  "component:default/job-00006",
+                  "component:default/job-00068",
+                  "component:default/job-00106",
+                  "component:default/job-00468",
+                  "component:default/job-01078",
+                  "component:default/job-01641",
+                  "component:default/job-01753",
+                  "component:default/job-03016",
+                  "component:default/job-03795",
+                  "component:default/job-05385"
+                ]
+              }
+            }
+          },
+          {
+            "id": "transit-point",
+            "displayText": "Transit point",
+            "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+            "evidence": {
+              "kind": "transit",
+              "betweenness": 0.0000291678723736,
+              "beforeNormalization": 2396.58290043,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 136,
+              "population": 9066,
+              "fanIn": 295,
+              "fanOut": 1,
+              "edgeIds": []
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/db-00007",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00007",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 4529,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 78,
+            "sample": [
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00114",
+              "api:default/api-00157",
+              "api:default/api-00167",
+              "api:default/api-00195",
+              "api:default/api-00228",
+              "api:default/api-00233"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 147,
+          "viaExcluded": 33,
+          "rank": 7
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 7780
+        },
+        "depth": {
+          "above": 24,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 4919
+        },
+        "sharing": {
+          "direct": {
+            "systems": 107,
+            "domains": 20,
+            "owners": 52
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 5,
+              "pieces": [
+                1,
+                2,
+                2,
+                9198
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 147,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 7,
+              "population": 9066,
+              "ids": {
+                "total": 147,
+                "sample": [
+                  "component:default/job-00068",
+                  "component:default/job-00442",
+                  "component:default/job-00667",
+                  "component:default/job-01497",
+                  "component:default/job-02413",
+                  "component:default/job-03946",
+                  "component:default/job-04528",
+                  "component:default/svc-00005",
+                  "component:default/svc-00015",
+                  "component:default/svc-00088"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 4529,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 78,
+                "sample": [
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00114",
+                  "api:default/api-00157",
+                  "api:default/api-00167",
+                  "api:default/api-00195",
+                  "api:default/api-00228",
+                  "api:default/api-00233"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 107,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 52,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-010",
+                  "group:default/team-011",
+                  "group:default/team-012"
+                ]
+              },
+              "ids": {
+                "total": 147,
+                "sample": [
+                  "component:default/job-00068",
+                  "component:default/job-00442",
+                  "component:default/job-00667",
+                  "component:default/job-01497",
+                  "component:default/job-02413",
+                  "component:default/job-03946",
+                  "component:default/job-04528",
+                  "component:default/svc-00005",
+                  "component:default/svc-00015",
+                  "component:default/svc-00088"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/db-00008",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00008",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2868,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 58,
+            "sample": [
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00108",
+              "api:default/api-00157",
+              "api:default/api-00195",
+              "api:default/api-00228",
+              "api:default/api-00239",
+              "api:default/api-00251",
+              "api:default/api-00283"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 127,
+          "viaExcluded": 16,
+          "rank": 9
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 7780
+        },
+        "depth": {
+          "above": 26,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 4919
+        },
+        "sharing": {
+          "direct": {
+            "systems": 87,
+            "domains": 19,
+            "owners": 48
+          },
+          "transitive": {
+            "systems": 288,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 5,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                9198
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 127,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 9,
+              "population": 9066,
+              "ids": {
+                "total": 127,
+                "sample": [
+                  "component:default/job-00179",
+                  "component:default/job-01375",
+                  "component:default/job-02919",
+                  "component:default/job-03795",
+                  "component:default/job-04388",
+                  "component:default/job-05604",
+                  "component:default/job-05796",
+                  "component:default/svc-00025",
+                  "component:default/svc-00045",
+                  "component:default/svc-00071"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 2868,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 288,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 58,
+                "sample": [
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00108",
+                  "api:default/api-00157",
+                  "api:default/api-00195",
+                  "api:default/api-00228",
+                  "api:default/api-00239",
+                  "api:default/api-00251",
+                  "api:default/api-00283"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 87,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0011"
+                ]
+              },
+              "owners": {
+                "total": 48,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-012",
+                  "group:default/team-015"
+                ]
+              },
+              "ids": {
+                "total": 127,
+                "sample": [
+                  "component:default/job-00179",
+                  "component:default/job-01375",
+                  "component:default/job-02919",
+                  "component:default/job-03795",
+                  "component:default/job-04388",
+                  "component:default/job-05604",
+                  "component:default/job-05796",
+                  "component:default/svc-00025",
+                  "component:default/svc-00045",
+                  "component:default/svc-00071"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/db-00009",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00009",
+        "title": null,
+        "owner": "group:default/team-052",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2453,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 44,
+            "sample": [
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00157",
+              "api:default/api-00167",
+              "api:default/api-00239",
+              "api:default/api-00300",
+              "api:default/api-00439",
+              "api:default/api-00441",
+              "api:default/api-00447",
+              "api:default/api-00461"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 120,
+          "viaExcluded": 8,
+          "rank": 10
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4800
+        },
+        "depth": {
+          "above": 23,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.00000604859488175,
+          "beforeNormalization": 496.983766234,
+          "rank": 849
+        },
+        "sharing": {
+          "direct": {
+            "systems": 90,
+            "domains": 19,
+            "owners": 46
+          },
+          "transitive": {
+            "systems": 282,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 10,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                3,
+                9193
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 120,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 10,
+              "population": 9066,
+              "ids": {
+                "total": 120,
+                "sample": [
+                  "component:default/job-00057",
+                  "component:default/job-00106",
+                  "component:default/job-01218",
+                  "component:default/job-01519",
+                  "component:default/job-02201",
+                  "component:default/job-03559",
+                  "component:default/job-05644",
+                  "component:default/job-06440",
+                  "component:default/svc-00012",
+                  "component:default/svc-00040"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 2453,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 282,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0010",
+                  "system:default/sys-0011"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 44,
+                "sample": [
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00157",
+                  "api:default/api-00167",
+                  "api:default/api-00239",
+                  "api:default/api-00300",
+                  "api:default/api-00439",
+                  "api:default/api-00441",
+                  "api:default/api-00447",
+                  "api:default/api-00461"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 90,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0010",
+                  "system:default/sys-0012",
+                  "system:default/sys-0014",
+                  "system:default/sys-0015"
+                ]
+              },
+              "owners": {
+                "total": 46,
+                "sample": [
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-010",
+                  "group:default/team-011",
+                  "group:default/team-012",
+                  "group:default/team-013"
+                ]
+              },
+              "ids": {
+                "total": 120,
+                "sample": [
+                  "component:default/job-00057",
+                  "component:default/job-00106",
+                  "component:default/job-01218",
+                  "component:default/job-01519",
+                  "component:default/job-02201",
+                  "component:default/job-03559",
+                  "component:default/job-05644",
+                  "component:default/job-06440",
+                  "component:default/svc-00012",
+                  "component:default/svc-00040"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "island:api:default/api-00001",
+        "kind": "island",
+        "size": 9204,
+        "members": {
+          "total": 9204,
+          "sample": [
+            "api:default/api-00001",
+            "api:default/api-00002",
+            "api:default/api-00003",
+            "api:default/api-00004",
+            "api:default/api-00005",
+            "api:default/api-00006",
+            "api:default/api-00007",
+            "api:default/api-00008",
+            "api:default/api-00009",
+            "api:default/api-00010"
+          ]
+        },
+        "excludedTypeMembers": {
+          "total": 529,
+          "sample": [
+            "component:default/lib-00017",
+            "component:default/lib-00046",
+            "component:default/lib-00053",
+            "component:default/lib-00059",
+            "component:default/lib-00064",
+            "component:default/lib-00099",
+            "component:default/lib-00124",
+            "component:default/lib-00138",
+            "component:default/lib-00169",
+            "component:default/lib-00188"
+          ]
+        }
+      }
+    ]
+  }
+}

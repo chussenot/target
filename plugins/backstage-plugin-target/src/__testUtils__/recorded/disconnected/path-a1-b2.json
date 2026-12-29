@@ -1,0 +1,43 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "55b1f2a7a186fd4f7a1414d55f7daeb216a01049cefe922068e8d1b41ca8da59",
+    "firstIngestedAt": "2026-12-29T21:41:02.473Z",
+    "lastSeenAt": "2026-12-29T21:41:02.473Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "from": "component:default/a1",
+    "to": "component:default/b2",
+    "found": false,
+    "statement": "no declared dependency path"
+  }
+}

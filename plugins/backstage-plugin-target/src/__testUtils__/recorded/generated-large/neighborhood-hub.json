@@ -1,0 +1,5579 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9",
+    "firstIngestedAt": "2026-12-29T21:41:11.174Z",
+    "lastSeenAt": "2026-12-29T21:41:11.174Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 549
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "ref": "resource:default/db-00001",
+      "depth": 1,
+      "direction": "both",
+      "classes": [
+        "technical",
+        "infrastructure",
+        "api-consumption",
+        "api-provision"
+      ],
+      "limit": 500
+    },
+    "truncated": true,
+    "truncatedBy": [
+      "depth",
+      "limit"
+    ],
+    "returned": {
+      "nodes": 250,
+      "edges": 250
+    },
+    "hiddenEdges": 11,
+    "nodes": [
+      {
+        "ref": "component:default/job-00057",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00057",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/job-00179",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00179",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/job-00487",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00487",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0010",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-00727",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00727",
+        "title": null,
+        "owner": "group:default/team-054",
+        "system": null,
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-00797",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00797",
+        "title": null,
+        "owner": "group:default/team-048",
+        "system": "system:default/sys-0016",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-00838",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00838",
+        "title": null,
+        "owner": "group:default/team-060",
+        "system": "system:default/sys-0017",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-00977",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-00977",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0021",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-01078",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-01078",
+        "title": null,
+        "owner": "group:default/team-033",
+        "system": "system:default/sys-0023",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/job-01520",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-01520",
+        "title": null,
+        "owner": "group:default/team-007",
+        "system": "system:default/sys-0036",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-02216",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-02216",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0059",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-02475",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-02475",
+        "title": null,
+        "owner": "group:default/team-042",
+        "system": "system:default/sys-0069",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-02632",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-02632",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0075",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/job-02788",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-02788",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0080",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/job-03214",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-03214",
+        "title": null,
+        "owner": "group:default/team-015",
+        "system": "system:default/sys-0097",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-03296",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-03296",
+        "title": null,
+        "owner": "group:default/team-036",
+        "system": "system:default/sys-0100",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 0
+      },
+      {
+        "ref": "component:default/job-03646",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-03646",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0116",
+        "domain": "domain:default/domain-08",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-03762",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-03762",
+        "title": null,
+        "owner": "group:default/team-032",
+        "system": "system:default/sys-0121",
+        "domain": "domain:default/domain-08",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-03795",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-03795",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": "system:default/sys-0123",
+        "domain": "domain:default/domain-09",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/job-03959",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-03959",
+        "title": null,
+        "owner": "group:default/team-018",
+        "system": "system:default/sys-0131",
+        "domain": "domain:default/domain-09",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-04095",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-04095",
+        "title": null,
+        "owner": "group:default/team-020",
+        "system": "system:default/sys-0138",
+        "domain": "domain:default/domain-10",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-04236",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-04236",
+        "title": null,
+        "owner": "group:default/team-033",
+        "system": "system:default/sys-0144",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-04546",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-04546",
+        "title": null,
+        "owner": "group:default/team-032",
+        "system": "system:default/sys-0161",
+        "domain": "domain:default/domain-11",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-04781",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-04781",
+        "title": null,
+        "owner": "group:default/team-020",
+        "system": "system:default/sys-0175",
+        "domain": "domain:default/domain-12",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/job-04868",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-04868",
+        "title": null,
+        "owner": "group:default/team-011",
+        "system": "system:default/sys-0179",
+        "domain": "domain:default/domain-12",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/job-04955",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-04955",
+        "title": null,
+        "owner": "group:default/team-051",
+        "system": "system:default/sys-0185",
+        "domain": "domain:default/domain-13",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-05258",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-05258",
+        "title": null,
+        "owner": "group:default/team-026",
+        "system": "system:default/sys-0202",
+        "domain": "domain:default/domain-14",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/job-05538",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-05538",
+        "title": null,
+        "owner": "group:default/team-021",
+        "system": "system:default/sys-0220",
+        "domain": "domain:default/domain-15",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/job-05763",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-05763",
+        "title": null,
+        "owner": "group:default/team-029",
+        "system": "system:default/sys-0234",
+        "domain": "domain:default/domain-16",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-06086",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-06086",
+        "title": null,
+        "owner": "group:default/team-037",
+        "system": "system:default/sys-0255",
+        "domain": "domain:default/domain-17",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-06159",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-06159",
+        "title": null,
+        "owner": "group:default/team-006",
+        "system": "system:default/sys-0260",
+        "domain": "domain:default/domain-18",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/job-06163",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-06163",
+        "title": null,
+        "owner": "group:default/team-009",
+        "system": "system:default/sys-0260",
+        "domain": "domain:default/domain-18",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/job-06310",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-06310",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0272",
+        "domain": "domain:default/domain-18",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/job-06420",
+        "kind": "component",
+        "type": "worker",
+        "name": "job-06420",
+        "title": null,
+        "owner": "group:default/team-016",
+        "system": "system:default/sys-0280",
+        "domain": "domain:default/domain-19",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-00169",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00169",
+        "title": null,
+        "owner": "group:default/team-031",
+        "system": null,
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-00188",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00188",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 11
+      },
+      {
+        "ref": "component:default/lib-00360",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00360",
+        "title": null,
+        "owner": "group:default/team-038",
+        "system": "system:default/sys-0007",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/lib-00485",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00485",
+        "title": null,
+        "owner": "group:default/team-001",
+        "system": "system:default/sys-0009",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-00502",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00502",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0010",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-00543",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00543",
+        "title": null,
+        "owner": "group:default/team-062",
+        "system": "system:default/sys-0011",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-00552",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00552",
+        "title": null,
+        "owner": "group:default/team-062",
+        "system": "system:default/sys-0011",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-00776",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00776",
+        "title": null,
+        "owner": "group:default/team-048",
+        "system": "system:default/sys-0016",
+        "domain": "domain:default/domain-01",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/lib-00876",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-00876",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0018",
+        "domain": "domain:default/domain-02",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-01418",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-01418",
+        "title": null,
+        "owner": "group:default/team-012",
+        "system": "system:default/sys-0033",
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-01506",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-01506",
+        "title": null,
+        "owner": "group:default/team-007",
+        "system": "system:default/sys-0036",
+        "domain": "domain:default/domain-03",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-01594",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-01594",
+        "title": null,
+        "owner": "group:default/team-054",
+        "system": "system:default/sys-0039",
+        "domain": "domain:default/domain-03",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-01684",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-01684",
+        "title": null,
+        "owner": "group:default/team-027",
+        "system": "system:default/sys-0041",
+        "domain": "domain:default/domain-03",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-01943",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-01943",
+        "title": null,
+        "owner": "group:default/team-052",
+        "system": "system:default/sys-0050",
+        "domain": "domain:default/domain-04",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/lib-02205",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02205",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0059",
+        "domain": "domain:default/domain-04",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-02373",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02373",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0065",
+        "domain": "domain:default/domain-05",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-02531",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02531",
+        "title": null,
+        "owner": "group:default/team-003",
+        "system": "system:default/sys-0071",
+        "domain": "domain:default/domain-05",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-02643",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02643",
+        "title": null,
+        "owner": "group:default/team-038",
+        "system": "system:default/sys-0075",
+        "domain": "domain:default/domain-05",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-02684",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02684",
+        "title": null,
+        "owner": "group:default/team-044",
+        "system": "system:default/sys-0077",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-02699",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02699",
+        "title": null,
+        "owner": "group:default/team-011",
+        "system": "system:default/sys-0078",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/lib-02765",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02765",
+        "title": null,
+        "owner": "group:default/team-006",
+        "system": "system:default/sys-0080",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-02834",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02834",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": "system:default/sys-0082",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-02881",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02881",
+        "title": null,
+        "owner": "group:default/team-053",
+        "system": "system:default/sys-0083",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-02951",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02951",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0087",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-02969",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-02969",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0087",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-03004",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03004",
+        "title": null,
+        "owner": "group:default/team-047",
+        "system": "system:default/sys-0089",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-03071",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03071",
+        "title": null,
+        "owner": "group:default/team-053",
+        "system": "system:default/sys-0091",
+        "domain": "domain:default/domain-06",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-03082",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03082",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0092",
+        "domain": "domain:default/domain-07",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/lib-03118",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03118",
+        "title": null,
+        "owner": "group:default/team-016",
+        "system": "system:default/sys-0093",
+        "domain": "domain:default/domain-07",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-03514",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03514",
+        "title": null,
+        "owner": "group:default/team-025",
+        "system": "system:default/sys-0110",
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-03601",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03601",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0114",
+        "domain": "domain:default/domain-08",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-03623",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03623",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0115",
+        "domain": "domain:default/domain-08",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-03685",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03685",
+        "title": null,
+        "owner": "group:default/team-001",
+        "system": null,
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-03787",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03787",
+        "title": null,
+        "owner": "group:default/team-050",
+        "system": "system:default/sys-0122",
+        "domain": "domain:default/domain-08",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-03878",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-03878",
+        "title": null,
+        "owner": "group:default/team-036",
+        "system": "system:default/sys-0126",
+        "domain": "domain:default/domain-09",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-04182",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-04182",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0142",
+        "domain": "domain:default/domain-10",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/lib-04212",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-04212",
+        "title": null,
+        "owner": "group:default/team-033",
+        "system": "system:default/sys-0143",
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-04473",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-04473",
+        "title": null,
+        "owner": "group:default/team-034",
+        "system": "system:default/sys-0156",
+        "domain": "domain:default/domain-11",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-04486",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-04486",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0157",
+        "domain": "domain:default/domain-11",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-04492",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-04492",
+        "title": null,
+        "owner": "group:default/team-025",
+        "system": "system:default/sys-0157",
+        "domain": "domain:default/domain-11",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-04804",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-04804",
+        "title": null,
+        "owner": "group:default/team-037",
+        "system": "system:default/sys-0176",
+        "domain": "domain:default/domain-12",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-05191",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-05191",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0198",
+        "domain": "domain:default/domain-14",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/lib-05498",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-05498",
+        "title": null,
+        "owner": "group:default/team-038",
+        "system": "system:default/sys-0217",
+        "domain": "domain:default/domain-15",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-05579",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-05579",
+        "title": null,
+        "owner": "group:default/team-058",
+        "system": "system:default/sys-0222",
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-05959",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-05959",
+        "title": null,
+        "owner": "group:default/team-040",
+        "system": "system:default/sys-0247",
+        "domain": null,
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/lib-05999",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-05999",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0249",
+        "domain": "domain:default/domain-17",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-06052",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-06052",
+        "title": null,
+        "owner": "group:default/team-032",
+        "system": "system:default/sys-0253",
+        "domain": "domain:default/domain-17",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/lib-06180",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-06180",
+        "title": null,
+        "owner": "group:default/team-051",
+        "system": "system:default/sys-0262",
+        "domain": "domain:default/domain-18",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/lib-06489",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-06489",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0285",
+        "domain": "domain:default/domain-19",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-06553",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-06553",
+        "title": null,
+        "owner": "group:default/team-016",
+        "system": "system:default/sys-0290",
+        "domain": "domain:default/domain-20",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/lib-06555",
+        "kind": "component",
+        "type": "library",
+        "name": "lib-06555",
+        "title": null,
+        "owner": "group:default/team-016",
+        "system": "system:default/sys-0290",
+        "domain": "domain:default/domain-20",
+        "excludedType": true,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-00014",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00014",
+        "title": null,
+        "owner": "group:default/team-017",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 11
+      },
+      {
+        "ref": "component:default/svc-00015",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00015",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00038",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00038",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-00041",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00041",
+        "title": null,
+        "owner": "group:default/team-040",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00052",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00052",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-in-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-00061",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00061",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-in-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 9
+      },
+      {
+        "ref": "component:default/svc-00070",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00070",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00073",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00073",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": null,
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-in-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-00095",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00095",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0002",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-00114",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00114",
+        "title": null,
+        "owner": "group:default/team-012",
+        "system": "system:default/sys-0002",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00153",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00153",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00164",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00164",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00167",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00167",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-00183",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00183",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00184",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00184",
+        "title": null,
+        "owner": "group:default/team-005",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-in-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00191",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00191",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00197",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00197",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0003",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 10
+      },
+      {
+        "ref": "component:default/svc-00213",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00213",
+        "title": null,
+        "owner": "group:default/team-008",
+        "system": "system:default/sys-0004",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00238",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00238",
+        "title": null,
+        "owner": "group:default/team-008",
+        "system": "system:default/sys-0004",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00241",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00241",
+        "title": null,
+        "owner": "group:default/team-008",
+        "system": null,
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00266",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00266",
+        "title": null,
+        "owner": "group:default/team-008",
+        "system": "system:default/sys-0004",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00272",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00272",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0005",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00275",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00275",
+        "title": null,
+        "owner": "group:default/team-016",
+        "system": "system:default/sys-0005",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00311",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00311",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0005",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 0
+      },
+      {
+        "ref": "component:default/svc-00334",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00334",
+        "title": null,
+        "owner": "group:default/team-017",
+        "system": "system:default/sys-0006",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-00359",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00359",
+        "title": null,
+        "owner": "group:default/team-038",
+        "system": "system:default/sys-0007",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-00361",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00361",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0007",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00471",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00471",
+        "title": null,
+        "owner": "group:default/team-001",
+        "system": "system:default/sys-0009",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00479",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00479",
+        "title": null,
+        "owner": "group:default/team-001",
+        "system": "system:default/sys-0009",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00488",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00488",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0010",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00528",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00528",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0010",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-00547",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00547",
+        "title": null,
+        "owner": "group:default/team-062",
+        "system": "system:default/sys-0011",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00563",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00563",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0011",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-00591",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00591",
+        "title": null,
+        "owner": "group:default/team-062",
+        "system": "system:default/sys-0011",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00609",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00609",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0012",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00626",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00626",
+        "title": null,
+        "owner": "group:default/team-045",
+        "system": "system:default/sys-0012",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-00650",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00650",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0013",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 0
+      },
+      {
+        "ref": "component:default/svc-00674",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00674",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0013",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-00682",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00682",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0014",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 9
+      },
+      {
+        "ref": "component:default/svc-00688",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00688",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0014",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00696",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00696",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0014",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-00705",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00705",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0014",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-00729",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00729",
+        "title": null,
+        "owner": "group:default/team-054",
+        "system": "system:default/sys-0015",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00734",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00734",
+        "title": null,
+        "owner": "group:default/team-054",
+        "system": "system:default/sys-0015",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00772",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00772",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0016",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00778",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00778",
+        "title": null,
+        "owner": "group:default/team-048",
+        "system": "system:default/sys-0016",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-00783",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00783",
+        "title": null,
+        "owner": "group:default/team-048",
+        "system": "system:default/sys-0016",
+        "domain": "domain:default/domain-01",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00816",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00816",
+        "title": null,
+        "owner": "group:default/team-060",
+        "system": "system:default/sys-0017",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-00828",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00828",
+        "title": null,
+        "owner": "group:default/team-060",
+        "system": "system:default/sys-0017",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00881",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00881",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0018",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00910",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00910",
+        "title": null,
+        "owner": "group:default/team-056",
+        "system": "system:default/sys-0019",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00914",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00914",
+        "title": null,
+        "owner": "group:default/team-040",
+        "system": "system:default/sys-0019",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00924",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00924",
+        "title": null,
+        "owner": "group:default/team-029",
+        "system": "system:default/sys-0019",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-00933",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00933",
+        "title": null,
+        "owner": "group:default/team-017",
+        "system": "system:default/sys-0020",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00953",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00953",
+        "title": null,
+        "owner": "group:default/team-017",
+        "system": "system:default/sys-0020",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00968",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00968",
+        "title": null,
+        "owner": "group:default/team-052",
+        "system": "system:default/sys-0021",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-00974",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00974",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0021",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-00997",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00997",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0021",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-01003",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01003",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0022",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-01011",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01011",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0022",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01030",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01030",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0022",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01059",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01059",
+        "title": null,
+        "owner": "group:default/team-033",
+        "system": "system:default/sys-0023",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01068",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01068",
+        "title": null,
+        "owner": "group:default/team-033",
+        "system": "system:default/sys-0023",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-01070",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01070",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0023",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-01075",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01075",
+        "title": null,
+        "owner": "group:default/team-033",
+        "system": "system:default/sys-0023",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-01092",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01092",
+        "title": null,
+        "owner": "group:default/team-049",
+        "system": "system:default/sys-0024",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01117",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01117",
+        "title": null,
+        "owner": "group:default/team-049",
+        "system": "system:default/sys-0024",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01134",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01134",
+        "title": null,
+        "owner": "group:default/team-026",
+        "system": "system:default/sys-0025",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01169",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01169",
+        "title": null,
+        "owner": "group:default/team-057",
+        "system": "system:default/sys-0026",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01192",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01192",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": "system:default/sys-0027",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-01205",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01205",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0027",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-01224",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01224",
+        "title": null,
+        "owner": "group:default/team-047",
+        "system": "system:default/sys-0028",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01244",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01244",
+        "title": null,
+        "owner": "group:default/team-047",
+        "system": "system:default/sys-0028",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01258",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01258",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0029",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01273",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01273",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0029",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-01280",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01280",
+        "title": null,
+        "owner": "group:default/team-039",
+        "system": "system:default/sys-0029",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-01282",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01282",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0029",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-01322",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01322",
+        "title": null,
+        "owner": "group:default/team-038",
+        "system": "system:default/sys-0030",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-01346",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01346",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0031",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-01352",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01352",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0031",
+        "domain": "domain:default/domain-02",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01366",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01366",
+        "title": null,
+        "owner": "group:default/team-029",
+        "system": "system:default/sys-0032",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01416",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01416",
+        "title": null,
+        "owner": "group:default/team-012",
+        "system": "system:default/sys-0033",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-01449",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01449",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0034",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01461",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01461",
+        "title": null,
+        "owner": "group:default/team-023",
+        "system": "system:default/sys-0034",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01494",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01494",
+        "title": null,
+        "owner": "group:default/team-007",
+        "system": "system:default/sys-0036",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-01545",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01545",
+        "title": null,
+        "owner": "group:default/team-008",
+        "system": "system:default/sys-0037",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01547",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01547",
+        "title": null,
+        "owner": "group:default/team-008",
+        "system": "system:default/sys-0037",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-01564",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01564",
+        "title": null,
+        "owner": "group:default/team-031",
+        "system": "system:default/sys-0038",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-01601",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01601",
+        "title": null,
+        "owner": "group:default/team-062",
+        "system": "system:default/sys-0039",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01619",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01619",
+        "title": null,
+        "owner": "group:default/team-054",
+        "system": "system:default/sys-0039",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-01623",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01623",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0040",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-01624",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01624",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0040",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-in-hub",
+          "potential-spof",
+          "transit-point"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-01663",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01663",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0040",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-01665",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01665",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0040",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01712",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01712",
+        "title": null,
+        "owner": "group:default/team-060",
+        "system": "system:default/sys-0042",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01720",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01720",
+        "title": null,
+        "owner": "group:default/team-016",
+        "system": "system:default/sys-0042",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-01759",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01759",
+        "title": null,
+        "owner": "group:default/team-040",
+        "system": "system:default/sys-0044",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01799",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01799",
+        "title": null,
+        "owner": "group:default/team-037",
+        "system": "system:default/sys-0045",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01804",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01804",
+        "title": null,
+        "owner": "group:default/team-032",
+        "system": "system:default/sys-0045",
+        "domain": "domain:default/domain-03",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01874",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01874",
+        "title": null,
+        "owner": "group:default/team-034",
+        "system": "system:default/sys-0047",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01901",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01901",
+        "title": null,
+        "owner": "group:default/team-039",
+        "system": "system:default/sys-0048",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-01906",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01906",
+        "title": null,
+        "owner": "group:default/team-039",
+        "system": "system:default/sys-0048",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-01915",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01915",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0049",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-01929",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01929",
+        "title": null,
+        "owner": "group:default/team-052",
+        "system": "system:default/sys-0050",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01946",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01946",
+        "title": null,
+        "owner": "group:default/team-052",
+        "system": null,
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 0
+      },
+      {
+        "ref": "component:default/svc-01970",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01970",
+        "title": null,
+        "owner": "group:default/team-026",
+        "system": "system:default/sys-0051",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-01995",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-01995",
+        "title": null,
+        "owner": "group:default/team-039",
+        "system": null,
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-02093",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02093",
+        "title": null,
+        "owner": "group:default/team-058",
+        "system": "system:default/sys-0055",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02104",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02104",
+        "title": null,
+        "owner": "group:default/team-058",
+        "system": "system:default/sys-0055",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02115",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02115",
+        "title": null,
+        "owner": "group:default/team-014",
+        "system": "system:default/sys-0056",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02129",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02129",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0056",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02132",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02132",
+        "title": null,
+        "owner": "group:default/team-014",
+        "system": "system:default/sys-0056",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-02148",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02148",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0057",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02189",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02189",
+        "title": null,
+        "owner": "group:default/team-044",
+        "system": "system:default/sys-0058",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02197",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02197",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0059",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-02207",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02207",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0059",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02223",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02223",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0059",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02237",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02237",
+        "title": null,
+        "owner": "group:default/team-007",
+        "system": "system:default/sys-0060",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-02272",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02272",
+        "title": null,
+        "owner": "group:default/team-032",
+        "system": "system:default/sys-0061",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02273",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02273",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": "system:default/sys-0061",
+        "domain": "domain:default/domain-04",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02289",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02289",
+        "title": null,
+        "owner": "group:default/team-009",
+        "system": "system:default/sys-0062",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02328",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02328",
+        "title": null,
+        "owner": "group:default/team-020",
+        "system": "system:default/sys-0063",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02331",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02331",
+        "title": null,
+        "owner": "group:default/team-020",
+        "system": "system:default/sys-0063",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02344",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02344",
+        "title": null,
+        "owner": "group:default/team-019",
+        "system": "system:default/sys-0064",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02484",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02484",
+        "title": null,
+        "owner": "group:default/team-042",
+        "system": "system:default/sys-0069",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-02492",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02492",
+        "title": null,
+        "owner": "group:default/team-024",
+        "system": "system:default/sys-0070",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-in-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 8
+      },
+      {
+        "ref": "component:default/svc-02507",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02507",
+        "title": null,
+        "owner": "group:default/team-051",
+        "system": "system:default/sys-0070",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02537",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02537",
+        "title": null,
+        "owner": "group:default/team-003",
+        "system": "system:default/sys-0071",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02556",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02556",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0072",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02588",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02588",
+        "title": null,
+        "owner": "group:default/team-021",
+        "system": "system:default/sys-0073",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-02589",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02589",
+        "title": null,
+        "owner": "group:default/team-021",
+        "system": "system:default/sys-0073",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02590",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02590",
+        "title": null,
+        "owner": "group:default/team-021",
+        "system": "system:default/sys-0073",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02601",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02601",
+        "title": null,
+        "owner": "group:default/team-058",
+        "system": "system:default/sys-0074",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02636",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02636",
+        "title": null,
+        "owner": "group:default/team-038",
+        "system": "system:default/sys-0075",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02657",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02657",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0076",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02671",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02671",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0076",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02674",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02674",
+        "title": null,
+        "owner": "group:default/team-055",
+        "system": "system:default/sys-0076",
+        "domain": "domain:default/domain-05",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-02694",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02694",
+        "title": null,
+        "owner": "group:default/team-044",
+        "system": "system:default/sys-0077",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-02735",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02735",
+        "title": null,
+        "owner": "group:default/team-012",
+        "system": "system:default/sys-0079",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02756",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02756",
+        "title": null,
+        "owner": "group:default/team-006",
+        "system": "system:default/sys-0080",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02787",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02787",
+        "title": null,
+        "owner": "group:default/team-006",
+        "system": "system:default/sys-0080",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02796",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02796",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": "system:default/sys-0081",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-02813",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02813",
+        "title": null,
+        "owner": "group:default/team-013",
+        "system": "system:default/sys-0081",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02826",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02826",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": "system:default/sys-0082",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-02833",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02833",
+        "title": null,
+        "owner": "group:default/team-004",
+        "system": null,
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-02850",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02850",
+        "title": null,
+        "owner": "group:default/team-053",
+        "system": "system:default/sys-0083",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-02930",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02930",
+        "title": null,
+        "owner": "group:default/team-025",
+        "system": "system:default/sys-0086",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-02947",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02947",
+        "title": null,
+        "owner": "group:default/team-025",
+        "system": "system:default/sys-0086",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-02980",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-02980",
+        "title": null,
+        "owner": null,
+        "system": "system:default/sys-0088",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-03008",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03008",
+        "title": null,
+        "owner": "group:default/team-027",
+        "system": "system:default/sys-0089",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub",
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 7
+      },
+      {
+        "ref": "component:default/svc-03023",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03023",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0090",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-03039",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03039",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0090",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-03045",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03045",
+        "title": null,
+        "owner": "group:default/team-035",
+        "system": "system:default/sys-0090",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 2
+      },
+      {
+        "ref": "component:default/svc-03061",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03061",
+        "title": null,
+        "owner": "group:default/team-053",
+        "system": "system:default/sys-0091",
+        "domain": "domain:default/domain-06",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-03095",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03095",
+        "title": null,
+        "owner": "group:default/team-041",
+        "system": "system:default/sys-0092",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/svc-03146",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03146",
+        "title": null,
+        "owner": "group:default/team-018",
+        "system": "system:default/sys-0094",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-03151",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03151",
+        "title": null,
+        "owner": "group:default/team-042",
+        "system": "system:default/sys-0095",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-03209",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03209",
+        "title": null,
+        "owner": "group:default/team-015",
+        "system": "system:default/sys-0097",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-03222",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03222",
+        "title": null,
+        "owner": "group:default/team-015",
+        "system": "system:default/sys-0097",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "potential-spof"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-03245",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03245",
+        "title": null,
+        "owner": "group:default/team-037",
+        "system": "system:default/sys-0098",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-03305",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03305",
+        "title": null,
+        "owner": "group:default/team-061",
+        "system": "system:default/sys-0101",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 6
+      },
+      {
+        "ref": "component:default/svc-03308",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03308",
+        "title": null,
+        "owner": "group:default/team-034",
+        "system": "system:default/sys-0101",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "component:default/svc-03321",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03321",
+        "title": null,
+        "owner": "group:default/team-034",
+        "system": "system:default/sys-0101",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 3
+      },
+      {
+        "ref": "component:default/svc-03362",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03362",
+        "title": null,
+        "owner": "group:default/team-059",
+        "system": "system:default/sys-0104",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 4
+      },
+      {
+        "ref": "component:default/svc-03397",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-03397",
+        "title": null,
+        "owner": "group:default/team-010",
+        "system": "system:default/sys-0105",
+        "domain": "domain:default/domain-07",
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "fan-out-hub"
+        ],
+        "distance": 1,
+        "hiddenNeighbors": 5
+      },
+      {
+        "ref": "resource:default/db-00001",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00001",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [
+          "cluster-coupling",
+          "fan-in-hub",
+          "potential-spof",
+          "shared-resource"
+        ],
+        "distance": 0,
+        "hiddenNeighbors": 198
+      }
+    ],
+    "edges": [
+      {
+        "id": "component:default/job-00057 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00057",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-00179 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00179",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-00179 technical component:default/svc-00167",
+        "source": "component:default/job-00179",
+        "target": "component:default/svc-00167",
+        "class": "technical"
+      },
+      {
+        "id": "component:default/job-00487 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00487",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-00727 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00727",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-00797 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00797",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-00838 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00838",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-00977 infrastructure resource:default/db-00001",
+        "source": "component:default/job-00977",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-01078 infrastructure resource:default/db-00001",
+        "source": "component:default/job-01078",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-01520 infrastructure resource:default/db-00001",
+        "source": "component:default/job-01520",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-02216 infrastructure resource:default/db-00001",
+        "source": "component:default/job-02216",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-02475 infrastructure resource:default/db-00001",
+        "source": "component:default/job-02475",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-02632 infrastructure resource:default/db-00001",
+        "source": "component:default/job-02632",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-02788 infrastructure resource:default/db-00001",
+        "source": "component:default/job-02788",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-03214 infrastructure resource:default/db-00001",
+        "source": "component:default/job-03214",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-03296 infrastructure resource:default/db-00001",
+        "source": "component:default/job-03296",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-03646 infrastructure resource:default/db-00001",
+        "source": "component:default/job-03646",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-03762 infrastructure resource:default/db-00001",
+        "source": "component:default/job-03762",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-03795 infrastructure resource:default/db-00001",
+        "source": "component:default/job-03795",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-03959 infrastructure resource:default/db-00001",
+        "source": "component:default/job-03959",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-04095 infrastructure resource:default/db-00001",
+        "source": "component:default/job-04095",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-04236 infrastructure resource:default/db-00001",
+        "source": "component:default/job-04236",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-04546 infrastructure resource:default/db-00001",
+        "source": "component:default/job-04546",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-04781 infrastructure resource:default/db-00001",
+        "source": "component:default/job-04781",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-04868 infrastructure resource:default/db-00001",
+        "source": "component:default/job-04868",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-04955 infrastructure resource:default/db-00001",
+        "source": "component:default/job-04955",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-05258 infrastructure resource:default/db-00001",
+        "source": "component:default/job-05258",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-05538 infrastructure resource:default/db-00001",
+        "source": "component:default/job-05538",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-05763 infrastructure resource:default/db-00001",
+        "source": "component:default/job-05763",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-06086 infrastructure resource:default/db-00001",
+        "source": "component:default/job-06086",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-06159 infrastructure resource:default/db-00001",
+        "source": "component:default/job-06159",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-06163 infrastructure resource:default/db-00001",
+        "source": "component:default/job-06163",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-06310 infrastructure resource:default/db-00001",
+        "source": "component:default/job-06310",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/job-06420 infrastructure resource:default/db-00001",
+        "source": "component:default/job-06420",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00169 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00169",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00188 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00188",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00360 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00360",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00485 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00485",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00502 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00502",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00543 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00543",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00552 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00552",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00776 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00776",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-00876 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-00876",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-01418 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-01418",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-01506 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-01506",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-01594 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-01594",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-01684 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-01684",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-01943 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-01943",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02205 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02205",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02373 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02373",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02531 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02531",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02643 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02643",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02684 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02684",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02699 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02699",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02765 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02765",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02834 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02834",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02881 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02881",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02951 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02951",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-02969 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-02969",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03004 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03004",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03071 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03071",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03082 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03082",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03118 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03118",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03514 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03514",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03601 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03601",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03623 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03623",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03685 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03685",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03787 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03787",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-03878 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-03878",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-04182 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-04182",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-04212 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-04212",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-04473 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-04473",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-04486 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-04486",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-04492 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-04492",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-04804 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-04804",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-05191 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-05191",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-05498 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-05498",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-05579 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-05579",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-05959 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-05959",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-05999 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-05999",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-06052 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-06052",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-06180 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-06180",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-06489 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-06489",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-06553 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-06553",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/lib-06555 infrastructure resource:default/db-00001",
+        "source": "component:default/lib-06555",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00014 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00014",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00015 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00015",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00038 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00038",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00041 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00041",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00052 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00052",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00061 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00061",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00070 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00070",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00073 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00073",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00095 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00095",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00114 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00114",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00153 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00153",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00164 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00164",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00167 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00167",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00183 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00183",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00184 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00184",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00191 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00191",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00197 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00197",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00213 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00213",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00238 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00238",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00241 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00241",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00266 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00266",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00272 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00272",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00275 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00275",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00311 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00311",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00334 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00334",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00359 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00359",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00361 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00361",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00471 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00471",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00479 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00479",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00488 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00488",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00528 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00528",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00547 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00547",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00563 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00563",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00591 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00591",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00609 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00609",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00626 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00626",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00650 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00650",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00674 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00674",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00682 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00682",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00688 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00688",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00696 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00696",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00705 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00705",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00729 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00729",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00734 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00734",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00772 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00772",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00778 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00778",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00783 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00783",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00816 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00816",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00828 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00828",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00881 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00881",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00910 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00910",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00914 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00914",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00924 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00924",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00933 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00933",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00953 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00953",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00968 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00968",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00974 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00974",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-00997 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-00997",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01003 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01003",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01011 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01011",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01030 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01030",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01059 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01059",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01068 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01068",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01070 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01070",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01075 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01075",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01092 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01092",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01117 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01117",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01134 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01134",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01169 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01169",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01192 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01192",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01205 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01205",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01224 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01224",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01244 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01244",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01258 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01258",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01273 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01273",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01280 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01280",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01282 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01282",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01322 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01322",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01346 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01346",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01352 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01352",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01366 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01366",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01416 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01416",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01449 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01449",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01461 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01461",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01494 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01494",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01545 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01545",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01547 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01547",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01564 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01564",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01601 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01601",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01619 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01619",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01623 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01623",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01624 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01624",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01663 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01663",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01665 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01665",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01712 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01712",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01720 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01720",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01759 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01759",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01799 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01799",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01804 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01804",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01874 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01874",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01901 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01901",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01906 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01906",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01915 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01915",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01929 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01929",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01946 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01946",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01970 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01970",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-01995 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-01995",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02093 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02093",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02104 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02104",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02115 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02115",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02129 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02129",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02132 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02132",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02148 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02148",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02189 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02189",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02197 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02197",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02207 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02207",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02223 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02223",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02237 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02237",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02272 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02272",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02273 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02273",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02289 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02289",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02328 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02328",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02331 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02331",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02344 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02344",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02484 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02484",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02492 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02492",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02507 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02507",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02537 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02537",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02556 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02556",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02588 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02588",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02589 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02589",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02590 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02590",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02601 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02601",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02636 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02636",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02657 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02657",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02671 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02671",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02674 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02674",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02694 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02694",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02735 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02735",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02756 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02756",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02787 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02787",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02796 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02796",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02813 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02813",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02826 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02826",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02833 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02833",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02850 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02850",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02930 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02930",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02947 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02947",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-02980 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-02980",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03008 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03008",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03023 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03023",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03039 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03039",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03045 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03045",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03061 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03061",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03095 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03095",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03146 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03146",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03151 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03151",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03209 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03209",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03222 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03222",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03245 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03245",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03305 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03305",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03308 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03308",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03321 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03321",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03362 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03362",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      },
+      {
+        "id": "component:default/svc-03397 infrastructure resource:default/db-00001",
+        "source": "component:default/svc-03397",
+        "target": "resource:default/db-00001",
+        "class": "infrastructure"
+      }
+    ]
+  }
+}

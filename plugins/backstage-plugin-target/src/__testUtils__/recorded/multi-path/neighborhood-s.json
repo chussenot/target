@@ -1,0 +1,148 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "121368b5847b251dc9c6beb14ebaacab225e971dd0123e1b329bfa497f2460af",
+    "firstIngestedAt": "2026-12-29T21:41:02.550Z",
+    "lastSeenAt": "2026-12-29T21:41:02.550Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "ref": "component:default/s",
+      "depth": 1,
+      "direction": "both",
+      "classes": [
+        "technical",
+        "infrastructure",
+        "api-consumption",
+        "api-provision"
+      ],
+      "limit": 500
+    },
+    "truncated": true,
+    "truncatedBy": [
+      "depth"
+    ],
+    "returned": {
+      "nodes": 4,
+      "edges": 4
+    },
+    "hiddenEdges": 0,
+    "nodes": [
+      {
+        "ref": "component:default/m",
+        "kind": "component",
+        "type": "service",
+        "name": "m",
+        "title": null,
+        "owner": "group:default/team-multi-path",
+        "system": "system:default/multi-path",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 0
+      },
+      {
+        "ref": "component:default/p",
+        "kind": "component",
+        "type": "service",
+        "name": "p",
+        "title": null,
+        "owner": "group:default/team-multi-path",
+        "system": "system:default/multi-path",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/s",
+        "kind": "component",
+        "type": "service",
+        "name": "s",
+        "title": null,
+        "owner": "group:default/team-multi-path",
+        "system": "system:default/multi-path",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 0,
+        "hiddenNeighbors": 0
+      },
+      {
+        "ref": "component:default/t",
+        "kind": "component",
+        "type": "service",
+        "name": "t",
+        "title": null,
+        "owner": "group:default/team-multi-path",
+        "system": "system:default/multi-path",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      }
+    ],
+    "edges": [
+      {
+        "id": "component:default/m technical component:default/t",
+        "source": "component:default/m",
+        "target": "component:default/t",
+        "class": "technical"
+      },
+      {
+        "id": "component:default/s technical component:default/m",
+        "source": "component:default/s",
+        "target": "component:default/m",
+        "class": "technical"
+      },
+      {
+        "id": "component:default/s technical component:default/p",
+        "source": "component:default/s",
+        "target": "component:default/p",
+        "class": "technical"
+      },
+      {
+        "id": "component:default/s technical component:default/t",
+        "source": "component:default/s",
+        "target": "component:default/t",
+        "class": "technical"
+      }
+    ]
+  }
+}

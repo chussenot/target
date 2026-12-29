@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Records the answers of `target serve` that the component tests of the Backstage plugin
 # replay: plugins/backstage-plugin-target/src/__testUtils__/recorded/<fixture>/<name>.json, each
-# the body the service sent, indented by jq and otherwise untouched.
+# the body the service sent, indented by jq and otherwise untouched. One exception, said where
+# it is made: the overview of generated-large is recorded with its long lists cut.
 #
 # Run by hand after a change of the response types, then read the diff: nothing runs it in
 # `mise run check`. A recording holds the ingestion time of its run, so two runs differ in
@@ -79,6 +80,10 @@ record shared-database targets-no-match "/api/v1/targets?kind=api&label=potentia
 record shared-database dossier-db "/api/v1/dossier?ref=resource:default/db"
 record_text shared-database dossier-db.md.txt "/api/v1/dossier?ref=resource:default/db&format=md"
 record shared-database whatif-db "/api/v1/whatif?remove=resource:default/db"
+# The Topology Explorer always names the depth and the direction, and the classes when one is
+# deselected. `o1` requires the database and is required by the storefront, in three systems.
+record shared-database neighborhood-o1 "/api/v1/graph/neighborhood?ref=component:default/o1&depth=1&direction=both"
+record shared-database neighborhood-o1-no-infrastructure "/api/v1/graph/neighborhood?ref=component:default/o1&depth=1&direction=both&classes=technical&classes=api-consumption&classes=api-provision"
 cursor="$(curl -sS -H "$auth" "$api/api/v1/targets?limit=4" | jq -r '.data.nextCursor')"
 
 # The refusals. The first three need no particular snapshot; the cursor of another snapshot
@@ -96,6 +101,28 @@ serve_fixture star
 record star targets "/api/v1/targets?limit=50"
 record star targets-by-fan-in "/api/v1/targets?sort=-fan-in&limit=50"
 record star targets-by-fan-in-ascending "/api/v1/targets?sort=fan-in&limit=50"
+# A leaf, then the hub as the explorer expands it.
+record star neighborhood-s1 "/api/v1/graph/neighborhood?ref=component:default/s1&depth=1&direction=both"
+record star neighborhood-h "/api/v1/graph/neighborhood?ref=resource:default/h&depth=1&direction=both"
+
+# a requires b requires c requires d: the dependents of c, and the path from a to d.
+serve_fixture linear-chain
+record linear-chain neighborhood-a "/api/v1/graph/neighborhood?ref=component:default/a&depth=1&direction=both"
+record linear-chain neighborhood-c "/api/v1/graph/neighborhood?ref=component:default/c&depth=1&direction=both"
+record linear-chain neighborhood-c-dependents "/api/v1/graph/neighborhood?ref=component:default/c&depth=1&direction=dependents"
+record linear-chain path-a-d "/api/v1/graph/path?from=component:default/a&to=component:default/d"
+
+# Two islands: the overview, and no declared dependency path from one to the other.
+serve_fixture disconnected
+record disconnected overview "/api/v1/graph/overview"
+record disconnected neighborhood-a1 "/api/v1/graph/neighborhood?ref=component:default/a1&depth=1&direction=both"
+record disconnected path-a1-b2 "/api/v1/graph/path?from=component:default/a1&to=component:default/b2"
+record disconnected targets-search-b2 "/api/v1/targets?q=b2&limit=10"
+
+# Several declared chains from s to t: the API returns one path.
+serve_fixture multi-path
+record multi-path neighborhood-s "/api/v1/graph/neighborhood?ref=component:default/s&depth=1&direction=both"
+record multi-path path-s-t "/api/v1/graph/path?from=component:default/s&to=component:default/t"
 
 # The dossier of an API whose definition was parsed, with its operations.
 serve_fixture api-definitions
@@ -127,6 +154,19 @@ record generated-large targets-page-2 "/api/v1/targets?limit=5&cursor=$next"
 # counts exact.
 first="$(jq -r '.data.targets[0].ref' "$out/generated-large/targets-page-1.json")"
 record generated-large dossier-first "/api/v1/dossier?ref=$first"
+# The overview the explorer opens on. The only recording that is not the body as it was
+# sent: its thousands of edges between systems are cut to the first 30 of each list, which
+# is more than the view shows of any of them.
+mkdir -p "$out/generated-large"
+curl -sS -H "$auth" "$api/api/v1/graph/overview" |
+  jq 'walk(if type == "array" and length > 30 then .[0:30] else . end)' \
+    >"$out/generated-large/overview.json"
+echo "recorded generated-large/overview.json (reduced)"
+# The search of the explorer, and the neighbourhood of the target with the highest fan-in,
+# which the cap of 500 elements truncates.
+record generated-large targets-search "/api/v1/targets?q=db-0000&limit=10"
+hub="$(curl -sS -H "$auth" "$api/api/v1/targets?sort=-fan-in&limit=1" | jq -r '.data.targets[0].ref')"
+record generated-large neighborhood-hub "/api/v1/graph/neighborhood?ref=$hub&depth=1&direction=both"
 
 mkdir "$work/empty"
 serve "$work/empty"
