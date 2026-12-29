@@ -181,6 +181,26 @@ The confidence SHALL be a level derived from four checks, each shown with its in
 - **WHEN** any dossier is produced in `json` and in `md`
 - **THEN** the confidence is described as catalog completeness, and no percentage or probability is attached to the level
 
+### Requirement: A provided API is looked through
+For a Component target, an API it provides is its own surface, not a neighbor. In the neighbor check of the confidence and in the mitigation question, such an API SHALL NOT count as a direct neighbor or as a dependent: the unmasked entities that directly require the API take its place, the target itself left out. The mitigation question MUST then say that dependents are named directly or as consumers of an API the target provides. The impact section is not changed.
+
+#### Scenario: Provider of a consumed API
+- **GIVEN** `self-consumption`, where `svc` is the only provider of `own-api`, consumed by `c1` and `c2`, and `own-api → svc` is the only dependency edge that touches `svc`
+- **WHEN** the dossier of `svc` is produced
+- **THEN** the neighbor check passes with 2 of 2, its neighbors being `c1` and `c2` and not `own-api`, and the confidence is `high`
+- **AND** it holds the question "`component:default/svc` has 2 declared dependents, directly or as consumers of an API it provides: `component:default/c1` and `component:default/c2`. Which of them fail open, serve cached data or treat `component:default/svc` as optional?"
+- **AND** the impact section still gives 1 direct dependent, `own-api`
+
+#### Scenario: Provider that alone consumes its API
+- **GIVEN** `self-consumption`, where `pair-api` is provided by `p1` and `p2` and consumed by `p1` only
+- **WHEN** the dossiers of `p1` and of `p2` are produced
+- **THEN** `p1` has no neighbor, its neighbor check fails as 0 of 0 and it holds no mitigation question
+- **AND** `p2` has the one neighbor `p1`, and its mitigation question names `p1` and not `pair-api`
+
+#### Scenario: An API target keeps its neighbors
+- **WHEN** the dossier of `own-api` is produced on `self-consumption`
+- **THEN** its neighbors are `c1`, `c2` and `svc`, and its mitigation question names its 2 declared direct dependents `c1` and `c2`
+
 ### Requirement: Traceability of every number
 Every number in a dossier SHALL be accompanied in the same JSON document by the node ids or edge ids it counts, or, for a metric value, by the id of the node or edge it belongs to. Every such id MUST exist in the snapshot named by the dossier, and every count MUST equal the length of its id list.
 
