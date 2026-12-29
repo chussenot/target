@@ -1,0 +1,66 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "984097da129f7bcdcfd124827b1412b6e28587b8a29e59a41647514dd4336e1d",
+    "firstIngestedAt": "2026-12-29T20:10:55.569Z",
+    "lastSeenAt": "2026-12-29T20:10:55.569Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "bySystem": {
+      "groups": [
+        {
+          "ref": "system:default/star",
+          "label": "system:default/star",
+          "nodes": 6
+        },
+        {
+          "ref": null,
+          "label": "not declared",
+          "nodes": 4
+        }
+      ],
+      "edges": []
+    },
+    "byDomain": {
+      "groups": [
+        {
+          "ref": null,
+          "label": "not declared",
+          "nodes": 10
+        }
+      ],
+      "edges": []
+    },
+    "excludedNodes": 1,
+    "excludedEdges": 0
+  }
+}

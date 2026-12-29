@@ -1,0 +1,1217 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9",
+    "firstIngestedAt": "2026-12-29T20:11:03.289Z",
+    "lastSeenAt": "2026-12-29T20:11:03.289Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 549
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "sort": "blast-radius",
+      "descending": true,
+      "kinds": [],
+      "systems": [],
+      "domains": [],
+      "owners": [],
+      "labels": [],
+      "platform": "all"
+    },
+    "populations": {
+      "nodes": {
+        "size": 9066,
+        "topRank": 454
+      },
+      "edges": {
+        "size": 18691,
+        "topRank": 935
+      }
+    },
+    "excludedNodes": 549,
+    "total": 9066,
+    "matched": 9066,
+    "platform": {
+      "marked": 0,
+      "notATarget": [],
+      "filteredOut": 0
+    },
+    "labelCounts": [
+      {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "targets": 13,
+        "edges": 0
+      },
+      {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "targets": 25,
+        "edges": 0
+      },
+      {
+        "id": "fan-in-hub",
+        "displayText": "Fan-in hub",
+        "targets": 561,
+        "edges": 0
+      },
+      {
+        "id": "fan-out-hub",
+        "displayText": "Fan-out hub",
+        "targets": 832,
+        "edges": 0
+      },
+      {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "targets": 3001,
+        "edges": 0
+      },
+      {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "targets": 722,
+        "edges": 0
+      },
+      {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "targets": 580,
+        "edges": 0
+      },
+      {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "targets": 454,
+        "edges": 935
+      }
+    ],
+    "targets": [
+      {
+        "ref": "resource:default/db-00001",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00001",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 6334,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 95,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 396,
+          "viaExcluded": 43,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 7780
+        },
+        "depth": {
+          "above": 32,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 4919
+        },
+        "sharing": {
+          "direct": {
+            "systems": 203,
+            "domains": 20,
+            "owners": 61
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 7,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                9196
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 396,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 1,
+              "population": 9066,
+              "ids": {
+                "total": 396,
+                "sample": [
+                  "component:default/job-00057",
+                  "component:default/job-00179",
+                  "component:default/job-00487",
+                  "component:default/job-00727",
+                  "component:default/job-00797",
+                  "component:default/job-00838",
+                  "component:default/job-00977",
+                  "component:default/job-01078",
+                  "component:default/job-01520",
+                  "component:default/job-02216"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 6334,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 95,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 203,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010",
+                  "system:default/sys-0011"
+                ]
+              },
+              "owners": {
+                "total": 61,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "ids": {
+                "total": 396,
+                "sample": [
+                  "component:default/job-00057",
+                  "component:default/job-00179",
+                  "component:default/job-00487",
+                  "component:default/job-00727",
+                  "component:default/job-00797",
+                  "component:default/job-00838",
+                  "component:default/job-00977",
+                  "component:default/job-01078",
+                  "component:default/job-01520",
+                  "component:default/job-02216"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/db-00002",
+        "kind": "resource",
+        "type": "database",
+        "name": "db-00002",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5917,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 93,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 268,
+          "viaExcluded": 27,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4800
+        },
+        "depth": {
+          "above": 31,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0000291678723736,
+          "beforeNormalization": 2396.58290043,
+          "rank": 136
+        },
+        "sharing": {
+          "direct": {
+            "systems": 156,
+            "domains": 20,
+            "owners": 57
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 11,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                4,
+                9192
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 268,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 2,
+              "population": 9066,
+              "ids": {
+                "total": 268,
+                "sample": [
+                  "component:default/job-00006",
+                  "component:default/job-00068",
+                  "component:default/job-00106",
+                  "component:default/job-00468",
+                  "component:default/job-01078",
+                  "component:default/job-01641",
+                  "component:default/job-01753",
+                  "component:default/job-03016",
+                  "component:default/job-03795",
+                  "component:default/job-05385"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5917,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 93,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 156,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010",
+                  "system:default/sys-0011"
+                ]
+              },
+              "owners": {
+                "total": 57,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010",
+                  "group:default/team-011",
+                  "group:default/team-012"
+                ]
+              },
+              "ids": {
+                "total": 268,
+                "sample": [
+                  "component:default/job-00006",
+                  "component:default/job-00068",
+                  "component:default/job-00106",
+                  "component:default/job-00468",
+                  "component:default/job-01078",
+                  "component:default/job-01641",
+                  "component:default/job-01753",
+                  "component:default/job-03016",
+                  "component:default/job-03795",
+                  "component:default/job-05385"
+                ]
+              }
+            }
+          },
+          {
+            "id": "transit-point",
+            "displayText": "Transit point",
+            "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+            "evidence": {
+              "kind": "transit",
+              "betweenness": 0.0000291678723736,
+              "beforeNormalization": 2396.58290043,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 136,
+              "population": 9066,
+              "fanIn": 295,
+              "fanOut": 1,
+              "edgeIds": []
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/queue-00013",
+        "kind": "resource",
+        "type": "queue",
+        "name": "queue-00013",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5407,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 89,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 94,
+          "viaExcluded": 11,
+          "rank": 13
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 7780
+        },
+        "depth": {
+          "above": 31,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 4919
+        },
+        "sharing": {
+          "direct": {
+            "systems": 73,
+            "domains": 19,
+            "owners": 41
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 94,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 13,
+              "population": 9066,
+              "ids": {
+                "total": 94,
+                "sample": [
+                  "component:default/job-03440",
+                  "component:default/job-04101",
+                  "component:default/job-04202",
+                  "component:default/job-04868",
+                  "component:default/job-05815",
+                  "component:default/job-06163",
+                  "component:default/job-06257",
+                  "component:default/svc-00002",
+                  "component:default/svc-00014",
+                  "component:default/svc-00044"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5407,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 89,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 73,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0004",
+                  "system:default/sys-0011",
+                  "system:default/sys-0012",
+                  "system:default/sys-0013",
+                  "system:default/sys-0014",
+                  "system:default/sys-0016",
+                  "system:default/sys-0020",
+                  "system:default/sys-0022"
+                ]
+              },
+              "owners": {
+                "total": 41,
+                "sample": [
+                  "group:default/team-006",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-011",
+                  "group:default/team-012",
+                  "group:default/team-014",
+                  "group:default/team-016",
+                  "group:default/team-017",
+                  "group:default/team-018",
+                  "group:default/team-019"
+                ]
+              },
+              "ids": {
+                "total": 94,
+                "sample": [
+                  "component:default/job-03440",
+                  "component:default/job-04101",
+                  "component:default/job-04202",
+                  "component:default/job-04868",
+                  "component:default/job-05815",
+                  "component:default/job-06163",
+                  "component:default/job-06257",
+                  "component:default/svc-00002",
+                  "component:default/svc-00014",
+                  "component:default/svc-00044"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/svc-00002",
+        "kind": "component",
+        "type": "service",
+        "name": "svc-00002",
+        "title": null,
+        "owner": "group:default/team-036",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5323,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 88,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 3
+        },
+        "fanIn": {
+          "direct": 15,
+          "viaExcluded": 0,
+          "rank": 54
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 3112
+        },
+        "depth": {
+          "above": 30,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.0000629904062862,
+          "beforeNormalization": 5175.61681097,
+          "rank": 33
+        },
+        "sharing": {
+          "direct": {
+            "systems": 9,
+            "domains": 6,
+            "owners": 11
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 15,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 54,
+              "population": 9066,
+              "ids": {
+                "total": 15,
+                "sample": [
+                  "api:default/api-00001",
+                  "api:default/api-00002",
+                  "component:default/job-00006",
+                  "component:default/svc-00008",
+                  "component:default/svc-00028",
+                  "component:default/svc-00066",
+                  "component:default/svc-00151",
+                  "component:default/svc-00159",
+                  "component:default/svc-00245",
+                  "component:default/svc-00388"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5323,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 88,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "transit-point",
+            "displayText": "Transit point",
+            "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+            "evidence": {
+              "kind": "transit",
+              "betweenness": 0.0000629904062862,
+              "beforeNormalization": 5175.61681097,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 33,
+              "population": 9066,
+              "fanIn": 15,
+              "fanOut": 2,
+              "edgeIds": []
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/queue-00006",
+        "kind": "resource",
+        "type": "queue",
+        "name": "queue-00006",
+        "title": null,
+        "owner": "group:default/team-028",
+        "system": "system:default/sys-0001",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5041,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 89,
+            "sample": [
+              "api:default/api-00002",
+              "api:default/api-00015",
+              "api:default/api-00067",
+              "api:default/api-00070",
+              "api:default/api-00090",
+              "api:default/api-00107",
+              "api:default/api-00108",
+              "api:default/api-00114",
+              "api:default/api-00116",
+              "api:default/api-00157"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 151,
+          "viaExcluded": 14,
+          "rank": 6
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 4800
+        },
+        "depth": {
+          "above": 26,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.0000152114210646,
+          "beforeNormalization": 1249.8488456,
+          "rank": 333
+        },
+        "sharing": {
+          "direct": {
+            "systems": 114,
+            "domains": 20,
+            "owners": 52
+          },
+          "transitive": {
+            "systems": 296,
+            "domains": 20,
+            "owners": 62
+          }
+        },
+        "labels": [
+          {
+            "id": "cluster-coupling",
+            "displayText": "Cluster coupling",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "evidence": {
+              "kind": "separation",
+              "separated": 7,
+              "pieces": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                9196
+              ],
+              "floor": 5,
+              "island": "island:api:default/api-00001",
+              "islandSize": 9204,
+              "edgeIds": []
+            }
+          },
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 151,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 6,
+              "population": 9066,
+              "ids": {
+                "total": 151,
+                "sample": [
+                  "component:default/job-00106",
+                  "component:default/job-00280",
+                  "component:default/job-00749",
+                  "component:default/job-02111",
+                  "component:default/job-02719",
+                  "component:default/job-02734",
+                  "component:default/job-03109",
+                  "component:default/job-03644",
+                  "component:default/job-04073",
+                  "component:default/job-04236"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5041,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 296,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0006",
+                  "system:default/sys-0007",
+                  "system:default/sys-0008",
+                  "system:default/sys-0009",
+                  "system:default/sys-0010"
+                ]
+              },
+              "owners": {
+                "total": 62,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-010"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 89,
+                "sample": [
+                  "api:default/api-00002",
+                  "api:default/api-00015",
+                  "api:default/api-00067",
+                  "api:default/api-00070",
+                  "api:default/api-00090",
+                  "api:default/api-00107",
+                  "api:default/api-00108",
+                  "api:default/api-00114",
+                  "api:default/api-00116",
+                  "api:default/api-00157"
+                ]
+              }
+            }
+          },
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 114,
+                "sample": [
+                  "system:default/sys-0001",
+                  "system:default/sys-0002",
+                  "system:default/sys-0003",
+                  "system:default/sys-0004",
+                  "system:default/sys-0005",
+                  "system:default/sys-0009",
+                  "system:default/sys-0011",
+                  "system:default/sys-0013",
+                  "system:default/sys-0015",
+                  "system:default/sys-0016"
+                ]
+              },
+              "owners": {
+                "total": 52,
+                "sample": [
+                  "group:default/team-001",
+                  "group:default/team-002",
+                  "group:default/team-003",
+                  "group:default/team-004",
+                  "group:default/team-005",
+                  "group:default/team-006",
+                  "group:default/team-007",
+                  "group:default/team-008",
+                  "group:default/team-009",
+                  "group:default/team-011"
+                ]
+              },
+              "ids": {
+                "total": 151,
+                "sample": [
+                  "component:default/job-00106",
+                  "component:default/job-00280",
+                  "component:default/job-00749",
+                  "component:default/job-02111",
+                  "component:default/job-02719",
+                  "component:default/job-02734",
+                  "component:default/job-03109",
+                  "component:default/job-03644",
+                  "component:default/job-04073",
+                  "component:default/job-04236"
+                ]
+              }
+            }
+          },
+          {
+            "id": "transit-point",
+            "displayText": "Transit point",
+            "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+            "evidence": {
+              "kind": "transit",
+              "betweenness": 0.0000152114210646,
+              "beforeNormalization": 1249.8488456,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 454,
+              "rank": 333,
+              "population": 9066,
+              "fanIn": 165,
+              "fanOut": 1,
+              "edgeIds": []
+            }
+          }
+        ]
+      }
+    ],
+    "edges": [],
+    "groups": [],
+    "nextCursor": "63312e333365316137616662613766356139316435373031363234613530353561336235653934303537363730376465303862366133643961383636326666326562392e623765303733626635383539636564632e352e63643061323138623330663534333235"
+  }
+}

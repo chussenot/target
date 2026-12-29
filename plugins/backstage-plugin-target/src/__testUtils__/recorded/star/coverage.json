@@ -1,0 +1,893 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "984097da129f7bcdcfd124827b1412b6e28587b8a29e59a41647514dd4336e1d",
+    "firstIngestedAt": "2026-12-29T20:10:55.569Z",
+    "lastSeenAt": "2026-12-29T20:10:55.569Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "entities": {
+      "declared": 14,
+      "inSnapshot": 14,
+      "kinds": [
+        {
+          "kind": "api",
+          "declared": 1,
+          "inSnapshot": 1,
+          "ingested": true
+        },
+        {
+          "kind": "component",
+          "declared": 9,
+          "inSnapshot": 9,
+          "ingested": true
+        },
+        {
+          "kind": "group",
+          "declared": 2,
+          "inSnapshot": 2,
+          "ingested": true
+        },
+        {
+          "kind": "resource",
+          "declared": 1,
+          "inSnapshot": 1,
+          "ingested": true
+        },
+        {
+          "kind": "system",
+          "declared": 1,
+          "inSnapshot": 1,
+          "ingested": true
+        }
+      ],
+      "componentTypes": [
+        {
+          "type": "library",
+          "count": 1,
+          "excluded": true
+        },
+        {
+          "type": "service",
+          "count": 8,
+          "excluded": false
+        }
+      ],
+      "apiTypes": [
+        {
+          "type": "openapi",
+          "count": 1,
+          "excluded": false
+        }
+      ],
+      "resourceTypes": [
+        {
+          "type": "database",
+          "count": 1,
+          "excluded": false
+        }
+      ]
+    },
+    "dependencyEdges": {
+      "classes": [
+        "technical",
+        "infrastructure",
+        "api-consumption",
+        "api-provision"
+      ],
+      "componentsInScope": 8,
+      "withOutgoing": {
+        "count": 5,
+        "of": 8,
+        "applicable": true,
+        "entities": [
+          {
+            "ref": "component:default/s1",
+            "title": null
+          },
+          {
+            "ref": "component:default/s2",
+            "title": null
+          },
+          {
+            "ref": "component:default/s3",
+            "title": null
+          },
+          {
+            "ref": "component:default/s4",
+            "title": null
+          },
+          {
+            "ref": "component:default/s5",
+            "title": null
+          }
+        ]
+      },
+      "withIncoming": {
+        "count": 2,
+        "of": 8,
+        "applicable": true,
+        "entities": [
+          {
+            "ref": "component:default/extra-p1",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-p2",
+            "title": null
+          }
+        ]
+      },
+      "componentsWithoutEdge": {
+        "count": 1,
+        "entities": [
+          {
+            "ref": "component:default/extra-svc",
+            "title": null
+          }
+        ]
+      },
+      "resourcesWithoutEdge": {
+        "count": 0,
+        "entities": []
+      },
+      "resourcesWithoutDependent": {
+        "count": 0,
+        "entities": []
+      }
+    },
+    "apis": {
+      "count": 1,
+      "withoutProvider": {
+        "count": 0,
+        "entities": []
+      },
+      "withoutConsumer": {
+        "count": 1,
+        "entities": [
+          {
+            "ref": "api:default/extra-api",
+            "title": null
+          }
+        ]
+      },
+      "withSeveralProviders": {
+        "count": 1,
+        "apis": [
+          {
+            "ref": "api:default/extra-api",
+            "title": null,
+            "providers": [
+              "component:default/extra-p1",
+              "component:default/extra-p2"
+            ]
+          }
+        ]
+      },
+      "definitions": {
+        "byStatus": [
+          {
+            "name": "parsed",
+            "count": 1
+          },
+          {
+            "name": "partial",
+            "count": 0
+          },
+          {
+            "name": "no-operations",
+            "count": 0
+          },
+          {
+            "name": "unresolved-placeholder",
+            "count": 0
+          },
+          {
+            "name": "unsupported-format",
+            "count": 0
+          },
+          {
+            "name": "invalid",
+            "count": 0
+          },
+          {
+            "name": "limit-exceeded",
+            "count": 0
+          },
+          {
+            "name": "missing",
+            "count": 0
+          }
+        ],
+        "byFormat": [
+          {
+            "name": "openapi",
+            "count": 1
+          }
+        ],
+        "notUsable": {
+          "count": 0,
+          "apis": []
+        }
+      }
+    },
+    "relations": {
+      "stored": [
+        {
+          "type": "apiProvidedBy",
+          "class": "api-provision",
+          "count": 2
+        },
+        {
+          "type": "dependencyOf",
+          "class": "infrastructure",
+          "count": 5
+        },
+        {
+          "type": "dependsOn",
+          "class": "infrastructure",
+          "count": 5
+        },
+        {
+          "type": "hasPart",
+          "class": "containment",
+          "count": 6
+        },
+        {
+          "type": "ownedBy",
+          "class": "ownership",
+          "count": 8
+        },
+        {
+          "type": "ownerOf",
+          "class": "ownership",
+          "count": 8
+        },
+        {
+          "type": "partOf",
+          "class": "containment",
+          "count": 6
+        },
+        {
+          "type": "providesApi",
+          "class": "api-provision",
+          "count": 2
+        }
+      ],
+      "organisation": [
+        "childOf",
+        "hasMember",
+        "memberOf",
+        "parentOf"
+      ]
+    },
+    "findings": [
+      {
+        "kind": "dangling",
+        "count": 1,
+        "note": "The target of each relation below is not an entity of the catalog. The target may have failed catalog processing.",
+        "findings": [
+          {
+            "subject": "component:default/extra-svc",
+            "detail": "dependsOn component:default/extra-missing: no such entity in the catalog; the target may have failed catalog processing"
+          }
+        ]
+      },
+      {
+        "kind": "unknown-relation",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "undecodable-entity",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "duplicate-entity",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "self-relation",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "self-consumption",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "multi-provider-api",
+        "count": 1,
+        "note": null,
+        "findings": [
+          {
+            "subject": "api:default/extra-api",
+            "detail": "declared providers: component:default/extra-p1, component:default/extra-p2"
+          }
+        ]
+      },
+      {
+        "kind": "dependsOn-api",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "dependsOn-non-dependency-target",
+        "count": 0,
+        "note": null,
+        "findings": []
+      },
+      {
+        "kind": "relation-target-kind-mismatch",
+        "count": 0,
+        "note": null,
+        "findings": []
+      }
+    ],
+    "attributes": {
+      "withoutOwner": {
+        "count": 4,
+        "entities": [
+          {
+            "ref": "api:default/extra-api",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-lib",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-p1",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-p2",
+            "title": null
+          }
+        ]
+      },
+      "withoutSystem": {
+        "count": 5,
+        "entities": [
+          {
+            "ref": "api:default/extra-api",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-lib",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-p1",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-p2",
+            "title": null
+          },
+          {
+            "ref": "component:default/extra-svc",
+            "title": null
+          }
+        ]
+      }
+    },
+    "typeFilter": [
+      {
+        "type": "library",
+        "count": 1,
+        "entities": [
+          {
+            "ref": "component:default/extra-lib",
+            "title": null
+          }
+        ]
+      }
+    ],
+    "breakdown": {
+      "measures": [
+        {
+          "id": "entities",
+          "label": "Entities in the snapshot",
+          "qualifier": null,
+          "overall": 14,
+          "shareOf": null
+        },
+        {
+          "id": "entities.kind.api",
+          "label": "Entities in the snapshot of kind",
+          "qualifier": "api",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "entities.kind.component",
+          "label": "Entities in the snapshot of kind",
+          "qualifier": "component",
+          "overall": 9,
+          "shareOf": null
+        },
+        {
+          "id": "entities.kind.group",
+          "label": "Entities in the snapshot of kind",
+          "qualifier": "group",
+          "overall": 2,
+          "shareOf": null
+        },
+        {
+          "id": "entities.kind.resource",
+          "label": "Entities in the snapshot of kind",
+          "qualifier": "resource",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "entities.kind.system",
+          "label": "Entities in the snapshot of kind",
+          "qualifier": "system",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "components.type.library",
+          "label": "Components of type",
+          "qualifier": "library",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "components.type.service",
+          "label": "Components of type",
+          "qualifier": "service",
+          "overall": 8,
+          "shareOf": null
+        },
+        {
+          "id": "apis.type.openapi",
+          "label": "APIs of type",
+          "qualifier": "openapi",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "resources.type.database",
+          "label": "Resources of type",
+          "qualifier": "database",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "components.in-scope",
+          "label": "Components in scope (type not excluded)",
+          "qualifier": null,
+          "overall": 8,
+          "shareOf": null
+        },
+        {
+          "id": "components.with-outgoing-edge",
+          "label": "Components with at least one outgoing dependency edge",
+          "qualifier": null,
+          "overall": 5,
+          "shareOf": "components.in-scope"
+        },
+        {
+          "id": "components.with-incoming-edge",
+          "label": "Components with at least one incoming dependency edge",
+          "qualifier": null,
+          "overall": 2,
+          "shareOf": "components.in-scope"
+        },
+        {
+          "id": "components.without-dependency-edge",
+          "label": "Components with no dependency edge",
+          "qualifier": null,
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "resources.without-dependency-edge",
+          "label": "Resources with no dependency edge",
+          "qualifier": null,
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "resources.without-dependent",
+          "label": "Resources nobody depends on",
+          "qualifier": null,
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.without-provider",
+          "label": "APIs declared with no provider",
+          "qualifier": null,
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.without-consumer",
+          "label": "APIs declared with no consumer",
+          "qualifier": null,
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "apis.with-several-providers",
+          "label": "APIs declared with several providers",
+          "qualifier": null,
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.parsed",
+          "label": "APIs whose definition has the status",
+          "qualifier": "parsed",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.partial",
+          "label": "APIs whose definition has the status",
+          "qualifier": "partial",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.no-operations",
+          "label": "APIs whose definition has the status",
+          "qualifier": "no-operations",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.unresolved-placeholder",
+          "label": "APIs whose definition has the status",
+          "qualifier": "unresolved-placeholder",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.unsupported-format",
+          "label": "APIs whose definition has the status",
+          "qualifier": "unsupported-format",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.invalid",
+          "label": "APIs whose definition has the status",
+          "qualifier": "invalid",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.limit-exceeded",
+          "label": "APIs whose definition has the status",
+          "qualifier": "limit-exceeded",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.status.missing",
+          "label": "APIs whose definition has the status",
+          "qualifier": "missing",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.format.openapi",
+          "label": "APIs whose definition was detected as",
+          "qualifier": "openapi",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "apis.definition.not-usable",
+          "label": "APIs whose definition is neither parsed nor partial",
+          "qualifier": null,
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "relations.api-provision.apiProvidedBy",
+          "label": "Stored edges of class api-provision declared as",
+          "qualifier": "apiProvidedBy",
+          "overall": 2,
+          "shareOf": null
+        },
+        {
+          "id": "relations.infrastructure.dependencyOf",
+          "label": "Stored edges of class infrastructure declared as",
+          "qualifier": "dependencyOf",
+          "overall": 5,
+          "shareOf": null
+        },
+        {
+          "id": "relations.infrastructure.dependsOn",
+          "label": "Stored edges of class infrastructure declared as",
+          "qualifier": "dependsOn",
+          "overall": 5,
+          "shareOf": null
+        },
+        {
+          "id": "relations.containment.hasPart",
+          "label": "Stored edges of class containment declared as",
+          "qualifier": "hasPart",
+          "overall": 6,
+          "shareOf": null
+        },
+        {
+          "id": "relations.ownership.ownedBy",
+          "label": "Stored edges of class ownership declared as",
+          "qualifier": "ownedBy",
+          "overall": 8,
+          "shareOf": null
+        },
+        {
+          "id": "relations.ownership.ownerOf",
+          "label": "Stored edges of class ownership declared as",
+          "qualifier": "ownerOf",
+          "overall": 8,
+          "shareOf": null
+        },
+        {
+          "id": "relations.containment.partOf",
+          "label": "Stored edges of class containment declared as",
+          "qualifier": "partOf",
+          "overall": 6,
+          "shareOf": null
+        },
+        {
+          "id": "relations.api-provision.providesApi",
+          "label": "Stored edges of class api-provision declared as",
+          "qualifier": "providesApi",
+          "overall": 2,
+          "shareOf": null
+        },
+        {
+          "id": "findings.dangling",
+          "label": "Findings of kind",
+          "qualifier": "dangling",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "findings.unknown-relation",
+          "label": "Findings of kind",
+          "qualifier": "unknown-relation",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.undecodable-entity",
+          "label": "Findings of kind",
+          "qualifier": "undecodable-entity",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.duplicate-entity",
+          "label": "Findings of kind",
+          "qualifier": "duplicate-entity",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.self-relation",
+          "label": "Findings of kind",
+          "qualifier": "self-relation",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.self-consumption",
+          "label": "Findings of kind",
+          "qualifier": "self-consumption",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.multi-provider-api",
+          "label": "Findings of kind",
+          "qualifier": "multi-provider-api",
+          "overall": 1,
+          "shareOf": null
+        },
+        {
+          "id": "findings.dependsOn-api",
+          "label": "Findings of kind",
+          "qualifier": "dependsOn-api",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.dependsOn-non-dependency-target",
+          "label": "Findings of kind",
+          "qualifier": "dependsOn-non-dependency-target",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "findings.relation-target-kind-mismatch",
+          "label": "Findings of kind",
+          "qualifier": "relation-target-kind-mismatch",
+          "overall": 0,
+          "shareOf": null
+        },
+        {
+          "id": "entities.without-owner",
+          "label": "Entities that declare no owner",
+          "qualifier": null,
+          "overall": 4,
+          "shareOf": null
+        },
+        {
+          "id": "entities.without-system",
+          "label": "Components, APIs and resources that declare no system",
+          "qualifier": null,
+          "overall": 5,
+          "shareOf": null
+        },
+        {
+          "id": "components.excluded.library",
+          "label": "Components excluded by the type filter, type",
+          "qualifier": "library",
+          "overall": 1,
+          "shareOf": null
+        }
+      ],
+      "byOwner": [
+        {
+          "membership": "declared",
+          "ref": "group:default/team-extra",
+          "counts": {
+            "components.in-scope": 1,
+            "components.type.service": 1,
+            "components.without-dependency-edge": 1,
+            "entities": 1,
+            "entities.kind.component": 1,
+            "entities.without-system": 1,
+            "findings.dangling": 1,
+            "relations.ownership.ownedBy": 1,
+            "relations.ownership.ownerOf": 1
+          }
+        },
+        {
+          "membership": "declared",
+          "ref": "group:default/team-star",
+          "counts": {
+            "components.in-scope": 5,
+            "components.type.service": 5,
+            "components.with-outgoing-edge": 5,
+            "entities": 7,
+            "entities.kind.component": 5,
+            "entities.kind.resource": 1,
+            "entities.kind.system": 1,
+            "relations.containment.hasPart": 6,
+            "relations.containment.partOf": 6,
+            "relations.infrastructure.dependencyOf": 5,
+            "relations.infrastructure.dependsOn": 5,
+            "relations.ownership.ownedBy": 7,
+            "relations.ownership.ownerOf": 7,
+            "resources.type.database": 1
+          }
+        },
+        {
+          "membership": "none-declared",
+          "ref": null,
+          "counts": {
+            "apis.definition.format.openapi": 1,
+            "apis.definition.status.parsed": 1,
+            "apis.type.openapi": 1,
+            "apis.with-several-providers": 1,
+            "apis.without-consumer": 1,
+            "components.excluded.library": 1,
+            "components.in-scope": 2,
+            "components.type.library": 1,
+            "components.type.service": 2,
+            "components.with-incoming-edge": 2,
+            "entities": 6,
+            "entities.kind.api": 1,
+            "entities.kind.component": 3,
+            "entities.kind.group": 2,
+            "entities.without-owner": 4,
+            "entities.without-system": 4,
+            "findings.multi-provider-api": 1,
+            "relations.api-provision.apiProvidedBy": 2,
+            "relations.api-provision.providesApi": 2
+          }
+        }
+      ],
+      "bySystem": [
+        {
+          "membership": "declared",
+          "ref": "system:default/star",
+          "counts": {
+            "components.in-scope": 5,
+            "components.type.service": 5,
+            "components.with-outgoing-edge": 5,
+            "entities": 6,
+            "entities.kind.component": 5,
+            "entities.kind.resource": 1,
+            "relations.containment.hasPart": 6,
+            "relations.containment.partOf": 6,
+            "relations.infrastructure.dependencyOf": 5,
+            "relations.infrastructure.dependsOn": 5,
+            "relations.ownership.ownedBy": 6,
+            "relations.ownership.ownerOf": 6,
+            "resources.type.database": 1
+          }
+        },
+        {
+          "membership": "none-declared",
+          "ref": null,
+          "counts": {
+            "apis.definition.format.openapi": 1,
+            "apis.definition.status.parsed": 1,
+            "apis.type.openapi": 1,
+            "apis.with-several-providers": 1,
+            "apis.without-consumer": 1,
+            "components.excluded.library": 1,
+            "components.in-scope": 3,
+            "components.type.library": 1,
+            "components.type.service": 3,
+            "components.with-incoming-edge": 2,
+            "components.without-dependency-edge": 1,
+            "entities": 8,
+            "entities.kind.api": 1,
+            "entities.kind.component": 4,
+            "entities.kind.group": 2,
+            "entities.kind.system": 1,
+            "entities.without-owner": 4,
+            "entities.without-system": 5,
+            "findings.dangling": 1,
+            "findings.multi-provider-api": 1,
+            "relations.api-provision.apiProvidedBy": 2,
+            "relations.api-provision.providesApi": 2,
+            "relations.ownership.ownedBy": 2,
+            "relations.ownership.ownerOf": 2
+          }
+        }
+      ]
+    }
+  }
+}
