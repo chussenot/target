@@ -20,7 +20,7 @@
 //! |---|---|
 //! | `200` | the page is decoded item by item |
 //! | `401`, `403` | fails at once, no retry |
-//! | `429` | waits for `Retry-After` (whole seconds), or for the backoff delay without it, then repeats the request; bounded |
+//! | `429` | waits for `Retry-After` (whole seconds, [`FetchOptions::retry_after_cap`] at most), or for the backoff delay without it, then repeats the request; bounded |
 //! | `5xx`, transport failure | repeats the request after an increasing delay; bounded |
 //! | `3xx` | fails: no redirect is followed, to the same host or another |
 //! | anything else | fails, no retry |
@@ -69,6 +69,9 @@ pub const FETCHED_KINDS: [&str; 7] = [
     INGESTED_KINDS[5],
     OWNER_ONLY_KIND,
 ];
+
+/// The longest wait the client grants a `Retry-After` by default: two minutes.
+pub const MAX_RETRY_AFTER: Duration = Duration::from_secs(120);
 
 /// Why the catalog could not be read. No variant holds the token, a response body, an entity
 /// or a cursor.
@@ -246,6 +249,10 @@ pub struct FetchOptions {
     pub backoff_base: Duration,
     /// The longest backoff delay. `Retry-After` is not capped by it.
     pub backoff_cap: Duration,
+    /// The longest wait a `Retry-After` is honoured for: [`MAX_RETRY_AFTER`] by default. A
+    /// catalog that asks for more is asked again after this long, so that one answer cannot
+    /// hold an ingest for hours; the number of repeats stays bounded.
+    pub retry_after_cap: Duration,
     /// How long establishing a connection may take.
     pub connect_timeout: Duration,
     /// How long one request may take, answer included.
@@ -263,6 +270,7 @@ impl Default for FetchOptions {
             max_error_retries: 4,
             backoff_base: Duration::from_millis(500),
             backoff_cap: Duration::from_secs(30),
+            retry_after_cap: MAX_RETRY_AFTER,
             connect_timeout: Duration::from_secs(10),
             request_timeout: Duration::from_secs(60),
             max_pages: 100_000,
@@ -597,8 +605,10 @@ impl<S: Sleeper> CatalogClient<S> {
                         if rate_limit_retries >= self.options.max_rate_limit_retries {
                             return Err(CatalogError::RateLimited { path, attempt });
                         }
-                        let delay = retry_after(&headers)
-                            .unwrap_or_else(|| self.options.backoff(rate_limit_retries));
+                        let delay = retry_after(&headers).map_or_else(
+                            || self.options.backoff(rate_limit_retries),
+                            |asked| asked.min(self.options.retry_after_cap),
+                        );
                         rate_limit_retries += 1;
                         report.retries += 1;
                         self.sleeper.sleep(delay).await;

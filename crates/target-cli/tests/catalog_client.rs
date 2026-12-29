@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use target_cli::catalog::{
     BY_QUERY_PATH, CatalogClient, CatalogError, CatalogFetch, CatalogToken, FETCHED_KINDS,
-    FetchOptions, IDENTITY_FIELDS, Sleeper, TransportFailure, UndecodableEntity,
+    FetchOptions, IDENTITY_FIELDS, MAX_RETRY_AFTER, Sleeper, TransportFailure, UndecodableEntity,
 };
 use target_core::normalize::entity_ref;
 
@@ -416,6 +416,20 @@ async fn rate_limit_retries_are_bounded() {
         sleeper.waits(),
         vec![Duration::from_secs(7); retries as usize]
     );
+}
+
+/// A `Retry-After` beyond the documented maximum is honoured up to that maximum.
+#[tokio::test]
+async fn retry_after_is_honoured_up_to_the_documented_maximum() {
+    let catalog = MockCatalog::start(MockConfig::serving(fixture_entities("star")).fault(
+        When::Request(0),
+        Reply::status(429).header("Retry-After", "86400"),
+    ));
+    let (client, sleeper) = client(&catalog);
+    client.fetch().await.expect("the fetch succeeds");
+    assert_eq!(sleeper.waits(), [MAX_RETRY_AFTER]);
+    assert_eq!(FetchOptions::default().retry_after_cap, MAX_RETRY_AFTER);
+    assert_eq!(MAX_RETRY_AFTER, Duration::from_secs(120));
 }
 
 #[tokio::test]
