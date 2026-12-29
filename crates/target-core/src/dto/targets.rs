@@ -51,7 +51,7 @@ pub const SAMPLE_SIZE: usize = 10;
 ///
 /// `sample` is the first [`SAMPLE_SIZE`] ids of the sorted list. It is the whole list
 /// exactly when `total` equals its length; otherwise it must not be read as complete.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Sample {
     /// The number of ids of the whole list. Exact.
@@ -89,7 +89,19 @@ impl Sample {
 }
 
 /// What a group is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum GroupKind {
     /// A reported cycle: nodes that require each other through declared dependencies.
@@ -111,7 +123,8 @@ impl GroupKind {
 
 /// A group of nodes that the evidence of labels refers to: listed once, whatever the
 /// number of labels that name it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = TargetsGroup)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Group {
     /// The id: the kind, a colon, and the smallest member ref. The same snapshot and
@@ -128,6 +141,7 @@ pub struct Group {
     pub excluded_type_members: Vec<String>,
     /// For a cycle, whether it goes through a multi-provider API. Absent on an island.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub through_multi_provider_api: Option<bool>,
 }
 
@@ -141,7 +155,19 @@ impl Group {
 
 /// The identifier of a label: lower-case kebab form, in JSON, in filters and in evidence.
 /// The order of the variants is the order of the identifiers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum LabelId {
     /// An articulation point or a bridge of the declared graph that separates enough nodes.
@@ -256,7 +282,7 @@ impl LabelId {
 }
 
 /// A label with its evidence.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Label {
     /// The identifier.
@@ -287,7 +313,7 @@ impl Label {
 ///
 /// An evidence is bounded: it holds numbers, the id of a group of [`Targets::groups`], and
 /// [`Sample`]s. See the size rules of this module.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(
     tag = "kind",
     rename_all = "camelCase",
@@ -296,6 +322,7 @@ impl Label {
 )]
 pub enum Evidence {
     /// `fan-in-hub`, `fan-out-hub`: a count, its rank and its floor.
+    #[schema(rename_all = "camelCase")]
     Rank {
         /// What is counted: `direct fan-in` or `direct fan-out`.
         metric: String,
@@ -315,6 +342,7 @@ pub enum Evidence {
         ids: Sample,
     },
     /// `transit-point`: a betweenness, its rank and its floor.
+    #[schema(rename_all = "camelCase")]
     Transit {
         /// The betweenness, normalized and rounded to 12 significant digits: what the rank
         /// reads.
@@ -333,13 +361,16 @@ pub enum Evidence {
         /// `(source, target)` pairs of D whose two ends are unmasked.
         population: u64,
         /// For a node, its fan-in, `direct` plus `viaExcluded`. Absent on an edge.
+        #[schema(required)]
         fan_in: Option<u64>,
         /// For a node, its fan-out, `direct` plus `viaExcluded`. Absent on an edge.
+        #[schema(required)]
         fan_out: Option<u64>,
         /// For an edge, the ids of the class edges of the pair. Empty on a node.
         edge_ids: Vec<String>,
     },
     /// `cluster-coupling`: what the removal separates.
+    #[schema(rename_all = "camelCase")]
     Separation {
         /// The number of nodes of the island outside its largest piece.
         separated: u64,
@@ -356,6 +387,7 @@ pub enum Evidence {
         edge_ids: Vec<String>,
     },
     /// `cycle-member`: the cycle.
+    #[schema(rename_all = "camelCase")]
     Cycle {
         /// The cycle: the id of a group of the document, which lists its members.
         group: String,
@@ -367,6 +399,7 @@ pub enum Evidence {
         through_multi_provider_api: bool,
     },
     /// `shared-resource`, `shared-api`: who shares it.
+    #[schema(rename_all = "camelCase")]
     Sharing {
         /// The distinct declared systems of the dependents, by ref.
         systems: Sample,
@@ -376,6 +409,7 @@ pub enum Evidence {
         ids: Sample,
     },
     /// `potential-spof`: the blast radius and whom it spans.
+    #[schema(rename_all = "camelCase")]
     BlastRadius {
         /// The count of the blast radius.
         value: u64,
@@ -394,7 +428,19 @@ pub enum Evidence {
 }
 
 /// A dimension the targets can be sorted by.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Dimension {
     /// The count of the blast radius.
@@ -455,7 +501,7 @@ impl Dimension {
 }
 
 /// Which rows the platform marking selects.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum PlatformFilter {
     /// Every target, marked or not.
@@ -469,7 +515,7 @@ pub enum PlatformFilter {
 
 /// What was asked of the targets: the order and the filters. Filters select rows and change
 /// no value: every value, rank and population is computed on the whole snapshot.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TargetsQuery {
     /// The dimension the targets are sorted by. Ties are in the order of the entity refs.
@@ -492,6 +538,7 @@ pub struct TargetsQuery {
     /// Keep the targets whose name or title holds this text, whatever the case. Absent: every
     /// target. In lower case in the document.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub q: Option<String>,
 }
 
@@ -513,7 +560,7 @@ impl Default for TargetsQuery {
 }
 
 /// The targets of one snapshot.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Targets {
     /// The order and the filters asked.
@@ -547,11 +594,12 @@ pub struct Targets {
     /// Over HTTP, when more targets follow this page: the cursor of the next page. Absent
     /// from the last page and from the output of a command, which holds every target.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub next_cursor: Option<String>,
 }
 
 /// The populations of the ranks, and the last rank inside the top `p` percent of each.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Populations {
     /// The node ranks: over the unmasked nodes of D. Its size is `n`, the population the
@@ -562,7 +610,7 @@ pub struct Populations {
 }
 
 /// One rank population.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Population {
     /// The number of members.
@@ -572,7 +620,7 @@ pub struct Population {
 }
 
 /// The platform marking of one output.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlatformMarking {
     /// The number of targets of the snapshot that are marked.
@@ -585,7 +633,7 @@ pub struct PlatformMarking {
 }
 
 /// How many targets and dependency edges carry one label.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LabelCount {
     /// The identifier.
@@ -599,7 +647,7 @@ pub struct LabelCount {
 }
 
 /// One target: an unmasked node of D, with each dimension on its own.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Target {
     /// The entity ref.
@@ -609,16 +657,21 @@ pub struct Target {
     pub kind: String,
     /// The declared type. Catalog text: untrusted.
     #[serde(rename = "type")]
+    #[schema(required)]
     pub entity_type: Option<String>,
     /// The name, in its original case.
     pub name: String,
     /// The declared title. Catalog text: untrusted.
+    #[schema(required)]
     pub title: Option<String>,
     /// The declared owner, by ref.
+    #[schema(required)]
     pub owner: Option<String>,
     /// The declared system, by ref.
+    #[schema(required)]
     pub system: Option<String>,
     /// The domain the system declares, by ref.
+    #[schema(required)]
     pub domain: Option<String>,
     /// Whether the operator marked the entity as a platform entity.
     pub platform: bool,
@@ -641,7 +694,7 @@ pub struct Target {
 }
 
 /// The count of a blast radius.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BlastRadiusCount {
     /// The number of nodes that can reach the target, the target left out.
@@ -653,7 +706,7 @@ pub struct BlastRadiusCount {
 }
 
 /// The count of an exposure.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExposureCount {
     /// The number of nodes the target can reach, the target left out.
@@ -661,7 +714,7 @@ pub struct ExposureCount {
 }
 
 /// A fan-in or a fan-out.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FanCount {
     /// The number of unmasked direct neighbours.
@@ -673,7 +726,7 @@ pub struct FanCount {
 }
 
 /// The two depths of a target.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DepthCount {
     /// The length of the longest chain of dependents that ends at the target.
@@ -683,7 +736,7 @@ pub struct DepthCount {
 }
 
 /// A betweenness and its rank.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Score {
     /// The normalized value, rounded to 12 significant digits: what the rank reads.
@@ -695,7 +748,7 @@ pub struct Score {
 }
 
 /// The cross-boundary sharing of a target, as counts.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SharingCount {
     /// Among the direct dependents.
@@ -705,7 +758,7 @@ pub struct SharingCount {
 }
 
 /// The numbers of distinct declared systems, domains and owners among a set of dependents.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SpreadCount {
     /// The distinct declared systems.
@@ -717,7 +770,7 @@ pub struct SpreadCount {
 }
 
 /// One dependency edge that carries a label: a `(source, target)` pair of D.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EdgeTarget {
     /// The node that requires the other, by ref.

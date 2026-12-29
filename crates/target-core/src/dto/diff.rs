@@ -20,7 +20,7 @@ use crate::model::Finding;
 ///
 /// Not an [`Envelope`](super::Envelope): a diff reads two snapshots and no analysis
 /// configuration.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DiffReport {
     /// The version of the tool that computed the diff.
@@ -34,12 +34,13 @@ pub struct DiffReport {
 }
 
 /// What two contents hold that the other does not.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Diff {
     /// Whether the two snapshots have the same id: every list is then empty.
     pub same_snapshot: bool,
     /// The model schema versions, when they differ.
+    #[schema(required)]
     pub schema_version: Option<SchemaVersionChange>,
     /// The nodes, by node id.
     pub nodes: RecordChanges,
@@ -56,7 +57,7 @@ pub struct Diff {
 }
 
 /// The model schema versions of two snapshots that differ.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SchemaVersionChange {
     /// The version of A.
@@ -66,7 +67,7 @@ pub struct SchemaVersionChange {
 }
 
 /// The records of one sort that differ between two snapshots.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RecordChanges {
     /// The ids present only in B, sorted.
@@ -86,7 +87,7 @@ impl RecordChanges {
 }
 
 /// One record present in both snapshots whose canonical records differ.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChangedRecord {
     /// The id of the record.
@@ -97,7 +98,7 @@ pub struct ChangedRecord {
 }
 
 /// The findings that differ between two snapshots.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FindingChanges {
     /// The findings present only in B, by kind, subject and detail.
@@ -116,7 +117,7 @@ impl FindingChanges {
 
 /// One entity kind whose number of entities seen differs. A kind one snapshot does not
 /// count has zero there.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct KindCountChange {
     /// The kind, as the snapshot writes it.

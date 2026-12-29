@@ -29,7 +29,7 @@ use super::targets::{LabelId, Sample};
 pub type WhatIfReport = Envelope<WhatIf>;
 
 /// What was asked: the removal, as it was read.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WhatIfQuery {
     /// The nodes to remove, by ref, in lower case, sorted.
@@ -41,7 +41,7 @@ pub struct WhatIfQuery {
 }
 
 /// One what-if.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WhatIf {
     /// What was asked.
@@ -64,7 +64,7 @@ pub struct WhatIf {
 }
 
 /// What the mask removes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Removed {
     /// The removed nodes, by ref.
@@ -77,7 +77,7 @@ pub struct Removed {
 }
 
 /// One removed node.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RemovedNode {
     /// The entity ref.
@@ -91,7 +91,7 @@ pub struct RemovedNode {
 }
 
 /// One removed dependency edge.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RemovedEdge {
     /// The edge id.
@@ -109,7 +109,8 @@ pub struct RemovedEdge {
 
 /// The nodes that lose a declared dependency. Nodes of an excluded type are in no list and
 /// in no count but `through_excluded_type`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = WhatIfImpact)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Impact {
     /// What the lists are: an upper bound over declared dependencies.
@@ -143,7 +144,7 @@ pub struct Impact {
 }
 
 /// A group named by its id, with its size.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GroupSize {
     /// The id of the group: its kind, a colon, and its smallest member ref.
@@ -153,7 +154,7 @@ pub struct GroupSize {
 }
 
 /// The change in the groups of one kind: islands, or cycles.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GroupChanges {
     /// The number of groups before the removal.
@@ -166,7 +167,7 @@ pub struct GroupChanges {
 }
 
 /// One group the removal changes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GroupChange {
     /// The group before the removal.
@@ -184,7 +185,7 @@ pub struct GroupChange {
 }
 
 /// The blast radius counts the removal changes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BlastRadiusChanges {
     /// What each count is: an upper bound over declared dependencies.
@@ -194,7 +195,7 @@ pub struct BlastRadiusChanges {
 }
 
 /// One count, before and after.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CountChange {
     /// The entity ref.
@@ -207,7 +208,7 @@ pub struct CountChange {
 }
 
 /// The labels gained and lost.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LabelChanges {
     /// The labels that were compared, in the order of the identifiers. `transit-point`
@@ -221,7 +222,7 @@ pub struct LabelChanges {
 }
 
 /// The labels one target gains and loses.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TargetLabelChange {
     /// The entity ref.
@@ -234,7 +235,7 @@ pub struct TargetLabelChange {
 }
 
 /// The labels one dependency edge gains and loses.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EdgeLabelChange {
     /// The node that requires the other, by ref.
@@ -249,7 +250,7 @@ pub struct EdgeLabelChange {
 
 /// The betweenness of a what-if. Without `recomputed`, the document holds no betweenness
 /// value.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BetweennessChanges {
     /// Whether the betweenness was recomputed on the reduced graph.
@@ -265,7 +266,7 @@ pub struct BetweennessChanges {
 }
 
 /// The betweenness of one node, before and after.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NodeScoreChange {
     /// The entity ref.
@@ -274,11 +275,12 @@ pub struct NodeScoreChange {
     /// The normalized value before the removal, rounded to 12 significant digits.
     pub before: f64,
     /// The normalized value in the reduced graph. Absent for a removed node.
+    #[schema(required)]
     pub after: Option<f64>,
 }
 
 /// The edge betweenness of one `(source, target)` pair, before and after.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EdgeScoreChange {
     /// The node that requires the other, by ref.
@@ -291,5 +293,6 @@ pub struct EdgeScoreChange {
     pub before: f64,
     /// The normalized value in the reduced graph. Absent when no edge joins the pair any
     /// more.
+    #[schema(required)]
     pub after: Option<f64>,
 }

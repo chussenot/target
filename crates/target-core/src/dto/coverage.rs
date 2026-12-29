@@ -13,7 +13,7 @@ use super::Envelope;
 pub type CoverageReport = Envelope<Coverage>;
 
 /// The measures of the coverage report.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Coverage {
     /// Entity counts by kind and by type.
@@ -35,18 +35,19 @@ pub struct Coverage {
 }
 
 /// An entity named in a list.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EntityRef {
     /// The entity ref.
     #[serde(rename = "ref")]
     pub entity_ref: String,
     /// The declared title. Catalog text: untrusted.
+    #[schema(required)]
     pub title: Option<String>,
 }
 
 /// A list of entities with its count.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EntityList {
     /// The number of entities.
@@ -56,7 +57,7 @@ pub struct EntityList {
 }
 
 /// A share: a numerator over a denominator. Never a percentage.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Share {
     /// The numerator.
@@ -71,7 +72,8 @@ pub struct Share {
 }
 
 /// Entity counts.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = CoverageEntities)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Entities {
     /// The number of entities the catalog declared, of every kind.
@@ -89,7 +91,7 @@ pub struct Entities {
 }
 
 /// The entities of one kind.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct KindCount {
     /// The kind, in lower case.
@@ -103,11 +105,12 @@ pub struct KindCount {
 }
 
 /// The entities of one declared type.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TypeCount {
     /// The declared type; `null` for the entities that declare none.
     #[serde(rename = "type")]
+    #[schema(required)]
     pub entity_type: Option<String>,
     /// The number of entities.
     pub count: u64,
@@ -116,7 +119,7 @@ pub struct TypeCount {
 }
 
 /// Components and resources against the declared dependency edges.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DependencyEdges {
     /// The edge classes that count as dependency edges here.
@@ -136,7 +139,7 @@ pub struct DependencyEdges {
 }
 
 /// APIs: declared providers, consumers and definitions.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Apis {
     /// The number of APIs.
@@ -153,7 +156,7 @@ pub struct Apis {
 }
 
 /// The APIs declared with several providers.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MultiProviderApis {
     /// The number of such APIs.
@@ -163,20 +166,22 @@ pub struct MultiProviderApis {
 }
 
 /// One API declared with several providers.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = CoverageMultiProviderApi)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MultiProviderApi {
     /// The API.
     #[serde(rename = "ref")]
     pub entity_ref: String,
     /// The declared title. Catalog text: untrusted.
+    #[schema(required)]
     pub title: Option<String>,
     /// The declared providers, by ref.
     pub providers: Vec<String>,
 }
 
 /// API definitions by parse status and by format.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Definitions {
     /// One item per parse status, in the order of the model, each of the eight statuses
@@ -189,7 +194,7 @@ pub struct Definitions {
 }
 
 /// A count under a name.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NamedCount {
     /// The name.
@@ -199,7 +204,7 @@ pub struct NamedCount {
 }
 
 /// The APIs whose definition gave no operation list to rely on.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UnusableDefinitions {
     /// The number of such APIs.
@@ -209,13 +214,14 @@ pub struct UnusableDefinitions {
 }
 
 /// One API whose status is neither `parsed` nor `partial`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UnusableDefinition {
     /// The API.
     #[serde(rename = "ref")]
     pub entity_ref: String,
     /// The declared title. Catalog text: untrusted.
+    #[schema(required)]
     pub title: Option<String>,
     /// The parse status.
     pub status: String,
@@ -226,7 +232,7 @@ pub struct UnusableDefinition {
 }
 
 /// The declared relation types.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Relations {
     /// One item per declared relation type and class of stored edge, by type then class.
@@ -238,7 +244,7 @@ pub struct Relations {
 }
 
 /// The stored edges one declared relation type produced in one class.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RelationCount {
     /// The relation type, as declared.
@@ -252,7 +258,7 @@ pub struct RelationCount {
 }
 
 /// The findings of one kind.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FindingKind {
     /// The kind.
@@ -260,13 +266,14 @@ pub struct FindingKind {
     /// The number of findings. Zero for a kind the snapshot records none of.
     pub count: u64,
     /// What applies to every finding of the kind, when something does.
+    #[schema(required)]
     pub note: Option<String>,
     /// The findings, by subject then detail.
     pub findings: Vec<FindingEntry>,
 }
 
 /// One finding.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FindingEntry {
     /// The entity the finding is about.
@@ -276,7 +283,7 @@ pub struct FindingEntry {
 }
 
 /// Entities that declare no owner or no system.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Attributes {
     /// The components, APIs, resources, systems and domains that declare no owner.
@@ -286,7 +293,7 @@ pub struct Attributes {
 }
 
 /// What one configured type excludes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExcludedType {
     /// The configured type. Matched exactly.
@@ -302,7 +309,7 @@ pub struct ExcludedType {
 ///
 /// A group holds the counts that are not zero. For every measure the counts of the owner
 /// groups sum to `overall`, and so do the counts of the system groups.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Breakdown {
     /// The measures, in the order of the report.
@@ -316,7 +323,7 @@ pub struct Breakdown {
 
 /// One measure: a count of entities, of stored edges (attributed to their source) or of
 /// findings (attributed to their subject).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Measure {
     /// The key of the measure in the counts of a group.
@@ -325,15 +332,19 @@ pub struct Measure {
     pub label: String,
     /// The kind, type, status or relation type the measure is about, when it is about one.
     /// May be catalog text: untrusted.
+    #[schema(required)]
     pub qualifier: Option<String>,
     /// The count over the whole snapshot.
     pub overall: u64,
     /// The id of the measure this one is a share of, when it is a share.
+    #[schema(required)]
     pub share_of: Option<String>,
 }
 
 /// Which entities a group holds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Membership {
     /// The entities that declare the owner or system named by `ref`.
@@ -346,13 +357,15 @@ pub enum Membership {
 }
 
 /// The counts of one owner or one system.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = CoverageGroup)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Group {
     /// Which entities the group holds.
     pub membership: Membership,
     /// The declared owner or system; `null` unless the membership is `declared`.
     #[serde(rename = "ref")]
+    #[schema(required)]
     pub group_ref: Option<String>,
     /// The count of each measure that is not zero, by measure id.
     pub counts: BTreeMap<String, u64>,

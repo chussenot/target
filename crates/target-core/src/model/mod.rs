@@ -104,7 +104,19 @@ pub struct Node {
 }
 
 /// What a stored edge means. Which classes are dependencies is decided by the projections.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum EdgeClass {
     /// A declared dependency on a component or an API.
@@ -199,7 +211,19 @@ pub fn edge_id(source: &str, class: EdgeClass, target: &str) -> String {
 }
 
 /// The format a definition was detected as.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum DefinitionFormat {
     /// OpenAPI 3 or Swagger 2.
@@ -215,7 +239,19 @@ pub enum DefinitionFormat {
 }
 
 /// The one parse status of a definition.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum ParseStatus {
     /// Operations were extracted and nothing was skipped.
@@ -237,7 +273,9 @@ pub enum ParseStatus {
 }
 
 /// One operation of an API, named by the fields of its format.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, utoipa::ToSchema,
+)]
 #[serde(untagged, deny_unknown_fields)]
 pub enum Operation {
     /// OpenAPI 3 and Swagger 2.
@@ -289,7 +327,9 @@ pub struct ApiDefinition {
 }
 
 /// Something the normalization saw and that is not a node or an edge.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, utoipa::ToSchema,
+)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Finding {
     /// The kind of finding, such as `dangling` or `multi-provider-api`.
@@ -410,6 +450,22 @@ impl SnapshotId {
         &self.0
     }
 }
+
+/// The schema of an id in the OpenAPI document of the service: a string, never the tuple
+/// struct the type is.
+impl utoipa::PartialSchema for SnapshotId {
+    fn schema() -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
+        utoipa::openapi::ObjectBuilder::new()
+            .schema_type(utoipa::openapi::schema::Type::String)
+            .description(Some(
+                "The id of a snapshot: 64 lower-case hexadecimal characters.",
+            ))
+            .pattern(Some("^[0-9a-f]{64}$"))
+            .into()
+    }
+}
+
+impl utoipa::ToSchema for SnapshotId {}
 
 impl fmt::Display for SnapshotId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

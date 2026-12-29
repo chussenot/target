@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::model::SnapshotId;
 
 /// One stored snapshot, as the listing describes it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SnapshotEntry {
     /// The snapshot id.

@@ -6,6 +6,14 @@
 //! floating-point value other than a betweenness, which is rounded to 12 significant digits
 //! and computed in a fixed order (`docs/adr/0009-deterministic-betweenness.md`): the same
 //! snapshot, tool version and configuration serialize to the same bytes.
+//!
+//! Every type here derives `utoipa::ToSchema`: the OpenAPI document of the HTTP service is
+//! generated from the types that are serialized, with their doc comments as descriptions,
+//! and the Backstage plugin generates its types from that document. So a doc comment here is
+//! read by the users of the API, and the wording rules hold in it; two types of one name
+//! need `#[schema(as = ...)]`, since a schema is stored under the name of its type; a member
+//! that is always written, `null` included, is marked `#[schema(required)]`, and one that is
+//! left out when absent `#[schema(nullable = false)]`.
 
 use std::collections::BTreeMap;
 
@@ -28,7 +36,7 @@ pub mod whatif;
 /// writes: the store keeps it outside the snapshot and it moves at every ingest of an
 /// unchanged catalog, so the output of a command, which is the same bytes for the same
 /// snapshot, leaves it out. Everything else is the same in both.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SnapshotInfo {
     /// The snapshot id.
@@ -38,6 +46,7 @@ pub struct SnapshotInfo {
     /// The time of the most recent ingest that produced this snapshot. Written by the HTTP
     /// service only; absent from the output of a command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub last_seen_at: Option<String>,
     /// The version of the tool that made the snapshot.
     pub tool_version: String,
@@ -66,7 +75,7 @@ impl SnapshotInfo {
 }
 
 /// The analysis configuration a response was computed with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AnalysisInfo {
     /// The excluded component types, sorted. Exact type names.
@@ -77,15 +86,17 @@ pub struct AnalysisInfo {
     /// The thresholds of the labels. Present in every response of a command and of the
     /// service.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub thresholds: Option<ThresholdsInfo>,
     /// The configured platform entities, by ref. Present in every response of a command
     /// and of the service; empty when the operator marks none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub platform_entities: Option<Vec<String>>,
 }
 
 /// The thresholds of the labels, as a response prints them.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ThresholdsInfo {
     /// `p`: the top percent of a rank-based label.
@@ -159,7 +170,7 @@ impl AnalysisInfo {
 }
 
 /// One response: where it was read from, how it was computed, and what it says.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Envelope<T> {
     /// The version of the tool that computed the response.

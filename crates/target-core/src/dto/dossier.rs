@@ -33,7 +33,7 @@ use super::{SnapshotInfo, ThresholdsInfo};
 use crate::model::{DefinitionFormat, Operation, ParseStatus};
 
 /// A count beside the ids it counts: `count` is the length of `ids`, which are sorted.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Ids {
     /// The number of ids.
@@ -54,7 +54,7 @@ impl Ids {
 }
 
 /// One entity of a list, with what it declares.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Entity {
     /// The entity ref.
@@ -63,16 +63,20 @@ pub struct Entity {
     /// The kind, in lower case.
     pub kind: String,
     /// The declared system, by ref.
+    #[schema(required)]
     pub system: Option<String>,
     /// The domain the system declares, by ref.
+    #[schema(required)]
     pub domain: Option<String>,
     /// The declared owner, by ref.
+    #[schema(required)]
     pub owner: Option<String>,
 }
 
 /// A count beside the entities it counts: `count` is the length of `entities`, which are
 /// sorted by ref.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = DossierEntities)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Entities {
     /// The number of entities.
@@ -93,7 +97,7 @@ impl Entities {
 }
 
 /// The dossier of one target, as `target dossier --format json` prints it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Dossier {
     /// Which entity the dossier is about.
@@ -134,7 +138,7 @@ pub const SECTIONS: [&str; 10] = [
 ];
 
 /// The target: one unmasked Component, API or Resource of the dependency projection.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TargetSection {
     /// The entity ref.
@@ -144,20 +148,26 @@ pub struct TargetSection {
     pub kind: String,
     /// The declared type. Catalog text: untrusted.
     #[serde(rename = "type")]
+    #[schema(required)]
     pub entity_type: Option<String>,
     /// The name, in its original case. Catalog text: untrusted.
     pub name: String,
     /// The namespace.
     pub namespace: String,
     /// The declared title. Catalog text: untrusted.
+    #[schema(required)]
     pub title: Option<String>,
     /// The declared owner, by ref.
+    #[schema(required)]
     pub owner: Option<String>,
     /// The declared system, by ref.
+    #[schema(required)]
     pub system: Option<String>,
     /// The domain the system declares, by ref.
+    #[schema(required)]
     pub domain: Option<String>,
     /// The declared lifecycle. Catalog text: untrusted.
+    #[schema(required)]
     pub lifecycle: Option<String>,
     /// The attributes among `type`, `owner`, `system`, `domain` and `lifecycle` that the
     /// entity does not declare, in that order. None is inferred from its neighbours.
@@ -169,12 +179,14 @@ pub struct TargetSection {
 }
 
 /// The link to the Backstage entity page of the target.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EntityPage {
     /// `<base>/catalog/<namespace>/<kind>/<name>`. Absent when no base URL is configured.
+    #[schema(required)]
     pub url: Option<String>,
     /// The configured app base URL. Absent when none is configured.
+    #[schema(required)]
     pub base_url: Option<String>,
     /// What the link is, or why there is none.
     pub note: String,
@@ -182,7 +194,7 @@ pub struct EntityPage {
 
 /// The configuration a dossier was computed with: the tool, the type filter and every
 /// threshold.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AnalysisSection {
     /// The version of the tool that computed the dossier.
@@ -206,7 +218,7 @@ pub struct AnalysisSection {
 }
 
 /// One label the target carries.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Why {
     /// The label with its rule, its thresholds, its values, its rank and its population, as
@@ -217,7 +229,7 @@ pub struct Why {
 }
 
 /// The ids that support one label. A list the rule of the label does not read is empty.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Supporting {
     /// The nodes the rule counts: the direct dependents of a `fan-in-hub` or of a
@@ -232,7 +244,8 @@ pub struct Supporting {
 }
 
 /// An API with several declared providers, each of which is read as required.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = DossierMultiProviderApi)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MultiProviderApi {
     /// The API, by ref.
@@ -243,7 +256,8 @@ pub struct MultiProviderApi {
 
 /// What requires the target. Nodes of an excluded type are in no list and in no count but
 /// `through_excluded_type`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = DossierImpact)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Impact {
     /// What every count of this section is: an upper bound over declared dependencies.
@@ -285,7 +299,7 @@ pub struct Impact {
 
 /// What the target itself requires. Nodes of an excluded type are in no list and in no
 /// count but `through_excluded_type`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Exposure {
     /// The direct dependencies: the nodes the target requires directly.
@@ -304,7 +318,7 @@ pub struct Exposure {
 }
 
 /// The surfaces to probe.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Surfaces {
     /// For a Component, each API it provides; for an API, the API itself. By ref.
@@ -318,7 +332,7 @@ pub struct Surfaces {
 
 /// One API surface. Its operations have the position of the API: none carries a rank, a
 /// score, a metric or a consumer of its own.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ApiSurface {
     /// The API, by ref.
@@ -327,6 +341,7 @@ pub struct ApiSurface {
     pub is_target: bool,
     /// The declared type of the API. Catalog text: untrusted.
     #[serde(rename = "type")]
+    #[schema(required)]
     pub api_type: Option<String>,
     /// The declared providers of the API, by ref.
     pub providers: Ids,
@@ -341,7 +356,7 @@ pub struct ApiSurface {
 }
 
 /// What the snapshot keeps of an API definition: the text itself is stored nowhere.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DefinitionSurface {
     /// The detected format.
@@ -355,7 +370,7 @@ pub struct DefinitionSurface {
 }
 
 /// A count beside the operations it counts.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Operations {
     /// The number of operations.
@@ -367,7 +382,7 @@ pub struct Operations {
 }
 
 /// One resource surface.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ResourceSurface {
     /// The Resource, by ref.
@@ -377,6 +392,7 @@ pub struct ResourceSurface {
     pub is_target: bool,
     /// The declared type of the Resource. Catalog text: untrusted.
     #[serde(rename = "type")]
+    #[schema(required)]
     pub resource_type: Option<String>,
     /// Whether the Resource carries `shared-resource`.
     pub shared: bool,
@@ -386,7 +402,7 @@ pub struct ResourceSurface {
 }
 
 /// The declared dependency edges that touch the target.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EdgeSurfaces {
     /// The number of `(source, target)` pairs that touch the target, on both sides.
@@ -398,7 +414,7 @@ pub struct EdgeSurfaces {
 }
 
 /// Which side of a dependency edge the target is on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum EdgeDirection {
     /// The target is the source: it requires the other end.
@@ -409,7 +425,7 @@ pub enum EdgeDirection {
 
 /// One `(source, target)` pair of declared dependency edges that touches the target: a
 /// declared edge that carries dependency chains. It is not an impact figure.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EdgeSurface {
     /// The node that requires the other, by ref.
@@ -431,7 +447,7 @@ pub struct EdgeSurface {
 }
 
 /// The edge betweenness of one pair.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EdgeScore {
     /// The normalized value, rounded to 12 significant digits.
@@ -440,11 +456,24 @@ pub struct EdgeScore {
     pub before_normalization: f64,
     /// 1 plus the number of pairs of the population with a strictly greater value. Absent
     /// for a pair with an end of an excluded type.
+    #[schema(required)]
     pub rank: Option<u64>,
 }
 
 /// The fixed templates of the investigation questions.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum QuestionTemplate {
     /// Do the consumers of an API fail, degrade or serve stale data.
@@ -460,7 +489,7 @@ pub enum QuestionTemplate {
 
 /// One piece of the wording of a question or of an unknown: the tool's own words, or an id read from the
 /// snapshot, which is untrusted.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub enum Part {
     /// The tool's own wording.
@@ -471,7 +500,7 @@ pub enum Part {
 
 /// One investigation question: a fixed template filled with ids and counts of the dossier.
 /// It names no tool and no experiment.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Question {
     /// The template.
@@ -486,7 +515,7 @@ pub struct Question {
 }
 
 /// One thing the catalog cannot tell.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Unknown {
     /// Which unknown: `runtime-redundancy`, `dependency-criticality`, `operation-usage`
@@ -502,7 +531,7 @@ pub struct Unknown {
 }
 
 /// The three levels of the confidence.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum ConfidenceLevel {
     /// The four checks pass.
@@ -528,7 +557,7 @@ impl ConfidenceLevel {
 /// How complete the catalog is around the target: a level derived from four pass/fail
 /// checks, each shown with its input. It describes what the catalog declares and is no
 /// measure of how likely anything is.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Confidence {
     /// All four checks pass: `high`. One fails: `medium`. More: `low`.
@@ -548,17 +577,18 @@ pub struct Confidence {
 }
 
 /// A check on one declared attribute.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AttributeCheck {
     /// Whether the attribute is declared.
     pub passed: bool,
     /// The input: the declared value, by ref.
+    #[schema(required)]
     pub declared: Option<String>,
 }
 
 /// The check on the API definitions. It passes when there is none to parse.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DefinitionsCheck {
     /// Whether every definition has the status `parsed` or `no-operations`.
@@ -570,7 +600,7 @@ pub struct DefinitionsCheck {
 }
 
 /// The check on the direct neighbours. It fails when there is no neighbour.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NeighborsCheck {
     /// Whether there is a neighbour and the share of `declaring` among `neighbors` is at

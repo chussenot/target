@@ -17,7 +17,19 @@ use crate::model::EdgeClass;
 pub const NOT_DECLARED: &str = "not declared";
 
 /// Which way a neighbourhood is expanded from a node.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum Direction {
     /// Toward what requires the node: against the arrows.
@@ -50,7 +62,7 @@ impl Direction {
 }
 
 /// What was asked of a neighbourhood.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NeighborhoodQuery {
     /// The node the neighbourhood is taken around, by ref.
@@ -67,7 +79,9 @@ pub struct NeighborhoodQuery {
 }
 
 /// Why a neighbourhood leaves something out.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, utoipa::ToSchema,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum TruncatedBy {
     /// A node at the asked depth has neighbours further away.
@@ -77,7 +91,7 @@ pub enum TruncatedBy {
 }
 
 /// A number of nodes and of edges.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ElementCount {
     /// The nodes.
@@ -88,7 +102,7 @@ pub struct ElementCount {
 
 /// The neighbourhood of one node of D: the nodes within `depth` edges of it in the asked
 /// direction, and the dependency edges of the asked classes between them.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Neighborhood {
     /// What was asked.
@@ -111,7 +125,7 @@ pub struct Neighborhood {
 }
 
 /// One node of a neighbourhood.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GraphNode {
     /// The entity ref.
@@ -121,16 +135,21 @@ pub struct GraphNode {
     pub kind: String,
     /// The declared type. Catalog text: untrusted.
     #[serde(rename = "type")]
+    #[schema(required)]
     pub entity_type: Option<String>,
     /// The name, in its original case.
     pub name: String,
     /// The declared title. Catalog text: untrusted.
+    #[schema(required)]
     pub title: Option<String>,
     /// The declared owner, by ref. An attribute: never an edge.
+    #[schema(required)]
     pub owner: Option<String>,
     /// The declared system, by ref. An attribute: never an edge.
+    #[schema(required)]
     pub system: Option<String>,
     /// The domain the system declares, by ref.
+    #[schema(required)]
     pub domain: Option<String>,
     /// Whether the node has an excluded type: it is crossed by dependency chains, and it is
     /// never a target and carries no label.
@@ -147,7 +166,7 @@ pub struct GraphNode {
 }
 
 /// One dependency edge of a neighbourhood: `source` requires `target`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GraphEdge {
     /// The edge id: `source class target`.
@@ -161,7 +180,7 @@ pub struct GraphEdge {
 }
 
 /// Whether one node requires another along declared dependencies, and through what.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PathResult {
     /// The node the path starts from: the one that requires.
@@ -173,21 +192,25 @@ pub struct PathResult {
     /// When no such chain is declared: "no declared dependency path". Nothing is said of
     /// the other direction.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub statement: Option<String>,
     /// The number of dependency edges of the path. Absent when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub length: Option<u64>,
     /// The nodes of a shortest path, from `from` to `to`. Absent when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub nodes: Option<Vec<PathStep>>,
     /// The ids of the dependency edges of the path, in path order; where two nodes are
     /// joined by several classes, each of their edges. Absent when there is no path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
     pub edge_ids: Option<Vec<String>>,
 }
 
 /// One node of a path.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PathStep {
     /// The entity ref.
@@ -198,7 +221,7 @@ pub struct PathStep {
 }
 
 /// The dependency projection aggregated twice: by system and by domain.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Overview {
     /// The nodes by declared system, and the dependency edges between systems.
@@ -213,7 +236,7 @@ pub struct Overview {
 }
 
 /// One aggregation of the dependency projection.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Aggregation {
     /// The groups, by ref; the group of the nodes that declare none comes last, when it has
@@ -225,12 +248,13 @@ pub struct Aggregation {
 }
 
 /// The nodes of one group.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GroupCount {
     /// The system or the domain, by ref; `null` for the group of the nodes that declare
     /// none.
     #[serde(rename = "ref")]
+    #[schema(required)]
     pub group_ref: Option<String>,
     /// The ref again, or "not declared".
     pub label: String,
@@ -239,12 +263,14 @@ pub struct GroupCount {
 }
 
 /// The dependency edges from the nodes of one group to the nodes of another.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GroupEdge {
     /// The group whose nodes require, by ref; `null` for the group that declares none.
+    #[schema(required)]
     pub source: Option<String>,
     /// The group whose nodes are required, by ref; `null` for the group that declares none.
+    #[schema(required)]
     pub target: Option<String>,
     /// The number of dependency edges, each class edge counted once.
     pub edges: u64,

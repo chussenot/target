@@ -30,6 +30,8 @@ serde-saphyr.workspace = true
 sha2.workspace = true
 subtle.workspace = true
 thiserror.workspace = true
+# The OpenAPI document of `target serve`, generated from its handlers.
+utoipa.workspace = true
 # `rt`: the current-thread runtime that drives the catalog client in `target ingest`.
 # `rt-multi-thread`, `net`, `signal`, `sync`, `macros`: the runtime, the listener, SIGTERM and
 # SIGINT, the shutdown channel and `select!` of `target serve`.
