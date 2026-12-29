@@ -124,4 +124,17 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 | Taken | locked mise pins, `scripts/kind.sh`, `scripts/kind.yaml`, pull request template, Cocogitto hooks and changelog template, `commits-check`, `pins_test.sh`, `outdated.sh` with `tools.yml`, Dependabot for actions |
 | Adapted | session hook (no pact, recount or Ponytail), `ci.yml` (Rust gates), `check-docs.sh` (front matter keys only), shared build directory (Cargo instead of Go), Backstage test application (no a2p plugin; proxy and example catalog added) |
 | Left | `scripts/platform.sh` and `platform/` (Argo CD, Crossplane, GitLab, runner, Terraform, database), automatic merge, "decide, do not ask", the Diátaxis and MkDocs rules, the resource sampler and `trim.sh` |
-| Later | `.beads/` hooks and `.gitattributes` with Stage D; pact and recount if Stage E runs several agents |
+| Later | pact and recount if Stage E runs several agents |
+
+## Plan and work items
+
+- `openspec/changes/target-mvp/` holds the proposal, the design, one spec per capability and
+  `tasks.md`. `mise run openspec-check` validates it strictly and is part of `mise run check`.
+- `.beads/` holds the work queue: one epic per slice, one bead per task, numbered like the
+  plan (`tgt-2.5` is task 2.5). `scripts/beads-from-tasks.py <change>` built them, with the
+  blockers listed in that script. `.beads/issues.jsonl` is the committed export; the database
+  itself is not committed, and the session hook rebuilds it with `bd bootstrap`.
+- `bd init` also writes instruction files for other coding tools (`AGENTS.md`, `.codex/`,
+  `.cursor/`, `.agents/`). They were removed: this repository keeps one instruction file,
+  `CLAUDE.md`.
+- Git hooks come from `.beads/hooks/` (`core.hooksPath`); they keep the export in step with commits.
