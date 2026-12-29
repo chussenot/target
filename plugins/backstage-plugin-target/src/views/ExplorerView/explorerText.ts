@@ -140,7 +140,7 @@ export const LEGEND: readonly { sign: string; meaning: string }[] = [
     meaning: 'The entity has N neighbors that are not drawn.',
   },
   {
-    sign: '"(excluded type)" under a name, paler node',
+    sign: '"(excluded type)" under a name',
     meaning:
       'An entity of an excluded type: declared dependency chains cross it, and it is never a target.',
   },

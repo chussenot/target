@@ -74,7 +74,6 @@ function stylesheet(colors: ReturnType<typeof themeColors>): StylesheetJson {
     },
     { selector: 'node[kind = "api"]', style: { shape: 'hexagon', padding: '14px' } },
     { selector: 'node[kind = "resource"]', style: { shape: 'barrel' } },
-    { selector: 'node[?excludedType]', style: { 'background-opacity': 0.35 } },
     {
       selector: 'node[box]',
       style: {
