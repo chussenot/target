@@ -25,6 +25,11 @@ one) answers `/healthz` and `/readyz` and, under `/api/v1`, the snapshots and th
 coverage, targets, dossiers, the graph queries and what-if, each JSON body being the document
 the matching command prints. It reads the catalog again on an interval and keeps the previous
 snapshot when a refresh fails or collapses. Its contract is
-[openapi/target.openapi.json](openapi/target.openapi.json), generated from the handlers. The
-Backstage plugin, Slice 4, is next.
+[openapi/target.openapi.json](openapi/target.openapi.json), generated from the handlers.
+Slice 4 is the Backstage plugin, `plugins/backstage-plugin-target`: a Targets view (the ranked
+table with facets, the dossier of the selected target and a what-if from it) and a Topology
+Explorer (the neighbourhood of one entity, expanded on demand, never the whole catalog). It
+calls `target serve` through the Backstage proxy with `GET` only and never holds the TARGET
+token; `mise run e2e` drives it in Chromium against a real service. Slice 5, verification, is
+next.
 See [the demo commands](docs/demo.md), [status](docs/STATUS.md) and [the brief](docs/BRIEF.md).
