@@ -93,6 +93,10 @@ description = "Serve the test Backstage on 127.0.0.1:7007 with the example catal
 depends = ["backstage"]
 run = "yarn --cwd backstage start"
 
+[tasks."live-test"]
+description = "Ingest and coverage against the Backstage test application, started and stopped by the test; needs `mise run backstage` done once. Not part of check"
+run = "scripts/live_test.sh"
+
 [tasks.check]
 description = "Run the full CI gate locally, serially, as CI does"
 run = [
