@@ -13,6 +13,7 @@ components, APIs, resources and edges, and explains each one in a dossier. It de
 and prioritizes. It never executes anything.
 
 Implemented so far: `target ingest` (from a catalog or from files), `target coverage`,
-`target targets` (the ranked targets with their labels and evidence) and `target whatif` (what
-the declared graph loses without some nodes and edges; the snapshot is never changed).
+`target targets` (the ranked targets with their labels and evidence), `target whatif` (what
+the declared graph loses without some nodes and edges; the snapshot is never changed) and
+`target diff` (the records added, removed and changed between two snapshots, by id).
 See [the demo commands](docs/demo.md), [status](docs/STATUS.md) and [the brief](docs/BRIEF.md).
