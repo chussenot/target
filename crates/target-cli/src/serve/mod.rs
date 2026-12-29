@@ -345,14 +345,17 @@ async fn load_stored(state: AppState, store: SnapshotStore, analyst: Arc<Analyst
     let serving = state.clone();
     let loaded = tokio::task::spawn_blocking(move || -> Loaded {
         let loaded = analyst.load_latest(&store);
+        // The mark is written before the snapshot is served: a snapshot is never served
+        // while a retention could still delete it, and whoever sees the service ready sees
+        // the mark.
         let served = match &loaded {
-            Ok(Some(pinned)) => {
-                serving.promote(pinned.clone());
-                Some(pinned.id())
-            }
+            Ok(Some(pinned)) => Some(pinned.id()),
             _ => None,
         };
         let warning = mark_serving(&store, served).err();
+        if let Ok(Some(pinned)) = &loaded {
+            serving.promote(pinned.clone());
+        }
         (loaded, warning)
     })
     .await;

@@ -343,10 +343,11 @@ impl Step {
             }
         };
         let changed = current.as_ref().map(Pinned::id) != Some(&outcome.id);
-        self.state.promote(pinned);
+        // Marked before it is served, as at start.
         if let Err(error) = mark_serving(&self.store, Some(&outcome.id)) {
             warnings.push(error);
         }
+        self.state.promote(pinned);
         Ok(Served {
             id: outcome.id,
             entities,
