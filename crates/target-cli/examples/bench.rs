@@ -271,9 +271,8 @@ impl Drop for Scratch {
     }
 }
 
-/// Generates the catalog of `spec` into `directory`. Gives the ref of its first shared
-/// Resource: the target of the dossier and of the what-if.
-fn write_catalog(directory: &Path, spec: &Spec) -> Result<String, String> {
+/// Generates the catalog of `spec` into `directory`.
+fn write_catalog(directory: &Path, spec: &Spec) -> Result<(), String> {
     let started = Instant::now();
     let generated = generate(spec).map_err(|error| error.to_string())?;
     let yaml = generated.to_yaml();
@@ -281,13 +280,6 @@ fn write_catalog(directory: &Path, spec: &Spec) -> Result<String, String> {
     fs::create_dir_all(directory)
         .and_then(|()| fs::write(directory.join("entities.yaml"), &yaml))
         .map_err(|error| format!("`{}` cannot be written: {error}", directory.display()))?;
-    let shared = generated
-        .planted
-        .shared
-        .iter()
-        .find(|shared| shared.starts_with("resource:"))
-        .cloned()
-        .ok_or("the catalog has no shared resource")?;
     println!(
         "# catalog {}: {} entities, {} declared relations, {} relation entries, {} bytes of YAML, generated in {wall_ms:.1} ms",
         directory
@@ -298,7 +290,27 @@ fn write_catalog(directory: &Path, spec: &Spec) -> Result<String, String> {
         generated.relation_entries(),
         yaml.len(),
     );
-    Ok(shared)
+    Ok(())
+}
+
+/// The target of the dossier and of the what-if: the one with the greatest blast radius of
+/// the latest snapshot, the first in id order among equals. The first row of `target targets`.
+fn heaviest_target(store: &SnapshotStore) -> Result<String, String> {
+    let selected = store
+        .select(&Selector::parse("latest"))
+        .map_err(|error| error.to_string())?;
+    let analysis = Analysis::compute(&selected.snapshot.content, &AnalysisConfig::default())
+        .map_err(|error| error.to_string())?;
+    let projection = analysis.projection();
+    analysis
+        .targets()
+        .max_by(|(a, left), (b, right)| {
+            left.blast_radius
+                .cmp(&right.blast_radius)
+                .then_with(|| projection.node(*b).id.cmp(&projection.node(*a).id))
+        })
+        .map(|(ix, _)| projection.node(ix).id.clone())
+        .ok_or_else(|| "the snapshot has no target".to_owned())
 }
 
 fn bench(options: &Options) -> Result<(), String> {
@@ -325,7 +337,7 @@ fn bench(options: &Options) -> Result<(), String> {
         spec.seed,
         options.runs,
     );
-    let target = write_catalog(&catalog, &spec)?;
+    write_catalog(&catalog, &spec)?;
     // The other side of the diff: the same catalog with forty more declarations.
     write_catalog(
         &later,
@@ -381,6 +393,7 @@ fn bench(options: &Options) -> Result<(), String> {
         1,
     )?;
     let id = id_of_latest("the catalog")?;
+    let target = heaviest_target(&store)?;
     println!("# snapshot {id}; dossier and what-if of {target}; diff with {later_id}");
 
     let threads_text = threads.to_string();
