@@ -74,6 +74,9 @@ pub mod finding {
     /// How a `self-consumption` finding words one of several declared providers; the count
     /// follows in parentheses.
     pub const SEVERAL_PROVIDERS: &str = "one of several providers";
+    /// The detail of an `undecodable-entity` finding for an entity its reader could not
+    /// decode at all.
+    pub const NOT_DECODED: &str = "the entity could not be decoded";
     /// The subject of an `undecodable-entity` finding whose ref cannot be read.
     pub const SUBJECT_UNKNOWN: &str = "unknown";
 }
@@ -267,13 +270,27 @@ impl Facts {
 /// count as existing whether or not they are listed there.
 #[must_use]
 pub fn normalize(entities: &[Value], existing_refs: &BTreeSet<String>) -> Normalized {
+    normalize_with_undecoded(entities, existing_refs, &[])
+}
+
+/// As [`normalize`], for a reader that could not decode some entities at all and so has no
+/// value to hand over for them: `undecoded` holds one item per such entity, its ref when
+/// that much could be read. Each becomes an `undecodable-entity` finding, worded and counted
+/// like the ones [`normalize`] records itself, and its ref counts as existing. The order of
+/// `undecoded` does not matter.
+#[must_use]
+pub fn normalize_with_undecoded(
+    entities: &[Value],
+    existing_refs: &BTreeSet<String>,
+    undecoded: &[Option<String>],
+) -> Normalized {
     let mut facts = Facts::default();
     let mut known: BTreeSet<String> = existing_refs
         .iter()
         .filter_map(|existing| parse_ref(existing, None, DEFAULT_NAMESPACE))
         .collect();
 
-    let decoded = decode_all(entities, &mut known, &mut facts);
+    let decoded = decode_all(entities, undecoded, &mut known, &mut facts);
     let nodes = select_nodes(decoded);
 
     for entity in nodes.values() {
@@ -341,29 +358,46 @@ pub fn normalize(entities: &[Value], existing_refs: &BTreeSet<String>) -> Normal
 /// Decodes every entity, records the ones that cannot be read, and keeps one entity per ref.
 fn decode_all<'a>(
     entities: &'a [Value],
+    undecoded: &[Option<String>],
     known: &mut BTreeSet<String>,
     facts: &mut Facts,
 ) -> BTreeMap<String, Decoded<'a>> {
     let mut by_ref: BTreeMap<String, Vec<Decoded<'a>>> = BTreeMap::new();
     let mut unreadable: BTreeMap<&'static str, u64> = BTreeMap::new();
+    let mut record = |undecodable: Undecodable, known: &mut BTreeSet<String>| {
+        // A ref that is not one is no subject: the entity is counted with the unreadable.
+        let entity_ref = undecodable
+            .entity_ref
+            .and_then(|written| parse_ref(&written, None, DEFAULT_NAMESPACE));
+        match entity_ref {
+            Some(entity_ref) => {
+                facts.find(
+                    finding::UNDECODABLE_ENTITY,
+                    &entity_ref,
+                    undecodable.reason.to_owned(),
+                );
+                known.insert(entity_ref);
+            }
+            None => *unreadable.entry(undecodable.reason).or_default() += 1,
+        }
+    };
     for value in entities {
         match decode(value) {
             Ok(entity) => {
                 known.insert(entity.id.clone());
                 by_ref.entry(entity.id.clone()).or_default().push(entity);
             }
-            Err(Undecodable {
-                entity_ref: Some(entity_ref),
-                reason,
-            }) => {
-                facts.find(finding::UNDECODABLE_ENTITY, &entity_ref, reason.to_owned());
-                known.insert(entity_ref);
-            }
-            Err(Undecodable {
-                entity_ref: None,
-                reason,
-            }) => *unreadable.entry(reason).or_default() += 1,
+            Err(undecodable) => record(undecodable, known),
         }
+    }
+    for entity_ref in undecoded {
+        record(
+            Undecodable {
+                entity_ref: entity_ref.clone(),
+                reason: finding::NOT_DECODED,
+            },
+            known,
+        );
     }
     // Entities without a readable ref cannot be told apart, and findings are a set: they
     // are counted per reason.

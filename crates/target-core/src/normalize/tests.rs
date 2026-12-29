@@ -220,6 +220,64 @@ fn undecodable_entities_are_findings_and_stop_nothing() {
     assert!(!everything.contains("secret text"));
 }
 
+/// An entity its reader could not decode at all is a finding like the ones normalization
+/// records itself, whatever the order it is reported in.
+#[test]
+fn entities_their_reader_could_not_decode_are_findings_too() {
+    let entities = [
+        component("ok", &[("dependsOn", "component:default/too-deep")]),
+        json!({"kind": "Component"}),
+    ];
+    let undecoded = [
+        Some("Component:too-deep".to_owned()),
+        None,
+        Some("not a ref".to_owned()),
+        Some("component:default/other".to_owned()),
+    ];
+    let normalized = normalize_with_undecoded(&entities, &BTreeSet::new(), &undecoded);
+    let content = &normalized.content;
+    assert_eq!(node_ids(content), ["component:default/ok"]);
+    assert_eq!(
+        findings(content),
+        [
+            (
+                "undecodable-entity",
+                "component:default/other",
+                "the entity could not be decoded"
+            ),
+            (
+                "undecodable-entity",
+                "component:default/too-deep",
+                "the entity could not be decoded"
+            ),
+            (
+                "undecodable-entity",
+                "unknown",
+                "kind, metadata.name or metadata.namespace is missing or malformed (1 without a readable ref)"
+            ),
+            (
+                "undecodable-entity",
+                "unknown",
+                "the entity could not be decoded (2 without a readable ref)"
+            ),
+        ]
+    );
+    // It exists: the relation to it is not dangling, and it is counted under its kind.
+    assert!(content.edges.is_empty());
+    assert_eq!(content.kind_counts.get("component"), Some(&3));
+
+    let mut reversed = undecoded.clone();
+    reversed.reverse();
+    assert_eq!(
+        normalize_with_undecoded(&entities, &BTreeSet::new(), &reversed),
+        normalized
+    );
+    assert_eq!(
+        normalize_with_undecoded(&entities, &BTreeSet::new(), &[]),
+        normalize(&entities, &BTreeSet::new())
+    );
+}
+
 #[test]
 fn user_is_a_node_only_when_referenced_as_an_owner() {
     let user = |name: &str, relations: &[(&str, &str)]| entity("User", name, json!({}), relations);
