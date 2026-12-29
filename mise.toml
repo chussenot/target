@@ -117,8 +117,12 @@ description = "List the pinned tools that have a newer release"
 run = "scripts/outdated.sh"
 
 [tasks.fixtures]
-description = "Check every fixture against its expected.json and the structural rules of fixtures/README.md"
-run = "cargo test --locked -p target-cli --test fixtures"
+description = "Check every fixture against its expected.json and the rules of fixtures/README.md, then the analysis expectations against their test oracle"
+run = [
+  "cargo test --locked -p target-cli --test fixtures",
+  # A naive recomputation in plain Python, never shipped. The system python3: no pinned tool.
+  "python3 -I fixtures/tools/oracle.py",
+]
 
 [tasks.bench]
 description = "Benchmarks on the large fixture (Slice 2)"

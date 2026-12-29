@@ -50,7 +50,7 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
-| `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md`; the same test runs in `rust` | `ci`, through `rust` |
+| `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, through `rust`, for the test; nothing runs the oracle |
 | `bench`, `demo` | arrive with Slices 2 and 5 | |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
