@@ -6,3 +6,6 @@
 
 /// The version of the tool, recorded in every snapshot's metadata and printed in every output.
 pub const TOOL_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+pub mod canonical_json;
+pub mod model;
