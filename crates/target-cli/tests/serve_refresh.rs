@@ -781,7 +781,7 @@ fn tokens_never_logged() {
 
     let bearer = |token: &str| format!("Bearer {token}");
     let authenticated = service.get("/api/v1/targets", &[("Authorization", &bearer(API_TOKEN))]);
-    assert_ne!(authenticated.status, 401);
+    assert_eq!(authenticated.status, 200);
     let refused = service.get(
         "/api/v1/targets",
         &[("Authorization", &bearer(WRONG_TOKEN))],

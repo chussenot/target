@@ -455,3 +455,154 @@ impl WireAnswer {
             .map(|(_, value)| value.as_str())
     }
 }
+
+// ---------------------------------------------------------------------------------------
+// The data endpoints: a service on fixtures, and the command beside it
+// ---------------------------------------------------------------------------------------
+
+/// The service in process on a data directory of its own, with the routes it ships.
+pub struct Served {
+    pub dir: TempDir,
+    pub state: target_cli::serve::state::AppState,
+    pub app: Router,
+    /// The ids of the snapshots ingested, in the order they were.
+    pub ids: Vec<SnapshotId>,
+}
+
+impl Served {
+    /// A service on an empty data directory, under these settings; the store is set here.
+    pub fn with(mut settings: target_cli::serve::state::Settings) -> Self {
+        let dir = TempDir::new();
+        settings.store = Some(dir.store());
+        let state = target_cli::serve::state::AppState::with(settings);
+        let app = target_cli::serve::app(state.clone());
+        Self {
+            dir,
+            state,
+            app,
+            ids: Vec::new(),
+        }
+    }
+
+    /// A service that ingested these fixtures one after the other, each served in turn: the
+    /// last is the one served, the one before it is still held.
+    pub fn fixtures(names: &[&str]) -> Self {
+        let mut served = Self::with(target_cli::serve::state::Settings::default());
+        for name in names {
+            served.ingest(&fixture_dir(name));
+        }
+        served
+    }
+
+    /// Ingests the entity file of `source`, one second after the ingest before, and serves
+    /// its snapshot.
+    pub fn ingest(&mut self, source: &Path) -> SnapshotId {
+        let request = IngestRequest {
+            source: Source::File(source.to_path_buf()),
+            data_dir: self.dir.data_dir(),
+            retention: 30,
+            fetch: FetchOptions::default(),
+        };
+        let seconds = self.ids.len() as u64 + 1;
+        let clock = FixedClock(Timestamp::from_unix_millis(seconds * 1000).expect("a time"));
+        let id = ingest(&request, None, &clock).expect("an ingest").id;
+        self.state.promote(load_latest(&self.dir.store()));
+        self.ids.push(id.clone());
+        id
+    }
+
+    /// Writes `yaml` as the entity file of a directory of its own, and gives the directory.
+    pub fn source(&self, name: &str, yaml: &str) -> PathBuf {
+        let source = self.dir.0.join(name);
+        fs::create_dir_all(&source).expect("a directory");
+        fs::write(source.join("entities.yaml"), yaml).expect("an entity file");
+        source
+    }
+
+    pub async fn get(&self, uri: &str) -> Answer {
+        get(&self.app, uri).await
+    }
+
+    /// The body of a `200`, as JSON.
+    pub async fn json(&self, uri: &str) -> Value {
+        let answer = self.get(uri).await;
+        assert_eq!(answer.status, 200, "{uri}: {}", answer.text());
+        assert_eq!(answer.header("content-type"), Some("application/json"));
+        answer.json()
+    }
+
+    /// The standard output of `target <arguments> --data-dir <the data directory>`, which
+    /// must succeed.
+    pub fn command(&self, arguments: &[&str]) -> String {
+        let output = Command::new(env!("CARGO_BIN_EXE_target"))
+            .args(arguments)
+            .arg("--data-dir")
+            .arg(self.dir.data_dir())
+            .env_remove("TARGET_API_TOKEN")
+            .env_remove("TARGET_APP_BASE_URL")
+            .env_remove("TARGET_CATALOG_TOKEN")
+            .env_remove("TARGET_CATALOG_URL")
+            .env_remove("TARGET_DATA_DIR")
+            .output()
+            .expect("the binary runs");
+        assert!(
+            output.status.success(),
+            "{arguments:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).expect("a UTF-8 output")
+    }
+}
+
+/// A query value, percent-encoded: everything but ASCII letters, digits, `-`, `.`, `_`
+/// and `~`.
+pub fn encoded(value: &str) -> String {
+    value
+        .bytes()
+        .map(|byte| {
+            if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+                char::from(byte).to_string()
+            } else {
+                format!("%{byte:02X}")
+            }
+        })
+        .collect()
+}
+
+/// A JSON text without the whitespace between its tokens: what `serde_json` writes compact
+/// for a document it wrote pretty. The bytes inside strings are kept.
+pub fn compact(json: &str) -> String {
+    let mut text = String::with_capacity(json.len());
+    let (mut in_string, mut escaped) = (false, false);
+    for character in json.chars() {
+        if in_string {
+            text.push(character);
+            if escaped {
+                escaped = false;
+            } else if character == '\\' {
+                escaped = true;
+            } else if character == '"' {
+                in_string = false;
+            }
+        } else if character == '"' {
+            in_string = true;
+            text.push(character);
+        } else if !character.is_whitespace() {
+            text.push(character);
+        }
+    }
+    text
+}
+
+/// Holds an HTTP body and the JSON output of the matching command to be one document: the
+/// same members with the same values in the same order, `snapshot.lastSeenAt` apart, which
+/// only the service writes and which is taken out of the body here. Every `lastSeenAt` of
+/// the body must be `last_seen`.
+pub fn assert_one_document(body: &str, command_output: &str, last_seen: &str) {
+    let member = format!(r#""lastSeenAt":"{last_seen}","#);
+    assert!(body.contains(&member), "no `{member}` in {body}");
+    let without = body.replace(&member, "");
+    assert!(!without.contains("lastSeenAt"), "{without}");
+    assert!(!command_output.contains("lastSeenAt"));
+    assert_eq!(without, compact(command_output));
+}

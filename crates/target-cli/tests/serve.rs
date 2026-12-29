@@ -3,16 +3,15 @@
 //! scenario, named after it. Most send requests to the router in process; the last section
 //! starts the binary on a free loopback port and speaks HTTP to it.
 //!
-//! The data endpoints are not served yet (tasks 3.2, 3.3 and 3.5). Where a scenario names
-//! one, the test holds what does not depend on it: a refusal comes before any route is
-//! looked at, so `401`, `405` and the `503` before the first snapshot are the same for a
-//! route that is served and for one that is not. Where a scenario needs a `200` from a data
-//! endpoint, the test puts a probe route under `/api/v1`, built from the extractors and the
-//! response helper the data endpoints will use.
+//! A refusal comes before any route is looked at, so `401`, `405` and the `503` before the
+//! first snapshot are the same for every route. Where a test holds a layer or an extractor
+//! to its contract rather than an endpoint, it puts a probe route under `/api/v1`, built
+//! from the extractors and the response helper the data endpoints use.
 //!
-//! Scenarios of `http-api` that are not here: everything that reads a data endpoint (tasks
-//! 3.2, 3.3 and 3.5), the refresh and snapshot pinning (`serve_refresh.rs`), and "Single
-//! read-only container", which needs the image (task 3.6).
+//! Scenarios of `http-api` that are not here: the data endpoints (`serve_api.rs` and
+//! `serve_graph.rs`), the OpenAPI document (task 3.5), the refresh and snapshot pinning
+//! (`serve_refresh.rs`), and "Single read-only container", which needs the image (task
+//! 3.6).
 
 mod serve_support;
 
@@ -326,13 +325,18 @@ async fn correct_token() {
     assert_eq!(answer.status, 200);
     assert_eq!(answer.header("content-type"), Some("application/json"));
     assert_eq!(answer.json()["data"], json!({"probe": true}));
-    // The data endpoints are not served yet: with the token, a path of one is past the
-    // refusal.
-    assert_eq!(
-        get_with_token(&app, "/api/v1/targets", API_TOKEN)
-            .await
-            .status,
-        404
+    // The same on the routes the service ships.
+    let shipped = target_cli::serve::app(state_serving("star", token()));
+    let answer = get_with_token(&shipped, "/api/v1/targets", API_TOKEN).await;
+    assert_eq!(answer.status, 200, "{}", answer.text());
+    assert_eq!(answer.header("content-type"), Some("application/json"));
+    let document = answer.json();
+    assert!(
+        document["data"]["targets"]
+            .as_array()
+            .expect("the targets")
+            .iter()
+            .any(|target| target["ref"] == "resource:default/h")
     );
 }
 
@@ -395,12 +399,23 @@ fn loopback_bind_without_token() {
     let service = Service::start(&dir.data_dir(), &[], &[]);
     assert!(service.address.ip().is_loopback());
     service.wait_for_readiness(200);
-    // Served without authentication: no 401. The `200` of `targets` comes with task 3.2.
+    // Served without authentication.
     let answer = service.get("/api/v1/targets", &[]);
-    assert_eq!(answer.status, 404, "{}", answer.raw);
+    assert_eq!(answer.status, 200, "{}", answer.raw);
+    assert_eq!(answer.header("content-type"), Some("application/json"));
+    let document: Value = serde_json::from_str(&answer.body).expect("a JSON document");
     assert_eq!(
-        answer.header("content-type"),
-        Some("application/problem+json")
+        document["snapshot"]["id"],
+        dir.store()
+            .latest()
+            .expect("the store is read")
+            .expect("a latest snapshot")
+            .as_str()
+    );
+    assert!(
+        document["data"]["targets"]
+            .as_array()
+            .is_some_and(|targets| !targets.is_empty())
     );
 }
 
@@ -487,7 +502,7 @@ fn tokens_never_logged() {
     let bearer = |token: &str| format!("Bearer {token}");
 
     let authenticated = service.get("/api/v1/targets", &[("Authorization", &bearer(API_TOKEN))]);
-    assert_ne!(authenticated.status, 401, "{}", authenticated.raw);
+    assert_eq!(authenticated.status, 200, "{}", authenticated.raw);
     let refused = service.get(
         "/api/v1/targets",
         &[("Authorization", &bearer(WRONG_TOKEN))],
