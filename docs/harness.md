@@ -51,7 +51,8 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, through `rust`, for the test; nothing runs the oracle |
-| `bench`, `demo` | arrive with Slices 2 and 5 | |
+| `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`, one line per measure (`crates/target-cli/examples/bench.rs`); not part of `check` | |
+| `demo` | arrives with Slice 5 | |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
 commands run through mise: worktrees share one build directory, and no `target/` directory
