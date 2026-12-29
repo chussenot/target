@@ -13,6 +13,7 @@ pub mod config;
 pub mod coverage;
 pub mod document;
 pub mod dto;
+pub mod metrics;
 pub mod model;
 pub mod normalize;
 pub mod projection;
