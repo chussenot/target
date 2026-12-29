@@ -31,6 +31,7 @@ use target_core::config::{
 use target_core::coverage::{self, DEFAULT_LIST_LIMIT};
 use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
 use target_core::targets;
+use target_core::whatif::{self, WhatIfRequest};
 
 use crate::render::to_text;
 use crate::store::{
@@ -112,6 +113,26 @@ pub enum Command {
     /// Markdown formats are rendered from it and show the first rows.
     #[command(after_help = EXIT_STATUS_HELP)]
     Targets(TargetsArgs),
+
+    /// Say what the declared dependency graph loses without some nodes and edges.
+    ///
+    /// The removal is made on a copy in memory: the snapshot is read and never changed, and
+    /// nothing is stored. Remove nodes with `--remove <REF>...` and single dependency edges
+    /// with `--remove-edge <SOURCE>,<CLASS>,<TARGET>`; at most 50 together.
+    ///
+    /// The output lists the nodes that lose a declared dependency, directly (they require a
+    /// removed node, or are the source of a removed edge) and transitively (they reach one
+    /// of those), with counts by declared system, domain and owner: an upper bound over
+    /// declared dependencies, since every declared dependency is read as required. Then the
+    /// change in the islands and in the cycles of the declared graph, the blast radius
+    /// counts that change and the labels gained and lost. Betweenness is recomputed only
+    /// with `--recompute-betweenness`.
+    ///
+    /// A ref or an edge that the snapshot does not hold fails as not found; one outside the
+    /// dependency projection (a Group, a containment edge) fails as invalid. Either way
+    /// nothing is printed on standard output.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Whatif(WhatifArgs),
 }
 
 /// `--data-dir`, common to every command.
@@ -429,6 +450,99 @@ impl TargetsArgs {
     }
 }
 
+/// What `target whatif` removes. At least one is required.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+#[group(required = true, multiple = true)]
+pub struct RemovalArgs {
+    /// A node to remove, as a full entity ref such as `resource:default/db`; give several
+    /// refs or repeat the flag
+    #[arg(long, value_name = "REF", num_args = 1..)]
+    pub remove: Vec<String>,
+
+    /// One dependency edge to remove, as `<SOURCE>,<CLASS>,<TARGET>` with two full entity
+    /// refs and a class: technical, infrastructure, api-consumption or api-provision. The
+    /// edges of other classes between the same two nodes stay; repeatable
+    #[arg(long, value_name = "SOURCE,CLASS,TARGET", value_parser = parse_edge)]
+    pub remove_edge: Vec<String>,
+}
+
+/// An edge id, `source class target`, from `<source>,<class>,<target>`.
+fn parse_edge(value: &str) -> Result<String, String> {
+    let parts: Vec<&str> = value.split(',').map(str::trim).collect();
+    match parts.as_slice() {
+        [source, class, target]
+            if !source.is_empty() && !class.is_empty() && !target.is_empty() =>
+        {
+            Ok(format!("{source} {class} {target}").to_lowercase())
+        }
+        _ => Err("not an edge; write <SOURCE>,<CLASS>,<TARGET>, for example \
+                  component:default/a,technical,component:default/b"
+            .to_owned()),
+    }
+}
+
+/// The arguments of `target whatif`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct WhatifArgs {
+    #[command(flatten)]
+    pub removal: RemovalArgs,
+
+    /// Recompute node and edge betweenness on the reduced graph, and list every value that
+    /// changes. Without it the result holds no betweenness value and says so
+    #[arg(long)]
+    pub recompute_betweenness: bool,
+
+    #[command(flatten)]
+    pub snapshot: SnapshotArg,
+
+    #[command(flatten)]
+    pub data_dir: DataDirArg,
+
+    #[command(flatten)]
+    pub format: FormatArg,
+
+    #[command(flatten)]
+    pub analysis: AnalysisArgs,
+
+    #[command(flatten)]
+    pub labels: LabelArgs,
+
+    /// How many rows of each table and items of each list the table and Markdown formats
+    /// show; 0 shows them all. Counts are never cut, and the JSON format always holds
+    /// everything
+    #[arg(long, value_name = "N", default_value_t = whatif::DEFAULT_LIST_LIMIT)]
+    pub list_limit: usize,
+
+    #[command(flatten)]
+    pub threads: ThreadsArg,
+}
+
+impl WhatifArgs {
+    /// The analysis configuration the arguments give.
+    #[must_use]
+    pub fn config(&self) -> AnalysisConfig {
+        self.analysis
+            .config()
+            .with_thresholds(self.labels.thresholds())
+            .with_platform_entities(
+                self.labels
+                    .platform_entity
+                    .iter()
+                    .filter(|entity| !entity.is_empty()),
+            )
+    }
+
+    /// The removal the arguments ask.
+    #[must_use]
+    pub fn request(&self) -> WhatIfRequest {
+        WhatIfRequest {
+            remove: self.removal.remove.clone(),
+            remove_edges: self.removal.remove_edge.clone(),
+            recompute_betweenness: self.recompute_betweenness,
+        }
+    }
+}
+
 /// The arguments of `target ingest`.
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct IngestArgs {
@@ -474,6 +588,57 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Ingest(args) => run_ingest(args, stdout, stderr),
         Command::Coverage(args) => run_coverage(args, stdout, stderr),
         Command::Targets(args) => run_targets(args, stdout, stderr),
+        Command::Whatif(args) => run_whatif(args, stdout, stderr),
+    }
+}
+
+fn run_whatif(args: &WhatifArgs, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCode {
+    // A stream that cannot be written leaves nothing to report it on.
+    let failed = |stderr: &mut dyn Write, error: &dyn std::fmt::Display| {
+        let _ = writeln!(stderr, "error: whatif failed, no result was made: {error}");
+        ExitCode::from(EXIT_FAILURE)
+    };
+    // The store is opened to read: a what-if writes nothing to it.
+    let store = SnapshotStore::open(args.data_dir.resolve());
+    let selected = match store.select(&args.snapshot.selector()) {
+        Ok(selected) => selected,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The number of threads comes from here: the analysis reads no environment.
+    let pool = match rayon::ThreadPoolBuilder::new()
+        .num_threads(args.threads.resolve())
+        .build()
+    {
+        Ok(pool) => pool,
+        Err(error) => return failed(stderr, &error),
+    };
+    let analysis = match Analysis::compute_in(&selected.snapshot.content, &args.config(), &pool) {
+        Ok(analysis) => analysis,
+        Err(error) => return failed(stderr, &error),
+    };
+    // The one document: the other two formats are rendered from it and from nothing else.
+    // A refused removal gives no document at all.
+    let report = match whatif::report(&selected.snapshot, &analysis, &args.request(), Some(&pool)) {
+        Ok(report) => report,
+        Err(error) => return failed(stderr, &error),
+    };
+    let rendered = match args.format.format {
+        Format::Json => match serde_json::to_string_pretty(&report) {
+            Ok(mut json) => {
+                json.push('\n');
+                json
+            }
+            Err(error) => return failed(stderr, &error),
+        },
+        Format::Md => whatif::document(&report, args.list_limit).to_markdown(),
+        Format::Table => to_text(&whatif::document(&report, args.list_limit)),
+    };
+    match stdout
+        .write_all(rendered.as_bytes())
+        .and_then(|()| stdout.flush())
+    {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => ExitCode::from(EXIT_FAILURE),
     }
 }
 
@@ -710,7 +875,9 @@ mod tests {
                 Command::Coverage(args) => {
                     args.analysis.config().excluded_types.into_iter().collect()
                 }
-                Command::Ingest(_) | Command::Targets(_) => panic!("coverage was asked"),
+                Command::Ingest(_) | Command::Targets(_) | Command::Whatif(_) => {
+                    panic!("coverage was asked")
+                }
             }
         };
         assert_eq!(excluded(&[]), ["library"]);
@@ -735,7 +902,9 @@ mod tests {
             .command
         {
             Command::Targets(args) => args,
-            Command::Ingest(_) | Command::Coverage(_) => panic!("targets was asked"),
+            Command::Ingest(_) | Command::Coverage(_) | Command::Whatif(_) => {
+                panic!("targets was asked")
+            }
         }
     }
 
@@ -834,6 +1003,79 @@ mod tests {
             let mut line = vec!["target", "targets"];
             line.extend_from_slice(&wrong);
             Cli::try_parse_from(line).expect_err(wrong[1]);
+        }
+    }
+
+    fn whatif_args(arguments: &[&str]) -> WhatifArgs {
+        let mut line = vec!["target", "whatif"];
+        line.extend_from_slice(arguments);
+        match Cli::try_parse_from(line)
+            .expect("the arguments are valid")
+            .command
+        {
+            Command::Whatif(args) => args,
+            Command::Ingest(_) | Command::Coverage(_) | Command::Targets(_) => {
+                panic!("whatif was asked")
+            }
+        }
+    }
+
+    #[test]
+    fn whatif_takes_refs_and_edges_and_recomputes_on_request_only() {
+        let args = whatif_args(&[
+            "--remove",
+            "component:default/a",
+            "Resource:default/DB",
+            "--remove",
+            "api:default/x",
+            "--remove-edge",
+            "component:default/a, Technical ,component:default/b",
+            "--remove-edge",
+            "component:default/a,api-consumption,api:default/x",
+        ]);
+        assert_eq!(
+            args.request(),
+            WhatIfRequest {
+                remove: vec![
+                    "component:default/a".to_owned(),
+                    "Resource:default/DB".to_owned(),
+                    "api:default/x".to_owned(),
+                ],
+                remove_edges: vec![
+                    "component:default/a technical component:default/b".to_owned(),
+                    "component:default/a api-consumption api:default/x".to_owned(),
+                ],
+                recompute_betweenness: false,
+            }
+        );
+        assert_eq!(args.config(), AnalysisConfig::default());
+        assert_eq!(args.format.format, Format::Table);
+        assert_eq!(args.snapshot.selector(), Selector::Latest);
+
+        let edge_only = whatif_args(&[
+            "--remove-edge",
+            "component:default/a,technical,component:default/b",
+            "--recompute-betweenness",
+            "--separated-floor",
+            "2",
+        ]);
+        assert!(edge_only.request().remove.is_empty());
+        assert!(edge_only.request().recompute_betweenness);
+        assert_eq!(edge_only.config().thresholds.separated_floor, 2);
+    }
+
+    #[test]
+    fn whatif_refuses_no_removal_and_what_is_not_an_edge() {
+        Cli::try_parse_from(["target", "whatif"]).expect_err("nothing to remove");
+        Cli::try_parse_from(["target", "whatif", "--recompute-betweenness"])
+            .expect_err("nothing to remove");
+        for wrong in [
+            "component:default/a",
+            "component:default/a,technical",
+            "component:default/a,,component:default/b",
+            "a,technical,b,c",
+        ] {
+            Cli::try_parse_from(["target", "whatif", "--remove-edge", wrong]).expect_err(wrong);
         }
     }
 
