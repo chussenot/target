@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, and the API definitions.
+description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, and the API definitions.
 status: active
 updated: 2026-12-29
 ---
@@ -12,14 +12,16 @@ and owner are defined by the conventions block of spec `graph-analytics`
 (`openspec/changes/target-mvp/specs/graph-analytics/spec.md`): that block is the authority, and
 this page only describes how the files hold it.
 
-`mise run fixtures` checks every directory here. The same test (`crates/target-cli/tests/fixtures.rs`)
-runs in `mise run check`.
+`mise run fixtures` checks every directory here, then runs the test oracle of the analysis
+expectations (`fixtures/tools/oracle.py`). The test (`crates/target-cli/tests/fixtures.rs`) also
+runs in `mise run check`; the oracle does not.
 
 ## Layout
 
 ```text
 fixtures/<name>/entities.yaml   the catalog entities, one YAML document each
-fixtures/<name>/expected.json   what is known about them, written by hand
+fixtures/<name>/expected.json   what is known about them: `catalog` written by hand, `analysis` as below
+fixtures/tools/oracle.py        the test oracle of `analysis`; `tools` is not a fixture
 ```
 
 ## `entities.yaml`
@@ -77,9 +79,129 @@ Choices the specs leave open, the same in every shape fixture:
 declared relation as source (the entity that carries it), type and target, and the targets that are
 not entities. Lists are sorted. A pair counts twice, once on each side.
 
-The hand-computed analysis expectations (metrics, labels, cycles, islands, cut points) are not
-here yet. Task 2.1 adds them under a second top-level key, `analysis`, beside `catalog`. The check
-accepts that key and rejects any other.
+The ten shape fixtures hold a second top-level key, `analysis`, described below. The check rejects
+any other key.
+
+## `analysis`
+
+What the analysis of spec `graph-analytics` must give on the fixture under the default
+configuration. No analysis code wrote these values: they come from the definitions of the spec,
+and beads 2.2 to 2.8 are tested against them. Ids are node ids (`kind:default/name`) and edge ids
+(`source class target`). Every list is sorted.
+
+```json
+{
+  "thresholds": {"excludedTypes": ["library"], "topPercent": 5, "fanInFloor": 5, "fanOutFloor": 5,
+                 "transitFloor": 5, "potentialSpofFloor": 5, "separatedFloor": 5},
+  "n": 10,
+  "masked": ["component:default/extra-lib"],
+  "rankPopulations": {"nodes": {"size": 10, "topRank": 1}, "edges": {"size": 7, "topRank": 1}},
+  "d": {"edges": ["<edge id>"], "leftOut": ["<edge id>"]},
+  "dSimple": [{"source": "..", "target": "..", "edgeIds": [".."],
+               "betweenness": {"num": 1, "den": 1, "rank": 1}, "labels": []}],
+  "nodes": {"<node id>": {
+    "kind": "Resource",
+    "fanIn": {"direct": {"count": 5, "ids": [".."]}, "viaExcluded": {"count": 0, "ids": []}, "rank": 1},
+    "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 7},
+    "blastRadius": {"count": 5, "ids": [".."], "throughMultiProviderApi": [],
+                    "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+    "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+    "depth": {"above": 1, "below": 0},
+    "betweenness": {"num": 0, "den": 1, "rank": 1},
+    "sharing": {"direct": {"systems": {"count": 1, "ids": [".."]}, "domains": {}, "owners": {}},
+                "transitive": {"systems": {}, "domains": {}, "owners": {}}},
+    "consumers": {"count": 0, "ids": []},
+    "labels": [{"id": "fan-in-hub", "value": 5, "floor": 5, "rank": 1, "population": 10, "ids": [".."]}]
+  }},
+  "cycles": [{"members": [".."], "throughMultiProviderApi": false}],
+  "notReportedAsCycle": [[".."]],
+  "islands": [{"size": 6, "members": [".."]}],
+  "articulationPoints": [{"id": "..", "pieces": [1, 1], "separated": 1, "masked": false}],
+  "bridges": [{"nodes": ["..", ".."], "pieces": [1, 2], "separated": 1, "edgeIds": [".."], "masked": false}]
+}
+```
+
+| Key | Holds |
+|---|---|
+| `thresholds` | the default configuration the labels were derived under |
+| `n` | the number of unmasked nodes of D, island included: the normalization population of betweenness |
+| `masked` | the nodes of an excluded type; they are in D, in U and in no count |
+| `rankPopulations` | the size of the node and of the edge rank population, and `topRank`, the last rank inside the top `p` percent: `max(1, ceil(p × size / 100))` |
+| `d.edges`, `d.leftOut` | the edges of D, parallel classes kept, and the edges of a sole provider to its own API, which D leaves out |
+| `dSimple` | one entry per `(source, target)` pair, with the class edges it merges, its edge betweenness and its labels |
+| `nodes` | every unmasked node of D |
+| `cycles`, `notReportedAsCycle` | the strongly connected components of more than one node: those reported, and those ADR 0014 keeps out |
+| `islands` | the connected components of U, by size descending then smallest member id |
+| `articulationPoints`, `bridges` | those of U, with the piece sizes in ascending order and `separated` |
+
+A betweenness value is exact and **before normalization**: `{"num": 3, "den": 2}` is the `1.5` of
+`1.5/(n(n-1))`. The analysis divides a node value by `(n-1)(n-2)` and an edge value by `n(n-1)`,
+then rounds to 12 significant digits. `rank` is 1 plus the number of population members with a
+strictly greater value. `consumers` is present on APIs only, `throughMultiProviderApi` on blast
+radii only. A label holds its identifier and the evidence its rule needs: `value`, `floor`,
+`rank` and `population` for a rule on a rank; `systems`, `owners` and `ids` for a rule on
+sharing; `separated`, `pieces` and `floor` for `cluster-coupling`, with `edgeIds` on an edge;
+`ids` (the members) for `cycle-member`.
+
+### Readings
+
+Where the spec, the architecture and the ADRs leave a choice, the values follow these readings.
+Each is a decision for the review of bead 2.1, not a settled rule: a different decision changes
+the values named.
+
+1. **`throughMultiProviderApi` of a blast radius** lists the APIs with several providers that are
+   *members* of the blast radius. The node itself is not a member: the blast radius of `pair-api`
+   (`p1`) carries none, and that of `p1` (`pair-api`) carries `pair-api`.
+2. **Direct dependents**, for `sharing.direct` and for `shared-resource`, are the `direct` fan-in.
+   A dependent reached only through a masked node counts among the transitive dependents only: in
+   `library-pass-through`, `db` has no direct dependent and two transitive ones.
+3. **U counts masked nodes.** Island sizes, piece sizes and `separated` count every node of U. A
+   masked node can be an articulation point, and an edge with a masked endpoint a bridge: both are
+   recorded with `"masked": true` and never labelled (`lib` and `lib–db` in `library-pass-through`).
+4. **Depth condenses every strongly connected component**, including one that is not reported as
+   a cycle: `p1` and `pair-api` share one depth.
+5. **Betweenness and masked nodes.** The length of a path counts the hops through masked nodes,
+   and a masked node can be inside a shortest path; only its ends must be unmasked. So
+   `mixed-api → lib → db` (2 edges) is the one shortest path of that pair, `mixed-api → svc → lib → db`
+   is not, and `svc` has betweenness 0. A pair with a masked endpoint has an edge betweenness and
+   neither a rank nor a label.
+6. **Transit floor.** The floor of `transit-point` is compared with the value before
+   normalization, for a node and for an edge alike. Under the defaults this labels the edges
+   `x → y` and `y → z` of `cycle` (7 each, rank 1 of 7) besides `l1 → r1` of `bridge`.
+7. **`potential-spof` spans the dependents only.** The systems and owners counted are those of the
+   blast radius; the node's own system is not one of them. In `bridge`, `r1` (6 dependents, all
+   in `left`) is not labelled, and `r2` to `r6` are: their blast radius holds `r1` or more of
+   `right` beside the six of `left`.
+8. **A bridge labels every pair it joins.** `cluster-coupling` is attached to each `(source, target)`
+   pair of D-simple between the two nodes of the bridge.
+9. **Counts by system, domain and owner** hold the dependents that declare one. A dependent that
+   declares none is in no group, so a map can sum to less than `count`. Keys are node ids.
+10. **The component of ADR 0014** is an entity of kind Component: a strongly connected component
+    is kept out of the cycles when it holds exactly one Component and, besides it, only APIs that
+    this Component provides.
+11. **Ranks use exact values.** No two values of a shape fixture differ by less than the 12
+    significant digits of the rounding, so the ranks are those of the rounded values.
+
+### The oracle
+
+`fixtures/tools/oracle.py` is a test oracle: never shipped, sharing no code with `crates/`, and
+deliberately naive (plain Python, no graph library, every shortest path enumerated, every
+articulation point and bridge found by removing it). It recomputes `analysis` from
+`entities.yaml` and compares it with the committed file.
+
+```sh
+python3 -I fixtures/tools/oracle.py                 # check the ten shape fixtures
+python3 -I fixtures/tools/oracle.py --print star    # print the analysis of one
+python3 -I fixtures/tools/oracle.py --write         # rewrite `analysis`, `catalog` untouched
+```
+
+The text of `analysis` was emitted by `--write`. Its values are held three ways: the oracle; the
+values the scenarios of the spec state, transcribed by hand in
+`crates/target-cli/tests/fixtures/scenarios.rs`; and the consistency checks of
+`crates/target-cli/tests/fixtures/analysis.rs`, which recompute from the recorded edge list what
+needs no analysis. A value that only the oracle holds (a betweenness the spec does not state, for
+instance) is checked by the path-count identity and by nothing else: change it only with a
+derivation by hand.
 
 ## What the check enforces
 
@@ -100,6 +222,33 @@ For the ten shape fixtures also:
 - the island is present, as the spec defines it, and identical in every fixture;
 - no relation joins an island entity and a shape entity;
 - `danglingTargets` is exactly `component:default/extra-missing`.
+
+For the `analysis` of the ten shape fixtures (`fixtures/analysis.rs`):
+
+- it parses with no unknown field, under the default thresholds;
+- `masked`, `nodes` and `n` are the library components and the other Components, APIs and
+  Resources of the entity files;
+- `d.edges`, `d.leftOut` and `dSimple` are what the declared relations give, `providesApi`
+  reversed and the sole-provider edges left out;
+- every set is sorted, without duplicates, made of unmasked nodes, and its count is its size;
+  the counts by kind, system, domain and owner are those of the entity files;
+- `v` is in the exposure of `u` exactly when `u` is in the blast radius of `v`, and both are what
+  the recorded edges reach; fan-in and fan-out are the neighbours the edges give, and are reached;
+- depth grows strictly along every chain and is equal inside a strongly connected component;
+- the edge betweenness values sum to the sum of the shortest-path lengths over the ordered pairs
+  of unmasked nodes, and the node values to that sum less one per pair (at most, when a masked
+  node is inside a path); values are in lowest terms; every rank follows from the values;
+- every node of a cycle has the others in both sets, no pair of mutually reachable nodes is left
+  out, and a component kept out of the cycles is one Component and APIs it provides;
+- islands, articulation points and bridges are what removing nothing, one node or one edge leaves
+  of the recorded edges, with their piece sizes, `separated` and D edge ids;
+- sharing and consumers are those of the dependents in the entity files;
+- every node and pair carries exactly the labels its recorded values give under the recorded
+  thresholds, each with the evidence the node records.
+
+And `fixtures/scenarios.rs` holds every value a scenario of spec `graph-analytics` states under
+the default configuration, one test per scenario.
+
 
 ## The island
 
