@@ -54,8 +54,10 @@ which adds the user's Backstage credentials, and the proxy adds the token on the
 | `src/views/TargetsView/` | `useTargetsList` (order, facets, pages, one snapshot), `facets.ts`, `columns.tsx`, `TargetsFacets.tsx`, and `TargetsView.tsx` that only lays them out |
 | `src/views/TargetsView/DossierPanel/` | the dossier of the target selected in the table (`?ref=` of the Targets address), on the snapshot of the table: `useDossier`, `dossierText.ts` (the words and the caps of every list), `parts.tsx`, `sections.tsx`, `DossierPanel.tsx` |
 | `src/views/TargetsView/WhatIf/` | the what-if of the selected target: `removals.ts` (at most 50, refused here before any request), `useWhatIf`, `WhatIfSection.tsx` (before and after; says that nothing was modified) |
+| `src/components/GraphCanvas/` | the Cytoscape canvas: `elements.ts` (the elements of an API answer, the boxes of systems and domains), `layout.ts` (a wide layer of dagre folded into rows), `GraphCanvas.tsx` (one instance, the stylesheet, decorations that change no layout, the tap on a node) |
+| `src/views/ExplorerView/` | the Topology Explorer: `useExplorer` (every request of the canvas and the pinned snapshot: neighbourhood, expansion, path; `useEntitySearch`), `canvas.ts` (the union of the answers, what they left out, the two sides of the selected entity), `decorations.ts`, `explorerText.ts` (the words and the legend), the parts (`EntitySearch`, `ExplorerControls`, `Legend`, `NodeDetails`, `PathSection`, `NeighborhoodText`, `Overview`) and `ExplorerView.tsx` that only lays them out |
 | `src/wording.ts`, `src/wording.test.ts` | the fixed words, and the search of every source file for the forbidden ones |
-| `src/__testUtils__/` | the test support and `recorded/`, answers of `target serve` on fixtures |
+| `src/__testUtils__/` | the test support (`api.ts`, `fakeCytoscape.ts`: what a view hands to the canvas, without a canvas) and `recorded/`, answers of `target serve` on fixtures |
 
 Rules every view follows:
 
@@ -67,6 +69,9 @@ Rules every view follows:
 - It asks the API for every order, filter and page, and shows rows where the API put them:
   nothing is ranked, filtered or counted in the browser.
 - Text of the API is rendered as React text. No file turns a string into markup.
+- A canvas is never the only carrier: the explorer lists the same entities and declared
+  dependency edges as text, where the name of an entity selects it as a tap on its node
+  does. A kind is a shape, a side is a line style, and every edge says "requires".
 - "Potential SPOF", "upper bound over declared dependencies" beside every blast radius,
   "declared" for what the catalog says. The wording test searches for the words that must
   not appear.

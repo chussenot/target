@@ -1,23 +1,10 @@
 import { ReactRouterV6PageRouter } from '@backstage/frontend-adapter-react-router-v6';
 import { useApi } from '@backstage/frontend-plugin-api';
-import {
-  Alert,
-  CellText,
-  Container,
-  Flex,
-  Table,
-  Text,
-  type ColumnConfig,
-} from '@backstage/ui';
-import { useCallback, useMemo } from 'react';
+import { Alert, Container, Flex, Text } from '@backstage/ui';
+import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { targetApiRef } from '../../api';
 import {
-  targetApiRef,
-  type NeighborhoodResponse,
-  type OverviewResponse,
-} from '../../api';
-import {
-  displayName,
   GraphCanvas,
   LoadingState,
   ProblemState,
@@ -26,11 +13,25 @@ import {
 import { toElements } from '../../components/GraphCanvas';
 import { useRequest } from '../../hooks/useRequest';
 import { EXPLORER_REF_PARAM, SNAPSHOT_PARAM } from '../../routes';
+import { elementCount, partial, sides as sidesOf } from './canvas';
+import { decorationsOf } from './decorations';
+import { EntitySearch } from './EntitySearch';
+import { ExplorerControls } from './ExplorerControls';
+import { nodeName, partialText } from './explorerText';
+import { Legend } from './Legend';
+import { NeighborhoodText } from './NeighborhoodText';
+import { NodeDetails } from './NodeDetails';
+import { Overview } from './Overview';
+import { PathSection } from './PathSection';
+import { useEntitySearch, useExplorer } from './useExplorer';
+
+/** Above this many entities the canvas is given more room. */
+const LARGE_CANVAS = 60;
 
 /**
  * The Topology Explorer. With an entity ref in its address it draws the neighbourhood the API
- * returns for that entity; without one it shows the overview aggregated by system and domain.
- * It never asks for, or draws, the whole catalog.
+ * returns for that entity; without one it shows the search field and the overview aggregated
+ * by system and domain. It never asks for, or draws, the whole catalog.
  */
 export function ExplorerView() {
   return (
@@ -45,13 +46,24 @@ function ExplorerContent() {
   const entityRef = params.get(EXPLORER_REF_PARAM) || undefined;
   const snapshot = params.get(SNAPSHOT_PARAM) || undefined;
   // A snapshot the service no longer holds: start again on the one it serves.
-  const reload = useCallback(
+  const forgetSnapshot = useCallback(
     () =>
       setParams(current => {
         const next = new URLSearchParams(current);
         next.delete(SNAPSHOT_PARAM);
         return next;
       }),
+    [setParams],
+  );
+  /** Centres the explorer on an entity, on the snapshot everything shown is from. */
+  const centreOn = useCallback(
+    (ref: string, pinned: string | undefined) =>
+      setParams(
+        new URLSearchParams({
+          [EXPLORER_REF_PARAM]: ref,
+          ...(pinned ? { [SNAPSHOT_PARAM]: pinned } : {}),
+        }),
+      ),
     [setParams],
   );
 
@@ -62,10 +74,15 @@ function ExplorerContent() {
           <NeighborhoodSection
             entityRef={entityRef}
             snapshot={snapshot}
-            onReload={reload}
+            onForgetSnapshot={forgetSnapshot}
+            onCentre={centreOn}
           />
         ) : (
-          <OverviewSection snapshot={snapshot} onReload={reload} />
+          <OverviewSection
+            snapshot={snapshot}
+            onForgetSnapshot={forgetSnapshot}
+            onCentre={centreOn}
+          />
         )}
       </Flex>
     </Container>
@@ -75,92 +92,162 @@ function ExplorerContent() {
 function NeighborhoodSection(props: {
   entityRef: string;
   snapshot?: string;
-  onReload: () => void;
+  onForgetSnapshot: () => void;
+  onCentre: (ref: string, snapshot: string | undefined) => void;
 }) {
-  const { entityRef, snapshot, onReload } = props;
+  const { entityRef, onForgetSnapshot, onCentre } = props;
   const api = useApi(targetApiRef);
-  const request = useCallback(
-    () => api.getNeighborhood({ ref: entityRef, snapshot }),
-    [api, entityRef, snapshot],
-  );
-  const neighborhood = useRequest(request);
+  const explorer = useExplorer(api, entityRef, props.snapshot);
+  const search = useEntitySearch(api, explorer.snapshot);
+  const [grouped, setGrouped] = useState(true);
+  const { view, selected, path } = explorer;
+  const reloadExplorer = explorer.reload;
+  const reload = useCallback(() => {
+    reloadExplorer();
+    onForgetSnapshot();
+  }, [reloadExplorer, onForgetSnapshot]);
 
-  if (neighborhood.status === 'loading') {
+  const canvas = view.status === 'ready' ? view.canvas : undefined;
+  const centre = view.status === 'ready' ? view.centre : undefined;
+  // The elements change with what is drawn and with grouping, never with the selection:
+  // selecting an entity must not lay the graph out again.
+  const elements = useMemo(
+    () => (canvas ? toElements(canvas.nodes, canvas.edges, centre, { grouped }) : []),
+    [canvas, centre, grouped],
+  );
+  const sides = useMemo(
+    () => (canvas ? sidesOf(canvas, selected) : new Map()),
+    [canvas, selected],
+  );
+  const decorations = useMemo(
+    () => (canvas ? decorationsOf(canvas, sides, path.result) : new Map()),
+    [canvas, sides, path.result],
+  );
+
+  const controls = (
+    <ExplorerControls
+      settings={explorer.settings}
+      onSettings={explorer.setSettings}
+      grouped={grouped}
+      onGrouped={setGrouped}
+      entities={canvas?.nodes.length}
+    />
+  );
+
+  if (view.status === 'loading') {
     return <LoadingState what="the neighborhood" />;
   }
-  if (neighborhood.status === 'failed') {
+  if (view.status === 'failed') {
     return (
-      <ProblemState
-        error={neighborhood.error}
-        onRetry={neighborhood.retry}
-        onReload={onReload}
-      />
+      <ProblemState error={view.error} onRetry={explorer.retry} onReload={reload} />
     );
   }
-  return <Neighborhood entityRef={entityRef} response={neighborhood.value} />;
-}
+  if (view.status === 'no-classes') {
+    return (
+      <>
+        {controls}
+        <Alert
+          status="info"
+          icon
+          data-testid="target-explorer-no-classes"
+          title="No relation class is chosen"
+          description="Choose at least one class of declared dependencies: nothing was asked of the API and nothing is drawn."
+        />
+      </>
+    );
+  }
 
-function Neighborhood(props: {
-  entityRef: string;
-  response: NeighborhoodResponse;
-}) {
-  const { entityRef, response } = props;
-  const { nodes, edges, truncated, hiddenEdges, query } = response.data;
-  const centre = nodes.find(node => node.ref === entityRef);
-  const centreName = centre ? displayName(centre) : entityRef;
-  const elements = useMemo(
-    () => toElements(nodes, edges, entityRef),
-    [nodes, edges, entityRef],
-  );
-  const withHidden = nodes.filter(node => node.hiddenNeighbors > 0).length;
+  const nameOf = (ref: string) => {
+    const node = view.canvas.nodes.find(candidate => candidate.ref === ref);
+    return node ? nodeName(node) : ref;
+  };
+  const centreName = nameOf(view.centre);
+  const selectedNode = view.canvas.nodes.find(node => node.ref === selected);
+  const left = partial(view.canvas);
 
   return (
     <>
-      <SnapshotBanner provenance={response} />
+      <SnapshotBanner provenance={view.provenance} />
       <Text as="h2" variant="title-small" data-testid="target-explorer-centre">
         Centred on {centreName}
       </Text>
+      <EntitySearch
+        state={search.state}
+        onSearch={search.search}
+        onChoose={ref => onCentre(ref, explorer.snapshot)}
+        onPathEnd={explorer.setPathEnd}
+        onReload={reload}
+      />
+      {controls}
       <Text as="p" variant="body-medium" data-testid="target-explorer-summary">
-        {nodes.length} entities and {edges.length} declared dependency edges,
-        to depth {query.depth}.
+        {view.canvas.nodes.length} entities and {view.canvas.edges.length}{' '}
+        declared dependency edges drawn: {elementCount(view.canvas)} elements,
+        all returned by the API for this snapshot.
       </Text>
-      {truncated && (
+      {left && (
         <Alert
           status="warning"
           icon
           data-testid="target-explorer-partial"
           title="This neighborhood is partial"
-          description={[
-            'The canvas does not show everything the catalog declares around this entity.',
-            withHidden > 0 &&
-              `${withHidden} of the entities drawn have neighbors that are not shown, each with their count.`,
-            hiddenEdges > 0 &&
-              `${hiddenEdges} declared dependency edges between the entities drawn are left out.`,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+          description={partialText(left).join(' ')}
         />
       )}
-      <Text as="p" variant="body-small" color="secondary">
-        Legend: an arrow goes from the entity that requires to the entity that
-        is required. Ownership and containment are attributes, never arrows.
-      </Text>
+      <Legend />
       <GraphCanvas
         elements={elements}
-        label={`Declared dependency neighborhood of ${centreName}`}
+        decorations={decorations}
+        onSelect={explorer.select}
+        height={view.canvas.nodes.length > LARGE_CANVAS ? 760 : 520}
+        label={`Declared dependency neighborhood of ${centreName}: ${view.canvas.nodes.length} entities and ${view.canvas.edges.length} declared dependency edges, listed as text below`}
+      />
+      {selectedNode && (
+        <NodeDetails
+          node={selectedNode}
+          isCentre={selectedNode.ref === view.centre}
+          expansion={explorer.expansion}
+          onExpand={() => explorer.expand(selectedNode.ref)}
+          onCentre={() => onCentre(selectedNode.ref, explorer.snapshot)}
+          onPathEnd={end => explorer.setPathEnd(end, selectedNode.ref)}
+          onReload={reload}
+        />
+      )}
+      <PathSection
+        path={path}
+        request={explorer.pathRequest}
+        nameOf={nameOf}
+        onFind={explorer.findPath}
+        onClear={explorer.clearPath}
+        onReload={reload}
+      />
+      <NeighborhoodText
+        canvas={view.canvas}
+        centre={view.centre}
+        selected={selected}
+        sides={sides}
+        path={path.result}
+        onSelect={explorer.select}
       />
     </>
   );
 }
 
-function OverviewSection(props: { snapshot?: string; onReload: () => void }) {
-  const { snapshot, onReload } = props;
+function OverviewSection(props: {
+  snapshot?: string;
+  onForgetSnapshot: () => void;
+  onCentre: (ref: string, snapshot: string | undefined) => void;
+}) {
+  const { snapshot, onForgetSnapshot, onCentre } = props;
   const api = useApi(targetApiRef);
   const request = useCallback(
     () => api.getOverview({ snapshot }),
     [api, snapshot],
   );
   const overview = useRequest(request);
+  // The search is asked of the snapshot the overview was answered from.
+  const pinned =
+    overview.status === 'ready' ? overview.value.snapshot.id : snapshot;
+  const search = useEntitySearch(api, pinned);
 
   if (overview.status === 'loading') {
     return <LoadingState what="the overview" />;
@@ -170,56 +257,25 @@ function OverviewSection(props: { snapshot?: string; onReload: () => void }) {
       <ProblemState
         error={overview.error}
         onRetry={overview.retry}
-        onReload={onReload}
+        onReload={onForgetSnapshot}
       />
     );
   }
-  return <Overview response={overview.value} />;
-}
-
-type GroupRow = { id: string; label: string; nodes: number };
-
-const groupColumns = (heading: string): ColumnConfig<GroupRow>[] => [
-  {
-    id: 'group',
-    label: heading,
-    isRowHeader: true,
-    cell: row => <CellText title={row.label} />,
-  },
-  {
-    id: 'nodes',
-    label: 'Entities',
-    cell: row => <CellText title={String(row.nodes)} />,
-  },
-];
-
-function Overview(props: { response: OverviewResponse }) {
-  const { bySystem, byDomain } = props.response.data;
-  const rows = (groups: typeof bySystem.groups): GroupRow[] =>
-    groups.map(group => ({
-      id: group.ref ?? '',
-      label: group.label,
-      nodes: group.nodes,
-    }));
-
   return (
     <>
-      <SnapshotBanner provenance={props.response} />
+      <SnapshotBanner provenance={overview.value} />
       <Text as="p" variant="body-medium" data-testid="target-explorer-empty">
-        No entity is chosen. Open a target from the Targets view to draw its
-        neighborhood; until then the catalog is shown aggregated, never entity
-        by entity.
+        No entity is chosen. Find one by name, or open a target from the Targets
+        view, to draw its neighborhood; until then the catalog is shown
+        aggregated, never entity by entity.
       </Text>
-      <Table
-        columnConfig={groupColumns('Declared system')}
-        data={rows(bySystem.groups)}
-        pagination={{ type: 'none' }}
+      <EntitySearch
+        state={search.state}
+        onSearch={search.search}
+        onChoose={ref => onCentre(ref, pinned)}
+        onReload={onForgetSnapshot}
       />
-      <Table
-        columnConfig={groupColumns('Declared domain')}
-        data={rows(byDomain.groups)}
-        pagination={{ type: 'none' }}
-      />
+      <Overview response={overview.value} />
     </>
   );
 }
