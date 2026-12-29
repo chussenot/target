@@ -111,6 +111,10 @@ run = "yarn --cwd backstage start"
 description = "Ingest and coverage against the Backstage test application, started and stopped by the test; needs `mise run backstage` done once. Not part of check"
 run = "scripts/live_test.sh"
 
+[tasks.e2e]
+description = "The plugin in Chromium, through the proxy of the Backstage test application, against a real `target serve` on fixtures; everything is started and stopped by the test; needs `mise run backstage` done once and Chromium for the pinned Playwright. Not part of check; arguments after -- go to `playwright test`"
+run = "scripts/e2e.sh"
+
 [tasks.check]
 description = "Run the full CI gate locally, serially, as CI does"
 run = [
