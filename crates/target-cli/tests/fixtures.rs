@@ -3,6 +3,10 @@
 //! `fixtures/README.md`, and every shape fixture is the shape and the island that the
 //! conventions of spec `graph-analytics` define.
 //!
+//! The hand-computed analysis expectations of the shape fixtures (the `analysis` key) are
+//! checked in the two modules of `fixtures/`: `analysis` holds them to the entity files and
+//! to each other, `scenarios` to the values the scenarios of the spec state.
+//!
 //! Nothing here normalizes: the checks read the entity files as the catalog API would
 //! return them. The tables below are a second transcription of the spec, written by hand,
 //! so a slip in an entity file does not pass by agreeing with itself.
@@ -12,6 +16,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
+
+#[path = "fixtures/analysis.rs"]
+mod analysis;
+#[path = "fixtures/scenarios.rs"]
+mod scenarios;
 
 // ---------------------------------------------------------------------------------------
 // The file formats
@@ -51,15 +60,15 @@ struct Relation {
     target_ref: String,
 }
 
-/// `expected.json`. `analysis` belongs to task 2.1 and is not read here.
+/// `expected.json`. `analysis` is held by the ten shape fixtures: its format and its checks
+/// are in `fixtures/analysis.rs`, the values the spec states in `fixtures/scenarios.rs`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Expected {
     fixture: String,
     catalog: ExpectedCatalog,
     #[serde(default)]
-    #[allow(dead_code)]
-    analysis: Option<serde_json::Value>,
+    analysis: Option<analysis::Analysis>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -136,6 +145,10 @@ fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
 }
 
+/// The one directory of `fixtures/` that is not a fixture: it holds the test oracle of the
+/// `analysis` expectations (`fixtures/tools/oracle.py`).
+const TOOLS_DIR: &str = "tools";
+
 /// Every fixture directory, by name. A directory without both files is an error.
 fn load_all() -> BTreeMap<String, Fixture> {
     let mut fixtures = BTreeMap::new();
@@ -150,6 +163,9 @@ fn load_all() -> BTreeMap<String, Fixture> {
             .and_then(|name| name.to_str())
             .expect("a UTF-8 directory name")
             .to_owned();
+        if name == TOOLS_DIR {
+            continue;
+        }
         let yaml = fs::read_to_string(path.join("entities.yaml"))
             .unwrap_or_else(|error| panic!("{name}/entities.yaml: {error}"));
         let entities: Vec<Entity> = serde_saphyr::from_multiple(&yaml)

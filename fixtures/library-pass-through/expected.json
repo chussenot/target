@@ -75,5 +75,478 @@
       {"source": "system:default/library-pass-through", "type": "ownedBy", "target": "group:default/team-library-pass-through"}
     ],
     "danglingTargets": ["component:default/extra-missing"]
+  },
+  "analysis": {
+    "thresholds": {
+      "excludedTypes": ["library"],
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "n": 9,
+    "masked": ["component:default/extra-lib", "component:default/lib", "component:default/lib2"],
+    "rankPopulations": {"nodes": {"size": 9, "topRank": 1}, "edges": {"size": 4, "topRank": 1}},
+    "d": {
+      "edges": [
+        "api:default/extra-api api-provision component:default/extra-p1",
+        "api:default/extra-api api-provision component:default/extra-p2",
+        "api:default/mixed-api api-provision component:default/lib",
+        "api:default/mixed-api api-provision component:default/svc",
+        "component:default/app technical component:default/cache",
+        "component:default/app technical component:default/lib2",
+        "component:default/lib infrastructure resource:default/db",
+        "component:default/lib2 technical component:default/cache",
+        "component:default/svc technical component:default/lib"
+      ],
+      "leftOut": []
+    },
+    "dSimple": [
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p1",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p2",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "api:default/mixed-api",
+        "target": "component:default/lib",
+        "edgeIds": ["api:default/mixed-api api-provision component:default/lib"],
+        "betweenness": {"num": 1, "den": 1},
+        "labels": []
+      },
+      {
+        "source": "api:default/mixed-api",
+        "target": "component:default/svc",
+        "edgeIds": ["api:default/mixed-api api-provision component:default/svc"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/app",
+        "target": "component:default/cache",
+        "edgeIds": ["component:default/app technical component:default/cache"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/app",
+        "target": "component:default/lib2",
+        "edgeIds": ["component:default/app technical component:default/lib2"],
+        "betweenness": {"num": 0, "den": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/lib",
+        "target": "resource:default/db",
+        "edgeIds": ["component:default/lib infrastructure resource:default/db"],
+        "betweenness": {"num": 2, "den": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/lib2",
+        "target": "component:default/cache",
+        "edgeIds": ["component:default/lib2 technical component:default/cache"],
+        "betweenness": {"num": 0, "den": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/svc",
+        "target": "component:default/lib",
+        "edgeIds": ["component:default/svc technical component:default/lib"],
+        "betweenness": {"num": 1, "den": 1},
+        "labels": []
+      }
+    ],
+    "nodes": {
+      "api:default/extra-api": {
+        "kind": "API",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "fanOut": {
+          "direct": {"count": 2, "ids": ["component:default/extra-p1", "component:default/extra-p2"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 2,
+          "ids": ["component:default/extra-p1", "component:default/extra-p2"],
+          "byKind": {"Component": 2},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "consumers": {"count": 0, "ids": []},
+        "labels": []
+      },
+      "api:default/mixed-api": {
+        "kind": "API",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["component:default/svc"]},
+          "viaExcluded": {"count": 1, "ids": ["resource:default/db"]},
+          "rank": 2
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 2,
+          "ids": ["component:default/svc", "resource:default/db"],
+          "byKind": {"Component": 1, "Resource": 1},
+          "bySystem": {"system:default/library-pass-through": 2},
+          "byDomain": {},
+          "byOwner": {"group:default/team-library-pass-through": 2}
+        },
+        "depth": {"above": 0, "below": 3},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "consumers": {"count": 0, "ids": []},
+        "labels": []
+      },
+      "component:default/app": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["component:default/cache"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["component:default/cache"],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/library-pass-through": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-library-pass-through": 1}
+        },
+        "depth": {"above": 0, "below": 2},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/cache": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/app"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 4},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["component:default/app"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/library-pass-through": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-library-pass-through": 1}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 2, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/library-pass-through"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-library-pass-through"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/library-pass-through"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-library-pass-through"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-p1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 4},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-p2": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 4},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-svc": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 4},
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 0, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/svc": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/mixed-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": {"count": 0, "ids": []},
+          "viaExcluded": {"count": 1, "ids": ["resource:default/db"]},
+          "rank": 4
+        },
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/mixed-api"],
+          "throughMultiProviderApi": ["api:default/mixed-api"],
+          "byKind": {"API": 1},
+          "bySystem": {"system:default/library-pass-through": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-library-pass-through": 1}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["resource:default/db"],
+          "byKind": {"Resource": 1},
+          "bySystem": {"system:default/library-pass-through": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-library-pass-through": 1}
+        },
+        "depth": {"above": 1, "below": 2},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/library-pass-through"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-library-pass-through"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/library-pass-through"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-library-pass-through"]}
+          }
+        },
+        "labels": []
+      },
+      "resource:default/db": {
+        "kind": "Resource",
+        "fanIn": {
+          "direct": {"count": 0, "ids": []},
+          "viaExcluded": {"count": 2, "ids": ["api:default/mixed-api", "component:default/svc"]},
+          "rank": 5
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 4},
+        "blastRadius": {
+          "count": 2,
+          "ids": ["api:default/mixed-api", "component:default/svc"],
+          "throughMultiProviderApi": ["api:default/mixed-api"],
+          "byKind": {"API": 1, "Component": 1},
+          "bySystem": {"system:default/library-pass-through": 2},
+          "byDomain": {},
+          "byOwner": {"group:default/team-library-pass-through": 2}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 3, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/library-pass-through"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-library-pass-through"]}
+          }
+        },
+        "labels": []
+      }
+    },
+    "cycles": [],
+    "notReportedAsCycle": [],
+    "islands": [
+      {
+        "size": 4,
+        "members": ["api:default/mixed-api", "component:default/lib", "component:default/svc", "resource:default/db"]
+      },
+      {
+        "size": 3,
+        "members": ["api:default/extra-api", "component:default/extra-p1", "component:default/extra-p2"]
+      },
+      {"size": 3, "members": ["component:default/app", "component:default/cache", "component:default/lib2"]},
+      {"size": 1, "members": ["component:default/extra-lib"]},
+      {"size": 1, "members": ["component:default/extra-svc"]}
+    ],
+    "articulationPoints": [
+      {"id": "api:default/extra-api", "pieces": [1, 1], "separated": 1, "masked": false},
+      {"id": "component:default/lib", "pieces": [1, 2], "separated": 1, "masked": true}
+    ],
+    "bridges": [
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p1"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "masked": false
+      },
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p2"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "masked": false
+      },
+      {
+        "nodes": ["component:default/lib", "resource:default/db"],
+        "pieces": [1, 3],
+        "separated": 1,
+        "edgeIds": ["component:default/lib infrastructure resource:default/db"],
+        "masked": true
+      }
+    ]
   }
 }
