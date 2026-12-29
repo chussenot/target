@@ -25,8 +25,8 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 2.2 Implement projections D, D-simple and U with the order of operations and the mask; verify the projection scenarios and a property test that ownership and containment edges change no result
 - [x] 2.3 Implement fan-in, fan-out, blast radius, exposure and cross-boundary sharing; verify against every fixture's `expected.json` and the property "blast radius contains the direct dependents"
 - [x] 2.4 Implement dependency depth, cycles, islands, articulation points, bridges and `separated`; verify against the fixtures
-- [ ] 2.5 Implement deterministic node and edge betweenness; verify against hand-computed fixtures, against rustworkx-core as an oracle within 1e-6, and bit-identical results at 1, 2, 4 and 8 threads
-- [ ] 2.6 Implement reachability and shortest dependency path with the documented tie-break; verify on `multi-path` and `disconnected`
+- [x] 2.5 Implement deterministic node and edge betweenness; verify against hand-computed fixtures, against rustworkx-core as an oracle within 1e-6, and bit-identical results at 1, 2, 4 and 8 threads
+- [x] 2.6 Implement reachability and shortest dependency path with the documented tie-break; verify on `multi-path` and `disconnected`
 - [ ] 2.7 Implement labels with evidence, thresholds, platform marking, ranking and `target targets`; verify one positive and one negative fixture per label
 - [ ] 2.8 Implement what-if removal and `target whatif`; verify the snapshot file is unchanged and the property "removing a node never enlarges anyone's exposure", and the `snapshot-management` scenario that analysis commands never write to a snapshot
 - [ ] 2.9 Implement snapshot diff and `target diff`; verify added, removed and changed records between two fixture snapshots

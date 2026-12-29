@@ -316,7 +316,7 @@ The consumers of an API SHALL be defined once and used by every analysis and out
 - **THEN** that component appears once among the consumers of the API
 
 ### Requirement: Reachability and shortest dependency path
-The system SHALL answer whether one entity can reach another in D and return one shortest dependency path as ordered node ids and edge ids. Among shortest paths of equal length it MUST return the one that is smallest when node ids are compared in path order. Masked nodes on the path are shown and marked. When no path exists the result MUST say that there is no declared dependency path, and MUST NOT answer with the reverse direction or with a path of U.
+The system SHALL answer whether one entity can reach another in D and return one shortest dependency path as ordered node ids and edge ids. Among shortest paths of equal length it MUST return the one that is smallest when node ids are compared in path order. Masked nodes on the path are shown and marked; a masked endpoint is refused. When no path exists the result MUST say that there is no declared dependency path, and MUST NOT answer with the reverse direction or with a path of U.
 
 #### Scenario: Linear chain
 - **GIVEN** `linear-chain` with `a → b → c → d`

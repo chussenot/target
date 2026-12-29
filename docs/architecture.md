@@ -11,7 +11,7 @@ Proposed for Gate 1. Intent is in [the brief](BRIEF.md); evidence is in [studies
 each decision has an [ADR](adr/). Where this document and the brief differ, the difference is
 an ADR and is listed in [the gate packet](reviews/gate-1.md). Risks are in [risks.md](risks.md).
 
-Pinned versions: Rust 1.100.1, petgraph 0.8.3, rustworkx-core 0.18.1, Backstage 1.58.0
+Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
 (catalog-backend 4.1.0, React 18.3.1), Node 26, Cytoscape.js 3.35.1.
 
 ## 1. Context
@@ -72,7 +72,7 @@ flowchart TB
 
 | Crate | Depends on | Must not depend on |
 |---|---|---|
-| `target-core` | serde, serde_json, petgraph, rustworkx-core, rayon, sha2, the four definition parsers | tokio, reqwest, axum, std::fs, std::net, system time |
+| `target-core` | serde, serde_json, rayon, sha2, the four definition parsers (rustworkx-core and petgraph in tests only, as an oracle) | tokio, reqwest, axum, std::fs, std::net, system time |
 | `target-cli` | `target-core`, tokio, reqwest (rustls), axum, clap, utoipa, tracing | |
 
 The frontend is a separate package, `backstage-plugin-target` (npm scope `@internal`), in
@@ -181,11 +181,11 @@ summation order are fixed.
 | Fan-in, fan-out | D-simple | neighbor counts | `direct` and `viaExcluded`, with neighbor ids |
 | Blast radius | D | reverse BFS per node, buffers reused, parallel over nodes | node ids (start excluded); counts by kind, system, domain, owner |
 | Exposure | D | forward BFS per node | same shape |
-| Dependency depth | D condensed | `kosaraju_scc`, then longest-path DP over the condensation, both directions | `above`, `below` |
+| Dependency depth | D condensed | iterative Tarjan, then longest-path DP over the condensation, both directions | `above`, `below` |
 | Betweenness, node and edge | D-simple | hand-written chunked Brandes ([ADR 0009](adr/0009-deterministic-betweenness.md)); directed, endpoints excluded, normalized | 12 significant digits |
-| Cycles | D | `kosaraju_scc`, components larger than one | member ids, sorted |
-| Islands | U | `rustworkx_core::connectivity::connected_components` | components sorted by size, then smallest id |
-| Articulation points, bridges | U | `rustworkx_core::connectivity`; `separated` and piece sizes by a hand-written block-cut tree pass | ids, `separated`, piece sizes |
+| Cycles | D | iterative Tarjan, components larger than one | member ids, sorted |
+| Islands | U | breadth-first search | components sorted by size, then smallest id |
+| Articulation points, bridges | U | iterative Hopcroft–Tarjan, with `separated` and piece sizes in the same pass | ids, `separated`, piece sizes |
 | Cross-boundary sharing | D + attributes | distinct systems, domains, owners among direct and transitive dependents | counts and lists |
 | Reachability, shortest path | D | `has_path_connecting`; BFS with id-ordered tie-break | path as node and edge ids |
 
@@ -201,7 +201,7 @@ Memory was not measured.
 | Label | Draft rule |
 |---|---|
 | `fan-in hub`, `fan-out hub` | rank in the top `p`% **and** value ≥ floor |
-| `transit point` | node: betweenness rank in the top `p`%, value > 0, fan-in ≥ 1 and fan-out ≥ 1. Edge: edge betweenness rank in the top `p`%, value > 0 |
+| `transit point` | node: betweenness rank in the top `p`%, value before normalization at least the transit floor, fan-in ≥ 1 and fan-out ≥ 1. Edge: edge betweenness rank in the top `p`%, same floor |
 | `shared resource` | Resource whose direct dependents span ≥ 2 systems or ≥ 2 owners |
 | `shared API` | API whose consumers span ≥ 2 systems or ≥ 2 owners |
 | `cluster coupling` | articulation point or bridge with `separated ≥ s` ([ADR 0015](adr/0015-coupling-labels.md)). The only other label an edge can carry |
