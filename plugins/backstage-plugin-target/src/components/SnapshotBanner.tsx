@@ -22,7 +22,14 @@ export function SnapshotBanner(props: { provenance: Provenance }) {
     >
       <Text as="p" variant="body-small" color="secondary">
         Snapshot{' '}
-        <code data-testid="target-snapshot-id">{snapshot.id}</code>, ingested{' '}
+        {/* 64 characters without a space: it breaks where the page is narrow. */}
+        <code
+          data-testid="target-snapshot-id"
+          style={{ overflowWrap: 'anywhere' }}
+        >
+          {snapshot.id}
+        </code>
+        , ingested{' '}
         <time dateTime={snapshot.firstIngestedAt}>{snapshot.firstIngestedAt}</time>
         . Everything shown is computed from the dependencies the catalog
         declared at that time.

@@ -91,7 +91,10 @@ export function DossierPanel(props: {
           <>
             <Text as="p" variant="body-small" color="secondary">
               Read from snapshot{' '}
-              <code data-testid="target-dossier-snapshot">
+              <code
+                data-testid="target-dossier-snapshot"
+                style={{ overflowWrap: 'anywhere' }}
+              >
                 {dossier.value.snapshot.id}
               </code>
               , the one of the table. Everything below is computed from the

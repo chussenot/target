@@ -19,6 +19,17 @@ describe('SnapshotBanner', () => {
     expect(banner).toHaveTextContent('declared');
   });
 
+  // tgt-4.8: a snapshot id is 64 characters without a space. Unbroken it is wider than a
+  // narrow page and the page scrolls sideways. A layout is not computed here: the browser
+  // check at 700 px is what holds the width.
+  it('lets the snapshot id break where the page is narrow', async () => {
+    await renderInTestApp(<SnapshotBanner provenance={passThrough} />);
+
+    expect(screen.getByTestId('target-snapshot-id')).toHaveStyle({
+      overflowWrap: 'anywhere',
+    });
+  });
+
   it('says so when no type is excluded', async () => {
     await renderInTestApp(
       <SnapshotBanner
