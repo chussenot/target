@@ -50,6 +50,10 @@ jobs:
       # `target` against the backend just built: docs/harness.md, "Live test". rustup
       # installs the pinned toolchain on first use.
       - run: mise run live-test
+      # The plugin in a browser, through the proxy, against `target serve`: docs/harness.md,
+      # "End-to-end browser test". Chromium only, at the version of the pinned Playwright.
+      - run: mise exec -- yarn playwright install --with-deps chromium
+      - run: mise run e2e
 
   commits:
     # Every commit of a pull request must be conventional: Cocogitto derives the
