@@ -34,6 +34,33 @@ notifications, trends, multi-tenancy, any form of fault injection (brief §2).
 | Cluster coupling by `separated` | 0015 |
 | Relation mapping beyond the five pairs | 0016 |
 
+## Decisions settled while specifying
+
+The spec writers found gaps in the architecture. Each was settled as follows; Gate 2 lists them.
+
+| Topic | Decision |
+|---|---|
+| Zero-entity failure | Zero entities of the ingested kinds |
+| `catalogUrl` for file input | The literal `file`, so a fixture's id does not depend on its path |
+| "Newest" snapshot | By last-seen time, ties by id |
+| Diff | Added, removed and changed records, by id |
+| Self-relation | Stored as an edge with a finding; left out of D and U |
+| Operation cap reached | Status `partial` |
+| `consumesApi` or `providesApi` to a non-API | No dependency edge; finding `relation-target-kind-mismatch` |
+| Coverage shares | Excluded types are outside the denominator and listed apart |
+| Threshold defaults | top percent 5; fan-in, fan-out, transit and potential-SPOF floors 5; `s` 5 |
+| Transit floor | Betweenness before normalization, so tiny graphs label nothing |
+| Rank | 1 plus the number of members with a strictly greater value |
+| Label counts | In `targets` output |
+| Dossier subject | Entities only. A labelled edge appears in the targets edge list and as a surface in its endpoints' dossiers |
+| Confidence | Four pass/fail checks; all pass `high`, one failure `medium`, more `low`; inputs printed |
+| Entity search | `q` on the targets endpoint, which lists every unmasked D node; no new endpoint |
+| Pinned snapshot not in memory | `404`; a cursor for it, `410` |
+| Non-GET on `serve` | `405` |
+| What-if over the concurrency bound | `503` with `Retry-After` |
+| `/api/v1/*` before the first snapshot | `503` problem document |
+| `openapi.json` | Needs the token, like every `/api/` path |
+
 ## Risks / Trade-offs
 
 See `docs/risks.md`. The ones that shape the task order: R1 (sparse catalog) puts coverage in
