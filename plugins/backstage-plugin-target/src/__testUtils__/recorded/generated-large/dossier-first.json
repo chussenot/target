@@ -23,8 +23,8 @@
   },
   "snapshot": {
     "id": "33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9",
-    "firstIngestedAt": "2026-12-29T21:05:12.336Z",
-    "lastSeenAt": "2026-12-29T21:05:12.336Z",
+    "firstIngestedAt": "2026-12-29T21:22:31.028Z",
+    "lastSeenAt": "2026-12-29T21:22:31.028Z",
     "toolVersion": "0.1.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -153,17 +153,7 @@
             "component:default/job-03762",
             "component:default/job-03795",
             "component:default/job-03959",
-            "component:default/job-04095",
-            "component:default/job-04236",
-            "component:default/job-04546",
-            "component:default/job-04781",
-            "component:default/job-04868",
-            "component:default/job-04955",
-            "component:default/job-05258",
-            "component:default/job-05538",
-            "component:default/job-05763",
-            "component:default/job-06086",
-            "component:default/job-06159"
+            "component:default/job-04095"
           ]
         },
         "systems": {
@@ -256,17 +246,7 @@
             "api:default/api-00021",
             "api:default/api-00022",
             "api:default/api-00027",
-            "api:default/api-00028",
-            "api:default/api-00031",
-            "api:default/api-00033",
-            "api:default/api-00034",
-            "api:default/api-00035",
-            "api:default/api-00036",
-            "api:default/api-00037",
-            "api:default/api-00038",
-            "api:default/api-00039",
-            "api:default/api-00040",
-            "api:default/api-00041"
+            "api:default/api-00028"
           ]
         },
         "systems": {
@@ -291,17 +271,7 @@
             "system:default/sys-0017",
             "system:default/sys-0018",
             "system:default/sys-0019",
-            "system:default/sys-0020",
-            "system:default/sys-0021",
-            "system:default/sys-0022",
-            "system:default/sys-0023",
-            "system:default/sys-0024",
-            "system:default/sys-0025",
-            "system:default/sys-0026",
-            "system:default/sys-0027",
-            "system:default/sys-0028",
-            "system:default/sys-0029",
-            "system:default/sys-0030"
+            "system:default/sys-0020"
           ]
         },
         "owners": {
@@ -326,17 +296,7 @@
             "group:default/team-017",
             "group:default/team-018",
             "group:default/team-019",
-            "group:default/team-020",
-            "group:default/team-021",
-            "group:default/team-022",
-            "group:default/team-023",
-            "group:default/team-024",
-            "group:default/team-025",
-            "group:default/team-026",
-            "group:default/team-027",
-            "group:default/team-028",
-            "group:default/team-029",
-            "group:default/team-030"
+            "group:default/team-020"
           ]
         }
       }
@@ -418,17 +378,7 @@
             "component:default/job-03762",
             "component:default/job-03795",
             "component:default/job-03959",
-            "component:default/job-04095",
-            "component:default/job-04236",
-            "component:default/job-04546",
-            "component:default/job-04781",
-            "component:default/job-04868",
-            "component:default/job-04955",
-            "component:default/job-05258",
-            "component:default/job-05538",
-            "component:default/job-05763",
-            "component:default/job-06086",
-            "component:default/job-06159"
+            "component:default/job-04095"
           ]
         },
         "systems": {
@@ -453,17 +403,7 @@
             "system:default/sys-0018",
             "system:default/sys-0019",
             "system:default/sys-0020",
-            "system:default/sys-0021",
-            "system:default/sys-0022",
-            "system:default/sys-0023",
-            "system:default/sys-0024",
-            "system:default/sys-0025",
-            "system:default/sys-0026",
-            "system:default/sys-0027",
-            "system:default/sys-0028",
-            "system:default/sys-0029",
-            "system:default/sys-0030",
-            "system:default/sys-0031"
+            "system:default/sys-0021"
           ]
         },
         "owners": {
@@ -488,17 +428,7 @@
             "group:default/team-017",
             "group:default/team-018",
             "group:default/team-019",
-            "group:default/team-020",
-            "group:default/team-021",
-            "group:default/team-023",
-            "group:default/team-024",
-            "group:default/team-025",
-            "group:default/team-026",
-            "group:default/team-027",
-            "group:default/team-028",
-            "group:default/team-029",
-            "group:default/team-030",
-            "group:default/team-031"
+            "group:default/team-020"
           ]
         }
       }
@@ -528,17 +458,7 @@
         "component:default/job-03762",
         "component:default/job-03795",
         "component:default/job-03959",
-        "component:default/job-04095",
-        "component:default/job-04236",
-        "component:default/job-04546",
-        "component:default/job-04781",
-        "component:default/job-04868",
-        "component:default/job-04955",
-        "component:default/job-05258",
-        "component:default/job-05538",
-        "component:default/job-05763",
-        "component:default/job-06086",
-        "component:default/job-06159"
+        "component:default/job-04095"
       ]
     },
     "viaExcludedType": {
@@ -563,17 +483,7 @@
         "component:default/svc-00617",
         "component:default/svc-00779",
         "component:default/svc-00792",
-        "component:default/svc-00883",
-        "component:default/svc-01166",
-        "component:default/svc-01210",
-        "component:default/svc-01797",
-        "component:default/svc-02690",
-        "component:default/svc-02705",
-        "component:default/svc-02717",
-        "component:default/svc-02957",
-        "component:default/svc-03084",
-        "component:default/svc-03088",
-        "component:default/svc-03694"
+        "component:default/svc-00883"
       ]
     },
     "transitive": {
@@ -718,76 +628,6 @@
           "system": "system:default/sys-0002",
           "domain": null,
           "owner": "group:default/team-012"
-        },
-        {
-          "ref": "api:default/api-00031",
-          "kind": "api",
-          "system": "system:default/sys-0002",
-          "domain": null,
-          "owner": "group:default/team-012"
-        },
-        {
-          "ref": "api:default/api-00033",
-          "kind": "api",
-          "system": "system:default/sys-0002",
-          "domain": null,
-          "owner": "group:default/team-012"
-        },
-        {
-          "ref": "api:default/api-00034",
-          "kind": "api",
-          "system": "system:default/sys-0002",
-          "domain": null,
-          "owner": "group:default/team-012"
-        },
-        {
-          "ref": "api:default/api-00035",
-          "kind": "api",
-          "system": "system:default/sys-0002",
-          "domain": null,
-          "owner": "group:default/team-012"
-        },
-        {
-          "ref": "api:default/api-00036",
-          "kind": "api",
-          "system": "system:default/sys-0003",
-          "domain": "domain:default/domain-01",
-          "owner": "group:default/team-005"
-        },
-        {
-          "ref": "api:default/api-00037",
-          "kind": "api",
-          "system": "system:default/sys-0003",
-          "domain": "domain:default/domain-01",
-          "owner": "group:default/team-005"
-        },
-        {
-          "ref": "api:default/api-00038",
-          "kind": "api",
-          "system": "system:default/sys-0003",
-          "domain": "domain:default/domain-01",
-          "owner": "group:default/team-005"
-        },
-        {
-          "ref": "api:default/api-00039",
-          "kind": "api",
-          "system": "system:default/sys-0003",
-          "domain": "domain:default/domain-01",
-          "owner": "group:default/team-005"
-        },
-        {
-          "ref": "api:default/api-00040",
-          "kind": "api",
-          "system": "system:default/sys-0003",
-          "domain": "domain:default/domain-01",
-          "owner": "group:default/team-005"
-        },
-        {
-          "ref": "api:default/api-00041",
-          "kind": "api",
-          "system": null,
-          "domain": null,
-          "owner": "group:default/team-005"
         }
       ]
     },
@@ -813,17 +653,7 @@
         "system:default/sys-0017",
         "system:default/sys-0018",
         "system:default/sys-0019",
-        "system:default/sys-0020",
-        "system:default/sys-0021",
-        "system:default/sys-0022",
-        "system:default/sys-0023",
-        "system:default/sys-0024",
-        "system:default/sys-0025",
-        "system:default/sys-0026",
-        "system:default/sys-0027",
-        "system:default/sys-0028",
-        "system:default/sys-0029",
-        "system:default/sys-0030"
+        "system:default/sys-0020"
       ]
     },
     "domains": {
@@ -873,17 +703,7 @@
         "group:default/team-017",
         "group:default/team-018",
         "group:default/team-019",
-        "group:default/team-020",
-        "group:default/team-021",
-        "group:default/team-022",
-        "group:default/team-023",
-        "group:default/team-024",
-        "group:default/team-025",
-        "group:default/team-026",
-        "group:default/team-027",
-        "group:default/team-028",
-        "group:default/team-029",
-        "group:default/team-030"
+        "group:default/team-020"
       ]
     },
     "byKind": {
@@ -1299,17 +1119,7 @@
         "component:default/lib-00299",
         "component:default/lib-00305",
         "component:default/lib-00306",
-        "component:default/lib-00317",
-        "component:default/lib-00318",
-        "component:default/lib-00321",
-        "component:default/lib-00339",
-        "component:default/lib-00344",
-        "component:default/lib-00354",
-        "component:default/lib-00360",
-        "component:default/lib-00402",
-        "component:default/lib-00411",
-        "component:default/lib-00421",
-        "component:default/lib-00427"
+        "component:default/lib-00317"
       ]
     },
     "throughMultiProviderApi": [
@@ -1617,6 +1427,670 @@
             "component:default/svc-01635"
           ]
         }
+      },
+      {
+        "api": "api:default/api-00461",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-01672",
+            "component:default/web-01674"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00512",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-01847",
+            "component:default/svc-01856"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00518",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-01886",
+            "component:default/svc-01890"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00519",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-01888",
+            "component:default/svc-01893"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00522",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-01892",
+            "component:default/svc-01897"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00558",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-01994",
+            "component:default/svc-01997"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00561",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-01992",
+            "component:default/svc-01994",
+            "component:default/svc-01998"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00563",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/lib-01999",
+            "component:default/svc-01991",
+            "component:default/svc-01996"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00569",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib-02033",
+            "component:default/svc-02031"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00617",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-02252",
+            "component:default/web-02241"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00663",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib-02410",
+            "component:default/lib-02411"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00672",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-02445",
+            "component:default/web-02444"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00674",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-02439",
+            "component:default/web-02447"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00776",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-02791",
+            "component:default/svc-02792"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00789",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-02819",
+            "component:default/svc-02822"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00816",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/lib-02929",
+            "component:default/svc-02932",
+            "component:default/svc-02939"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00834",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03031",
+            "component:default/svc-03034"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00845",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-03049",
+            "component:default/svc-03065",
+            "component:default/svc-03067"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00850",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03092",
+            "component:default/svc-03096"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00863",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib-03122",
+            "component:default/svc-03105"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00877",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/lib-03152",
+            "component:default/svc-03161",
+            "component:default/svc-03163"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00886",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03179",
+            "component:default/web-03178"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00902",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/web-03229",
+            "component:default/web-03239"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00903",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03225",
+            "component:default/web-03228"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00912",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03275",
+            "component:default/svc-03276"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00916",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03286",
+            "component:default/svc-03290"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00962",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03403",
+            "component:default/svc-03405"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-00963",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib-03400",
+            "component:default/lib-03406"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01019",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-03618",
+            "component:default/svc-03631"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01053",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-03727",
+            "component:default/svc-03731",
+            "component:default/svc-03735"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01072",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-03814",
+            "component:default/svc-03819"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01074",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03819",
+            "component:default/svc-03826"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01086",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03844",
+            "component:default/svc-03848"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01097",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03907",
+            "component:default/svc-03908"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01112",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-03956",
+            "component:default/svc-03957"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01126",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-03998",
+            "component:default/svc-03994"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01180",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-04194",
+            "component:default/svc-04200"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01182",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib-04218",
+            "component:default/svc-04215"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01193",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-04287",
+            "component:default/svc-04292"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01243",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-04465",
+            "component:default/svc-04467"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01265",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/lib-04529",
+            "component:default/svc-04532",
+            "component:default/svc-04536"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01304",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/web-04654",
+            "component:default/web-04656"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01313",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-04685",
+            "component:default/svc-04686"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01364",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-04891",
+            "component:default/web-04888"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01410",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05099",
+            "component:default/svc-05100"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01422",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-05141",
+            "component:default/svc-05147"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01427",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05157",
+            "component:default/web-05165"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01434",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-05221",
+            "component:default/svc-05223",
+            "component:default/svc-05224"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01438",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05226",
+            "component:default/svc-05232"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01439",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05233",
+            "component:default/svc-05235"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01502",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-05430",
+            "component:default/svc-05432"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01542",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/lib-05535",
+            "component:default/svc-05539"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01552",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/job-05580",
+            "component:default/lib-05579",
+            "component:default/svc-05570"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01556",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/lib-05588",
+            "component:default/svc-05590",
+            "component:default/svc-05591"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01593",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05701",
+            "component:default/web-05706"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01597",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-05715",
+            "component:default/svc-05718",
+            "component:default/web-05716"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01602",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05733",
+            "component:default/svc-05734"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01627",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05821",
+            "component:default/svc-05822"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01664",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-05977",
+            "component:default/svc-05981"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01689",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/lib-06056",
+            "component:default/svc-06051",
+            "component:default/svc-06057"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01712",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/web-06129",
+            "component:default/web-06138"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01713",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-06128",
+            "component:default/svc-06139",
+            "component:default/web-06138"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01760",
+        "providers": {
+          "count": 3,
+          "ids": [
+            "component:default/svc-06294",
+            "component:default/svc-06300",
+            "component:default/web-06301"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01785",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/svc-06370",
+            "component:default/svc-06371"
+          ]
+        }
+      },
+      {
+        "api": "api:default/api-01806",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/job-06432",
+            "component:default/svc-06428"
+          ]
+        }
       }
     ]
   },
@@ -1792,76 +2266,6 @@
               "system": "system:default/sys-0138",
               "domain": "domain:default/domain-10",
               "owner": "group:default/team-020"
-            },
-            {
-              "ref": "component:default/job-04236",
-              "kind": "component",
-              "system": "system:default/sys-0144",
-              "domain": null,
-              "owner": "group:default/team-033"
-            },
-            {
-              "ref": "component:default/job-04546",
-              "kind": "component",
-              "system": "system:default/sys-0161",
-              "domain": "domain:default/domain-11",
-              "owner": "group:default/team-032"
-            },
-            {
-              "ref": "component:default/job-04781",
-              "kind": "component",
-              "system": "system:default/sys-0175",
-              "domain": "domain:default/domain-12",
-              "owner": "group:default/team-020"
-            },
-            {
-              "ref": "component:default/job-04868",
-              "kind": "component",
-              "system": "system:default/sys-0179",
-              "domain": "domain:default/domain-12",
-              "owner": "group:default/team-011"
-            },
-            {
-              "ref": "component:default/job-04955",
-              "kind": "component",
-              "system": "system:default/sys-0185",
-              "domain": "domain:default/domain-13",
-              "owner": "group:default/team-051"
-            },
-            {
-              "ref": "component:default/job-05258",
-              "kind": "component",
-              "system": "system:default/sys-0202",
-              "domain": "domain:default/domain-14",
-              "owner": "group:default/team-026"
-            },
-            {
-              "ref": "component:default/job-05538",
-              "kind": "component",
-              "system": "system:default/sys-0220",
-              "domain": "domain:default/domain-15",
-              "owner": "group:default/team-021"
-            },
-            {
-              "ref": "component:default/job-05763",
-              "kind": "component",
-              "system": "system:default/sys-0234",
-              "domain": "domain:default/domain-16",
-              "owner": "group:default/team-029"
-            },
-            {
-              "ref": "component:default/job-06086",
-              "kind": "component",
-              "system": "system:default/sys-0255",
-              "domain": "domain:default/domain-17",
-              "owner": "group:default/team-037"
-            },
-            {
-              "ref": "component:default/job-06159",
-              "kind": "component",
-              "system": "system:default/sys-0260",
-              "domain": "domain:default/domain-18",
-              "owner": "group:default/team-006"
             }
           ]
         }
@@ -2159,7 +2563,638 @@
         "component:default/job-05538",
         "component:default/job-05763",
         "component:default/job-06086",
-        "component:default/job-06159"
+        "component:default/job-06159",
+        "component:default/job-06163",
+        "component:default/job-06310",
+        "component:default/job-06420",
+        "component:default/svc-00014",
+        "component:default/svc-00015",
+        "component:default/svc-00038",
+        "component:default/svc-00041",
+        "component:default/svc-00052",
+        "component:default/svc-00061",
+        "component:default/svc-00070",
+        "component:default/svc-00073",
+        "component:default/svc-00095",
+        "component:default/svc-00114",
+        "component:default/svc-00153",
+        "component:default/svc-00164",
+        "component:default/svc-00167",
+        "component:default/svc-00183",
+        "component:default/svc-00184",
+        "component:default/svc-00191",
+        "component:default/svc-00197",
+        "component:default/svc-00213",
+        "component:default/svc-00238",
+        "component:default/svc-00241",
+        "component:default/svc-00266",
+        "component:default/svc-00272",
+        "component:default/svc-00275",
+        "component:default/svc-00311",
+        "component:default/svc-00334",
+        "component:default/svc-00359",
+        "component:default/svc-00361",
+        "component:default/svc-00471",
+        "component:default/svc-00479",
+        "component:default/svc-00488",
+        "component:default/svc-00528",
+        "component:default/svc-00547",
+        "component:default/svc-00563",
+        "component:default/svc-00591",
+        "component:default/svc-00609",
+        "component:default/svc-00626",
+        "component:default/svc-00650",
+        "component:default/svc-00674",
+        "component:default/svc-00682",
+        "component:default/svc-00688",
+        "component:default/svc-00696",
+        "component:default/svc-00705",
+        "component:default/svc-00729",
+        "component:default/svc-00734",
+        "component:default/svc-00772",
+        "component:default/svc-00778",
+        "component:default/svc-00783",
+        "component:default/svc-00816",
+        "component:default/svc-00828",
+        "component:default/svc-00881",
+        "component:default/svc-00910",
+        "component:default/svc-00914",
+        "component:default/svc-00924",
+        "component:default/svc-00933",
+        "component:default/svc-00953",
+        "component:default/svc-00968",
+        "component:default/svc-00974",
+        "component:default/svc-00997",
+        "component:default/svc-01003",
+        "component:default/svc-01011",
+        "component:default/svc-01030",
+        "component:default/svc-01059",
+        "component:default/svc-01068",
+        "component:default/svc-01070",
+        "component:default/svc-01075",
+        "component:default/svc-01092",
+        "component:default/svc-01117",
+        "component:default/svc-01134",
+        "component:default/svc-01169",
+        "component:default/svc-01192",
+        "component:default/svc-01205",
+        "component:default/svc-01224",
+        "component:default/svc-01244",
+        "component:default/svc-01258",
+        "component:default/svc-01273",
+        "component:default/svc-01280",
+        "component:default/svc-01282",
+        "component:default/svc-01322",
+        "component:default/svc-01346",
+        "component:default/svc-01352",
+        "component:default/svc-01366",
+        "component:default/svc-01416",
+        "component:default/svc-01449",
+        "component:default/svc-01461",
+        "component:default/svc-01494",
+        "component:default/svc-01545",
+        "component:default/svc-01547",
+        "component:default/svc-01564",
+        "component:default/svc-01601",
+        "component:default/svc-01619",
+        "component:default/svc-01623",
+        "component:default/svc-01624",
+        "component:default/svc-01663",
+        "component:default/svc-01665",
+        "component:default/svc-01712",
+        "component:default/svc-01720",
+        "component:default/svc-01759",
+        "component:default/svc-01799",
+        "component:default/svc-01804",
+        "component:default/svc-01874",
+        "component:default/svc-01901",
+        "component:default/svc-01906",
+        "component:default/svc-01915",
+        "component:default/svc-01929",
+        "component:default/svc-01946",
+        "component:default/svc-01970",
+        "component:default/svc-01995",
+        "component:default/svc-02093",
+        "component:default/svc-02104",
+        "component:default/svc-02115",
+        "component:default/svc-02129",
+        "component:default/svc-02132",
+        "component:default/svc-02148",
+        "component:default/svc-02189",
+        "component:default/svc-02197",
+        "component:default/svc-02207",
+        "component:default/svc-02223",
+        "component:default/svc-02237",
+        "component:default/svc-02272",
+        "component:default/svc-02273",
+        "component:default/svc-02289",
+        "component:default/svc-02328",
+        "component:default/svc-02331",
+        "component:default/svc-02344",
+        "component:default/svc-02484",
+        "component:default/svc-02492",
+        "component:default/svc-02507",
+        "component:default/svc-02537",
+        "component:default/svc-02556",
+        "component:default/svc-02588",
+        "component:default/svc-02589",
+        "component:default/svc-02590",
+        "component:default/svc-02601",
+        "component:default/svc-02636",
+        "component:default/svc-02657",
+        "component:default/svc-02671",
+        "component:default/svc-02674",
+        "component:default/svc-02694",
+        "component:default/svc-02735",
+        "component:default/svc-02756",
+        "component:default/svc-02787",
+        "component:default/svc-02796",
+        "component:default/svc-02813",
+        "component:default/svc-02826",
+        "component:default/svc-02833",
+        "component:default/svc-02850",
+        "component:default/svc-02930",
+        "component:default/svc-02947",
+        "component:default/svc-02980",
+        "component:default/svc-03008",
+        "component:default/svc-03023",
+        "component:default/svc-03039",
+        "component:default/svc-03045",
+        "component:default/svc-03061",
+        "component:default/svc-03095",
+        "component:default/svc-03146",
+        "component:default/svc-03151",
+        "component:default/svc-03209",
+        "component:default/svc-03222",
+        "component:default/svc-03245",
+        "component:default/svc-03305",
+        "component:default/svc-03308",
+        "component:default/svc-03321",
+        "component:default/svc-03362",
+        "component:default/svc-03397",
+        "component:default/svc-03439",
+        "component:default/svc-03456",
+        "component:default/svc-03478",
+        "component:default/svc-03499",
+        "component:default/svc-03500",
+        "component:default/svc-03506",
+        "component:default/svc-03526",
+        "component:default/svc-03529",
+        "component:default/svc-03610",
+        "component:default/svc-03641",
+        "component:default/svc-03657",
+        "component:default/svc-03662",
+        "component:default/svc-03664",
+        "component:default/svc-03669",
+        "component:default/svc-03675",
+        "component:default/svc-03691",
+        "component:default/svc-03765",
+        "component:default/svc-03773",
+        "component:default/svc-03777",
+        "component:default/svc-03892",
+        "component:default/svc-03897",
+        "component:default/svc-03908",
+        "component:default/svc-03925",
+        "component:default/svc-03932",
+        "component:default/svc-03934",
+        "component:default/svc-03957",
+        "component:default/svc-03985",
+        "component:default/svc-04022",
+        "component:default/svc-04025",
+        "component:default/svc-04061",
+        "component:default/svc-04070",
+        "component:default/svc-04081",
+        "component:default/svc-04086",
+        "component:default/svc-04097",
+        "component:default/svc-04144",
+        "component:default/svc-04164",
+        "component:default/svc-04232",
+        "component:default/svc-04234",
+        "component:default/svc-04252",
+        "component:default/svc-04285",
+        "component:default/svc-04288",
+        "component:default/svc-04293",
+        "component:default/svc-04357",
+        "component:default/svc-04371",
+        "component:default/svc-04418",
+        "component:default/svc-04436",
+        "component:default/svc-04446",
+        "component:default/svc-04450",
+        "component:default/svc-04479",
+        "component:default/svc-04494",
+        "component:default/svc-04538",
+        "component:default/svc-04572",
+        "component:default/svc-04629",
+        "component:default/svc-04644",
+        "component:default/svc-04650",
+        "component:default/svc-04661",
+        "component:default/svc-04676",
+        "component:default/svc-04681",
+        "component:default/svc-04699",
+        "component:default/svc-04748",
+        "component:default/svc-04751",
+        "component:default/svc-04767",
+        "component:default/svc-04786",
+        "component:default/svc-04789",
+        "component:default/svc-04801",
+        "component:default/svc-04811",
+        "component:default/svc-04827",
+        "component:default/svc-04832",
+        "component:default/svc-04856",
+        "component:default/svc-04923",
+        "component:default/svc-04940",
+        "component:default/svc-04965",
+        "component:default/svc-04995",
+        "component:default/svc-05001",
+        "component:default/svc-05006",
+        "component:default/svc-05009",
+        "component:default/svc-05068",
+        "component:default/svc-05105",
+        "component:default/svc-05119",
+        "component:default/svc-05126",
+        "component:default/svc-05138",
+        "component:default/svc-05151",
+        "component:default/svc-05173",
+        "component:default/svc-05178",
+        "component:default/svc-05190",
+        "component:default/svc-05217",
+        "component:default/svc-05232",
+        "component:default/svc-05262",
+        "component:default/svc-05268",
+        "component:default/svc-05281",
+        "component:default/svc-05303",
+        "component:default/svc-05366",
+        "component:default/svc-05407",
+        "component:default/svc-05410",
+        "component:default/svc-05413",
+        "component:default/svc-05452",
+        "component:default/svc-05615",
+        "component:default/svc-05634",
+        "component:default/svc-05640",
+        "component:default/svc-05679",
+        "component:default/svc-05691",
+        "component:default/svc-05704",
+        "component:default/svc-05705",
+        "component:default/svc-05723",
+        "component:default/svc-05731",
+        "component:default/svc-05732",
+        "component:default/svc-05785",
+        "component:default/svc-05790",
+        "component:default/svc-05792",
+        "component:default/svc-05820",
+        "component:default/svc-05858",
+        "component:default/svc-05861",
+        "component:default/svc-05873",
+        "component:default/svc-05946",
+        "component:default/svc-05968",
+        "component:default/svc-05982",
+        "component:default/svc-05986",
+        "component:default/svc-06003",
+        "component:default/svc-06004",
+        "component:default/svc-06028",
+        "component:default/svc-06048",
+        "component:default/svc-06057",
+        "component:default/svc-06113",
+        "component:default/svc-06117",
+        "component:default/svc-06125",
+        "component:default/svc-06153",
+        "component:default/svc-06156",
+        "component:default/svc-06171",
+        "component:default/svc-06220",
+        "component:default/svc-06227",
+        "component:default/svc-06230",
+        "component:default/svc-06245",
+        "component:default/svc-06285",
+        "component:default/svc-06299",
+        "component:default/svc-06302",
+        "component:default/svc-06318",
+        "component:default/svc-06405",
+        "component:default/svc-06406",
+        "component:default/svc-06434",
+        "component:default/svc-06435",
+        "component:default/svc-06475",
+        "component:default/svc-06481",
+        "component:default/svc-06494",
+        "component:default/svc-06522",
+        "component:default/svc-06538",
+        "component:default/svc-06544",
+        "component:default/svc-06551",
+        "component:default/svc-06564",
+        "component:default/svc-06571",
+        "component:default/svc-06575",
+        "component:default/svc-06580",
+        "component:default/svc-06596",
+        "component:default/svc-06614",
+        "component:default/svc-06629",
+        "component:default/web-00032",
+        "component:default/web-00204",
+        "component:default/web-00239",
+        "component:default/web-00827",
+        "component:default/web-00862",
+        "component:default/web-01116",
+        "component:default/web-01148",
+        "component:default/web-01329",
+        "component:default/web-01434",
+        "component:default/web-01515",
+        "component:default/web-01568",
+        "component:default/web-01792",
+        "component:default/web-02085",
+        "component:default/web-02313",
+        "component:default/web-02419",
+        "component:default/web-02457",
+        "component:default/web-02486",
+        "component:default/web-02678",
+        "component:default/web-02811",
+        "component:default/web-02824",
+        "component:default/web-03323",
+        "component:default/web-03370",
+        "component:default/web-03505",
+        "component:default/web-03519",
+        "component:default/web-03553",
+        "component:default/web-03866",
+        "component:default/web-03914",
+        "component:default/web-04268",
+        "component:default/web-04303",
+        "component:default/web-04530",
+        "component:default/web-04624",
+        "component:default/web-04692",
+        "component:default/web-04711",
+        "component:default/web-05012",
+        "component:default/web-05032",
+        "component:default/web-05158",
+        "component:default/web-05255",
+        "component:default/web-05777",
+        "component:default/web-06005",
+        "component:default/web-06380",
+        "group:default/team-001",
+        "group:default/team-002",
+        "group:default/team-003",
+        "group:default/team-004",
+        "group:default/team-005",
+        "group:default/team-006",
+        "group:default/team-007",
+        "group:default/team-008",
+        "group:default/team-009",
+        "group:default/team-010",
+        "group:default/team-011",
+        "group:default/team-012",
+        "group:default/team-013",
+        "group:default/team-014",
+        "group:default/team-015",
+        "group:default/team-016",
+        "group:default/team-017",
+        "group:default/team-018",
+        "group:default/team-019",
+        "group:default/team-020",
+        "group:default/team-021",
+        "group:default/team-023",
+        "group:default/team-024",
+        "group:default/team-025",
+        "group:default/team-026",
+        "group:default/team-027",
+        "group:default/team-028",
+        "group:default/team-029",
+        "group:default/team-030",
+        "group:default/team-031",
+        "group:default/team-032",
+        "group:default/team-033",
+        "group:default/team-034",
+        "group:default/team-035",
+        "group:default/team-036",
+        "group:default/team-037",
+        "group:default/team-038",
+        "group:default/team-039",
+        "group:default/team-040",
+        "group:default/team-041",
+        "group:default/team-042",
+        "group:default/team-043",
+        "group:default/team-044",
+        "group:default/team-045",
+        "group:default/team-046",
+        "group:default/team-047",
+        "group:default/team-048",
+        "group:default/team-049",
+        "group:default/team-050",
+        "group:default/team-051",
+        "group:default/team-052",
+        "group:default/team-053",
+        "group:default/team-054",
+        "group:default/team-055",
+        "group:default/team-056",
+        "group:default/team-057",
+        "group:default/team-058",
+        "group:default/team-059",
+        "group:default/team-060",
+        "group:default/team-061",
+        "group:default/team-062",
+        "resource:default/cache-00004",
+        "resource:default/db-00001",
+        "resource:default/db-00002",
+        "resource:default/db-00009",
+        "resource:default/db-00037",
+        "system:default/sys-0001",
+        "system:default/sys-0002",
+        "system:default/sys-0003",
+        "system:default/sys-0004",
+        "system:default/sys-0005",
+        "system:default/sys-0006",
+        "system:default/sys-0007",
+        "system:default/sys-0009",
+        "system:default/sys-0010",
+        "system:default/sys-0011",
+        "system:default/sys-0012",
+        "system:default/sys-0013",
+        "system:default/sys-0014",
+        "system:default/sys-0015",
+        "system:default/sys-0016",
+        "system:default/sys-0017",
+        "system:default/sys-0018",
+        "system:default/sys-0019",
+        "system:default/sys-0020",
+        "system:default/sys-0021",
+        "system:default/sys-0022",
+        "system:default/sys-0023",
+        "system:default/sys-0024",
+        "system:default/sys-0025",
+        "system:default/sys-0026",
+        "system:default/sys-0027",
+        "system:default/sys-0028",
+        "system:default/sys-0029",
+        "system:default/sys-0030",
+        "system:default/sys-0031",
+        "system:default/sys-0032",
+        "system:default/sys-0033",
+        "system:default/sys-0034",
+        "system:default/sys-0036",
+        "system:default/sys-0037",
+        "system:default/sys-0038",
+        "system:default/sys-0039",
+        "system:default/sys-0040",
+        "system:default/sys-0042",
+        "system:default/sys-0044",
+        "system:default/sys-0045",
+        "system:default/sys-0047",
+        "system:default/sys-0048",
+        "system:default/sys-0049",
+        "system:default/sys-0050",
+        "system:default/sys-0051",
+        "system:default/sys-0055",
+        "system:default/sys-0056",
+        "system:default/sys-0057",
+        "system:default/sys-0058",
+        "system:default/sys-0059",
+        "system:default/sys-0060",
+        "system:default/sys-0061",
+        "system:default/sys-0062",
+        "system:default/sys-0063",
+        "system:default/sys-0064",
+        "system:default/sys-0067",
+        "system:default/sys-0068",
+        "system:default/sys-0069",
+        "system:default/sys-0070",
+        "system:default/sys-0071",
+        "system:default/sys-0072",
+        "system:default/sys-0073",
+        "system:default/sys-0074",
+        "system:default/sys-0075",
+        "system:default/sys-0076",
+        "system:default/sys-0077",
+        "system:default/sys-0079",
+        "system:default/sys-0080",
+        "system:default/sys-0081",
+        "system:default/sys-0082",
+        "system:default/sys-0083",
+        "system:default/sys-0086",
+        "system:default/sys-0088",
+        "system:default/sys-0089",
+        "system:default/sys-0090",
+        "system:default/sys-0091",
+        "system:default/sys-0092",
+        "system:default/sys-0094",
+        "system:default/sys-0095",
+        "system:default/sys-0097",
+        "system:default/sys-0098",
+        "system:default/sys-0100",
+        "system:default/sys-0101",
+        "system:default/sys-0104",
+        "system:default/sys-0105",
+        "system:default/sys-0107",
+        "system:default/sys-0108",
+        "system:default/sys-0109",
+        "system:default/sys-0110",
+        "system:default/sys-0111",
+        "system:default/sys-0112",
+        "system:default/sys-0114",
+        "system:default/sys-0116",
+        "system:default/sys-0117",
+        "system:default/sys-0118",
+        "system:default/sys-0121",
+        "system:default/sys-0122",
+        "system:default/sys-0123",
+        "system:default/sys-0126",
+        "system:default/sys-0127",
+        "system:default/sys-0128",
+        "system:default/sys-0129",
+        "system:default/sys-0131",
+        "system:default/sys-0132",
+        "system:default/sys-0134",
+        "system:default/sys-0136",
+        "system:default/sys-0137",
+        "system:default/sys-0138",
+        "system:default/sys-0140",
+        "system:default/sys-0141",
+        "system:default/sys-0144",
+        "system:default/sys-0145",
+        "system:default/sys-0146",
+        "system:default/sys-0147",
+        "system:default/sys-0148",
+        "system:default/sys-0150",
+        "system:default/sys-0151",
+        "system:default/sys-0153",
+        "system:default/sys-0154",
+        "system:default/sys-0155",
+        "system:default/sys-0156",
+        "system:default/sys-0157",
+        "system:default/sys-0160",
+        "system:default/sys-0161",
+        "system:default/sys-0162",
+        "system:default/sys-0165",
+        "system:default/sys-0166",
+        "system:default/sys-0167",
+        "system:default/sys-0168",
+        "system:default/sys-0169",
+        "system:default/sys-0170",
+        "system:default/sys-0171",
+        "system:default/sys-0173",
+        "system:default/sys-0174",
+        "system:default/sys-0175",
+        "system:default/sys-0176",
+        "system:default/sys-0177",
+        "system:default/sys-0178",
+        "system:default/sys-0179",
+        "system:default/sys-0183",
+        "system:default/sys-0184",
+        "system:default/sys-0185",
+        "system:default/sys-0187",
+        "system:default/sys-0188",
+        "system:default/sys-0189",
+        "system:default/sys-0191",
+        "system:default/sys-0194",
+        "system:default/sys-0195",
+        "system:default/sys-0196",
+        "system:default/sys-0197",
+        "system:default/sys-0198",
+        "system:default/sys-0200",
+        "system:default/sys-0202",
+        "system:default/sys-0203",
+        "system:default/sys-0211",
+        "system:default/sys-0214",
+        "system:default/sys-0220",
+        "system:default/sys-0225",
+        "system:default/sys-0226",
+        "system:default/sys-0228",
+        "system:default/sys-0229",
+        "system:default/sys-0230",
+        "system:default/sys-0231",
+        "system:default/sys-0232",
+        "system:default/sys-0234",
+        "system:default/sys-0235",
+        "system:default/sys-0236",
+        "system:default/sys-0240",
+        "system:default/sys-0241",
+        "system:default/sys-0246",
+        "system:default/sys-0247",
+        "system:default/sys-0248",
+        "system:default/sys-0250",
+        "system:default/sys-0251",
+        "system:default/sys-0252",
+        "system:default/sys-0253",
+        "system:default/sys-0255",
+        "system:default/sys-0257",
+        "system:default/sys-0259",
+        "system:default/sys-0260",
+        "system:default/sys-0261",
+        "system:default/sys-0264",
+        "system:default/sys-0265",
+        "system:default/sys-0266",
+        "system:default/sys-0270",
+        "system:default/sys-0271",
+        "system:default/sys-0272",
+        "system:default/sys-0277",
+        "system:default/sys-0279",
+        "system:default/sys-0280",
+        "system:default/sys-0281",
+        "system:default/sys-0284",
+        "system:default/sys-0285",
+        "system:default/sys-0287",
+        "system:default/sys-0288",
+        "system:default/sys-0289",
+        "system:default/sys-0290",
+        "system:default/sys-0291",
+        "system:default/sys-0292",
+        "system:default/sys-0293",
+        "system:default/sys-0295",
+        "system:default/sys-0296"
       ]
     },
     {
@@ -2242,7 +3277,374 @@
         "component:default/job-05538",
         "component:default/job-05763",
         "component:default/job-06086",
-        "component:default/job-06159"
+        "component:default/job-06159",
+        "component:default/job-06163",
+        "component:default/job-06310",
+        "component:default/job-06420",
+        "component:default/svc-00014",
+        "component:default/svc-00015",
+        "component:default/svc-00038",
+        "component:default/svc-00041",
+        "component:default/svc-00052",
+        "component:default/svc-00061",
+        "component:default/svc-00070",
+        "component:default/svc-00073",
+        "component:default/svc-00095",
+        "component:default/svc-00114",
+        "component:default/svc-00153",
+        "component:default/svc-00164",
+        "component:default/svc-00167",
+        "component:default/svc-00183",
+        "component:default/svc-00184",
+        "component:default/svc-00191",
+        "component:default/svc-00197",
+        "component:default/svc-00213",
+        "component:default/svc-00238",
+        "component:default/svc-00241",
+        "component:default/svc-00266",
+        "component:default/svc-00272",
+        "component:default/svc-00275",
+        "component:default/svc-00311",
+        "component:default/svc-00334",
+        "component:default/svc-00359",
+        "component:default/svc-00361",
+        "component:default/svc-00471",
+        "component:default/svc-00479",
+        "component:default/svc-00488",
+        "component:default/svc-00528",
+        "component:default/svc-00547",
+        "component:default/svc-00563",
+        "component:default/svc-00591",
+        "component:default/svc-00609",
+        "component:default/svc-00626",
+        "component:default/svc-00650",
+        "component:default/svc-00674",
+        "component:default/svc-00682",
+        "component:default/svc-00688",
+        "component:default/svc-00696",
+        "component:default/svc-00705",
+        "component:default/svc-00729",
+        "component:default/svc-00734",
+        "component:default/svc-00772",
+        "component:default/svc-00778",
+        "component:default/svc-00783",
+        "component:default/svc-00816",
+        "component:default/svc-00828",
+        "component:default/svc-00881",
+        "component:default/svc-00910",
+        "component:default/svc-00914",
+        "component:default/svc-00924",
+        "component:default/svc-00933",
+        "component:default/svc-00953",
+        "component:default/svc-00968",
+        "component:default/svc-00974",
+        "component:default/svc-00997",
+        "component:default/svc-01003",
+        "component:default/svc-01011",
+        "component:default/svc-01030",
+        "component:default/svc-01059",
+        "component:default/svc-01068",
+        "component:default/svc-01070",
+        "component:default/svc-01075",
+        "component:default/svc-01092",
+        "component:default/svc-01117",
+        "component:default/svc-01134",
+        "component:default/svc-01169",
+        "component:default/svc-01192",
+        "component:default/svc-01205",
+        "component:default/svc-01224",
+        "component:default/svc-01244",
+        "component:default/svc-01258",
+        "component:default/svc-01273",
+        "component:default/svc-01280",
+        "component:default/svc-01282",
+        "component:default/svc-01322",
+        "component:default/svc-01346",
+        "component:default/svc-01352",
+        "component:default/svc-01366",
+        "component:default/svc-01416",
+        "component:default/svc-01449",
+        "component:default/svc-01461",
+        "component:default/svc-01494",
+        "component:default/svc-01545",
+        "component:default/svc-01547",
+        "component:default/svc-01564",
+        "component:default/svc-01601",
+        "component:default/svc-01619",
+        "component:default/svc-01623",
+        "component:default/svc-01624",
+        "component:default/svc-01663",
+        "component:default/svc-01665",
+        "component:default/svc-01712",
+        "component:default/svc-01720",
+        "component:default/svc-01759",
+        "component:default/svc-01799",
+        "component:default/svc-01804",
+        "component:default/svc-01874",
+        "component:default/svc-01901",
+        "component:default/svc-01906",
+        "component:default/svc-01915",
+        "component:default/svc-01929",
+        "component:default/svc-01946",
+        "component:default/svc-01970",
+        "component:default/svc-01995",
+        "component:default/svc-02093",
+        "component:default/svc-02104",
+        "component:default/svc-02115",
+        "component:default/svc-02129",
+        "component:default/svc-02132",
+        "component:default/svc-02148",
+        "component:default/svc-02189",
+        "component:default/svc-02197",
+        "component:default/svc-02207",
+        "component:default/svc-02223",
+        "component:default/svc-02237",
+        "component:default/svc-02272",
+        "component:default/svc-02273",
+        "component:default/svc-02289",
+        "component:default/svc-02328",
+        "component:default/svc-02331",
+        "component:default/svc-02344",
+        "component:default/svc-02484",
+        "component:default/svc-02492",
+        "component:default/svc-02507",
+        "component:default/svc-02537",
+        "component:default/svc-02556",
+        "component:default/svc-02588",
+        "component:default/svc-02589",
+        "component:default/svc-02590",
+        "component:default/svc-02601",
+        "component:default/svc-02636",
+        "component:default/svc-02657",
+        "component:default/svc-02671",
+        "component:default/svc-02674",
+        "component:default/svc-02694",
+        "component:default/svc-02735",
+        "component:default/svc-02756",
+        "component:default/svc-02787",
+        "component:default/svc-02796",
+        "component:default/svc-02813",
+        "component:default/svc-02826",
+        "component:default/svc-02833",
+        "component:default/svc-02850",
+        "component:default/svc-02930",
+        "component:default/svc-02947",
+        "component:default/svc-02980",
+        "component:default/svc-03008",
+        "component:default/svc-03023",
+        "component:default/svc-03039",
+        "component:default/svc-03045",
+        "component:default/svc-03061",
+        "component:default/svc-03095",
+        "component:default/svc-03146",
+        "component:default/svc-03151",
+        "component:default/svc-03209",
+        "component:default/svc-03222",
+        "component:default/svc-03245",
+        "component:default/svc-03305",
+        "component:default/svc-03308",
+        "component:default/svc-03321",
+        "component:default/svc-03362",
+        "component:default/svc-03397",
+        "component:default/svc-03439",
+        "component:default/svc-03456",
+        "component:default/svc-03478",
+        "component:default/svc-03499",
+        "component:default/svc-03500",
+        "component:default/svc-03506",
+        "component:default/svc-03526",
+        "component:default/svc-03529",
+        "component:default/svc-03610",
+        "component:default/svc-03641",
+        "component:default/svc-03657",
+        "component:default/svc-03662",
+        "component:default/svc-03664",
+        "component:default/svc-03669",
+        "component:default/svc-03675",
+        "component:default/svc-03691",
+        "component:default/svc-03765",
+        "component:default/svc-03773",
+        "component:default/svc-03777",
+        "component:default/svc-03892",
+        "component:default/svc-03897",
+        "component:default/svc-03908",
+        "component:default/svc-03925",
+        "component:default/svc-03932",
+        "component:default/svc-03934",
+        "component:default/svc-03957",
+        "component:default/svc-03985",
+        "component:default/svc-04022",
+        "component:default/svc-04025",
+        "component:default/svc-04061",
+        "component:default/svc-04070",
+        "component:default/svc-04081",
+        "component:default/svc-04086",
+        "component:default/svc-04097",
+        "component:default/svc-04144",
+        "component:default/svc-04164",
+        "component:default/svc-04232",
+        "component:default/svc-04234",
+        "component:default/svc-04252",
+        "component:default/svc-04285",
+        "component:default/svc-04288",
+        "component:default/svc-04293",
+        "component:default/svc-04357",
+        "component:default/svc-04371",
+        "component:default/svc-04418",
+        "component:default/svc-04436",
+        "component:default/svc-04446",
+        "component:default/svc-04450",
+        "component:default/svc-04479",
+        "component:default/svc-04494",
+        "component:default/svc-04538",
+        "component:default/svc-04572",
+        "component:default/svc-04629",
+        "component:default/svc-04644",
+        "component:default/svc-04650",
+        "component:default/svc-04661",
+        "component:default/svc-04676",
+        "component:default/svc-04681",
+        "component:default/svc-04699",
+        "component:default/svc-04748",
+        "component:default/svc-04751",
+        "component:default/svc-04767",
+        "component:default/svc-04786",
+        "component:default/svc-04789",
+        "component:default/svc-04801",
+        "component:default/svc-04811",
+        "component:default/svc-04827",
+        "component:default/svc-04832",
+        "component:default/svc-04856",
+        "component:default/svc-04923",
+        "component:default/svc-04940",
+        "component:default/svc-04965",
+        "component:default/svc-04995",
+        "component:default/svc-05001",
+        "component:default/svc-05006",
+        "component:default/svc-05009",
+        "component:default/svc-05068",
+        "component:default/svc-05105",
+        "component:default/svc-05119",
+        "component:default/svc-05126",
+        "component:default/svc-05138",
+        "component:default/svc-05151",
+        "component:default/svc-05173",
+        "component:default/svc-05178",
+        "component:default/svc-05190",
+        "component:default/svc-05217",
+        "component:default/svc-05232",
+        "component:default/svc-05262",
+        "component:default/svc-05268",
+        "component:default/svc-05281",
+        "component:default/svc-05303",
+        "component:default/svc-05366",
+        "component:default/svc-05407",
+        "component:default/svc-05410",
+        "component:default/svc-05413",
+        "component:default/svc-05452",
+        "component:default/svc-05615",
+        "component:default/svc-05634",
+        "component:default/svc-05640",
+        "component:default/svc-05679",
+        "component:default/svc-05691",
+        "component:default/svc-05704",
+        "component:default/svc-05705",
+        "component:default/svc-05723",
+        "component:default/svc-05731",
+        "component:default/svc-05732",
+        "component:default/svc-05785",
+        "component:default/svc-05790",
+        "component:default/svc-05792",
+        "component:default/svc-05820",
+        "component:default/svc-05858",
+        "component:default/svc-05861",
+        "component:default/svc-05873",
+        "component:default/svc-05946",
+        "component:default/svc-05968",
+        "component:default/svc-05982",
+        "component:default/svc-05986",
+        "component:default/svc-06003",
+        "component:default/svc-06004",
+        "component:default/svc-06028",
+        "component:default/svc-06048",
+        "component:default/svc-06057",
+        "component:default/svc-06113",
+        "component:default/svc-06117",
+        "component:default/svc-06125",
+        "component:default/svc-06153",
+        "component:default/svc-06156",
+        "component:default/svc-06171",
+        "component:default/svc-06220",
+        "component:default/svc-06227",
+        "component:default/svc-06230",
+        "component:default/svc-06245",
+        "component:default/svc-06285",
+        "component:default/svc-06299",
+        "component:default/svc-06302",
+        "component:default/svc-06318",
+        "component:default/svc-06405",
+        "component:default/svc-06406",
+        "component:default/svc-06434",
+        "component:default/svc-06435",
+        "component:default/svc-06475",
+        "component:default/svc-06481",
+        "component:default/svc-06494",
+        "component:default/svc-06522",
+        "component:default/svc-06538",
+        "component:default/svc-06544",
+        "component:default/svc-06551",
+        "component:default/svc-06564",
+        "component:default/svc-06571",
+        "component:default/svc-06575",
+        "component:default/svc-06580",
+        "component:default/svc-06596",
+        "component:default/svc-06614",
+        "component:default/svc-06629",
+        "component:default/web-00032",
+        "component:default/web-00204",
+        "component:default/web-00239",
+        "component:default/web-00827",
+        "component:default/web-00862",
+        "component:default/web-01116",
+        "component:default/web-01148",
+        "component:default/web-01329",
+        "component:default/web-01434",
+        "component:default/web-01515",
+        "component:default/web-01568",
+        "component:default/web-01792",
+        "component:default/web-02085",
+        "component:default/web-02313",
+        "component:default/web-02419",
+        "component:default/web-02457",
+        "component:default/web-02486",
+        "component:default/web-02678",
+        "component:default/web-02811",
+        "component:default/web-02824",
+        "component:default/web-03323",
+        "component:default/web-03370",
+        "component:default/web-03505",
+        "component:default/web-03519",
+        "component:default/web-03553",
+        "component:default/web-03866",
+        "component:default/web-03914",
+        "component:default/web-04268",
+        "component:default/web-04303",
+        "component:default/web-04530",
+        "component:default/web-04624",
+        "component:default/web-04692",
+        "component:default/web-04711",
+        "component:default/web-05012",
+        "component:default/web-05032",
+        "component:default/web-05158",
+        "component:default/web-05255",
+        "component:default/web-05777",
+        "component:default/web-06005",
+        "component:default/web-06380",
+        "resource:default/cache-00004",
+        "resource:default/db-00001",
+        "resource:default/db-00002",
+        "resource:default/db-00009",
+        "resource:default/db-00037"
       ]
     }
   ],
@@ -3061,6 +4463,2119 @@
         "component:default/lib-01393",
         "component:default/svc-01390"
       ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00398` declares the providers `component:default/svc-01467` and `component:default/web-01472`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00398"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01467"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-01472"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00398",
+        "component:default/svc-01467",
+        "component:default/web-01472"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00439` declares the providers `component:default/svc-01593`, `component:default/svc-01607` and `component:default/svc-01613`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00439"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01593"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-01607"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01613"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00439",
+        "component:default/svc-01593",
+        "component:default/svc-01607",
+        "component:default/svc-01613"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00441` declares the providers `component:default/svc-01623` and `component:default/svc-01624`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00441"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01623"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01624"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00441",
+        "component:default/svc-01623",
+        "component:default/svc-01624"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00447` declares the providers `component:default/job-01641`, `component:default/svc-01626` and `component:default/svc-01635`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00447"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-01641"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-01626"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01635"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00447",
+        "component:default/job-01641",
+        "component:default/svc-01626",
+        "component:default/svc-01635"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00461` declares the providers `component:default/svc-01672` and `component:default/web-01674`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00461"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01672"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-01674"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00461",
+        "component:default/svc-01672",
+        "component:default/web-01674"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00512` declares the providers `component:default/svc-01847` and `component:default/svc-01856`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00512"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01847"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01856"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00512",
+        "component:default/svc-01847",
+        "component:default/svc-01856"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00518` declares the providers `component:default/job-01886` and `component:default/svc-01890`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00518"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-01886"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01890"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00518",
+        "component:default/job-01886",
+        "component:default/svc-01890"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00519` declares the providers `component:default/svc-01888` and `component:default/svc-01893`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00519"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01888"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01893"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00519",
+        "component:default/svc-01888",
+        "component:default/svc-01893"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00522` declares the providers `component:default/svc-01892` and `component:default/svc-01897`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00522"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01892"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01897"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00522",
+        "component:default/svc-01892",
+        "component:default/svc-01897"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00558` declares the providers `component:default/svc-01994` and `component:default/svc-01997`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00558"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01994"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01997"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00558",
+        "component:default/svc-01994",
+        "component:default/svc-01997"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00561` declares the providers `component:default/svc-01992`, `component:default/svc-01994` and `component:default/svc-01998`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00561"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-01992"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-01994"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01998"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00561",
+        "component:default/svc-01992",
+        "component:default/svc-01994",
+        "component:default/svc-01998"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00563` declares the providers `component:default/lib-01999`, `component:default/svc-01991` and `component:default/svc-01996`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00563"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-01999"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-01991"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-01996"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00563",
+        "component:default/lib-01999",
+        "component:default/svc-01991",
+        "component:default/svc-01996"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00569` declares the providers `component:default/lib-02033` and `component:default/svc-02031`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00569"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-02033"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-02031"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00569",
+        "component:default/lib-02033",
+        "component:default/svc-02031"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00617` declares the providers `component:default/svc-02252` and `component:default/web-02241`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00617"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-02252"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-02241"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00617",
+        "component:default/svc-02252",
+        "component:default/web-02241"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00663` declares the providers `component:default/lib-02410` and `component:default/lib-02411`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00663"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-02410"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/lib-02411"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00663",
+        "component:default/lib-02410",
+        "component:default/lib-02411"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00672` declares the providers `component:default/svc-02445` and `component:default/web-02444`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00672"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-02445"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-02444"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00672",
+        "component:default/svc-02445",
+        "component:default/web-02444"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00674` declares the providers `component:default/svc-02439` and `component:default/web-02447`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00674"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-02439"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-02447"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00674",
+        "component:default/svc-02439",
+        "component:default/web-02447"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00776` declares the providers `component:default/svc-02791` and `component:default/svc-02792`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00776"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-02791"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-02792"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00776",
+        "component:default/svc-02791",
+        "component:default/svc-02792"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00789` declares the providers `component:default/svc-02819` and `component:default/svc-02822`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00789"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-02819"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-02822"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00789",
+        "component:default/svc-02819",
+        "component:default/svc-02822"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00816` declares the providers `component:default/lib-02929`, `component:default/svc-02932` and `component:default/svc-02939`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00816"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-02929"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-02932"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-02939"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00816",
+        "component:default/lib-02929",
+        "component:default/svc-02932",
+        "component:default/svc-02939"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00834` declares the providers `component:default/svc-03031` and `component:default/svc-03034`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00834"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03031"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03034"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00834",
+        "component:default/svc-03031",
+        "component:default/svc-03034"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00845` declares the providers `component:default/svc-03049`, `component:default/svc-03065` and `component:default/svc-03067`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00845"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03049"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-03065"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03067"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00845",
+        "component:default/svc-03049",
+        "component:default/svc-03065",
+        "component:default/svc-03067"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00850` declares the providers `component:default/svc-03092` and `component:default/svc-03096`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00850"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03092"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03096"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00850",
+        "component:default/svc-03092",
+        "component:default/svc-03096"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00863` declares the providers `component:default/lib-03122` and `component:default/svc-03105`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00863"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-03122"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03105"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00863",
+        "component:default/lib-03122",
+        "component:default/svc-03105"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00877` declares the providers `component:default/lib-03152`, `component:default/svc-03161` and `component:default/svc-03163`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00877"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-03152"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-03161"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03163"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00877",
+        "component:default/lib-03152",
+        "component:default/svc-03161",
+        "component:default/svc-03163"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00886` declares the providers `component:default/svc-03179` and `component:default/web-03178`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00886"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03179"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-03178"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00886",
+        "component:default/svc-03179",
+        "component:default/web-03178"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00902` declares the providers `component:default/web-03229` and `component:default/web-03239`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00902"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/web-03229"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-03239"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00902",
+        "component:default/web-03229",
+        "component:default/web-03239"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00903` declares the providers `component:default/svc-03225` and `component:default/web-03228`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00903"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03225"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-03228"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00903",
+        "component:default/svc-03225",
+        "component:default/web-03228"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00912` declares the providers `component:default/svc-03275` and `component:default/svc-03276`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00912"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03275"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03276"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00912",
+        "component:default/svc-03275",
+        "component:default/svc-03276"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00916` declares the providers `component:default/svc-03286` and `component:default/svc-03290`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00916"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03286"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03290"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00916",
+        "component:default/svc-03286",
+        "component:default/svc-03290"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00962` declares the providers `component:default/svc-03403` and `component:default/svc-03405`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00962"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03403"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03405"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00962",
+        "component:default/svc-03403",
+        "component:default/svc-03405"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-00963` declares the providers `component:default/lib-03400` and `component:default/lib-03406`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-00963"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-03400"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/lib-03406"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-00963",
+        "component:default/lib-03400",
+        "component:default/lib-03406"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01019` declares the providers `component:default/job-03618` and `component:default/svc-03631`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01019"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-03618"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03631"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01019",
+        "component:default/job-03618",
+        "component:default/svc-03631"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01053` declares the providers `component:default/svc-03727`, `component:default/svc-03731` and `component:default/svc-03735`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01053"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03727"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-03731"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03735"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01053",
+        "component:default/svc-03727",
+        "component:default/svc-03731",
+        "component:default/svc-03735"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01072` declares the providers `component:default/job-03814` and `component:default/svc-03819`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01072"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-03814"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03819"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01072",
+        "component:default/job-03814",
+        "component:default/svc-03819"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01074` declares the providers `component:default/svc-03819` and `component:default/svc-03826`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01074"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03819"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03826"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01074",
+        "component:default/svc-03819",
+        "component:default/svc-03826"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01086` declares the providers `component:default/svc-03844` and `component:default/svc-03848`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01086"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03844"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03848"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01086",
+        "component:default/svc-03844",
+        "component:default/svc-03848"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01097` declares the providers `component:default/svc-03907` and `component:default/svc-03908`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01097"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03907"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03908"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01097",
+        "component:default/svc-03907",
+        "component:default/svc-03908"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01112` declares the providers `component:default/svc-03956` and `component:default/svc-03957`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01112"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-03956"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03957"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01112",
+        "component:default/svc-03956",
+        "component:default/svc-03957"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01126` declares the providers `component:default/job-03998` and `component:default/svc-03994`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01126"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-03998"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-03994"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01126",
+        "component:default/job-03998",
+        "component:default/svc-03994"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01180` declares the providers `component:default/svc-04194` and `component:default/svc-04200`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01180"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-04194"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-04200"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01180",
+        "component:default/svc-04194",
+        "component:default/svc-04200"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01182` declares the providers `component:default/lib-04218` and `component:default/svc-04215`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01182"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-04218"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-04215"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01182",
+        "component:default/lib-04218",
+        "component:default/svc-04215"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01193` declares the providers `component:default/job-04287` and `component:default/svc-04292`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01193"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-04287"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-04292"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01193",
+        "component:default/job-04287",
+        "component:default/svc-04292"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01243` declares the providers `component:default/svc-04465` and `component:default/svc-04467`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01243"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-04465"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-04467"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01243",
+        "component:default/svc-04465",
+        "component:default/svc-04467"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01265` declares the providers `component:default/lib-04529`, `component:default/svc-04532` and `component:default/svc-04536`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01265"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-04529"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-04532"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-04536"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01265",
+        "component:default/lib-04529",
+        "component:default/svc-04532",
+        "component:default/svc-04536"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01304` declares the providers `component:default/web-04654` and `component:default/web-04656`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01304"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/web-04654"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-04656"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01304",
+        "component:default/web-04654",
+        "component:default/web-04656"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01313` declares the providers `component:default/svc-04685` and `component:default/svc-04686`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01313"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-04685"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-04686"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01313",
+        "component:default/svc-04685",
+        "component:default/svc-04686"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01364` declares the providers `component:default/svc-04891` and `component:default/web-04888`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01364"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-04891"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-04888"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01364",
+        "component:default/svc-04891",
+        "component:default/web-04888"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01410` declares the providers `component:default/svc-05099` and `component:default/svc-05100`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01410"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05099"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05100"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01410",
+        "component:default/svc-05099",
+        "component:default/svc-05100"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01422` declares the providers `component:default/job-05141` and `component:default/svc-05147`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01422"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-05141"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05147"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01422",
+        "component:default/job-05141",
+        "component:default/svc-05147"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01427` declares the providers `component:default/svc-05157` and `component:default/web-05165`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01427"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05157"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-05165"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01427",
+        "component:default/svc-05157",
+        "component:default/web-05165"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01434` declares the providers `component:default/svc-05221`, `component:default/svc-05223` and `component:default/svc-05224`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01434"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05221"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-05223"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05224"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01434",
+        "component:default/svc-05221",
+        "component:default/svc-05223",
+        "component:default/svc-05224"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01438` declares the providers `component:default/svc-05226` and `component:default/svc-05232`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01438"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05226"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05232"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01438",
+        "component:default/svc-05226",
+        "component:default/svc-05232"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01439` declares the providers `component:default/svc-05233` and `component:default/svc-05235`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01439"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05233"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05235"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01439",
+        "component:default/svc-05233",
+        "component:default/svc-05235"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01502` declares the providers `component:default/job-05430` and `component:default/svc-05432`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01502"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-05430"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05432"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01502",
+        "component:default/job-05430",
+        "component:default/svc-05432"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01542` declares the providers `component:default/lib-05535` and `component:default/svc-05539`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01542"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-05535"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05539"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01542",
+        "component:default/lib-05535",
+        "component:default/svc-05539"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01552` declares the providers `component:default/job-05580`, `component:default/lib-05579` and `component:default/svc-05570`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01552"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-05580"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/lib-05579"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05570"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01552",
+        "component:default/job-05580",
+        "component:default/lib-05579",
+        "component:default/svc-05570"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01556` declares the providers `component:default/lib-05588`, `component:default/svc-05590` and `component:default/svc-05591`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01556"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-05588"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-05590"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05591"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01556",
+        "component:default/lib-05588",
+        "component:default/svc-05590",
+        "component:default/svc-05591"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01593` declares the providers `component:default/svc-05701` and `component:default/web-05706`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01593"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05701"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-05706"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01593",
+        "component:default/svc-05701",
+        "component:default/web-05706"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01597` declares the providers `component:default/svc-05715`, `component:default/svc-05718` and `component:default/web-05716`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01597"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05715"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-05718"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-05716"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01597",
+        "component:default/svc-05715",
+        "component:default/svc-05718",
+        "component:default/web-05716"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01602` declares the providers `component:default/svc-05733` and `component:default/svc-05734`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01602"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05733"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05734"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01602",
+        "component:default/svc-05733",
+        "component:default/svc-05734"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01627` declares the providers `component:default/svc-05821` and `component:default/svc-05822`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01627"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05821"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05822"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01627",
+        "component:default/svc-05821",
+        "component:default/svc-05822"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01664` declares the providers `component:default/svc-05977` and `component:default/svc-05981`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01664"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-05977"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-05981"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01664",
+        "component:default/svc-05977",
+        "component:default/svc-05981"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01689` declares the providers `component:default/lib-06056`, `component:default/svc-06051` and `component:default/svc-06057`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01689"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/lib-06056"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-06051"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-06057"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01689",
+        "component:default/lib-06056",
+        "component:default/svc-06051",
+        "component:default/svc-06057"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01712` declares the providers `component:default/web-06129` and `component:default/web-06138`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01712"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/web-06129"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-06138"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01712",
+        "component:default/web-06129",
+        "component:default/web-06138"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01713` declares the providers `component:default/svc-06128`, `component:default/svc-06139` and `component:default/web-06138`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01713"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-06128"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-06139"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-06138"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01713",
+        "component:default/svc-06128",
+        "component:default/svc-06139",
+        "component:default/web-06138"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01760` declares the providers `component:default/svc-06294`, `component:default/svc-06300` and `component:default/web-06301`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01760"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-06294"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/svc-06300"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web-06301"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01760",
+        "component:default/svc-06294",
+        "component:default/svc-06300",
+        "component:default/web-06301"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01785` declares the providers `component:default/svc-06370` and `component:default/svc-06371`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01785"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/svc-06370"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-06371"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01785",
+        "component:default/svc-06370",
+        "component:default/svc-06371"
+      ]
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/api-01806` declares the providers `component:default/job-06432` and `component:default/svc-06428`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/api-01806"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/job-06432"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/svc-06428"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/api-01806",
+        "component:default/job-06432",
+        "component:default/svc-06428"
+      ]
     }
   ],
   "confidence": {
@@ -3110,17 +6625,7 @@
           "component:default/job-03762",
           "component:default/job-03795",
           "component:default/job-03959",
-          "component:default/job-04095",
-          "component:default/job-04236",
-          "component:default/job-04546",
-          "component:default/job-04781",
-          "component:default/job-04868",
-          "component:default/job-04955",
-          "component:default/job-05258",
-          "component:default/job-05538",
-          "component:default/job-05763",
-          "component:default/job-06086",
-          "component:default/job-06159"
+          "component:default/job-04095"
         ]
       },
       "declaring": {
@@ -3145,17 +6650,7 @@
           "component:default/job-03762",
           "component:default/job-03795",
           "component:default/job-03959",
-          "component:default/job-04095",
-          "component:default/job-04236",
-          "component:default/job-04546",
-          "component:default/job-04781",
-          "component:default/job-04868",
-          "component:default/job-04955",
-          "component:default/job-05258",
-          "component:default/job-05538",
-          "component:default/job-05763",
-          "component:default/job-06086",
-          "component:default/job-06159"
+          "component:default/job-04095"
         ]
       },
       "threshold": 0.5

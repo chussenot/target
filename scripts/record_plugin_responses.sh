@@ -3,10 +3,6 @@
 # replay: plugins/backstage-plugin-target/src/__testUtils__/recorded/<fixture>/<name>.json, each
 # the body the service sent, indented by jq and otherwise untouched.
 #
-# The exception is the dossier of the first target of `generated-large`, which lists the
-# thousands of entities of its blast radius: it is recorded reduced, by the jq filter written
-# beside it below, and is no longer a whole document of the API.
-#
 # Run by hand after a change of the response types, then read the diff: nothing runs it in
 # `mise run check`. A recording holds the ingestion time of its run, so two runs differ in
 # those fields and in nothing else.
@@ -126,14 +122,11 @@ until curl -fsS "$api/readyz" >/dev/null 2>&1; do sleep 0.2; done
 record generated-large targets-page-1 "/api/v1/targets?limit=5"
 next="$(jq -r '.data.nextCursor' "$out/generated-large/targets-page-1.json")"
 record generated-large targets-page-2 "/api/v1/targets?limit=5&cursor=$next"
-# The dossier of the first target, whose blast radius is thousands of entities: reduced to
-# the first 30 items of every list that holds more, the counts untouched, so that the
-# recording stays small and still holds more than the panel shows.
+# The dossier of the first target, whose blast radius is thousands of entities: whole, as
+# the service sends it, each list beside a count cut at the default `listLimit` and the
+# counts exact.
 first="$(jq -r '.data.targets[0].ref' "$out/generated-large/targets-page-1.json")"
-curl -sS -H "$auth" "$api/api/v1/dossier?ref=$first" |
-  jq 'walk(if type == "array" and length > 30 then .[0:30] else . end)' \
-    >"$out/generated-large/dossier-first.json"
-echo "recorded generated-large/dossier-first.json, reduced"
+record generated-large dossier-first "/api/v1/dossier?ref=$first"
 
 mkdir "$work/empty"
 serve "$work/empty"

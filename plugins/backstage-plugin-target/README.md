@@ -49,7 +49,7 @@ which adds the user's Backstage credentials, and the proxy adds the token on the
 | `src/api/TargetApi.ts`, `TargetClient.ts` | the API as the views use it, and its one implementation |
 | `src/api/TargetApiError.ts` | a refusal read from its problem document (RFC 9457) and sorted into what a view does about it |
 | `src/hooks/` | `useRequest`: a request that is loading, ready or failed, with its retry |
-| `src/components/` | what both views share: the snapshot banner, the loading and error states, the Cytoscape canvas |
+| `src/components/` | what both views share: the snapshot banner, the loading and error states, the text of an entity and of a number, the Cytoscape canvas |
 | `src/views/<View>/` | one directory per view, with its tests beside it |
 | `src/views/TargetsView/` | `useTargetsList` (order, facets, pages, one snapshot), `facets.ts`, `columns.tsx`, `TargetsFacets.tsx`, and `TargetsView.tsx` that only lays them out |
 | `src/views/TargetsView/DossierPanel/` | the dossier of the target selected in the table (`?ref=` of the Targets address), on the snapshot of the table: `useDossier`, `dossierText.ts` (the words and the caps of every list), `parts.tsx`, `sections.tsx`, `DossierPanel.tsx` |
@@ -85,7 +85,9 @@ mise run plugin-types   # write src/api/generated/openapi.ts again
   and writes `src/__testUtils__/recorded/`. The component tests replay them through a mock
   service worker, so the client under test is the real one. Every recording is a whole
   answer, those of `generated-large` (10,000 entities) included: a page of the targets holds
-  its rows, the groups they cite and the facet values, about 42 kB for five rows.
+  its rows, the groups they cite and the facet values, about 42 kB for five rows, and the
+  dossier of its first target, whose blast radius is thousands of entities, holds the first
+  20 items of every list beside its count (`listLimit`), about 150 kB.
 - **In a browser.** `docs/harness.md`, "Backstage test application": the application with
   `target serve` behind its proxy.
 - **The canvas.** Cytoscape.js draws on a canvas, which jsdom has not: the component tests
