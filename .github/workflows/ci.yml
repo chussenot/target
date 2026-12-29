@@ -37,7 +37,9 @@ jobs:
       - run: mise run fixtures
 
   backstage:
-    name: backstage test application
+    # `mise run backstage` runs the plugin's gates (generated types, types, lint, component
+    # tests) before it builds the application that installs the plugin.
+    name: plugin and backstage test application
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

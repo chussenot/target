@@ -14,9 +14,9 @@ locked = true
 
 [tools]
 # Rust is pinned in rust-toolchain.toml and installed by rustup, not here.
-# Node, for OpenSpec and for backstage/. Backstage 1.58 needs ^24.15 or ^26.13.
+# Node, for OpenSpec, for backstage/ and for the plugin. Backstage 1.58 needs ^24.15 or ^26.13.
 node = "26.15.1"
-# Yarn, for backstage/ only. Named by its backend so that mise.lock has a checksum.
+# Yarn, for the workspace of backstage/ and plugins/. Named by its backend so that mise.lock has a checksum.
 "aqua:yarnpkg/berry" = "4.19.0"
 # OpenSpec, the specification workflow (brief §12.1 Stage C).
 "npm:@fission-ai/openspec" = "2.5.0"
@@ -39,7 +39,7 @@ _.file = ".env"
 # One Cargo build directory for every worktree, outside the repository: agents
 # do not each keep a copy, and no `target/` directory appears in the tree.
 CARGO_TARGET_DIR = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/cargo"
-# Yarn's cache and the one copy of the packages of backstage/.
+# Yarn's cache and the one copy of the packages of the workspace.
 YARN_GLOBAL_FOLDER = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/yarn"
 
 [tasks."check-docs"]
@@ -78,11 +78,25 @@ cargo test --workspace --locked
 cargo deny check
 """
 
+[tasks.plugin]
+description = "The Backstage plugin in plugins/backstage-plugin-target: its types are the ones generated from openapi/target.openapi.json, then types, lint and component tests; needs the install of `mise run backstage`"
+run = [
+  "yarn workspace @internal/backstage-plugin-target types:check",
+  "yarn workspace @internal/backstage-plugin-target tsc",
+  "yarn workspace @internal/backstage-plugin-target lint",
+  "yarn workspace @internal/backstage-plugin-target test",
+]
+
+[tasks."plugin-types"]
+description = "Write the plugin's TypeScript types from openapi/target.openapi.json; never run by check, which only compares"
+run = "yarn workspace @internal/backstage-plugin-target types"
+
 [tasks.backstage]
-description = "The test application in backstage/: install exactly as yarn.lock has it, then types, lint and build"
+description = "The Yarn workspace of the plugin and of the test application: install exactly as yarn.lock has it, the plugin (`mise run plugin`), then types, lint and build of backstage/, which installs the plugin"
 run = [
   'mkdir -p "$YARN_GLOBAL_FOLDER"',
-  "yarn --cwd backstage install --immutable",
+  "yarn install --immutable",
+  "mise run plugin",
   "yarn --cwd backstage tsc",
   "yarn --cwd backstage lint",
   "yarn --cwd backstage build",

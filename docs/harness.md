@@ -17,8 +17,8 @@ taken, adapted and left is listed at the end.
 | Tool | Version | For |
 |---|---|---|
 | Rust | 1.100.1 (`rust-toolchain.toml`, through rustup) | the product |
-| Node | 26.15.1 | OpenSpec, `backstage/` |
-| Yarn | 4.19.0 | `backstage/` |
+| Node | 26.15.1 | OpenSpec, `backstage/`, `plugins/` |
+| Yarn | 4.19.0 | the workspace of `backstage/` and `plugins/` |
 | OpenSpec | 2.5.0 | specifications (Stage C) |
 | Beads (`bd`) | 1.4.2 | work queue (Stage D) |
 | cargo-deny | 0.22.3 | advisories, licences, banned crates and sources (`deny.toml`) |
@@ -45,7 +45,9 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `check-docs` | every Markdown file has front matter with `title` and `description` | `ci` |
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
 | `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests; a no-op until the workspace exists | `ci` |
-| `backstage` | `backstage/`: install from `yarn.lock`, types, lint, build | `ci` |
+| `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
+| `plugin` | `plugins/backstage-plugin-target`: its generated types equal what `openapi/target.openapi.json` gives, then types, lint and component tests; needs the install of `backstage` | `ci`, through `backstage` |
+| `plugin-types` | writes the plugin's types from `openapi/target.openapi.json`; `plugin` only compares; not part of `check` | |
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
 | `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
@@ -63,7 +65,7 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage` then `live-test`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage` (the plugin's gates and the build of the test application) then `live-test`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
@@ -107,7 +109,15 @@ The cluster is for the deployment smoke test of Slice 5. Nothing else needs it.
 ## Backstage test application
 
 `backstage/` is a Backstage 1.58.0 app for developing TARGET. It is not a Backstage to
-deploy and holds no TARGET plugin yet.
+deploy. It installs the plugin of `plugins/backstage-plugin-target`: `packages/app` names it
+in its dependencies and `app.packages: all` finds it there.
+
+The repository root is the Yarn workspace: `package.json`, `yarn.lock` and `.yarnrc.yml` are
+there, with `backstage/` and `plugins/*` as its members, so that one install serves both and
+the application and the plugin resolve one copy of React and of every Backstage package. The
+plugin could not be a member of a workspace rooted in `backstage/`: it is outside that
+directory. `backstage/` stays the root the Backstage CLI works from for the application (its
+`app-config.yaml`, `backstage.json` and `tsconfig.json`).
 
 ```bash
 TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
@@ -120,7 +130,25 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 - The static token is restricted to `catalog.entity.read`, as
   [ADR 0004](adr/0004-catalog-access.md) requires. The backend refuses to start without it.
 - The proxy endpoint `/target` is configured as in brief §4.3, towards `TARGET_URL`
-  (default `http://127.0.0.1:8080`).
+  (default `http://127.0.0.1:8080`). The token it adds is `TARGET_API_TOKEN` of the
+  backend's environment: it is in no file, and the browser never receives it.
+
+### The plugin in a browser
+
+`target serve` on a fixture, behind the proxy of the test application:
+
+```bash
+export TARGET_API_TOKEN=local-api-token          # the same value for both processes
+export TARGET_DATA_DIR="$(mktemp -d)"
+target ingest --from-file fixtures/shared-database
+target serve --listen 127.0.0.1:8080 &
+TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
+```
+
+Then `http://127.0.0.1:7007/target`, entering as a guest. The backend serves the application
+as it was built when the backend started: after a change of the plugin, `mise run backstage`
+and start it again. `scripts/record_plugin_responses.sh` records the answers the component
+tests of the plugin replay.
 
 ### Live test
 
@@ -131,7 +159,7 @@ mise run live-test    # about 30 s after that
 
 `scripts/live_test.sh` is the only test that runs `target` against a real catalog backend;
 every other test uses a mock catalog or files. It is not part of `mise run check`: it needs
-the Node dependencies of `backstage/` installed and built, and port 7007 free. In CI it is
+the Node dependencies installed and `backstage/` built, and port 7007 free. In CI it is
 a step of the `backstage` job, after the build.
 
 It builds the `target` binary, starts the backend with `yarn start` and a token generated
