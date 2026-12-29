@@ -344,7 +344,7 @@ The system SHALL answer whether one entity can reach another in D and return one
 - **THEN** the path is `svc`, `lib`, `db` with `lib` marked as an excluded type
 
 ### Requirement: Label evidence and thresholds
-Every label SHALL carry its evidence: the rule, the thresholds applied, the metric value, the rank and population where the rule uses a rank, and the supporting node and edge ids. Thresholds MUST be configurable and printed in every output; defaults are top percent `p` 5, fan-in, fan-out, transit and potential-SPOF floors 5, and `s` 5. Rank is 1 plus the number of population members with a strictly greater value; "top `p` percent" means rank ≤ max(1, ceil(p × population / 100)).
+Every label SHALL carry its evidence: the rule, its thresholds, the metric value, the rank and population where the rule uses a rank, and the supporting ids, as a sample with its exact total or as a group listed once. Thresholds MUST be configurable and printed in every output; defaults: `p` 5, fan-in, fan-out, transit and potential-SPOF floors 5, `s` 5. Rank is 1 plus the number of members with a strictly greater value; "top `p` percent" means rank ≤ max(1, ceil(p × population / 100)).
 
 #### Scenario: Evidence on a labelled target
 - **GIVEN** `star`, where `h` carries `fan-in-hub`
