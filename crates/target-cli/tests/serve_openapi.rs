@@ -39,6 +39,7 @@ use serde_json::{Value, json};
 use target_cli::serve::auth::ApiToken;
 use target_cli::serve::extract::{DEFAULT_LIMIT, MAX_LIMIT};
 use target_cli::serve::openapi::document_json;
+use target_cli::serve::routes::dossier::{DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT};
 use target_cli::serve::routes::{self, Routes, graph::DEFAULT_DEPTH, targets::MAX_Q_CHARS};
 use target_cli::serve::state::Settings;
 use target_core::dto::Envelope;
@@ -1352,6 +1353,9 @@ async fn the_documented_limits_are_those_of_the_handlers() {
     let depth = &parameter(&document, "/api/v1/graph/neighborhood", "depth")["schema"];
     assert_eq!(depth["default"], DEFAULT_DEPTH);
     assert_eq!(depth["maximum"], MAX_DEPTH);
+    let list_limit = &parameter(&document, "/api/v1/dossier", "listLimit")["schema"];
+    assert_eq!(list_limit["default"], DEFAULT_LIST_LIMIT);
+    assert_eq!(list_limit["maximum"], MAX_LIST_LIMIT);
     let mut bounded = 0;
     for path in documented_paths(&document) {
         let valid = sample(&served, &path);
@@ -1375,7 +1379,7 @@ async fn the_documented_limits_are_those_of_the_handlers() {
             }
         }
     }
-    assert_eq!(bounded, 2, "limit and depth");
+    assert_eq!(bounded, 3, "limit, depth and listLimit");
 
     // The default page: 50 rows, on a list long enough to need a second page.
     // (`default_limit` of serve_api holds the behaviour on the large fixture.)

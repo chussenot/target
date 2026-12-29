@@ -192,6 +192,16 @@ curl -s -H "$auth" "$api/api/v1/dossier?ref=resource:default/db&format=md" | sed
 curl -s -H "$auth" "$api/api/v1/dossier?ref=resource:default/db&format=md" | cmp - <(target dossier resource:default/db --format md)
 ```
 
+Over HTTP every list of a dossier that stands beside its count holds at most `listLimit` items
+(default 20, at most 500) and the count stays exact: the dossier of a hub of a large catalog is
+150 kB, where the command, which keeps whole lists, prints 1.4 MB. `db` has four direct
+dependents:
+
+```sh
+curl -s -H "$auth" "$api/api/v1/dossier?ref=resource:default/db&listLimit=3" | jq -c '.impact.direct'
+curl -s -H "$auth" "$api/api/v1/dossier?ref=resource:default/db&listLimit=501" | jq '{status, parameter, detail}'
+```
+
 The graph queries of the Topology Explorer. A neighbourhood holds at most 500 nodes and edges
 and says whether it was truncated. A path follows requires-edges: `w` requires `db`
 through `o1`, and nothing is offered the other way. The overview aggregates the declared

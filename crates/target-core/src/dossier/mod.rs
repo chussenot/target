@@ -49,11 +49,13 @@ use crate::model::{
 use crate::normalize::normalized_ref;
 use crate::projection::{NodeIx, NodeKind, PairIx, Projection};
 
+mod bounded;
 mod document;
 
 #[cfg(test)]
 mod tests;
 
+pub use bounded::bounded;
 pub use document::{DEFAULT_LIST_LIMIT, document};
 
 /// The most dependency edges the surfaces list when nothing else is asked.

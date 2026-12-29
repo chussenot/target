@@ -9,8 +9,10 @@
 //!
 //! # Traceability
 //!
-//! Every count sits beside the ids it counts ([`Ids`], [`Entities`]) and equals their
-//! number: a dossier is the view of a single target, so its lists are whole, never a sample.
+//! Every count sits beside the ids it counts ([`Ids`], [`Entities`], [`Operations`]). In
+//! the output of the command the lists are whole and a count equals their number. Over HTTP
+//! each such list holds its first `listLimit` items and the count stays that of the whole
+//! list (`crate::dossier::bounded`): a count is exact wherever it is read.
 //! The one exception is the [`Evidence`](super::targets::Evidence) of a label, which is the
 //! bounded evidence of the targets document, repeated as the analysis holds it: its samples
 //! are completed by the [`Supporting`] lists beside it. A metric value sits on the node or
@@ -32,13 +34,15 @@ use super::targets::{Label, LabelId};
 use super::{SnapshotInfo, ThresholdsInfo};
 use crate::model::{DefinitionFormat, Operation, ParseStatus};
 
-/// A count beside the ids it counts: `count` is the length of `ids`, which are sorted.
+/// A count beside the ids it counts, which are sorted. `count` is the size of the whole
+/// list; over HTTP `ids` holds its first `listLimit` ids.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Ids {
     /// The number of ids.
     pub count: u64,
-    /// The ids, sorted, every one of them.
+    /// The ids, sorted: every one in the output of the command, the first `listLimit`
+    /// over HTTP.
     pub ids: Vec<String>,
 }
 
@@ -73,15 +77,16 @@ pub struct Entity {
     pub owner: Option<String>,
 }
 
-/// A count beside the entities it counts: `count` is the length of `entities`, which are
-/// sorted by ref.
+/// A count beside the entities it counts, which are sorted by ref. `count` is the size of
+/// the whole list; over HTTP `entities` holds its first `listLimit` entities.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[schema(as = DossierEntities)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Entities {
     /// The number of entities.
     pub count: u64,
-    /// The entities, sorted by ref, every one of them.
+    /// The entities, sorted by ref: every one in the output of the command, the first
+    /// `listLimit` over HTTP.
     pub entities: Vec<Entity>,
 }
 
@@ -369,7 +374,8 @@ pub struct DefinitionSurface {
     pub fully_parsed: bool,
 }
 
-/// A count beside the operations it counts.
+/// A count beside the operations it counts. `count` is the size of the whole list; over
+/// HTTP `operations` holds its first `listLimit` operations.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Operations {

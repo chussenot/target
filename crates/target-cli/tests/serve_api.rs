@@ -14,6 +14,7 @@
 //! | Targets page and facets | `small_page_of_the_large_fixture`, `facets_count_the_whole_snapshot`, `group_members_are_sampled`, and `a_page_holds_the_groups_of_its_rows_only` |
 //! | Snapshot list endpoint | `two_stored_snapshots` |
 //! | Dossier in Markdown over HTTP | `markdown_dossier_of_the_shared_database`, `unknown_format` |
+//! | Dossier lists bounded over HTTP | `hub_dossier_of_the_large_fixture`, `list_limit_chosen`, `list_limit_outside_its_range`, and `the_list_limit_of_a_markdown_dossier_is_the_one_of_the_command` |
 //! | CLI JSON and HTTP bodies are one document | `targets_of_the_diamond`, `dossier_of_the_bridge`, and `coverage_of_the_diamond` |
 //! | Problem JSON errors | `unknown_entity_ref` |
 //!
@@ -21,7 +22,9 @@
 //! graph, what-if and diff endpoints, are in `serve_graph.rs`. The scenarios that name
 //! `generated-large` run on the generated catalog at 1,200 entities, which keeps `mise run
 //! check` fast: they hold invariants, never values. "Small page of the large fixture" holds
-//! its bound there scaled to the size, and at the full size behind `--ignored`:
+//! its bound there scaled to the size, and at the full size behind `--ignored`. "Hub dossier
+//! of the large fixture" holds there that every counted list is cut and every count exact;
+//! its bound of 200 kB says something only at the full size, behind `--ignored` too:
 //!
 //! ```sh
 //! cargo test --release -p target-cli --test serve_api -- --ignored
@@ -1061,6 +1064,190 @@ async fn unknown_format() {
         .get("/api/v1/dossier?format=md")
         .await
         .assert_problem(400);
+}
+
+// ---------------------------------------------------------------------------------------
+// Requirement: Dossier lists bounded over HTTP
+// ---------------------------------------------------------------------------------------
+
+/// The most bytes of the dossier of a hub, by default.
+const HUB_DOSSIER_BYTES: usize = 200_000;
+
+/// Every list of `document` that stands beside its count: where it is, the count, and the
+/// items held.
+fn counted_lists(document: &Value, at: &str, found: &mut Vec<(String, u64, Vec<Value>)>) {
+    match document {
+        Value::Object(members) => {
+            for (name, value) in members {
+                let at = format!("{at}/{name}");
+                let counted = ["ids", "entities", "operations"].contains(&name.as_str())
+                    && members.contains_key("count");
+                if counted {
+                    found.push((
+                        at,
+                        members["count"].as_u64().expect("a count"),
+                        value.as_array().expect("a list").clone(),
+                    ));
+                } else {
+                    counted_lists(value, &at, found);
+                }
+            }
+        }
+        Value::Array(items) => {
+            for (position, item) in items.iter().enumerate() {
+                counted_lists(item, &format!("{at}/{position}"), found);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// "Hub dossier of the large fixture" on `served`, a generated catalog of `entities`
+/// entities: the bytes of the body by default, and of the whole document of the command.
+async fn check_hub_dossier(served: &Served, entities: usize) -> (usize, usize) {
+    let first = served
+        .json("/api/v1/targets?sort=-blast-radius&limit=1")
+        .await;
+    let hub = refs(&first)[0].clone();
+    let radius = first["data"]["targets"][0]["blastRadius"]["count"]
+        .as_u64()
+        .expect("a blast radius");
+    let answer = served.get(&format!("/api/v1/dossier?ref={hub}")).await;
+    assert_eq!(answer.status, 200, "{}", answer.text());
+    let body = answer.body.len();
+    assert!(
+        body < HUB_DOSSIER_BYTES,
+        "{body} bytes at {entities} entities"
+    );
+
+    let whole: Value =
+        serde_json::from_str(&served.command(&["dossier", &hub, "--format", "json"]))
+            .expect("the document of the command");
+    let (mut cut, mut all) = (Vec::new(), Vec::new());
+    counted_lists(&answer.json(), "", &mut cut);
+    counted_lists(&whole, "", &mut all);
+    assert_eq!(cut.len(), all.len());
+    let mut shortened = 0;
+    for ((at, count, held), (whole_at, whole_count, whole_items)) in cut.iter().zip(&all) {
+        assert_eq!(at, whole_at);
+        assert!(held.len() <= 20, "{at} holds {} items", held.len());
+        assert_eq!(count, whole_count, "{at}");
+        // The lists of the command are whole: its counts are their sizes.
+        assert_eq!(*whole_count, whole_items.len() as u64, "{at}");
+        assert_eq!(
+            held.as_slice(),
+            &whole_items[..whole_items.len().min(20)],
+            "{at}"
+        );
+        shortened += usize::from(held.len() < whole_items.len());
+    }
+    assert!(
+        shortened > 0,
+        "the dossier of the hub has a list over 20 items"
+    );
+    // The blast radius is the count beside the transitive dependents, exact.
+    let transitive = &answer.json()["impact"]["transitive"];
+    assert_eq!(transitive["count"], radius);
+    assert!(radius > 20, "the hub is required by {radius} entities");
+    assert_eq!(
+        transitive["entities"].as_array().expect("entities").len(),
+        20
+    );
+    (
+        body,
+        serde_json::to_string(&whole).expect("a document").len(),
+    )
+}
+
+#[tokio::test]
+async fn hub_dossier_of_the_large_fixture() {
+    check_hub_dossier(large(), LARGE_ENTITIES).await;
+}
+
+/// "Hub dossier of the large fixture" on `generated-large` itself: 10,000 entities.
+#[tokio::test]
+#[ignore = "the full size: run with --release -- --ignored"]
+async fn hub_dossier_of_the_large_fixture_full_size() {
+    let entities = Spec::large().entities;
+    let (body, whole) = check_hub_dossier(&generated(entities), entities).await;
+    println!("the hub dossier at {entities} entities: {body} bytes, {whole} with whole lists");
+}
+
+#[tokio::test]
+async fn list_limit_chosen() {
+    let served = Served::fixtures(&["shared-database"]);
+    let whole: Value = serde_json::from_str(&served.command(&[
+        "dossier",
+        "resource:default/db",
+        "--format",
+        "json",
+    ]))
+    .expect("the document of the command");
+    let all = whole["impact"]["direct"]["ids"].as_array().expect("ids");
+    assert_eq!(all.len(), 4);
+
+    let cut = served
+        .json("/api/v1/dossier?ref=resource:default/db&listLimit=3")
+        .await;
+    assert_eq!(cut["impact"]["direct"]["count"], 4);
+    assert_eq!(
+        cut["impact"]["direct"]["ids"].as_array().expect("ids"),
+        &all[..3]
+    );
+    // A limit no list reaches leaves the document of the command.
+    let answer = served
+        .get("/api/v1/dossier?ref=resource:default/db&listLimit=500")
+        .await;
+    let command = served.command(&["dossier", "resource:default/db", "--format", "json"]);
+    assert_one_document(&answer.text(), &command, FIRST_SEEN);
+}
+
+#[tokio::test]
+async fn list_limit_outside_its_range() {
+    let served = Served::fixtures(&["shared-database"]);
+    for refused in ["0", "501", "-1", "ten", "", "1.5", "3&listLimit=4"] {
+        for format in ["json", "md"] {
+            let document = served
+                .get(&format!(
+                    "/api/v1/dossier?ref=resource:default/db&format={format}&listLimit={refused}"
+                ))
+                .await
+                .assert_problem(400);
+            assert_eq!(document["parameter"], "listLimit", "{refused}");
+        }
+    }
+    for held in ["1", "500"] {
+        let answer = served
+            .get(&format!(
+                "/api/v1/dossier?ref=resource:default/db&listLimit={held}"
+            ))
+            .await;
+        assert_eq!(answer.status, 200, "{held}");
+    }
+}
+
+/// With `format=md`, `listLimit` is the list limit of the command: the Markdown is rendered
+/// from the whole dossier and says what each list leaves out.
+#[tokio::test]
+async fn the_list_limit_of_a_markdown_dossier_is_the_one_of_the_command() {
+    let served = Served::fixtures(&["shared-database"]);
+    let answer = served
+        .get("/api/v1/dossier?ref=resource:default/db&format=md&listLimit=2")
+        .await;
+    assert_eq!(answer.status, 200, "{}", answer.text());
+    let command = served.command(&[
+        "dossier",
+        "resource:default/db",
+        "--format",
+        "md",
+        "--list-limit",
+        "2",
+    ]);
+    assert_eq!(answer.text(), command);
+    assert_ne!(
+        command,
+        served.command(&["dossier", "resource:default/db", "--format", "md"])
+    );
 }
 
 // ---------------------------------------------------------------------------------------

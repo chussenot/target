@@ -143,7 +143,7 @@
           "analysis"
         ],
         "summary": "The dossier of one target.",
-        "description": "Why the target stands out, what requires it (an upper bound over declared dependencies),\nwhat it requires itself, which surfaces to probe, what to ask and what the catalog\ncannot tell. The document `target dossier` prints: its ten sections stand beside each\nother, `snapshot` and `analysis` among them, and it has no `data` member. With\n`format=md` the body is the Markdown rendering of that document and the snapshot id\ntravels in `X-Target-Snapshot`. An error is a problem document whatever the format.",
+        "description": "Why the target stands out, what requires it (an upper bound over declared dependencies),\nwhat it requires itself, which surfaces to probe, what to ask and what the catalog\ncannot tell. The document `target dossier` prints: its ten sections stand beside each\nother, `snapshot` and `analysis` among them, and it has no `data` member. With\n`format=md` the body is the Markdown rendering of that document and the snapshot id\ntravels in `X-Target-Snapshot`. An error is a problem document whatever the format.\n\nA list that stands beside its count holds at most `listLimit` items, the first in\norder, and the count is the exact size of the whole list: the dossier of a hub stays\nsmall. The command prints the whole lists.",
         "operationId": "getDossier",
         "parameters": [
           {
@@ -168,6 +168,19 @@
                 "json",
                 "md"
               ]
+            }
+          },
+          {
+            "name": "listLimit",
+            "in": "query",
+            "description": "The most items of a list. In JSON every list that stands beside its count (`ids`,\n`entities`, `operations`) holds its first `listLimit` items, and the count is the\nexact size of the whole list. In Markdown each list and table shows that many and\nsays how many it leaves out.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 500,
+              "minimum": 1
             }
           },
           {
@@ -2598,7 +2611,7 @@
       },
       "DossierEntities": {
         "type": "object",
-        "description": "A count beside the entities it counts: `count` is the length of `entities`, which are\nsorted by ref.",
+        "description": "A count beside the entities it counts, which are sorted by ref. `count` is the size of\nthe whole list; over HTTP `entities` holds its first `listLimit` entities.",
         "required": [
           "count",
           "entities"
@@ -2615,7 +2628,7 @@
             "items": {
               "$ref": "#/components/schemas/Entity"
             },
-            "description": "The entities, sorted by ref, every one of them."
+            "description": "The entities, sorted by ref: every one in the output of the command, the first\n`listLimit` over HTTP."
           }
         },
         "additionalProperties": false
@@ -4516,7 +4529,7 @@
       },
       "Ids": {
         "type": "object",
-        "description": "A count beside the ids it counts: `count` is the length of `ids`, which are sorted.",
+        "description": "A count beside the ids it counts, which are sorted. `count` is the size of the whole\nlist; over HTTP `ids` holds its first `listLimit` ids.",
         "required": [
           "count",
           "ids"
@@ -4533,7 +4546,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The ids, sorted, every one of them."
+            "description": "The ids, sorted: every one in the output of the command, the first `listLimit`\nover HTTP."
           }
         },
         "additionalProperties": false
@@ -5038,7 +5051,7 @@
       },
       "Operations": {
         "type": "object",
-        "description": "A count beside the operations it counts.",
+        "description": "A count beside the operations it counts. `count` is the size of the whole list; over\nHTTP `operations` holds its first `listLimit` operations.",
         "required": [
           "count",
           "operations"

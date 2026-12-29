@@ -41,6 +41,10 @@ export interface paths {
          *     other, `snapshot` and `analysis` among them, and it has no `data` member. With
          *     `format=md` the body is the Markdown rendering of that document and the snapshot id
          *     travels in `X-Target-Snapshot`. An error is a problem document whatever the format.
+         *
+         *     A list that stands beside its count holds at most `listLimit` items, the first in
+         *     order, and the count is the exact size of the whole list: the dossier of a hub stays
+         *     small. The command prints the whole lists.
          */
         get: operations["getDossier"];
         put?: never;
@@ -690,8 +694,8 @@ export interface components {
             why: components["schemas"]["Why"][];
         };
         /**
-         * @description A count beside the entities it counts: `count` is the length of `entities`, which are
-         *     sorted by ref.
+         * @description A count beside the entities it counts, which are sorted by ref. `count` is the size of
+         *     the whole list; over HTTP `entities` holds its first `listLimit` entities.
          */
         DossierEntities: {
             /**
@@ -699,7 +703,10 @@ export interface components {
              * @description The number of entities.
              */
             count: number;
-            /** @description The entities, sorted by ref, every one of them. */
+            /**
+             * @description The entities, sorted by ref: every one in the output of the command, the first
+             *     `listLimit` over HTTP.
+             */
             entities: components["schemas"]["Entity"][];
         };
         /**
@@ -1593,14 +1600,20 @@ export interface components {
              */
             size: number;
         };
-        /** @description A count beside the ids it counts: `count` is the length of `ids`, which are sorted. */
+        /**
+         * @description A count beside the ids it counts, which are sorted. `count` is the size of the whole
+         *     list; over HTTP `ids` holds its first `listLimit` ids.
+         */
         Ids: {
             /**
              * Format: int64
              * @description The number of ids.
              */
             count: number;
-            /** @description The ids, sorted, every one of them. */
+            /**
+             * @description The ids, sorted: every one in the output of the command, the first `listLimit`
+             *     over HTTP.
+             */
             ids: string[];
         };
         /** @description The entities of one kind. */
@@ -1844,7 +1857,10 @@ export interface components {
             /** @description The root type. */
             root: string;
         };
-        /** @description A count beside the operations it counts. */
+        /**
+         * @description A count beside the operations it counts. `count` is the size of the whole list; over
+         *     HTTP `operations` holds its first `listLimit` operations.
+         */
         Operations: {
             /**
              * Format: int64
@@ -2828,6 +2844,13 @@ export interface operations {
                  *     Without the parameter: `json`.
                  */
                 format?: "json" | "md";
+                /**
+                 * @description The most items of a list. In JSON every list that stands beside its count (`ids`,
+                 *     `entities`, `operations`) holds its first `listLimit` items, and the count is the
+                 *     exact size of the whole list. In Markdown each list and table shows that many and
+                 *     says how many it leaves out.
+                 */
+                listLimit?: number;
                 /**
                  * @description The id of the snapshot to answer from: 64 lower-case hexadecimal characters, never
                  *     `latest` and never a path. The service holds the snapshot it serves and the one it

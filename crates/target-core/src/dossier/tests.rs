@@ -374,6 +374,119 @@ fn the_edge_limit_cuts_the_list_and_never_the_total() {
     );
 }
 
+/// Every list of `whole` that stands beside its count, with where it is, checked against
+/// the same place of `cut`: the same count, and the first `limit` items. Everything else is
+/// equal. Gives the number of lists that were cut.
+fn assert_cut(whole: &serde_json::Value, cut: &serde_json::Value, limit: usize, at: &str) -> usize {
+    use serde_json::Value;
+    match (whole, cut) {
+        (Value::Object(whole), Value::Object(cut)) => {
+            assert_eq!(
+                whole.keys().collect::<Vec<_>>(),
+                cut.keys().collect::<Vec<_>>(),
+                "{at}"
+            );
+            let counted = ["ids", "entities", "operations"]
+                .into_iter()
+                .find(|list| whole.contains_key("count") && whole.contains_key(*list));
+            let mut cuts = 0;
+            for (name, value) in whole {
+                let at = format!("{at}/{name}");
+                if Some(name.as_str()) == counted {
+                    let all = value.as_array().expect("a list");
+                    let held = cut[name].as_array().expect("a list");
+                    assert_eq!(
+                        whole["count"],
+                        all.len(),
+                        "{at}: the count of the whole list"
+                    );
+                    assert_eq!(cut["count"], whole["count"], "{at}: the count is kept");
+                    assert_eq!(held.as_slice(), &all[..all.len().min(limit)], "{at}");
+                    cuts += usize::from(all.len() > limit);
+                } else {
+                    cuts += assert_cut(value, &cut[name], limit, &at);
+                }
+            }
+            cuts
+        }
+        (Value::Array(whole), Value::Array(cut)) => {
+            assert_eq!(
+                whole.len(),
+                cut.len(),
+                "{at}: a list without a count is whole"
+            );
+            whole
+                .iter()
+                .zip(cut)
+                .enumerate()
+                .map(|(position, (whole, cut))| {
+                    assert_cut(whole, cut, limit, &format!("{at}/{position}"))
+                })
+                .sum()
+        }
+        _ => {
+            assert_eq!(whole, cut, "{at}");
+            0
+        }
+    }
+}
+
+#[test]
+fn a_bounded_dossier_cuts_every_counted_list_and_keeps_every_count() {
+    let snapshot = hub();
+    let analysis = analyse(&snapshot, &low());
+    for target in ["component:default/hub", "resource:default/store"] {
+        let whole = made(&snapshot, &analysis, target);
+        for limit in [1, 3, 8, 500] {
+            let cut = bounded(whole.clone(), limit);
+            let cuts = assert_cut(
+                &serde_json::to_value(&whole).expect("a document"),
+                &serde_json::to_value(&cut).expect("a document"),
+                limit,
+                target,
+            );
+            match limit {
+                1 => assert!(cuts > 0, "{target}: nothing was cut at 1"),
+                500 => assert_eq!(cut, whole, "{target}: no list is that long"),
+                _ => {}
+            }
+        }
+    }
+    let hub = bounded(made(&snapshot, &analysis, "component:default/hub"), 3);
+    assert_eq!(hub.impact.direct.count, 8);
+    assert_eq!(
+        hub.impact.direct.ids,
+        [
+            "component:default/user-0",
+            "component:default/user-1",
+            "component:default/user-2"
+        ]
+    );
+    assert_eq!(hub.impact.transitive.count, 8);
+    assert_eq!(hub.impact.transitive.entities.len(), 3);
+}
+
+#[test]
+fn bounding_holds_on_generated_catalogs() {
+    for seed in SEEDS.step_by(20) {
+        let mut rng = Rng(seed);
+        let snapshot = generated_snapshot(&mut rng);
+        let analysis = analyse(&snapshot, &low());
+        for node in &snapshot.content.nodes {
+            let Ok(whole) = dossier(&snapshot, &analysis, &node.id, &DossierOptions::default())
+            else {
+                continue;
+            };
+            assert_cut(
+                &serde_json::to_value(&whole).expect("a document"),
+                &serde_json::to_value(bounded(whole.clone(), 2)).expect("a document"),
+                2,
+                &node.id,
+            );
+        }
+    }
+}
+
 #[test]
 fn a_question_shows_five_ids_and_carries_them_all() {
     let snapshot = hub();

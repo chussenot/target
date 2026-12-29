@@ -5,11 +5,18 @@
 //! |---|---|
 //! | `ref` | required: the entity ref of a Component, an API or a Resource. A query parameter, never a path segment: a ref holds `:` and `/` |
 //! | `format` | `json` (default) or `md` |
+//! | `listLimit` | 1 to 500, default 20: the most items of a list |
 //! | `snapshot` | optional: the snapshot to answer from |
 //!
 //! With `format=md` the body is Markdown, the bytes `target dossier --format md` prints,
 //! and the snapshot id travels in `X-Target-Snapshot`. An error is a problem document
 //! whatever the format.
+//!
+//! The dossier of a hub lists the thousands of entities of its blast radius (spec
+//! `http-api`, "Dossier lists bounded over HTTP"). In the JSON body every list that stands
+//! beside its count holds its first `listLimit` items and the count stays exact; in
+//! Markdown `listLimit` is the `--list-limit` of the command. The command keeps whole lists
+//! in JSON.
 
 use axum::extract::State;
 use axum::response::Response;
@@ -29,6 +36,12 @@ use utoipa::{IntoParams, ToSchema};
 pub const REF_PARAM: &str = "ref";
 /// The name of the parameter that chooses the form of a dossier.
 pub const FORMAT_PARAM: &str = "format";
+/// The name of the parameter that bounds the lists of a dossier.
+pub const LIST_LIMIT_PARAM: &str = "listLimit";
+/// The items of a list when `listLimit` is not given: the list limit of the command.
+pub const DEFAULT_LIST_LIMIT: usize = dossier::DEFAULT_LIST_LIMIT;
+/// The most items of a list.
+pub const MAX_LIST_LIMIT: usize = 500;
 
 /// The route of the dossier.
 pub fn routes() -> Routes {
@@ -58,6 +71,12 @@ pub struct DossierParams {
     /// Without the parameter: `json`.
     #[param(inline)]
     pub format: Option<Format>,
+    /// The most items of a list. In JSON every list that stands beside its count (`ids`,
+    /// `entities`, `operations`) holds its first `listLimit` items, and the count is the
+    /// exact size of the whole list. In Markdown each list and table shows that many and
+    /// says how many it leaves out.
+    #[param(rename = "listLimit", default = 20, minimum = 1, maximum = 500)]
+    pub list_limit: Option<u32>,
 }
 
 fn format_of(params: &Params) -> Result<Format, Problem> {
@@ -65,6 +84,19 @@ fn format_of(params: &Params) -> Result<Format, Problem> {
         None | Some("json") => Ok(Format::Json),
         Some("md") => Ok(Format::Markdown),
         Some(_) => Err(Problem::invalid_parameter(FORMAT_PARAM, "`json` or `md`")),
+    }
+}
+
+fn list_limit_of(params: &Params) -> Result<usize, Problem> {
+    match params.one(LIST_LIMIT_PARAM)? {
+        None => Ok(DEFAULT_LIST_LIMIT),
+        Some(value) => match value.parse::<usize>() {
+            Ok(limit) if (1..=MAX_LIST_LIMIT).contains(&limit) => Ok(limit),
+            _ => Err(Problem::invalid_parameter(
+                LIST_LIMIT_PARAM,
+                "a number from 1 to 500",
+            )),
+        },
     }
 }
 
@@ -109,6 +141,10 @@ fn refused(error: &DossierError) -> Problem {
 /// other, `snapshot` and `analysis` among them, and it has no `data` member. With
 /// `format=md` the body is the Markdown rendering of that document and the snapshot id
 /// travels in `X-Target-Snapshot`. An error is a problem document whatever the format.
+///
+/// A list that stands beside its count holds at most `listLimit` items, the first in
+/// order, and the count is the exact size of the whole list: the dossier of a hub stays
+/// small. The command prints the whole lists.
 #[utoipa::path(
     get,
     path = "/api/v1/dossier",
@@ -138,6 +174,7 @@ pub(crate) async fn read(
     params: Params,
 ) -> Result<Response, Problem> {
     let format = format_of(&params)?;
+    let list_limit = list_limit_of(&params)?;
     let entity_ref = params.required(REF_PARAM)?.to_owned();
     respond::off_the_executor(move || {
         let made = dossier::dossier(
@@ -149,16 +186,15 @@ pub(crate) async fn read(
         .map_err(|error| refused(&error))?;
         Ok(match format {
             Format::Json => {
-                let mut made = made;
+                let mut made = dossier::bounded(made, list_limit);
                 made.snapshot = pinned.info();
                 respond::json(&pinned, &made)
             }
-            // The bytes of the command: the Markdown of the document, as the command
-            // limits its lists.
-            Format::Markdown => respond::markdown(
-                &pinned,
-                dossier::document(&made, dossier::DEFAULT_LIST_LIMIT).to_markdown(),
-            ),
+            // The bytes of the command: the Markdown of the whole document, as the
+            // command limits its lists.
+            Format::Markdown => {
+                respond::markdown(&pinned, dossier::document(&made, list_limit).to_markdown())
+            }
         })
     })
     .await?
