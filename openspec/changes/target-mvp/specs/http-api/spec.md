@@ -144,6 +144,35 @@ value that matches nothing returns `200` with an empty list.
 - **WHEN** a client requests `GET /api/v1/targets?owner=<a ref that owns nothing>`
 - **THEN** the response status is `200` and `data.targets` is an empty list
 
+### Requirement: Targets page and facets
+
+A `targets` page SHALL carry no edge list: the labels of a dependency edge are read from the
+dossier of either end. Its `groups` SHALL be only the cycles and islands that the labels of its
+rows cite, each with its size and a sample of its members. Every page SHALL carry `facets`: for
+kind, system, domain, owner and label, each value with the number of targets of the whole
+snapshot that have it, whatever the filters, computed once per snapshot. The command output
+keeps the edges and every member.
+
+#### Scenario: Small page of the large fixture
+
+- **GIVEN** the service serves a snapshot of `generated-large`
+- **WHEN** a client requests `GET /api/v1/targets?limit=5`
+- **THEN** the body is under 100 kB and `data` has no `edges` member
+- **AND** every group of `data.groups` is cited by a label of one of the five rows, every group they cite is there, and none lists more members than a sample holds
+
+#### Scenario: Facets count the whole snapshot
+
+- **GIVEN** the service serves a snapshot of `shared-database`
+- **WHEN** a client requests targets with `kind=resource` and then without any filter
+- **THEN** both responses carry the same `data.facets`, with values for kind, system, domain, owner and label
+- **AND** the counts of the kind facet add up to `data.total`, and `resource` counts the rows of the filtered response
+
+#### Scenario: Group members are sampled
+
+- **GIVEN** the service serves a snapshot of `cycle`
+- **WHEN** a client requests `GET /api/v1/targets`
+- **THEN** the group of the cycle carries its exact size and, as its members, a total equal to that size and the first refs in order
+
 ### Requirement: Neighborhood cap and truncation marker
 
 `GET /api/v1/graph/neighborhood` SHALL accept `ref`, `depth` (1 to 3), `direction` and `classes`,
@@ -302,15 +331,17 @@ return `400`. Errors stay problem documents whatever the format asked.
 
 For the same snapshot, configuration and query, the `--format json` output of a CLI command and
 the JSON body of the matching endpoint SHALL be the same document: same field names, values and
-order. `snapshot.lastSeenAt` is the one member only HTTP carries: it moves at every re-ingest
-and would break byte-identical CLI output. This holds for `coverage`, `targets`, `dossier`,
-`whatif` and `diff`; for a list, when the HTTP response carries the whole list in one page.
+order. This holds for `coverage`, `targets`, `dossier`, `whatif` and `diff`. The only
+differences: HTTP alone carries `snapshot.lastSeenAt`, which moves at every re-ingest; and the
+`targets` members that "Targets page and facets" names, where the row lists agree once HTTP
+holds them in one page.
 
 #### Scenario: Targets of the diamond
 
 - **GIVEN** a data directory holding one snapshot of `diamond`, and the service serving it without refresh
 - **WHEN** `target targets --format json` runs on that data directory and a client requests `GET /api/v1/targets`
-- **THEN** the command output and the response body are the same JSON document, envelope included, `snapshot.lastSeenAt` apart
+- **THEN** the command output and the response body are the same JSON document, envelope included, apart from `snapshot.lastSeenAt` and from `data.facets`, `data.edges` and `data.groups`
+- **AND** every group of the response is a group of the command output, with the same id, kind and size
 
 #### Scenario: Dossier and what-if of the bridge
 
