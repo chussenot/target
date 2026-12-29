@@ -18,4 +18,6 @@ the declared graph loses without some nodes and edges; the snapshot is never cha
 `target diff` (the records added, removed and changed between two snapshots, by id) and
 `target dossier` (for one target: why it stands out, its impact as an upper bound over
 declared dependencies, the surfaces to probe, questions, unknowns and catalog completeness).
+That is Slices 1 and 2: the analysis on the command line, held by fixtures and by a generated
+catalog of 10,000 entities that `mise run bench` measures. The HTTP API is next.
 See [the demo commands](docs/demo.md), [status](docs/STATUS.md) and [the brief](docs/BRIEF.md).

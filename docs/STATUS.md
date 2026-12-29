@@ -7,8 +7,9 @@ updated: 2026-12-29
 
 # Status
 
-**Stage:** E, implementation, Slice 1. Gates 1 and 2 are passed: see
-[reviews/gate-1.md](reviews/gate-1.md) and [reviews/gate-2.md](reviews/gate-2.md). Work queue: `bd ready`.
+**Stage:** E, implementation. Slice 2 is done; Slice 3, the HTTP API, is next (`tgt-3.1`,
+`target serve`). Gates 1 and 2 are passed: see [reviews/gate-1.md](reviews/gate-1.md) and
+[reviews/gate-2.md](reviews/gate-2.md). Work queue: `bd ready`.
 
 | Stage | State |
 |---|---|
@@ -18,9 +19,26 @@ updated: 2026-12-29
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, 40 tasks, 45 beads |
 | Gate 2 | passed by instruction, review findings resolved |
-| E Implementation | Slice 1 done except the data gate (`tgt-1.12`, the operator's): `ingest`, `coverage`, [demo](demo.md). Slice 2 next |
+| E Implementation | Slice 1 done except the data gate (`tgt-1.12`, the operator's): `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalog and `mise run bench`; every command is in the [demo](demo.md). Slice 3 next |
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
+
+## Slice 2, as it stands
+
+- The analysis of one snapshot: projections D and U, every metric of brief §6, the labels with
+  their evidence, what-if removal, snapshot diff and the dossier, each in `table`, `json` and
+  `md`, byte-identical on any number of threads.
+- Held by the ten shape fixtures and their oracle, by golden dossiers, and by the invariants of
+  brief §11 on `generated-large` (10,000 entities, 40,000 declared relations, seeded:
+  [fixtures/README.md](../fixtures/README.md)).
+- `mise run bench` on a loaded 4-core machine: ingest 1.2 s, every analysis command between 0.4
+  and 0.8 s, peak memory 276 MB (404 MB for `diff`, which holds two snapshots). Loading and
+  checking the snapshot is about 0.4 s of each command; the whole analysis is 0.16 s on one
+  thread, betweenness 0.05 s of it. The baseline is recorded by `tgt-5.2`.
+
+Still open before the MVP: the data gate (`tgt-1.12`); Slice 3, the HTTP API; Slice 4, the
+Backstage plugin; Slice 5, verification. The scenarios of specs `http-api` and
+`topology-visualization` that name `generated-large` belong to Slices 3 and 4.
 
 ## Toolchain (checked 2026-12-29)
 
