@@ -9,7 +9,7 @@
 //! `crates/target-core/tests/label_fixtures.rs`.
 //!
 //! Scenarios that also name `target whatif` are held here for `target targets` only; their
-//! other half arrives with the command. `generated-large` arrives with its generator: the
+//! other half is in `whatif.rs`. `generated-large` arrives with its generator: the
 //! scenario on thread counts runs on every fixture until then.
 
 mod common;
