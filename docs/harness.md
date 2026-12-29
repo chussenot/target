@@ -50,6 +50,7 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `plugin-types` | writes the plugin's types from `openapi/target.openapi.json`; `plugin` only compares; not part of `check` | |
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
 | `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
+| `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, through `rust`, for the test; nothing runs the oracle |
@@ -65,7 +66,7 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage` (the plugin's gates and the build of the test application) then `live-test`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
@@ -124,6 +125,9 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 ```
 
 - Backend plugins: app, auth with the guest provider, catalog, proxy. SQLite in memory.
+- Frontend plugins: the catalog, Catalog Graph (`@backstage/plugin-catalog-graph` 0.7.0, the
+  version of Backstage 1.58.0), which the links of a dossier and of the explorer lead to, and
+  the plugin of this repository.
 - `backstage/catalog/` is a 15-entity example catalog: two systems in one domain, a
   `library` component, a database shared by both systems, one dangling `dependsOn`, one API
   with two providers.
@@ -182,6 +186,79 @@ backend. The test refuses to run when something already listens on `127.0.0.1:70
 It does not cover: a PostgreSQL-backed catalog, a catalog that changes during the ingest,
 rate limiting, pagination over more than one page (the example catalog has 18 entities).
 The mock-catalog tests of `crates/target-cli/tests/` cover the last three.
+
+### End-to-end browser test
+
+```bash
+mise run backstage    # once: the dependencies of the workspace
+mise run e2e          # about 40 s after that
+```
+
+`scripts/e2e.sh` is the only test that runs the plugin in a browser, and the only one in which
+the browser, the Backstage proxy and `target serve` are all real: the component tests of the
+plugin replay recorded answers. It is not part of `mise run check`: it needs a browser, the
+Node dependencies installed, and `127.0.0.1:7007` and `127.0.0.1:8792` free
+(`E2E_TARGET_PORT` changes the second). In CI it is a step of the `backstage` job, after the
+live test.
+
+The browser is Chromium, driven by Playwright (`@playwright/test`, pinned exactly in the root
+`package.json`; the tests are in `e2e/`). Where the Chromium of that version is not installed:
+
+```bash
+yarn playwright install --with-deps chromium
+```
+
+The script type-checks the tests, builds the `target` binary and the application (so the
+browser never runs an older plugin than the one in the tree), ingests four catalogs into a
+temporary directory, and starts the backend with tokens generated for the run: they are in the
+environment of the processes that need them, in no file, and never printed. The tests start
+and stop `target serve` themselves, without a trace, a video or a screenshot.
+
+| Catalog | Served for |
+|---|---|
+| `fixtures/shared-database` | both views, the dossier, the what-if, the explorer |
+| the same with one more entity | the snapshot a refresh would bring |
+| 200 generated entities (`fixtures/README.md`) | more targets than a page: the cursor |
+| `backstage/catalog`, read from the backend as `target ingest` reads it | the links from a dossier to Catalog Graph and to the catalog, whose pages exist for these entities only |
+
+One line per test, each named after the scenarios of spec `topology-visualization` it shows:
+
+| Test | Shows |
+|---|---|
+| Entry opens the Targets view; Exclusions stated; Table | The navigation entry, the snapshot id, its ingestion time and the excluded types with their counts, the rows in the order of the API, "Potential SPOF" and "upper bound over declared dependencies" |
+| Sorting is delegated to the API | A column header asks the API for that order, on the pinned snapshot, and the rows are shown in the order answered |
+| Facet by kind | The facet goes to the API, the active facet is shown, the row of the shared database keeps its values, clearing restores the list |
+| Blast radius label; What-if | The dossier of the selected target and a what-if, both asked of the table's snapshot; nothing is modified |
+| From dossier to explorer; Expanding a node; Node details | The explorer centred on the same target and snapshot, the canvas and its text form with the entities and edges the API returned, a selected entity, its expansion added to what is drawn |
+| Explorer has its own address; No entity chosen; Start from search | The overview and no neighbourhood request until an entity is chosen by search or by the address |
+| Requests go through the proxy | Every TARGET request of both views is a GET to `/api/proxy/target/` that succeeds |
+| Link from the dossier panel | Catalog Graph opens rooted at the entity (`@backstage/plugin-catalog-graph` is installed in the application for this) |
+| Service down; Retry succeeds | With `target serve` stopped: "TARGET is unavailable", a retry, no table. Started again, the retry loads the view |
+| Unauthorized | With `target serve` asking for a token the proxy does not send: `401`, "Access was refused" in both views |
+| Snapshot no longer held | A second page, then `410` for the cursor, and `404` for an expansion, once the service serves another snapshot: "The data was refreshed", nothing of the two snapshots shown together, and a reload on the current one |
+
+Every test also ends with the same three checks on everything its browser sent and received:
+the TARGET token is in no request, no response, no console message and no page; the browser
+called the address of the application and no other, so never the service itself; every TARGET
+request was a GET to the proxy endpoint with the user's Backstage credential. After the tests
+the script reads the logs: `target serve` and the proxy saw GET only, and neither token is in
+a log or a data directory.
+
+The service loses a snapshot here by being started again on another data directory, not by
+two refreshes: a refresh needs a catalog that changes twice under the test. The refresh
+itself, and a pinned view that survives one, are held by `crates/target-cli/tests/serve_refresh.rs`
+and by the component tests of the plugin.
+
+Every process the script or the tests start is stopped on every exit, failure and interrupt
+included; the script then checks that none is left and that both ports are free, and fails
+otherwise. Its files are in a temporary directory removed at the end; `E2E_KEEP=1` keeps it,
+with the logs of the backend, of every `target serve` and of Playwright. Arguments after `--`
+go to `playwright test`: `mise run e2e -- --grep Unauthorized`.
+
+It does not cover: path highlighting, the direction and class filters, the grouping toggle,
+truncation on a hub, the removal limit of a what-if, the Markdown form of a dossier, API text
+rendered as text, a sign-in other than the guest's, a browser other than Chromium, and a
+refresh while a view is open. The component tests of the plugin cover all but the last three.
 
 ## From a2p: taken, adapted, left
 
