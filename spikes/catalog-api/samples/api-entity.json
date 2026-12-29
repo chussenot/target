@@ -1,0 +1,551 @@
+{
+  "metadata": {
+    "namespace": "default",
+    "annotations": {
+      "backstage.io/managed-by-location": "url:https://spike.invalid/catalog",
+      "backstage.io/managed-by-origin-location": "url:https://spike.invalid/catalog",
+      "backstage.io/view-url": "https://spike.invalid/catalog",
+      "github.com/project-slug": "example/api-00001",
+      "backstage.io/techdocs-ref": "dir:."
+    },
+    "name": "api-00001",
+    "description": "Generated entity api-00001 used to size catalog payloads.",
+    "tags": [
+      "generated",
+      "python"
+    ],
+    "uid": "6f109ee7-60ca-4e5d-8725-a4cd7caa5f09",
+    "etag": "ea024addf75f4257fa6d8d505445daf0fc73728c"
+  },
+  "apiVersion": "backstage.io/v1alpha1",
+  "kind": "API",
+  "spec": {
+    "type": "openapi",
+    "lifecycle": "production",
+    "owner": "group-022",
+    "definition": "openapi: 3.0.3\ninfo: {title: api-00001, version: 1.0.0}\npaths:\n  /api-00001/items0/{id}:\n    get:\n      operationId: getItem0\n      summary: Read item 0 of api-00001\n      parameters:\n        - {name: id, in: path, required: true, schema: {type: string}}\n      responses:\n        '200': {description: The item, content: {application/json: {schema: {type: object}}}}\n        '404': {description: Not f...[truncated]",
+    "system": "system-010"
+  },
+  "relations": [
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00007"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00048"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00099"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00151"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00366"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00398"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00419"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00454"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00491"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00504"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00517"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00714"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00719"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00723"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00732"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00851"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00859"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00867"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00903"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-00973"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01090"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01108"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01208"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01447"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01499"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01512"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01533"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01599"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01773"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01825"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01828"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01852"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01907"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01920"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-01951"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02002"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02003"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02083"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02121"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02136"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02175"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02210"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02227"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02233"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02238"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02250"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02399"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02407"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02410"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02463"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02492"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02531"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02743"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02836"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02855"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02901"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-02931"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03060"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03078"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03235"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03264"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03433"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03444"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03503"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03521"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03603"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03604"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03713"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03715"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03720"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03729"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03793"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03840"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03888"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03894"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03896"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03934"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03950"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-03971"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04012"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04021"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04051"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04074"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04078"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04093"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04100"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04167"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04177"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04203"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04217"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04275"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04280"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04313"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04328"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04350"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04392"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04401"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04407"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04430"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04482"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04487"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04580"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04598"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04794"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04806"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-04827"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05018"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05043"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05185"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05346"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05354"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05392"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05394"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05459"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05503"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05572"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05605"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05683"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05699"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05844"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05863"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05919"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05933"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05952"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05968"
+    },
+    {
+      "type": "apiConsumedBy",
+      "targetRef": "component:default/service-05984"
+    },
+    {
+      "type": "apiProvidedBy",
+      "targetRef": "component:default/service-00654"
+    },
+    {
+      "type": "apiProvidedBy",
+      "targetRef": "component:default/service-02304"
+    },
+    {
+      "type": "ownedBy",
+      "targetRef": "group:default/group-022"
+    },
+    {
+      "type": "partOf",
+      "targetRef": "system:default/system-010"
+    }
+  ]
+}

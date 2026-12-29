@@ -1,0 +1,33 @@
+app: { baseUrl: http://localhost:3107 }
+organization: { name: spike }
+backend:
+  baseUrl: http://localhost:7107
+  listen: { port: 7107, host: 127.0.0.1 }
+  database: { client: better-sqlite3, connection: ':memory:' }
+  auth:
+    externalAccess:
+      - type: static
+        options: { token: spike-full-token-not-secret, subject: spike-full }
+      - type: static
+        options: { token: spike-ro-token-not-secret, subject: spike-ro }
+        accessRestrictions:
+          - { plugin: catalog, permission: catalog.entity.read }
+      - type: static
+        options: { token: spike-attr-token-not-secret, subject: spike-attr }
+        accessRestrictions:
+          - { plugin: catalog, permissionAttribute: { action: read } }
+      - type: static
+        options: { token: spike-noread-token-not-secret, subject: spike-noread }
+        accessRestrictions:
+          - { plugin: catalog, permission: catalog.location.read }
+      - type: static
+        options: { token: spike-plugin-token-not-secret, subject: spike-plugin }
+        accessRestrictions:
+          - { plugin: catalog }
+permission: { enabled: true }
+auth:
+  environment: development
+  providers: { guest: {} }
+catalog:
+  rules:
+    - allow: [Component, API, Resource, System, Domain, Group, User, Location, AiResource]

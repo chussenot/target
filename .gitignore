@@ -1,0 +1,18 @@
+# Cargo build directory. Anchored on purpose: a bare `target/` would also
+# ignore any directory of that name anywhere in the tree (brief §14).
+/target/
+/spikes/*/target/
+
+node_modules/
+/spikes/**/dist/
+/spikes/**/data/
+
+# Snapshots and local data
+/data/
+
+# Secrets and local configuration
+.env
+.env.*
+*.local.yaml
+*.local.toml
+__pycache__/

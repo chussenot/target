@@ -1,0 +1,27 @@
+## default order
+ cursor fields: {'orderFields': [], 'isPrevious': False, 'fullTextFilter': {'term': ''}, 'orderFieldValues': ['25ba4342-87bf-4357-bf67-48f00e6f27ae'], 'firstSortFieldValues': ['031c3916-a1e4-4042-b948-d511b6acdf0e'], 'totalItems': 20}
+ returned=21 unique=21 now=20 totalItems per page=[20, 20, 20, 20, 20]
+ removed-after-seen still in result: True | removed-before-seen in result: False
+ present now but missing from result: [] | fresh totalItems: 20
+## orderField=metadata.name
+ cursor fields: {'orderFields': [{'field': 'metadata.name', 'order': 'asc'}], 'isPrevious': False, 'fullTextFilter': {'term': ''}, 'orderFieldValues': ['svc-14', '4cecdd2f-fa4f-48c3-9a13-2e1b8eccf402'], 'firstSortFieldValues': ['svc-10', '1d27ea09-6c17-4c58-8c75-bc9f37e0a9c6'], 'totalItems': 20}
+ returned=20 unique=20 now=20 totalItems per page=[20, 20, 20, 20]
+ removed-after-seen still in result: True | removed-before-seen in result: False
+ present now but missing from result: ['aaa-new'] | fresh totalItems: 20
+## orderField=metadata.uid
+ cursor fields: {'orderFields': [{'field': 'metadata.uid', 'order': 'asc'}], 'isPrevious': False, 'fullTextFilter': {'term': ''}, 'orderFieldValues': ['281fd2d9-f5e2-4cc4-9c09-28c0df8fd72e', '281fd2d9-f5e2-4cc4-9c09-28c0df8fd72e'], 'firstSortFieldValues': ['031c3916-a1e4-4042-b948-d511b6acdf0e', '031c3916-a1e4-4042-b948-d511b6acdf0e'], 'totalItems': 20}
+ returned=21 unique=21 now=20 totalItems per page=[20, 20, 20, 20, 20]
+ removed-after-seen still in result: True | removed-before-seen in result: False
+ present now but missing from result: [] | fresh totalItems: 20
+## order stability
+ same order across 3 runs: True | sorted by name: False
+ default order == uid order: False
+ uid kept after delete+re-add: False | uid kept after update: True | etag changed after update: True | etag of untouched unchanged: True
+{'limit': -1} -> 400 request/query/limit must be >= 0
+{'limit': 'abc'} -> 400 request/query/limit must be integer
+{'cursor': 'bm9wZQ=='} -> 400 Malformed cursor: SyntaxError: Unexpected token 'o', "nope" is not valid JSON
+{'limit': 100000} -> 20 items, totalItems 20
+{'offset': 5, 'limit': 2} -> 2 items, totalItems 20
+{'totalItems': 'exclude', 'limit': 1} -> 1 items, totalItems 0
+ no limit -> 20
+orderField=metadata.title returns 1 of 21 (totalItems 1 )

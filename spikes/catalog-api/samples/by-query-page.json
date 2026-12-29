@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "kind": "Component",
+      "metadata": {
+        "name": "billing",
+        "namespace": "default"
+      },
+      "relations": [
+        {
+          "type": "dependencyOf",
+          "targetRef": "component:default/orders-service"
+        },
+        {
+          "type": "dependsOn",
+          "targetRef": "resource:default/orders-db"
+        },
+        {
+          "type": "hasPart",
+          "targetRef": "component:default/worker"
+        },
+        {
+          "type": "ownedBy",
+          "targetRef": "group:default/team-a"
+        },
+        {
+          "type": "providesApi",
+          "targetRef": "api:default/payments"
+        }
+      ],
+      "spec": {
+        "type": "service"
+      }
+    },
+    {
+      "kind": "Component",
+      "metadata": {
+        "name": "billing-v2",
+        "namespace": "default"
+      },
+      "relations": [
+        {
+          "type": "ownedBy",
+          "targetRef": "group:default/nobody"
+        },
+        {
+          "type": "providesApi",
+          "targetRef": "api:default/payments"
+        }
+      ],
+      "spec": {
+        "type": "service"
+      }
+    }
+  ],
+  "totalItems": 11,
+  "pageInfo": {
+    "nextCursor": "eyJvcmRlckZpZWxkcyI6W3siZmllbGQiOiJtZXRhZGF0YS5uYW1lIiwib3JkZXIiOiJhc2MifV0sImlzUHJldmlvdXMiOmZhbHNlLCJmdWxsVGV4dEZpbHRlciI6eyJ0ZXJtIjoiIn0sIm9yZGVyRmllbGRWYWx1ZXMiOlsiYmlsbGluZy12MiIsIjU4YzU4YjI2LTcxZWUtNDZmYi04YzE5LWEwM2U4MTdiYzQ0NyJdLCJmaXJzdFNvcnRGaWVsZFZhbHVlcyI6WyJiaWxsaW5nIiwiMDMyYjcwYWQtOWViNS00MjFlLWEyMzEtNzQzM2VlNDhjYzdhIl0sInRvdGFsSXRlbXMiOjExfQ=="
+  }
+}

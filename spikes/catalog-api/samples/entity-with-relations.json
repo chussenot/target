@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "namespace": "default",
+    "annotations": {
+      "backstage.io/managed-by-location": "url:https://spike.invalid/catalog",
+      "backstage.io/managed-by-origin-location": "url:https://spike.invalid/catalog",
+      "backstage.io/view-url": "https://spike.invalid/catalog"
+    },
+    "name": "Orders-Service",
+    "uid": "1978f28a-0a41-4b8e-8d6d-b54f9731d03d",
+    "etag": "ac2d0d86c577630b4dda7151d85bdce7ec306d5d"
+  },
+  "apiVersion": "backstage.io/v1alpha1",
+  "kind": "Component",
+  "spec": {
+    "type": "service",
+    "lifecycle": "production",
+    "owner": "Group:default/Team-A",
+    "system": "Shop",
+    "dependsOn": [
+      "Resource:Orders-DB",
+      "component:billing",
+      "resource:default/missing-db"
+    ],
+    "consumesApis": [
+      "api:default/missing-api",
+      "payments"
+    ],
+    "providesApis": [
+      "orders"
+    ]
+  },
+  "relations": [
+    {
+      "type": "consumesApi",
+      "targetRef": "api:default/missing-api"
+    },
+    {
+      "type": "consumesApi",
+      "targetRef": "api:default/payments"
+    },
+    {
+      "type": "dependsOn",
+      "targetRef": "component:default/billing"
+    },
+    {
+      "type": "dependsOn",
+      "targetRef": "resource:default/missing-db"
+    },
+    {
+      "type": "dependsOn",
+      "targetRef": "resource:default/orders-db"
+    },
+    {
+      "type": "ownedBy",
+      "targetRef": "group:default/team-a"
+    },
+    {
+      "type": "partOf",
+      "targetRef": "system:default/shop"
+    },
+    {
+      "type": "providesApi",
+      "targetRef": "api:default/orders"
+    }
+  ]
+}

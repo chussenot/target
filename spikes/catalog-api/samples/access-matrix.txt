@@ -1,0 +1,147 @@
+## token=ro
+200 GET /catalog/entities/by-query?limit=3 :: totalItems=62 items=['Domain', 'Group', 'User'] pageInfo=['nextCursor']
+200 GET /catalog/entities/by-name/api/default/petstore :: {"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","backstage.io/v
+200 POST /catalog/entities/by-refs :: {"items":[{"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","back
+200 GET /catalog/entity-facets?facet=kind :: {"kind": [{"value": "API", "count": 6}, {"value": "Component", "count": 13}, {"value": "Domain", "count": 3}, {"value": "Group", "count": 8}, {"value": "Location", "count": 11}, {"value": "Resource", "count": 1}, {"value": "System
+200 GET /catalog/locations :: []
+403 POST /catalog/refresh :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 POST /catalog/locations?dryRun=false :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 POST /catalog/validate-entity :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 DELETE /catalog/entities/by-uid/00000000-0000-0000-0000-000000000000 :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+## token=attr
+200 GET /catalog/entities/by-query?limit=3 :: totalItems=62 items=['Domain', 'Group', 'User'] pageInfo=['nextCursor']
+200 GET /catalog/entities/by-name/api/default/petstore :: {"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","backstage.io/v
+200 POST /catalog/entities/by-refs :: {"items":[{"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","back
+200 GET /catalog/entity-facets?facet=kind :: {"kind": [{"value": "API", "count": 6}, {"value": "Component", "count": 13}, {"value": "Domain", "count": 3}, {"value": "Group", "count": 8}, {"value": "Location", "count": 11}, {"value": "Resource", "count": 1}, {"value": "System
+200 GET /catalog/locations :: []
+403 POST /catalog/refresh :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 POST /catalog/locations?dryRun=false :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 POST /catalog/validate-entity :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 DELETE /catalog/entities/by-uid/00000000-0000-0000-0000-000000000000 :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+## token=noread
+200 GET /catalog/entities/by-query?limit=3 :: totalItems=0 items=[] pageInfo=[]
+404 GET /catalog/entities/by-name/api/default/petstore :: {
+  "error": {
+    "name": "NotFoundError",
+    "message": "No entity named 'petstore' found, with kind 'api' in namespace 'default'"
+200 POST /catalog/entities/by-refs :: {
+  "items": [
+    null,
+    null
+  ]
+}
+200 GET /catalog/entity-facets?facet=kind :: {"kind": []}
+200 GET /catalog/locations :: []
+403 POST /catalog/refresh :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 POST /catalog/locations?dryRun=false :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 POST /catalog/validate-entity :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+403 DELETE /catalog/entities/by-uid/00000000-0000-0000-0000-000000000000 :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+## token=guest
+200 GET /catalog/entities/by-query?limit=3 :: totalItems=13 items=['Component', 'Component', 'Component'] pageInfo=['nextCursor']
+404 GET /catalog/entities/by-name/api/default/petstore :: {
+  "error": {
+    "name": "NotFoundError",
+    "message": "No entity named 'petstore' found, with kind 'api' in namespace 'default'"
+200 POST /catalog/entities/by-refs :: {"items":[null,null]}
+200 GET /catalog/entity-facets?facet=kind :: {"kind": [{"value": "Component", "count": 13}]}
+200 GET /catalog/locations :: []
+200 POST /catalog/refresh :: 
+201 POST /catalog/locations?dryRun=false :: {
+  "location": {
+    "id": "4f38e1d0-15fc-48d0-826c-3085cce7275a",
+    "type": "url",
+    "target": "http://localhost:7108/x.yaml",
+    "entityRef": "location:default/generated-1d25b9eade4fb03976973571491b6bd7cb9607e5"
+  },
+  "en
+200 POST /catalog/validate-entity :: 
+403 DELETE /catalog/entities/by-uid/00000000-0000-0000-0000-000000000000 :: {
+  "error": {
+    "name": "NotAllowedError",
+    "message": ""
+## token=plugin
+200 GET /catalog/entities/by-query?limit=3 :: totalItems=62 items=['Domain', 'Group', 'User'] pageInfo=['nextCursor']
+200 GET /catalog/entities/by-name/api/default/petstore :: {"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","backstage.io/v
+200 POST /catalog/entities/by-refs :: {"items":[{"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","back
+200 GET /catalog/entity-facets?facet=kind :: {"kind": [{"value": "API", "count": 6}, {"value": "Component", "count": 13}, {"value": "Domain", "count": 3}, {"value": "Group", "count": 8}, {"value": "Location", "count": 11}, {"value": "Resource", "count": 1}, {"value": "System
+200 GET /catalog/locations :: [
+  {
+    "data": {
+      "id": "4f38e1d0-15fc-48d0-826c-3085cce7275a",
+      "type": "url",
+      "target": "http://localhost:7108/x.yaml",
+      "entityRef": "location:default/generated-1d25b9eade4fb03976973571491b6bd7cb9607e5"
+
+200 POST /catalog/refresh :: 
+409 POST /catalog/locations?dryRun=false :: {
+  "error": {
+    "name": "ConflictError",
+    "message": "Location url:http://localhost:7108/x.yaml already exists"
+200 POST /catalog/validate-entity :: 
+204 DELETE /catalog/entities/by-uid/00000000-0000-0000-0000-000000000000 :: 
+## token=full
+200 GET /catalog/entities/by-query?limit=3 :: totalItems=62 items=['Domain', 'Group', 'User'] pageInfo=['nextCursor']
+200 GET /catalog/entities/by-name/api/default/petstore :: {"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","backstage.io/v
+200 POST /catalog/entities/by-refs :: {"items":[{"metadata":{"namespace":"default","annotations":{"backstage.io/managed-by-location":"url:http://localhost:7108/apis/petstore-api.yaml","backstage.io/managed-by-origin-location":"url:http://localhost:7108/all.yaml","back
+200 GET /catalog/entity-facets?facet=kind :: {"kind": [{"value": "API", "count": 6}, {"value": "Component", "count": 13}, {"value": "Domain", "count": 3}, {"value": "Group", "count": 8}, {"value": "Location", "count": 11}, {"value": "Resource", "count": 1}, {"value": "System
+200 GET /catalog/locations :: [
+  {
+    "data": {
+      "id": "4f38e1d0-15fc-48d0-826c-3085cce7275a",
+      "type": "url",
+      "target": "http://localhost:7108/x.yaml",
+      "entityRef": "location:default/generated-1d25b9eade4fb03976973571491b6bd7cb9607e5"
+
+200 POST /catalog/refresh :: 
+409 POST /catalog/locations?dryRun=false :: {
+  "error": {
+    "name": "ConflictError",
+    "message": "Location url:http://localhost:7108/x.yaml already exists"
+200 POST /catalog/validate-entity :: 
+204 DELETE /catalog/entities/by-uid/00000000-0000-0000-0000-000000000000 :: 
+## token=None
+401 GET /catalog/entities/by-query?limit=3 :: {
+  "error": {
+    "name": "AuthenticationError",
+    "message": "Missing credentials"
+## token=bogus
+401 GET /catalog/entities/by-query?limit=3 :: {
+  "error": {
+    "name": "AuthenticationError",
+    "message": "Illegal token"

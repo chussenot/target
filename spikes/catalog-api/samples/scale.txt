@@ -1,0 +1,23 @@
+entities 10000 Counter({'Component': 6000, 'API': 1500, 'Resource': 1500, 'User': 630, 'System': 200, 'Group': 150, 'Domain': 20})
+declared relations 41902 {'memberOf': 630, 'owner': 9220, 'domain': 200, 'system': 9000, 'consumesApis': 11891, 'dependsOn': 9361, 'providesApis': 1600}
+applyMutation returned after 2s
+t=22s entities=1159 relation_entries=5037
+t=42s entities=2115 relation_entries=13344
+t=62s entities=3451 relation_entries=30631
+t=82s entities=8986 relation_entries=74866
+t=103s entities=10000 relation_entries=83784
+t=123s entities=10000 relation_entries=83784
+full entities                limit=100    requests=100  items=10000 MB=20.5 gzipMB=1.64 total=0.4s first=7ms maxpage=7ms
+full entities                limit=500    requests=20   items=10000 MB=20.4 gzipMB=1.52 total=0.3s first=9ms maxpage=9ms
+full entities                limit=1000   requests=10   items=10000 MB=20.4 gzipMB=1.50 total=0.3s first=12ms maxpage=12ms
+full entities                limit=5000   requests=2    items=10000 MB=20.4 gzipMB=1.49 total=0.3s first=39ms maxpage=39ms
+full entities                limit=20000  requests=1    items=10000 MB=20.4 gzipMB=1.49 total=0.3s first=61ms maxpage=61ms
+fields: all but description  limit=500    requests=20   items=10000 MB=19.6 gzipMB=1.48 total=0.4s first=19ms maxpage=19ms
+fields: no spec              limit=500    requests=20   items=10000 MB=7.0 gzipMB=0.45 total=0.3s first=15ms maxpage=43ms
+full, kind!=User             limit=500    requests=19   items=9370 MB=20.0 gzipMB=1.46 total=0.3s first=33ms maxpage=33ms
+ordered by name              limit=500    requests=20   items=10000 MB=20.4 gzipMB=1.35 total=0.3s first=33ms maxpage=33ms
+server gzip: gzip 73634 bytes on the wire for 500 items
+GET /entities (no paging): 10000 items 20.4 MB 0.2s
+relation types {'consumesApi': 11891, 'dependsOn': 9361, 'ownedBy': 9220, 'partOf': 9200, 'providesApi': 1600, 'apiConsumedBy': 11891, 'apiProvidedBy': 1600, 'dependencyOf': 9341, 'memberOf': 630, 'hasPart': 9200, 'hasMember': 630, 'ownerOf': 9220}
+duplicate relation entries 0 | entities with unsorted relations 0 | dangling 20 [('resource:default/resource-01494', 'dependsOn', 'resource:default/missing-5'), ('resource:default/resource-01485', 'dependsOn', 'resource:default/missing-14')]
+definition bytes 6979422 largest entity bytes 31389
