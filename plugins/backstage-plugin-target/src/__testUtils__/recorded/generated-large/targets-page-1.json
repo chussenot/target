@@ -2,8 +2,8 @@
   "toolVersion": "0.1.0",
   "snapshot": {
     "id": "33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9",
-    "firstIngestedAt": "2026-12-29T20:11:03.289Z",
-    "lastSeenAt": "2026-12-29T20:11:03.289Z",
+    "firstIngestedAt": "2026-12-29T20:36:47.419Z",
+    "lastSeenAt": "2026-12-29T20:36:47.419Z",
     "toolVersion": "0.1.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -113,6 +113,1602 @@
         "edges": 935
       }
     ],
+    "facets": {
+      "kind": [
+        {
+          "value": "api",
+          "count": 1865
+        },
+        {
+          "value": "component",
+          "count": 6190
+        },
+        {
+          "value": "resource",
+          "count": 1011
+        }
+      ],
+      "system": [
+        {
+          "value": "system:default/sys-0001",
+          "count": 102
+        },
+        {
+          "value": "system:default/sys-0002",
+          "count": 77
+        },
+        {
+          "value": "system:default/sys-0003",
+          "count": 93
+        },
+        {
+          "value": "system:default/sys-0004",
+          "count": 78
+        },
+        {
+          "value": "system:default/sys-0005",
+          "count": 51
+        },
+        {
+          "value": "system:default/sys-0006",
+          "count": 65
+        },
+        {
+          "value": "system:default/sys-0007",
+          "count": 60
+        },
+        {
+          "value": "system:default/sys-0008",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0009",
+          "count": 60
+        },
+        {
+          "value": "system:default/sys-0010",
+          "count": 65
+        },
+        {
+          "value": "system:default/sys-0011",
+          "count": 70
+        },
+        {
+          "value": "system:default/sys-0012",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0013",
+          "count": 55
+        },
+        {
+          "value": "system:default/sys-0014",
+          "count": 48
+        },
+        {
+          "value": "system:default/sys-0015",
+          "count": 51
+        },
+        {
+          "value": "system:default/sys-0016",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0017",
+          "count": 55
+        },
+        {
+          "value": "system:default/sys-0018",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0019",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0020",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0021",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0022",
+          "count": 46
+        },
+        {
+          "value": "system:default/sys-0023",
+          "count": 56
+        },
+        {
+          "value": "system:default/sys-0024",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0025",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0026",
+          "count": 51
+        },
+        {
+          "value": "system:default/sys-0027",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0028",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0029",
+          "count": 50
+        },
+        {
+          "value": "system:default/sys-0030",
+          "count": 53
+        },
+        {
+          "value": "system:default/sys-0031",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0032",
+          "count": 50
+        },
+        {
+          "value": "system:default/sys-0033",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0034",
+          "count": 52
+        },
+        {
+          "value": "system:default/sys-0035",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0036",
+          "count": 46
+        },
+        {
+          "value": "system:default/sys-0037",
+          "count": 45
+        },
+        {
+          "value": "system:default/sys-0038",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0039",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0040",
+          "count": 54
+        },
+        {
+          "value": "system:default/sys-0041",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0042",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0043",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0044",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0045",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0046",
+          "count": 47
+        },
+        {
+          "value": "system:default/sys-0047",
+          "count": 47
+        },
+        {
+          "value": "system:default/sys-0048",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0049",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0050",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0051",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0052",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0053",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0054",
+          "count": 43
+        },
+        {
+          "value": "system:default/sys-0055",
+          "count": 42
+        },
+        {
+          "value": "system:default/sys-0056",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0057",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0058",
+          "count": 39
+        },
+        {
+          "value": "system:default/sys-0059",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0060",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0061",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0062",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0063",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0064",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0065",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0066",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0067",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0068",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0069",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0070",
+          "count": 35
+        },
+        {
+          "value": "system:default/sys-0071",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0072",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0073",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0074",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0075",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0076",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0077",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0078",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0079",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0080",
+          "count": 50
+        },
+        {
+          "value": "system:default/sys-0081",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0082",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0083",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0084",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0085",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0086",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0087",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0088",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0089",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0090",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0091",
+          "count": 38
+        },
+        {
+          "value": "system:default/sys-0092",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0093",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0094",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0095",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0096",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0097",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0098",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0099",
+          "count": 34
+        },
+        {
+          "value": "system:default/sys-0100",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0101",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0102",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0103",
+          "count": 40
+        },
+        {
+          "value": "system:default/sys-0104",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0105",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0106",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0107",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0108",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0109",
+          "count": 33
+        },
+        {
+          "value": "system:default/sys-0110",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0111",
+          "count": 37
+        },
+        {
+          "value": "system:default/sys-0112",
+          "count": 41
+        },
+        {
+          "value": "system:default/sys-0113",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0114",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0115",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0116",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0117",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0118",
+          "count": 36
+        },
+        {
+          "value": "system:default/sys-0119",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0120",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0121",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0122",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0123",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0124",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0125",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0126",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0127",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0128",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0129",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0130",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0131",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0132",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0133",
+          "count": 32
+        },
+        {
+          "value": "system:default/sys-0134",
+          "count": 35
+        },
+        {
+          "value": "system:default/sys-0135",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0136",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0137",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0138",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0139",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0140",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0141",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0142",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0143",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0144",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0145",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0146",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0147",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0148",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0149",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0150",
+          "count": 35
+        },
+        {
+          "value": "system:default/sys-0151",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0152",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0153",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0154",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0155",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0156",
+          "count": 27
+        },
+        {
+          "value": "system:default/sys-0157",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0158",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0159",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0160",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0161",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0162",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0163",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0164",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0165",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0166",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0167",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0168",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0169",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0170",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0171",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0172",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0173",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0174",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0175",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0176",
+          "count": 30
+        },
+        {
+          "value": "system:default/sys-0177",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0178",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0179",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0180",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0181",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0182",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0183",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0184",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0185",
+          "count": 31
+        },
+        {
+          "value": "system:default/sys-0186",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0187",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0188",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0189",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0190",
+          "count": 29
+        },
+        {
+          "value": "system:default/sys-0191",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0192",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0193",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0194",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0195",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0196",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0197",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0198",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0199",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0200",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0201",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0202",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0203",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0204",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0205",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0206",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0207",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0208",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0209",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0210",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0211",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0212",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0213",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0214",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0215",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0216",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0217",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0218",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0219",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0220",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0221",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0222",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0223",
+          "count": 28
+        },
+        {
+          "value": "system:default/sys-0224",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0225",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0226",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0227",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0228",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0229",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0230",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0231",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0232",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0233",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0234",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0235",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0236",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0237",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0238",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0239",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0240",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0241",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0242",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0243",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0244",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0245",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0246",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0247",
+          "count": 26
+        },
+        {
+          "value": "system:default/sys-0248",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0249",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0250",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0251",
+          "count": 23
+        },
+        {
+          "value": "system:default/sys-0252",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0253",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0254",
+          "count": 24
+        },
+        {
+          "value": "system:default/sys-0255",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0256",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0257",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0258",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0259",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0260",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0261",
+          "count": 14
+        },
+        {
+          "value": "system:default/sys-0262",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0263",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0264",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0265",
+          "count": 14
+        },
+        {
+          "value": "system:default/sys-0266",
+          "count": 11
+        },
+        {
+          "value": "system:default/sys-0267",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0268",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0269",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0270",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0271",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0272",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0273",
+          "count": 17
+        },
+        {
+          "value": "system:default/sys-0274",
+          "count": 25
+        },
+        {
+          "value": "system:default/sys-0275",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0276",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0277",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0278",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0279",
+          "count": 19
+        },
+        {
+          "value": "system:default/sys-0280",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0281",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0282",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0283",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0284",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0285",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0286",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0287",
+          "count": 20
+        },
+        {
+          "value": "system:default/sys-0288",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0289",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0290",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0291",
+          "count": 14
+        },
+        {
+          "value": "system:default/sys-0292",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0293",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0294",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0295",
+          "count": 10
+        },
+        {
+          "value": "system:default/sys-0296",
+          "count": 12
+        },
+        {
+          "value": "system:default/sys-0297",
+          "count": 22
+        },
+        {
+          "value": "system:default/sys-0298",
+          "count": 16
+        },
+        {
+          "value": "system:default/sys-0299",
+          "count": 15
+        },
+        {
+          "value": "system:default/sys-0300",
+          "count": 21
+        },
+        {
+          "value": "system:default/sys-0301",
+          "count": 18
+        },
+        {
+          "value": "system:default/sys-0302",
+          "count": 13
+        },
+        {
+          "value": "system:default/sys-0303",
+          "count": 23
+        }
+      ],
+      "domain": [
+        {
+          "value": "domain:default/domain-01",
+          "count": 791
+        },
+        {
+          "value": "domain:default/domain-02",
+          "count": 561
+        },
+        {
+          "value": "domain:default/domain-03",
+          "count": 520
+        },
+        {
+          "value": "domain:default/domain-04",
+          "count": 521
+        },
+        {
+          "value": "domain:default/domain-05",
+          "count": 456
+        },
+        {
+          "value": "domain:default/domain-06",
+          "count": 469
+        },
+        {
+          "value": "domain:default/domain-07",
+          "count": 436
+        },
+        {
+          "value": "domain:default/domain-08",
+          "count": 423
+        },
+        {
+          "value": "domain:default/domain-09",
+          "count": 393
+        },
+        {
+          "value": "domain:default/domain-10",
+          "count": 300
+        },
+        {
+          "value": "domain:default/domain-11",
+          "count": 328
+        },
+        {
+          "value": "domain:default/domain-12",
+          "count": 233
+        },
+        {
+          "value": "domain:default/domain-13",
+          "count": 281
+        },
+        {
+          "value": "domain:default/domain-14",
+          "count": 349
+        },
+        {
+          "value": "domain:default/domain-15",
+          "count": 270
+        },
+        {
+          "value": "domain:default/domain-16",
+          "count": 282
+        },
+        {
+          "value": "domain:default/domain-17",
+          "count": 251
+        },
+        {
+          "value": "domain:default/domain-18",
+          "count": 210
+        },
+        {
+          "value": "domain:default/domain-19",
+          "count": 256
+        },
+        {
+          "value": "domain:default/domain-20",
+          "count": 199
+        }
+      ],
+      "owner": [
+        {
+          "value": "group:default/team-001",
+          "count": 137
+        },
+        {
+          "value": "group:default/team-002",
+          "count": 63
+        },
+        {
+          "value": "group:default/team-003",
+          "count": 125
+        },
+        {
+          "value": "group:default/team-004",
+          "count": 158
+        },
+        {
+          "value": "group:default/team-005",
+          "count": 182
+        },
+        {
+          "value": "group:default/team-006",
+          "count": 115
+        },
+        {
+          "value": "group:default/team-007",
+          "count": 117
+        },
+        {
+          "value": "group:default/team-008",
+          "count": 172
+        },
+        {
+          "value": "group:default/team-009",
+          "count": 139
+        },
+        {
+          "value": "group:default/team-010",
+          "count": 91
+        },
+        {
+          "value": "group:default/team-011",
+          "count": 183
+        },
+        {
+          "value": "group:default/team-012",
+          "count": 227
+        },
+        {
+          "value": "group:default/team-013",
+          "count": 96
+        },
+        {
+          "value": "group:default/team-014",
+          "count": 73
+        },
+        {
+          "value": "group:default/team-015",
+          "count": 92
+        },
+        {
+          "value": "group:default/team-016",
+          "count": 156
+        },
+        {
+          "value": "group:default/team-017",
+          "count": 130
+        },
+        {
+          "value": "group:default/team-018",
+          "count": 71
+        },
+        {
+          "value": "group:default/team-019",
+          "count": 199
+        },
+        {
+          "value": "group:default/team-020",
+          "count": 101
+        },
+        {
+          "value": "group:default/team-021",
+          "count": 159
+        },
+        {
+          "value": "group:default/team-022",
+          "count": 24
+        },
+        {
+          "value": "group:default/team-023",
+          "count": 247
+        },
+        {
+          "value": "group:default/team-024",
+          "count": 308
+        },
+        {
+          "value": "group:default/team-025",
+          "count": 169
+        },
+        {
+          "value": "group:default/team-026",
+          "count": 138
+        },
+        {
+          "value": "group:default/team-027",
+          "count": 135
+        },
+        {
+          "value": "group:default/team-028",
+          "count": 176
+        },
+        {
+          "value": "group:default/team-029",
+          "count": 224
+        },
+        {
+          "value": "group:default/team-030",
+          "count": 100
+        },
+        {
+          "value": "group:default/team-031",
+          "count": 83
+        },
+        {
+          "value": "group:default/team-032",
+          "count": 106
+        },
+        {
+          "value": "group:default/team-033",
+          "count": 199
+        },
+        {
+          "value": "group:default/team-034",
+          "count": 190
+        },
+        {
+          "value": "group:default/team-035",
+          "count": 301
+        },
+        {
+          "value": "group:default/team-036",
+          "count": 125
+        },
+        {
+          "value": "group:default/team-037",
+          "count": 153
+        },
+        {
+          "value": "group:default/team-038",
+          "count": 198
+        },
+        {
+          "value": "group:default/team-039",
+          "count": 123
+        },
+        {
+          "value": "group:default/team-040",
+          "count": 71
+        },
+        {
+          "value": "group:default/team-041",
+          "count": 288
+        },
+        {
+          "value": "group:default/team-042",
+          "count": 96
+        },
+        {
+          "value": "group:default/team-043",
+          "count": 25
+        },
+        {
+          "value": "group:default/team-044",
+          "count": 125
+        },
+        {
+          "value": "group:default/team-045",
+          "count": 98
+        },
+        {
+          "value": "group:default/team-046",
+          "count": 134
+        },
+        {
+          "value": "group:default/team-047",
+          "count": 98
+        },
+        {
+          "value": "group:default/team-048",
+          "count": 143
+        },
+        {
+          "value": "group:default/team-049",
+          "count": 132
+        },
+        {
+          "value": "group:default/team-050",
+          "count": 114
+        },
+        {
+          "value": "group:default/team-051",
+          "count": 129
+        },
+        {
+          "value": "group:default/team-052",
+          "count": 137
+        },
+        {
+          "value": "group:default/team-053",
+          "count": 151
+        },
+        {
+          "value": "group:default/team-054",
+          "count": 205
+        },
+        {
+          "value": "group:default/team-055",
+          "count": 242
+        },
+        {
+          "value": "group:default/team-056",
+          "count": 49
+        },
+        {
+          "value": "group:default/team-057",
+          "count": 142
+        },
+        {
+          "value": "group:default/team-058",
+          "count": 128
+        },
+        {
+          "value": "group:default/team-059",
+          "count": 108
+        },
+        {
+          "value": "group:default/team-060",
+          "count": 64
+        },
+        {
+          "value": "group:default/team-061",
+          "count": 174
+        },
+        {
+          "value": "group:default/team-062",
+          "count": 168
+        }
+      ],
+      "label": [
+        {
+          "value": "cluster-coupling",
+          "count": 13
+        },
+        {
+          "value": "cycle-member",
+          "count": 25
+        },
+        {
+          "value": "fan-in-hub",
+          "count": 561
+        },
+        {
+          "value": "fan-out-hub",
+          "count": 832
+        },
+        {
+          "value": "potential-spof",
+          "count": 3001
+        },
+        {
+          "value": "shared-api",
+          "count": 722
+        },
+        {
+          "value": "shared-resource",
+          "count": 580
+        },
+        {
+          "value": "transit-point",
+          "count": 454
+        }
+      ]
+    },
     "targets": [
       {
         "ref": "resource:default/db-00001",
@@ -1210,8 +2806,43 @@
         ]
       }
     ],
-    "edges": [],
-    "groups": [],
+    "groups": [
+      {
+        "id": "island:api:default/api-00001",
+        "kind": "island",
+        "size": 9204,
+        "members": {
+          "total": 9204,
+          "sample": [
+            "api:default/api-00001",
+            "api:default/api-00002",
+            "api:default/api-00003",
+            "api:default/api-00004",
+            "api:default/api-00005",
+            "api:default/api-00006",
+            "api:default/api-00007",
+            "api:default/api-00008",
+            "api:default/api-00009",
+            "api:default/api-00010"
+          ]
+        },
+        "excludedTypeMembers": {
+          "total": 529,
+          "sample": [
+            "component:default/lib-00017",
+            "component:default/lib-00046",
+            "component:default/lib-00053",
+            "component:default/lib-00059",
+            "component:default/lib-00064",
+            "component:default/lib-00099",
+            "component:default/lib-00124",
+            "component:default/lib-00138",
+            "component:default/lib-00169",
+            "component:default/lib-00188"
+          ]
+        }
+      }
+    ],
     "nextCursor": "63312e333365316137616662613766356139316435373031363234613530353561336235653934303537363730376465303862366133643961383636326666326562392e623765303733626635383539636564632e352e63643061323138623330663534333235"
   }
 }

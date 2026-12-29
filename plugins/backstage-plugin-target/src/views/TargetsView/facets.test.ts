@@ -1,62 +1,77 @@
-import coverage from '../../__testUtils__/recorded/shared-database/coverage.json';
-import overview from '../../__testUtils__/recorded/shared-database/overview.json';
+import large from '../../__testUtils__/recorded/generated-large/targets-page-1.json';
 import targets from '../../__testUtils__/recorded/shared-database/targets.json';
-import type { CoverageResponse, OverviewResponse, TargetsResponse } from '../../api';
-import { activeFacets, facetOptions, facetQuery, NO_FACETS } from './facets';
+import type { TargetsResponse } from '../../api';
+import {
+  activeFacets,
+  FACET_COUNTS_NOTE,
+  facetOptions,
+  facetQuery,
+  NO_FACETS,
+} from './facets';
 
-const labels = (targets as TargetsResponse).data.labelCounts;
+const { facets, labelCounts } = (targets as TargetsResponse).data;
+const options = facetOptions(facets, labelCounts);
 
 describe('the facets of the Targets view', () => {
-  it('offer the kinds and the labels before the other values are read', () => {
-    const options = facetOptions(labels);
-
-    expect(options.kind.map(option => option.id)).toEqual([
-      'component',
-      'api',
-      'resource',
+  it('offer the values of the targets answer, in its order, each with its count', () => {
+    expect(options.kind).toEqual([
+      { id: 'api', text: 'API', label: 'API (1)' },
+      { id: 'component', text: 'Component', label: 'Component (8)' },
+      { id: 'resource', text: 'Resource', label: 'Resource (1)' },
     ]);
-    expect(options.label.map(option => option.id)).toEqual(labels.map(l => l.id));
-    expect(options.system).toEqual([]);
-    expect(options.domain).toEqual([]);
-    expect(options.owner).toEqual([]);
+    for (const name of ['system', 'domain', 'owner'] as const) {
+      expect(options[name]).toEqual(
+        facets[name].map(({ value, count }) => ({
+          id: value,
+          text: value,
+          label: `${value} (${count})`,
+        })),
+      );
+      expect(options[name].length).toBeGreaterThan(0);
+    }
+    expect(options.domain.map(option => option.id)).toEqual(['domain:default/retail']);
+    // A label is named by the display text of the API, never by a text made here.
+    expect(options.label).toEqual([
+      { id: 'potential-spof', text: 'Potential SPOF', label: 'Potential SPOF (1)' },
+      { id: 'shared-resource', text: 'Shared resource', label: 'Shared resource (1)' },
+    ]);
   });
 
-  it('offer only declared systems, domains and owners, in the order of the API', () => {
-    const options = facetOptions(
-      labels,
-      overview as OverviewResponse,
-      coverage as unknown as CoverageResponse,
-    );
+  it('say what the counts are over', () => {
+    expect(FACET_COUNTS_NOTE).toMatch(/whole snapshot.*whatever the other facets/);
+  });
 
-    // The group of the targets with no declared owner has no ref: it is not a value.
-    expect(coverage.data.breakdown.byOwner.some(group => group.ref === null)).toBe(true);
-    expect(options.owner.map(option => option.id)).toEqual(
-      coverage.data.breakdown.byOwner.flatMap(group => group.ref ?? []),
-    );
-    expect(options.system.map(option => option.id)).toEqual(
-      overview.data.bySystem.groups.flatMap(group => group.ref ?? []),
-    );
-    expect(options.domain.map(option => option.id)).toEqual(['domain:default/retail']);
+  it('read every value of a large snapshot from one page of five rows', () => {
+    const page = (large as TargetsResponse).data;
+    const all = facetOptions(page.facets, page.labelCounts);
+
+    expect(page.targets).toHaveLength(5);
+    expect(all.system).toHaveLength(303);
+    expect(all.domain).toHaveLength(20);
+    expect(all.owner).toHaveLength(62);
+    // The counts of the kinds add up to the targets of the snapshot.
+    expect(page.facets.kind.reduce((sum, kind) => sum + kind.count, 0)).toBe(page.total);
   });
 
   it('become the filters of a request, and their text', () => {
-    const facets = {
+    const chosen = {
       ...NO_FACETS,
       kind: ['resource'],
-      label: ['cycle-member' as const],
+      label: ['potential-spof' as const],
     };
 
-    expect(facetQuery(facets)).toEqual({
+    expect(facetQuery(chosen)).toEqual({
       kind: ['resource'],
       system: [],
       domain: [],
       owner: [],
-      label: ['cycle-member'],
+      label: ['potential-spof'],
     });
-    expect(activeFacets(facets, facetOptions(labels)).map(f => f.text)).toEqual([
+    // The text of an active facet has no count: the count is not the one of the filtered list.
+    expect(activeFacets(chosen, options).map(f => f.text)).toEqual([
       'Kind: Resource',
-      'Label: Cycle member',
+      'Label: Potential SPOF',
     ]);
-    expect(activeFacets(NO_FACETS, facetOptions(labels))).toEqual([]);
+    expect(activeFacets(NO_FACETS, options)).toEqual([]);
   });
 });

@@ -200,12 +200,15 @@ export interface paths {
         /**
          * The targets of a snapshot, one page of rows at a time.
          * @description Every Component, API and Resource of the dependency projection with its metrics, ranks
-         *     and labels. A blast radius is an upper bound over declared dependencies. The document
-         *     `target targets --format json` prints: `data.targets` is the page, `data.matched`
-         *     counts the rows of every page together and `data.nextCursor` is present when more rows
-         *     follow; `data.edges` and `data.groups` are not paged. The values of one filter are
-         *     alternatives and the filters combine conjunctively; a filter selects rows and changes
-         *     no value, rank or population.
+         *     and labels. A blast radius is an upper bound over declared dependencies. `data.targets`
+         *     is the page, `data.matched` counts the rows of every page together and `data.nextCursor`
+         *     is present when more rows follow. `data.groups` holds only the cycles and islands the
+         *     labels of the rows of the page name, each with a sample of its members; the labels of a
+         *     dependency edge are in the dossier of either end. `data.facets` gives, for `kind`,
+         *     `system`, `domain`, `owner` and `label`, each value with the number of targets of the
+         *     whole snapshot that have it, whatever the filters of the request. The values of one
+         *     filter are alternatives and the filters combine conjunctively; a filter selects rows
+         *     and changes no value, rank or population.
          */
         get: operations["listTargets"];
         put?: never;
@@ -866,19 +869,6 @@ export interface components {
              */
             total: number;
         };
-        /** @description One dependency edge that carries a label: a `(source, target)` pair of D. */
-        EdgeTarget: {
-            /** @description The edge betweenness, shared by the class edges. */
-            betweenness: components["schemas"]["Score"];
-            /** @description The ids of the class edges of the pair. */
-            edgeIds: string[];
-            /** @description The labels, in the order of the identifiers. */
-            labels: components["schemas"]["Label"][];
-            /** @description The node that requires the other, by ref. */
-            source: string;
-            /** @description The node that is required, by ref. */
-            target: string;
-        };
         /** @description A number of nodes and of edges. */
         ElementCount: {
             /**
@@ -1063,16 +1053,23 @@ export interface components {
             toolVersion: string;
         };
         /** @description One response: where it was read from, how it was computed, and what it says. */
-        Envelope_Targets: {
+        Envelope_TargetsPage: {
             /** @description The analysis configuration in force. */
             analysis: components["schemas"]["AnalysisInfo"];
-            /** @description The targets of one snapshot. */
+            /**
+             * @description One page of the targets of one snapshot: the document of the command ([`Targets`]) with
+             *     the rows of one page, and what a page must not repeat left out (spec `http-api`,
+             *     "Targets page and facets").
+             *
+             *     What differs from [`Targets`], and nothing else does:
+             *
+             *     - `targets` holds the rows of the page;
+             *     - there is no `edges`: the labels of a dependency edge are in the dossier of either end;
+             *     - `groups` holds only the groups that a label of a row of the page names, and each
+             *       gives its members as a [`Sample`], where the command lists them all;
+             *     - `facets` and `nextCursor` are members of the page only.
+             */
             data: {
-                /**
-                 * @description The dependency edges that carry a label, one per `(source, target)` pair, by edge
-                 *     betweenness descending, then source and target.
-                 */
-                edges: components["schemas"]["EdgeTarget"][];
                 /**
                  * Format: int64
                  * @description The number of nodes of an excluded type: in the projection as pass-through, never a
@@ -1080,12 +1077,15 @@ export interface components {
                  */
                 excludedNodes: number;
                 /**
-                 * @description The cycles and islands that the evidence of a label of `targets` or of `edges`
-                 *     names, each once with all its members, by id. A filter that leaves out every label
-                 *     naming a group leaves out the group. Never paged: over HTTP every page holds the
-                 *     groups, and the edges, of the whole list.
+                 * @description The values a filter can take, each with the number of targets of the whole
+                 *     snapshot that have it. Filters do not change these counts.
                  */
-                groups: components["schemas"]["TargetsGroup"][];
+                facets: components["schemas"]["TargetsFacets"];
+                /**
+                 * @description The cycles and islands that the evidence of a label of a row of this page names,
+                 *     each once, by id.
+                 */
+                groups: components["schemas"]["TargetsGroupSummary"][];
                 /**
                  * @description How many targets and how many dependency edges of the whole snapshot carry each
                  *     label, every label present, in the order of the identifiers. Filters do not change
@@ -1094,13 +1094,12 @@ export interface components {
                 labelCounts: components["schemas"]["LabelCount"][];
                 /**
                  * Format: int64
-                 * @description The number of targets the filters keep: the length of `targets` when the document
-                 *     holds them all, and of every page together when the service pages them.
+                 * @description The number of targets the filters keep: the rows of every page together.
                  */
                 matched: number;
                 /**
-                 * @description Over HTTP, when more targets follow this page: the cursor of the next page. Absent
-                 *     from the last page and from the output of a command, which holds every target.
+                 * @description When more targets follow this page: the cursor of the next page. Absent from the
+                 *     last page.
                  */
                 nextCursor?: string;
                 /** @description The platform marking and what the platform filter did. */
@@ -1109,7 +1108,10 @@ export interface components {
                 populations: components["schemas"]["Populations"];
                 /** @description The order and the filters asked. */
                 query: components["schemas"]["TargetsQuery"];
-                /** @description The targets the filters keep, in the order asked. Over HTTP, one page of them. */
+                /**
+                 * @description The rows of the page: the targets the filters keep, in the order asked, from the
+                 *     position of the cursor, at most `limit` of them.
+                 */
                 targets: components["schemas"]["Target"][];
                 /**
                  * Format: int64
@@ -2364,13 +2366,82 @@ export interface components {
             /** @description The declared type. Catalog text: untrusted. */
             type: string | null;
         };
-        /** @description The targets of one snapshot. */
-        Targets: {
+        /** @description One value of a facet. */
+        TargetsFacetValue: {
             /**
-             * @description The dependency edges that carry a label, one per `(source, target)` pair, by edge
-             *     betweenness descending, then source and target.
+             * Format: int64
+             * @description The number of targets of the whole snapshot that have this value. Exact.
              */
-            edges: components["schemas"]["EdgeTarget"][];
+            count: number;
+            /**
+             * @description The value, as the filter takes it: a kind, an entity ref or a label identifier.
+             *     A ref is catalog text: untrusted.
+             */
+            value: string;
+        };
+        /**
+         * @description The values of the filters of the targets, each with the number of targets of the whole
+         *     snapshot that have it (spec `http-api`, "Targets page and facets").
+         *
+         *     The counts are over every target of the snapshot, whatever the filters of the request:
+         *     they do not say how many rows a value would add to a list that is filtered already.
+         *     A value no target has is not listed, and a target that declares no owner, no system or
+         *     no domain is counted under no value of that facet: the counts of `kind` add up to the
+         *     number of targets, the others need not. Computed once, with the analysis.
+         */
+        TargetsFacets: {
+            /** @description The declared domains of the declared systems, by ref: values of the `domain` filter. */
+            domain: components["schemas"]["TargetsFacetValue"][];
+            /** @description The kinds, by name: values of the `kind` filter. */
+            kind: components["schemas"]["TargetsFacetValue"][];
+            /**
+             * @description The labels at least one target carries, in the order of the identifiers: values of
+             *     the `label` filter.
+             */
+            label: components["schemas"]["TargetsFacetValue"][];
+            /** @description The declared owners, by ref: values of the `owner` filter. */
+            owner: components["schemas"]["TargetsFacetValue"][];
+            /** @description The declared systems, by ref: values of the `system` filter. */
+            system: components["schemas"]["TargetsFacetValue"][];
+        };
+        /**
+         * @description A group as a page names it: what it is and how large, with a sample of its members.
+         *     The command lists every member ([`Group`]).
+         */
+        TargetsGroupSummary: {
+            /** @description The members that have an excluded type, by ref: their number and the first ones. */
+            excludedTypeMembers: components["schemas"]["Sample"];
+            /** @description The id: the kind, a colon, and the smallest member ref. */
+            id: string;
+            /** @description What the group is. */
+            kind: components["schemas"]["GroupKind"];
+            /**
+             * @description The members, by ref, nodes of an excluded type included: their number and the
+             *     first ones.
+             */
+            members: components["schemas"]["Sample"];
+            /**
+             * Format: int64
+             * @description The number of members. Exact.
+             */
+            size: number;
+            /** @description For a cycle, whether it goes through a multi-provider API. Absent on an island. */
+            throughMultiProviderApi?: boolean;
+        };
+        /**
+         * @description One page of the targets of one snapshot: the document of the command ([`Targets`]) with
+         *     the rows of one page, and what a page must not repeat left out (spec `http-api`,
+         *     "Targets page and facets").
+         *
+         *     What differs from [`Targets`], and nothing else does:
+         *
+         *     - `targets` holds the rows of the page;
+         *     - there is no `edges`: the labels of a dependency edge are in the dossier of either end;
+         *     - `groups` holds only the groups that a label of a row of the page names, and each
+         *       gives its members as a [`Sample`], where the command lists them all;
+         *     - `facets` and `nextCursor` are members of the page only.
+         */
+        TargetsPage: {
             /**
              * Format: int64
              * @description The number of nodes of an excluded type: in the projection as pass-through, never a
@@ -2378,12 +2449,15 @@ export interface components {
              */
             excludedNodes: number;
             /**
-             * @description The cycles and islands that the evidence of a label of `targets` or of `edges`
-             *     names, each once with all its members, by id. A filter that leaves out every label
-             *     naming a group leaves out the group. Never paged: over HTTP every page holds the
-             *     groups, and the edges, of the whole list.
+             * @description The values a filter can take, each with the number of targets of the whole
+             *     snapshot that have it. Filters do not change these counts.
              */
-            groups: components["schemas"]["TargetsGroup"][];
+            facets: components["schemas"]["TargetsFacets"];
+            /**
+             * @description The cycles and islands that the evidence of a label of a row of this page names,
+             *     each once, by id.
+             */
+            groups: components["schemas"]["TargetsGroupSummary"][];
             /**
              * @description How many targets and how many dependency edges of the whole snapshot carry each
              *     label, every label present, in the order of the identifiers. Filters do not change
@@ -2392,13 +2466,12 @@ export interface components {
             labelCounts: components["schemas"]["LabelCount"][];
             /**
              * Format: int64
-             * @description The number of targets the filters keep: the length of `targets` when the document
-             *     holds them all, and of every page together when the service pages them.
+             * @description The number of targets the filters keep: the rows of every page together.
              */
             matched: number;
             /**
-             * @description Over HTTP, when more targets follow this page: the cursor of the next page. Absent
-             *     from the last page and from the output of a command, which holds every target.
+             * @description When more targets follow this page: the cursor of the next page. Absent from the
+             *     last page.
              */
             nextCursor?: string;
             /** @description The platform marking and what the platform filter did. */
@@ -2407,40 +2480,16 @@ export interface components {
             populations: components["schemas"]["Populations"];
             /** @description The order and the filters asked. */
             query: components["schemas"]["TargetsQuery"];
-            /** @description The targets the filters keep, in the order asked. Over HTTP, one page of them. */
+            /**
+             * @description The rows of the page: the targets the filters keep, in the order asked, from the
+             *     position of the cursor, at most `limit` of them.
+             */
             targets: components["schemas"]["Target"][];
             /**
              * Format: int64
              * @description The number of targets of the snapshot: the unmasked nodes of D.
              */
             total: number;
-        };
-        /**
-         * @description A group of nodes that the evidence of labels refers to: listed once, whatever the
-         *     number of labels that name it.
-         */
-        TargetsGroup: {
-            /** @description The members that have an excluded type, by ref, sorted. */
-            excludedTypeMembers: string[];
-            /**
-             * @description The id: the kind, a colon, and the smallest member ref. The same snapshot and
-             *     configuration give the same id, and two groups of one kind share no member.
-             */
-            id: string;
-            /** @description What the group is. */
-            kind: components["schemas"]["GroupKind"];
-            /**
-             * @description Every member, by ref, sorted, nodes of an excluded type included. The JSON document
-             *     holds them all; the table and the Markdown show the first ones and the total.
-             */
-            members: string[];
-            /**
-             * Format: int64
-             * @description The number of members. Exact.
-             */
-            size: number;
-            /** @description For a cycle, whether it goes through a multi-provider API. Absent on an island. */
-            throughMultiProviderApi?: boolean;
         };
         /**
          * @description What was asked of the targets: the order and the filters. Filters select rows and change
@@ -3515,7 +3564,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Envelope_Targets"];
+                    "application/json": components["schemas"]["Envelope_TargetsPage"];
                 };
             };
             /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */

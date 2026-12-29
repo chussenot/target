@@ -6,7 +6,7 @@ import { LoadingState, ProblemState, SnapshotBanner } from '../../components';
 import { explorerLocation, explorerRouteRef } from '../../routes';
 import { UPPER_BOUND } from '../../wording';
 import { nextSort, parseSort, targetColumns, type Row } from './columns';
-import { activeFacets, facetOptions } from './facets';
+import { activeFacets, facetOptions, NO_OPTIONS } from './facets';
 import { TargetsFacets } from './TargetsFacets';
 import { useTargetsList } from './useTargetsList';
 
@@ -22,7 +22,7 @@ export function TargetsView(props: { pageSize?: number }) {
   const api = useApi(targetApiRef);
   const explorerPath = useRouteRef(explorerRouteRef);
   const list = useTargetsList(api, props.pageSize ?? PAGE_SIZE);
-  const { first, rows, sort, facets, overview, coverage } = list;
+  const { first, rows, sort, facets } = list;
 
   const snapshotId = first?.snapshot.id;
   const columns = useMemo(
@@ -40,8 +40,11 @@ export function TargetsView(props: { pageSize?: number }) {
     [rows],
   );
   const options = useMemo(
-    () => facetOptions(first?.data.labelCounts ?? [], overview, coverage),
-    [first, overview, coverage],
+    () =>
+      first
+        ? facetOptions(first.data.facets, first.data.labelCounts)
+        : NO_OPTIONS,
+    [first],
   );
   const { dimension, descending } = parseSort(sort);
   const active = activeFacets(facets, options);

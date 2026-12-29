@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
-  CoverageResponse,
-  OverviewResponse,
   Target,
   TargetApi,
   TargetApiError,
@@ -15,7 +13,10 @@ import { facetQuery, NO_FACETS, type Facets } from './facets';
 export const DEFAULT_SORT: TargetsSort = '-blast-radius';
 
 type List = {
-  /** The first page of the current order and facets: the snapshot, the counts, the labels. */
+  /**
+   * The first page of the current order and facets: the snapshot, the counts, the labels and
+   * the values of the facets. Every page carries those values, so no other request reads them.
+   */
   first?: TargetsResponse;
   /** The rows loaded so far, in the order the API returned them. */
   rows: Target[];
@@ -26,8 +27,6 @@ type List = {
   loadingMore: boolean;
   error?: TargetApiError;
 };
-
-type FacetSources = { overview: OverviewResponse; coverage: CoverageResponse };
 
 /**
  * The list of the Targets view. Order and filters are the API's: a change of either asks for
@@ -46,8 +45,6 @@ export function useTargetsList(api: TargetApi, pageSize: number) {
     loading: true,
     loadingMore: false,
   });
-  const [sources, setSources] = useState<FacetSources>();
-  const [sourcesError, setSourcesError] = useState<TargetApiError>();
   /** The snapshot the view is pinned to, from its first answer until a reload. */
   const pinned = useRef<string>();
   /** Counts the first-page requests: an answer for an earlier one is dropped. */
@@ -94,34 +91,6 @@ export function useTargetsList(api: TargetApi, pageSize: number) {
         },
       );
   }, [api, sort, facets, pageSize, attempt]);
-
-  // The values of the system, domain and owner facets, once per snapshot.
-  const snapshotId = list.first?.snapshot.id;
-  useEffect(() => {
-    if (!snapshotId) {
-      return undefined;
-    }
-    let current = true;
-    setSourcesError(undefined);
-    Promise.all([
-      api.getOverview({ snapshot: snapshotId }),
-      api.getCoverage({ snapshot: snapshotId }),
-    ]).then(
-      ([overview, coverage]) => {
-        if (current) {
-          setSources({ overview, coverage });
-        }
-      },
-      error => {
-        if (current) {
-          setSourcesError(asTargetApiError(error));
-        }
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [api, snapshotId, attempt]);
 
   const { nextCursor, loading, loadingMore } = list;
   const loadMore = useCallback(() => {
@@ -170,7 +139,6 @@ export function useTargetsList(api: TargetApi, pageSize: number) {
   /** Start again on the snapshot the service serves now. */
   const reload = useCallback(() => {
     pinned.current = undefined;
-    setSources(undefined);
     setList({ rows: [], loading: true, loadingMore: false });
     setAttempt(n => n + 1);
   }, []);
@@ -181,9 +149,6 @@ export function useTargetsList(api: TargetApi, pageSize: number) {
     facets,
     setFacets,
     ...list,
-    error: list.error ?? sourcesError,
-    overview: sources?.overview,
-    coverage: sources?.coverage,
     loadMore,
     retry,
     reload,

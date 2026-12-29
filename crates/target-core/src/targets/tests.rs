@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use super::*;
 use crate::config::{AnalysisConfig, Thresholds};
-use crate::dto::targets::{Evidence, Label, SAMPLE_SIZE};
+use crate::dto::targets::{Evidence, FacetValue, Label, SAMPLE_SIZE};
 use crate::model::{CATALOG_URL_FILE, Content, EdgeClass, Meta, SCHEMA_VERSION};
 use crate::projection::tests::{edge, node};
 
@@ -600,4 +600,118 @@ fn a_sample_states_the_total_and_never_reads_as_complete() {
          `component:default/x`, `component:default/y` and 1 more"
     ));
     assert!(capped.contains("## Cycles and islands named by the evidence (2)"));
+}
+
+fn facet(values: &[(&str, u64)]) -> Vec<FacetValue> {
+    values
+        .iter()
+        .map(|&(value, count)| FacetValue {
+            value: value.to_owned(),
+            count,
+        })
+        .collect()
+}
+
+#[test]
+fn the_facets_count_every_target_once_and_no_excluded_node() {
+    let snapshot = catalog();
+    let config = AnalysisConfig::default();
+    let analysis = Analysis::compute(&snapshot.content, &config).expect("a projection");
+    let facets = analysis.facets();
+    // The library is of an excluded type: no target, in no count.
+    assert_eq!(facets.kind, facet(&[("component", 5)]));
+    assert_eq!(
+        facets.system,
+        facet(&[("system:default/one", 2), ("system:default/two", 2)])
+    );
+    // No system of this catalog declares a domain, and `base` declares no owner.
+    assert_eq!(facets.domain, facet(&[]));
+    assert_eq!(
+        facets.owner,
+        facet(&[("group:default/blue", 2), ("group:default/red", 2)])
+    );
+
+    // The labels: in the order of the identifiers, with the tally of each, none at zero.
+    let config = AnalysisConfig {
+        thresholds: low(),
+        ..AnalysisConfig::default()
+    };
+    let analysis = Analysis::compute(&snapshot.content, &config).expect("a projection");
+    let expected: Vec<FacetValue> = LabelId::ALL
+        .into_iter()
+        .map(|label| FacetValue {
+            value: label.id().to_owned(),
+            count: count(analysis.tally(label).nodes),
+        })
+        .filter(|value| value.count > 0)
+        .collect();
+    assert!(!expected.is_empty());
+    assert_eq!(analysis.facets().label, expected);
+}
+
+#[test]
+fn a_page_holds_its_rows_their_groups_as_samples_and_the_facets_whatever_the_filter() {
+    let snapshot = cycle_and_hub();
+    let config = AnalysisConfig::default();
+    let analysis = Analysis::compute(&snapshot.content, &config).expect("a projection");
+    let whole = report(&snapshot, &analysis, &TargetsQuery::default());
+    let rows = whole.data.targets.len();
+    assert!(rows > 2);
+    assert!(!whole.data.groups.is_empty());
+
+    let mut paged = Vec::new();
+    for offset in 0..rows {
+        let one = page(whole.clone(), &analysis, offset, 1);
+        assert_eq!(one.data.targets, whole.data.targets[offset..=offset]);
+        assert_eq!(one.data.next_cursor, None);
+        assert_eq!(&one.data.facets, analysis.facets());
+        assert_eq!(one.data.matched, whole.data.matched);
+        // The groups of the page: the ones the labels of its row name.
+        let named: Vec<&str> = one.data.targets[0]
+            .labels
+            .iter()
+            .filter_map(|label| match &label.evidence {
+                Evidence::Cycle { group, .. } => Some(group.as_str()),
+                Evidence::Separation { island, .. } => Some(island.as_str()),
+                _ => None,
+            })
+            .collect();
+        for group in &one.data.groups {
+            assert!(named.contains(&group.id.as_str()), "{}", group.id);
+            let listed = whole
+                .data
+                .groups
+                .iter()
+                .find(|listed| listed.id == group.id)
+                .expect("a group of the document");
+            assert_eq!(group.size, listed.size);
+            assert_eq!(group.members, Sample::of(listed.members.clone()));
+        }
+        assert_eq!(one.data.groups.len(), {
+            let mut ids = named.clone();
+            ids.sort_unstable();
+            ids.dedup();
+            ids.len()
+        });
+        paged.extend(one.data.targets);
+    }
+    assert_eq!(paged, whole.data.targets);
+    // Past the end: no row, no group.
+    let past = page(whole.clone(), &analysis, rows, 5);
+    assert!(past.data.targets.is_empty() && past.data.groups.is_empty());
+
+    // A filter changes the rows and never the facets.
+    let filtered = report(
+        &snapshot,
+        &analysis,
+        &TargetsQuery {
+            q: Some("hub".to_owned()),
+            ..TargetsQuery::default()
+        },
+    );
+    assert!(filtered.data.matched < whole.data.matched);
+    assert_eq!(
+        &page(filtered, &analysis, 0, 50).data.facets,
+        analysis.facets()
+    );
 }

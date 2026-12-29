@@ -14,13 +14,13 @@ use crate::TOOL_VERSION;
 use crate::analysis::{Analysis, NodeAnalysis, SpreadSize};
 use crate::dto::targets::{
     BlastRadiusCount, DepthCount, Dimension, EdgeTarget, Evidence, ExposureCount, FanCount, Group,
-    GroupKind, Label, LabelCount, LabelId, PlatformFilter, PlatformMarking, Population,
-    Populations, Sample, Score, SharingCount, SpreadCount, Target, Targets, TargetsQuery,
-    TargetsReport, UPPER_BOUND,
+    GroupKind, GroupSummary, Label, LabelCount, LabelId, PlatformFilter, PlatformMarking,
+    Population, Populations, Sample, Score, SharingCount, SpreadCount, Target, Targets,
+    TargetsPage, TargetsPageReport, TargetsQuery, TargetsReport, UPPER_BOUND,
 };
 use crate::dto::{AnalysisInfo, Envelope, SnapshotInfo};
 use crate::model::{Node, Snapshot};
-use crate::projection::{NodeIx, NodeKind};
+use crate::projection::NodeIx;
 
 mod document;
 
@@ -71,14 +71,6 @@ fn normalized_query(query: &TargetsQuery) -> TargetsQuery {
     }
 }
 
-const fn kind_name(kind: NodeKind) -> &'static str {
-    match kind {
-        NodeKind::Api => "api",
-        NodeKind::Component => "component",
-        NodeKind::Resource => "resource",
-    }
-}
-
 /// The name of a node the content does not describe: what follows the namespace in its id.
 fn name_of(id: &str) -> &str {
     id.rsplit_once('/').map_or(id, |(_, name)| name)
@@ -89,7 +81,7 @@ fn target(analysis: &Analysis, ix: NodeIx, node: &NodeAnalysis, declared: Option
     let projected = projection.node(ix);
     Target {
         entity_ref: projected.id.clone(),
-        kind: kind_name(projected.kind).to_owned(),
+        kind: projected.kind.id().to_owned(),
         entity_type: declared.and_then(|node| node.entity_type.clone()),
         name: declared.map_or_else(
             || name_of(&projected.id).to_owned(),
@@ -376,6 +368,47 @@ fn targets(snapshot: &Snapshot, analysis: &Analysis, query: &TargetsQuery) -> Ta
         targets: rows,
         edges,
         groups,
-        next_cursor: None,
+    }
+}
+
+/// One page of `report`, the targets of `analysis`: the rows from `offset`, at most `limit`
+/// of them, the groups the labels of those rows name, each with a sample of its members,
+/// and the facets of the snapshot. No dependency edge, and no cursor: the caller, which
+/// knows what a cursor binds, sets it.
+#[must_use]
+pub fn page(
+    report: TargetsReport,
+    analysis: &Analysis,
+    offset: usize,
+    limit: usize,
+) -> TargetsPageReport {
+    let Envelope {
+        tool_version,
+        snapshot,
+        analysis: info,
+        data,
+    } = report;
+    let rows: Vec<Target> = data.targets.into_iter().skip(offset).take(limit).collect();
+    let groups = groups(analysis, rows.iter().flat_map(|target| &target.labels))
+        .into_iter()
+        .map(GroupSummary::from)
+        .collect();
+    Envelope {
+        tool_version,
+        snapshot,
+        analysis: info,
+        data: TargetsPage {
+            query: data.query,
+            populations: data.populations,
+            excluded_nodes: data.excluded_nodes,
+            total: data.total,
+            matched: data.matched,
+            platform: data.platform,
+            label_counts: data.label_counts,
+            facets: analysis.facets().clone(),
+            targets: rows,
+            groups,
+            next_cursor: None,
+        },
     }
 }

@@ -3,10 +3,6 @@
 # replay: plugins/backstage-plugin-target/src/__testUtils__/recorded/<fixture>/<name>.json, each
 # the body the service sent, indented by jq and otherwise untouched.
 #
-# The exception is `generated-large`, whose answers are a megabyte each: its recordings are
-# reduced to what the plugin reads, by the jq filters written beside them below. A reduced
-# recording is no longer a whole document of the API.
-#
 # Run by hand after a change of the response types, then read the diff: nothing runs it in
 # `mise run check`. A recording holds the ingestion time of its run, so two runs differ in
 # those fields and in nothing else.
@@ -65,20 +61,13 @@ record() {
   echo "recorded $fixture/$name.json"
 }
 
-# record_reduced <fixture> <name> <path-and-query> <jq filter>: one body, reduced by the filter.
-record_reduced() {
-  mkdir -p "$out/$1"
-  curl -sS -H "$auth" "$api$3" | jq "$4" >"$out/$1/$2.json"
-  echo "recorded $1/$2.json, reduced"
-}
-
 serve_fixture shared-database
 record shared-database targets "/api/v1/targets?limit=50"
 record shared-database overview "/api/v1/graph/overview"
 record shared-database neighborhood-db "/api/v1/graph/neighborhood?ref=resource:default/db"
 record shared-database coverage "/api/v1/coverage"
 record shared-database targets-kind-resource "/api/v1/targets?kind=resource&limit=50"
-record shared-database targets-no-match "/api/v1/targets?kind=resource&label=cycle-member&limit=50"
+record shared-database targets-no-match "/api/v1/targets?kind=api&label=potential-spof&limit=50"
 cursor="$(curl -sS -H "$auth" "$api/api/v1/targets?limit=4" | jq -r '.data.nextCursor')"
 
 # The refusals. The first three need no particular snapshot; the cursor of another snapshot
@@ -95,25 +84,17 @@ serve_fixture star
 record star targets "/api/v1/targets?limit=50"
 record star targets-by-fan-in "/api/v1/targets?sort=-fan-in&limit=50"
 record star targets-by-fan-in-ascending "/api/v1/targets?sort=fan-in&limit=50"
-record star overview "/api/v1/graph/overview"
-record star coverage "/api/v1/coverage"
 
-# generated-large (fixtures/README.md): two pages of five targets, and the two documents the
-# facets read. Left out: the labelled edges and the groups, which every page of the targets
-# repeats; the edges between groups of the overview; and all of the coverage report but the
-# refs of its owners.
+# generated-large (fixtures/README.md): two pages of five targets, whole. A page holds the
+# facets of its snapshot and the groups its rows cite, and nothing that grows with the
+# number of dependency edges.
 cargo run --locked --quiet -p target-fixtures --bin generated-large -- "$work/generated-large-catalog" >/dev/null
 "$target" ingest --from-file "$work/generated-large-catalog" --data-dir "$work/generated-large" >/dev/null
 serve "$work/generated-large"
 until curl -fsS "$api/readyz" >/dev/null 2>&1; do sleep 0.2; done
-targets_only='.data.edges = [] | .data.groups = []'
-record_reduced generated-large targets-page-1 "/api/v1/targets?limit=5" "$targets_only"
+record generated-large targets-page-1 "/api/v1/targets?limit=5"
 next="$(jq -r '.data.nextCursor' "$out/generated-large/targets-page-1.json")"
-record_reduced generated-large targets-page-2 "/api/v1/targets?limit=5&cursor=$next" "$targets_only"
-record_reduced generated-large overview "/api/v1/graph/overview" \
-  '.data.bySystem.edges = [] | .data.byDomain.edges = []'
-record_reduced generated-large coverage "/api/v1/coverage" \
-  '.data = {breakdown: {byOwner: [.data.breakdown.byOwner[] | {ref, membership, counts: {}}]}}'
+record generated-large targets-page-2 "/api/v1/targets?limit=5&cursor=$next"
 
 mkdir "$work/empty"
 serve "$work/empty"

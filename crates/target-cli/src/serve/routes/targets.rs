@@ -20,9 +20,13 @@
 //! selects rows and changes no value. A value that matches nothing gives an empty list.
 //!
 //! `data.targets` is the page; `data.matched` counts the rows of every page together, and
-//! `data.nextCursor` is present when more rows follow. `data.edges` and `data.groups` are
-//! not paged: every page holds them whole. A response that holds every row in one page is
-//! the document of the command.
+//! `data.nextCursor` is present when more rows follow. A page repeats nothing that grows
+//! with the snapshot (spec `http-api`, "Targets page and facets"): it has no `edges`, the
+//! labels of a dependency edge being in the dossier of either end, and `data.groups` holds
+//! only the cycles and islands the labels of its rows name, each with a sample of its
+//! members. `data.facets` gives the values of the five facet filters with the number of
+//! targets of the whole snapshot that have each: the analysis computes them once, and no
+//! filter changes them. Everything else is the document of the command.
 //!
 //! A cursor names its snapshot: a request that follows one is answered from that snapshot,
 //! whatever was refreshed since, and `410` once the service no longer holds it.
@@ -43,7 +47,7 @@ use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
 use crate::serve::state::AppState;
 use target_core::dto::Envelope;
-use target_core::dto::targets::Targets;
+use target_core::dto::targets::TargetsPage;
 use utoipa::openapi::RefOr;
 use utoipa::openapi::schema::{ObjectBuilder, Schema, Type};
 use utoipa::{IntoParams, PartialSchema, ToSchema};
@@ -208,12 +212,15 @@ fn start(
 /// The targets of a snapshot, one page of rows at a time.
 ///
 /// Every Component, API and Resource of the dependency projection with its metrics, ranks
-/// and labels. A blast radius is an upper bound over declared dependencies. The document
-/// `target targets --format json` prints: `data.targets` is the page, `data.matched`
-/// counts the rows of every page together and `data.nextCursor` is present when more rows
-/// follow; `data.edges` and `data.groups` are not paged. The values of one filter are
-/// alternatives and the filters combine conjunctively; a filter selects rows and changes
-/// no value, rank or population.
+/// and labels. A blast radius is an upper bound over declared dependencies. `data.targets`
+/// is the page, `data.matched` counts the rows of every page together and `data.nextCursor`
+/// is present when more rows follow. `data.groups` holds only the cycles and islands the
+/// labels of the rows of the page name, each with a sample of its members; the labels of a
+/// dependency edge are in the dossier of either end. `data.facets` gives, for `kind`,
+/// `system`, `domain`, `owner` and `label`, each value with the number of targets of the
+/// whole snapshot that have it, whatever the filters of the request. The values of one
+/// filter are alternatives and the filters combine conjunctively; a filter selects rows
+/// and changes no value, rank or population.
 #[utoipa::path(
     get,
     path = "/api/v1/targets",
@@ -221,7 +228,7 @@ fn start(
     tag = "analysis",
     params(TargetsParams, SnapshotParam),
     responses(
-        (status = 200, description = "One page of the targets document, in the envelope of its snapshot: at most `limit` rows.", body = Envelope<Targets>),
+        (status = 200, description = "One page of the targets document, in the envelope of its snapshot: at most `limit` rows.", body = Envelope<TargetsPage>),
         Invalid,
         Missing,
         CursorGone,
@@ -237,7 +244,7 @@ pub(crate) async fn list(
     let query = query_of(&params)?;
     let (pinned, cursor) = start(&state, &params, page.cursor.as_deref())?;
     respond::off_the_executor(move || {
-        let mut report = targets::report(&pinned.snapshot, &pinned.analysis, &query);
+        let report = targets::report(&pinned.snapshot, &pinned.analysis, &query);
         // The list a cursor belongs to: the order and the filters, as the document states
         // them.
         let list = list_digest(&serde_json::to_string(&report.data.query).unwrap_or_default());
@@ -255,8 +262,7 @@ pub(crate) async fn list(
             }
         };
         let end = offset.saturating_add(page.limit).min(rows);
-        report.data.targets.truncate(end);
-        report.data.targets.drain(..offset);
+        let mut report = targets::page(report, &pinned.analysis, offset, page.limit);
         report.data.next_cursor = (end < rows).then(|| {
             Cursor {
                 snapshot: pinned.id().clone(),

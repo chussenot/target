@@ -572,8 +572,7 @@ pub struct Targets {
     pub excluded_nodes: u64,
     /// The number of targets of the snapshot: the unmasked nodes of D.
     pub total: u64,
-    /// The number of targets the filters keep: the length of `targets` when the document
-    /// holds them all, and of every page together when the service pages them.
+    /// The number of targets the filters keep: the length of `targets`.
     pub matched: u64,
     /// The platform marking and what the platform filter did.
     pub platform: PlatformMarking,
@@ -581,21 +580,138 @@ pub struct Targets {
     /// label, every label present, in the order of the identifiers. Filters do not change
     /// these counts.
     pub label_counts: Vec<LabelCount>,
-    /// The targets the filters keep, in the order asked. Over HTTP, one page of them.
+    /// The targets the filters keep, in the order asked.
     pub targets: Vec<Target>,
     /// The dependency edges that carry a label, one per `(source, target)` pair, by edge
     /// betweenness descending, then source and target.
     pub edges: Vec<EdgeTarget>,
     /// The cycles and islands that the evidence of a label of `targets` or of `edges`
     /// names, each once with all its members, by id. A filter that leaves out every label
-    /// naming a group leaves out the group. Never paged: over HTTP every page holds the
-    /// groups, and the edges, of the whole list.
+    /// naming a group leaves out the group.
     pub groups: Vec<Group>,
-    /// Over HTTP, when more targets follow this page: the cursor of the next page. Absent
-    /// from the last page and from the output of a command, which holds every target.
+}
+
+/// One page of the targets, as `GET /api/v1/targets` answers.
+pub type TargetsPageReport = Envelope<TargetsPage>;
+
+/// One page of the targets of one snapshot: the document of the command ([`Targets`]) with
+/// the rows of one page, and what a page must not repeat left out (spec `http-api`,
+/// "Targets page and facets").
+///
+/// What differs from [`Targets`], and nothing else does:
+///
+/// - `targets` holds the rows of the page;
+/// - there is no `edges`: the labels of a dependency edge are in the dossier of either end;
+/// - `groups` holds only the groups that a label of a row of the page names, and each
+///   gives its members as a [`Sample`], where the command lists them all;
+/// - `facets` and `nextCursor` are members of the page only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TargetsPage {
+    /// The order and the filters asked.
+    pub query: TargetsQuery,
+    /// The populations of the ranks.
+    pub populations: Populations,
+    /// The number of nodes of an excluded type: in the projection as pass-through, never a
+    /// target and in no count.
+    pub excluded_nodes: u64,
+    /// The number of targets of the snapshot: the unmasked nodes of D.
+    pub total: u64,
+    /// The number of targets the filters keep: the rows of every page together.
+    pub matched: u64,
+    /// The platform marking and what the platform filter did.
+    pub platform: PlatformMarking,
+    /// How many targets and how many dependency edges of the whole snapshot carry each
+    /// label, every label present, in the order of the identifiers. Filters do not change
+    /// these counts.
+    pub label_counts: Vec<LabelCount>,
+    /// The values a filter can take, each with the number of targets of the whole
+    /// snapshot that have it. Filters do not change these counts.
+    pub facets: Facets,
+    /// The rows of the page: the targets the filters keep, in the order asked, from the
+    /// position of the cursor, at most `limit` of them.
+    pub targets: Vec<Target>,
+    /// The cycles and islands that the evidence of a label of a row of this page names,
+    /// each once, by id.
+    pub groups: Vec<GroupSummary>,
+    /// When more targets follow this page: the cursor of the next page. Absent from the
+    /// last page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub next_cursor: Option<String>,
+}
+
+/// The values of the filters of the targets, each with the number of targets of the whole
+/// snapshot that have it (spec `http-api`, "Targets page and facets").
+///
+/// The counts are over every target of the snapshot, whatever the filters of the request:
+/// they do not say how many rows a value would add to a list that is filtered already.
+/// A value no target has is not listed, and a target that declares no owner, no system or
+/// no domain is counted under no value of that facet: the counts of `kind` add up to the
+/// number of targets, the others need not. Computed once, with the analysis.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = TargetsFacets)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Facets {
+    /// The kinds, by name: values of the `kind` filter.
+    pub kind: Vec<FacetValue>,
+    /// The declared systems, by ref: values of the `system` filter.
+    pub system: Vec<FacetValue>,
+    /// The declared domains of the declared systems, by ref: values of the `domain` filter.
+    pub domain: Vec<FacetValue>,
+    /// The declared owners, by ref: values of the `owner` filter.
+    pub owner: Vec<FacetValue>,
+    /// The labels at least one target carries, in the order of the identifiers: values of
+    /// the `label` filter.
+    pub label: Vec<FacetValue>,
+}
+
+/// One value of a facet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = TargetsFacetValue)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FacetValue {
+    /// The value, as the filter takes it: a kind, an entity ref or a label identifier.
+    /// A ref is catalog text: untrusted.
+    pub value: String,
+    /// The number of targets of the whole snapshot that have this value. Exact.
+    pub count: u64,
+}
+
+/// A group as a page names it: what it is and how large, with a sample of its members.
+/// The command lists every member ([`Group`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[schema(as = TargetsGroupSummary)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct GroupSummary {
+    /// The id: the kind, a colon, and the smallest member ref.
+    pub id: String,
+    /// What the group is.
+    pub kind: GroupKind,
+    /// The number of members. Exact.
+    pub size: u64,
+    /// The members, by ref, nodes of an excluded type included: their number and the
+    /// first ones.
+    pub members: Sample,
+    /// The members that have an excluded type, by ref: their number and the first ones.
+    pub excluded_type_members: Sample,
+    /// For a cycle, whether it goes through a multi-provider API. Absent on an island.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub through_multi_provider_api: Option<bool>,
+}
+
+impl From<Group> for GroupSummary {
+    fn from(group: Group) -> Self {
+        Self {
+            id: group.id,
+            kind: group.kind,
+            size: group.size,
+            members: Sample::of(group.members),
+            excluded_type_members: Sample::of(group.excluded_type_members),
+            through_multi_provider_api: group.through_multi_provider_api,
+        }
+    }
 }
 
 /// The populations of the ranks, and the last rank inside the top `p` percent of each.

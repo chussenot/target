@@ -6,8 +6,6 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import largeCoverage from '../../__testUtils__/recorded/generated-large/coverage.json';
-import largeOverview from '../../__testUtils__/recorded/generated-large/overview.json';
 import largePage1 from '../../__testUtils__/recorded/generated-large/targets-page-1.json';
 import largePage2 from '../../__testUtils__/recorded/generated-large/targets-page-2.json';
 import passThrough from '../../__testUtils__/recorded/library-pass-through/targets.json';
@@ -15,13 +13,9 @@ import cursorGone from '../../__testUtils__/recorded/problems/cursor-gone.json';
 import noSnapshot from '../../__testUtils__/recorded/problems/no-snapshot.json';
 import snapshotNotHeld from '../../__testUtils__/recorded/problems/snapshot-not-held.json';
 import unauthorized from '../../__testUtils__/recorded/problems/unauthorized.json';
-import sharedCoverage from '../../__testUtils__/recorded/shared-database/coverage.json';
-import sharedOverview from '../../__testUtils__/recorded/shared-database/overview.json';
 import sharedNoMatch from '../../__testUtils__/recorded/shared-database/targets-no-match.json';
 import sharedResources from '../../__testUtils__/recorded/shared-database/targets-kind-resource.json';
 import sharedDatabase from '../../__testUtils__/recorded/shared-database/targets.json';
-import starCoverage from '../../__testUtils__/recorded/star/coverage.json';
-import starOverview from '../../__testUtils__/recorded/star/overview.json';
 import starByFanInAscending from '../../__testUtils__/recorded/star/targets-by-fan-in-ascending.json';
 import starByFanIn from '../../__testUtils__/recorded/star/targets-by-fan-in.json';
 import star from '../../__testUtils__/recorded/star/targets.json';
@@ -51,7 +45,7 @@ const rowOf = (name: string) =>
 
 const params = (request: Seen) => Object.fromEntries(request.url.searchParams);
 
-/** What the targets route was asked, without the requests of the facet values. */
+/** What the targets route was asked. */
 const targetsRequests = (seen: Seen[]) =>
   seen.filter(request => request.url.pathname.endsWith('/targets'));
 
@@ -66,20 +60,23 @@ describe('TargetsView', () => {
       url => {
         const kinds = url.searchParams.getAll('kind');
         const labels = url.searchParams.getAll('label');
-        if (kinds.join() === 'resource' && labels.join() === 'cycle-member') {
+        if (kinds.join() === 'api' && labels.join() === 'potential-spof') {
           return sharedNoMatch;
         }
         return kinds.join() === 'resource' ? sharedResources : sharedDatabase;
       },
       seen,
     ),
-    replay('/graph/overview', sharedOverview, seen),
-    replay('/coverage', sharedCoverage, seen),
   ];
 
   const choose = async (facet: string, value: string) => {
     await userEvent.click(screen.getByRole('button', { name: new RegExp(`${facet}$`) }));
-    await userEvent.click(await screen.findByRole('option', { name: value }));
+    // An option is its value and, in brackets, its count over the whole snapshot.
+    await userEvent.click(
+      await screen.findByRole('option', {
+        name: new RegExp(`^${value} \\(\\d+\\)$`),
+      }),
+    );
     await userEvent.keyboard('{Escape}');
   };
 
@@ -138,8 +135,6 @@ describe('TargetsView', () => {
             ] ?? star,
           seen,
         ),
-        replay('/graph/overview', starOverview),
-        replay('/coverage', starCoverage),
       );
       await render();
       await waitFor(() => rowOf('h'));
@@ -165,7 +160,6 @@ describe('TargetsView', () => {
       // The other direction is asked of the API too: the rows are never re-ranked here.
       await userEvent.click(screen.getByRole('columnheader', { name: 'Fan-in' }));
 
-      await waitFor(() => expect(seen).toHaveLength(3));
       expect(params(seen[2]).sort).toBe('fan-in');
       await waitFor(() =>
         expect(shownRefs()).toEqual(starByFanInAscending.data.targets.map(t => t.ref)),
@@ -181,8 +175,6 @@ describe('TargetsView', () => {
           url => (url.searchParams.has('cursor') ? largePage2 : largePage1),
           seen,
         ),
-        replay('/graph/overview', largeOverview),
-        replay('/coverage', largeCoverage),
       );
       await render(5);
       await waitFor(() => expect(shownRefs()).toHaveLength(5));
@@ -278,15 +270,15 @@ describe('TargetsView', () => {
       await render();
       await waitFor(() => rowOf('db'));
 
-      await choose('Kind', 'Resource');
-      await choose('Label', 'Cycle member');
+      await choose('Kind', 'API');
+      await choose('Label', 'Potential SPOF');
 
       expect(await screen.findByTestId('target-targets-empty')).toHaveTextContent(
-        'No target matches the active facets: Kind: Resource; Label: Cycle member.',
+        'No target matches the active facets: Kind: API; Label: Potential SPOF.',
       );
       expect(params(targetsRequests(seen).at(-1)!)).toMatchObject({
-        kind: 'resource',
-        label: 'cycle-member',
+        kind: 'api',
+        label: 'potential-spof',
       });
       expect(screen.queryByRole('alert')).toBeNull();
       expect(screen.getByTestId('target-snapshot-id')).toHaveTextContent(
@@ -294,9 +286,15 @@ describe('TargetsView', () => {
       );
     });
 
-    it('offers the systems, domains and owners the API names for the snapshot, and its labels', async () => {
+    // Bead tgt-4.7: the values come with the targets answer, and nothing else is asked.
+    it('offers the values and counts of the targets answer, and asks for nothing else', async () => {
       const seen: Seen[] = [];
-      server.use(...sharedDatabaseService(seen));
+      const refused = () => new Response(null, { status: 500 });
+      server.use(
+        ...sharedDatabaseService(seen),
+        replay('/graph/overview', refused, seen),
+        replay('/coverage', refused, seen),
+      );
       await render();
       await waitFor(() => rowOf('db'));
 
@@ -311,36 +309,40 @@ describe('TargetsView', () => {
         return names;
       };
 
-      await waitFor(() =>
-        expect(seen.map(request => request.url.pathname.split('/v1')[1])).toEqual([
-          '/targets',
-          '/graph/overview',
-          '/coverage',
-        ]),
-      );
-      for (const request of seen.slice(1)) {
-        expect(params(request)).toEqual({ snapshot: sharedDatabase.snapshot.id });
-      }
-      expect(await optionsOf('Kind')).toEqual(['Component', 'API', 'Resource']);
+      expect(await optionsOf('Kind')).toEqual([
+        'API (1)',
+        'Component (8)',
+        'Resource (1)',
+      ]);
       expect(await optionsOf('System')).toEqual([
-        'system:default/data',
-        'system:default/orders',
-        'system:default/payments',
-        'system:default/shipping',
-        'system:default/storefront',
+        'system:default/data (1)',
+        'system:default/orders (2)',
+        'system:default/payments (1)',
+        'system:default/shipping (1)',
+        'system:default/storefront (1)',
       ]);
-      expect(await optionsOf('Domain')).toEqual(['domain:default/retail']);
+      expect(await optionsOf('Domain')).toEqual(['domain:default/retail (6)']);
       expect(await optionsOf('Owner')).toEqual([
-        'group:default/team-data',
-        'group:default/team-extra',
-        'group:default/team-orders',
-        'group:default/team-payments',
-        'group:default/team-shipping',
-        'group:default/team-web',
+        'group:default/team-data (1)',
+        'group:default/team-extra (1)',
+        'group:default/team-orders (2)',
+        'group:default/team-payments (1)',
+        'group:default/team-shipping (1)',
+        'group:default/team-web (1)',
       ]);
-      expect(await optionsOf('Label')).toEqual(
-        sharedDatabase.data.labelCounts.map(label => label.displayText),
+      expect(await optionsOf('Label')).toEqual([
+        'Potential SPOF (1)',
+        'Shared resource (1)',
+      ]);
+      // What the counts are over is said in words.
+      expect(screen.getByTestId('target-facets')).toHaveTextContent(
+        'counts the targets of the whole snapshot that have it, whatever the other facets',
       );
+      // One request, the targets: no coverage report and no overview.
+      expect(seen.map(request => request.url.pathname.split('/v1')[1])).toEqual([
+        '/targets',
+      ]);
+      expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('asks for an owner and a system as full entity refs', async () => {
@@ -348,7 +350,6 @@ describe('TargetsView', () => {
       server.use(...sharedDatabaseService(seen));
       await render();
       await waitFor(() => rowOf('db'));
-      await waitFor(() => expect(seen).toHaveLength(3));
 
       await choose('Owner', 'group:default/team-orders');
       await choose('System', 'system:default/orders');
@@ -369,8 +370,6 @@ describe('TargetsView', () => {
     it('Exclusions stated', async () => {
       server.use(
         replay('/targets', passThrough),
-        replay('/graph/overview', sharedOverview),
-        replay('/coverage', sharedCoverage),
       );
 
       await render();
@@ -421,8 +420,6 @@ describe('TargetsView', () => {
           ],
         },
       }),
-      replay('/graph/overview', sharedOverview),
-      replay('/coverage', sharedCoverage),
     );
 
     const { container } = await render();
@@ -451,8 +448,6 @@ describe('TargetsView', () => {
           },
           seen,
         ),
-        replay('/graph/overview', largeOverview),
-        replay('/coverage', largeCoverage),
       );
       await render(5);
       await waitFor(() => expect(shownRefs()).toHaveLength(5));
@@ -485,8 +480,6 @@ describe('TargetsView', () => {
         replay('/targets', url =>
           url.searchParams.has('snapshot') ? problem(snapshotNotHeld) : star,
         ),
-        replay('/graph/overview', starOverview),
-        replay('/coverage', starCoverage),
       );
       await render();
       await waitFor(() => rowOf('h'));
@@ -539,32 +532,9 @@ describe('TargetsView', () => {
       let up = false;
       server.use(
         replay('/targets', () => (up ? sharedDatabase : HttpResponse.error())),
-        replay('/graph/overview', sharedOverview),
-        replay('/coverage', sharedCoverage),
       );
       await render();
       await screen.findByRole('alert');
-
-      up = true;
-      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-      await waitFor(() => rowOf('db'));
-      expect(screen.queryByRole('alert')).toBeNull();
-    });
-
-    it('shows the error in place of the table when the facet values cannot be read', async () => {
-      let up = false;
-      server.use(
-        replay('/targets', sharedDatabase),
-        replay('/graph/overview', sharedOverview),
-        replay('/coverage', () => (up ? sharedCoverage : HttpResponse.error())),
-      );
-      await render();
-
-      expect(await screen.findByRole('alert')).toHaveTextContent(
-        'TARGET is unavailable',
-      );
-      expect(screen.queryByRole('grid', { name: 'Data table' })).toBeNull();
 
       up = true;
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));

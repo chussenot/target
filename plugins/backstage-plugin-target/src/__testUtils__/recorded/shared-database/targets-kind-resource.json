@@ -2,8 +2,8 @@
   "toolVersion": "0.1.0",
   "snapshot": {
     "id": "4745972665a3131640f6d21b89d1723e8aa4d671682f1c12206ae5d4b1c03ec7",
-    "firstIngestedAt": "2026-12-29T20:10:55.366Z",
-    "lastSeenAt": "2026-12-29T20:10:55.366Z",
+    "firstIngestedAt": "2026-12-29T20:36:39.393Z",
+    "lastSeenAt": "2026-12-29T20:36:39.393Z",
     "toolVersion": "0.1.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -115,6 +115,86 @@
         "edges": 0
       }
     ],
+    "facets": {
+      "kind": [
+        {
+          "value": "api",
+          "count": 1
+        },
+        {
+          "value": "component",
+          "count": 8
+        },
+        {
+          "value": "resource",
+          "count": 1
+        }
+      ],
+      "system": [
+        {
+          "value": "system:default/data",
+          "count": 1
+        },
+        {
+          "value": "system:default/orders",
+          "count": 2
+        },
+        {
+          "value": "system:default/payments",
+          "count": 1
+        },
+        {
+          "value": "system:default/shipping",
+          "count": 1
+        },
+        {
+          "value": "system:default/storefront",
+          "count": 1
+        }
+      ],
+      "domain": [
+        {
+          "value": "domain:default/retail",
+          "count": 6
+        }
+      ],
+      "owner": [
+        {
+          "value": "group:default/team-data",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-extra",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-orders",
+          "count": 2
+        },
+        {
+          "value": "group:default/team-payments",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-shipping",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-web",
+          "count": 1
+        }
+      ],
+      "label": [
+        {
+          "value": "potential-spof",
+          "count": 1
+        },
+        {
+          "value": "shared-resource",
+          "count": 1
+        }
+      ]
+    },
     "targets": [
       {
         "ref": "resource:default/db",
@@ -238,7 +318,6 @@
         ]
       }
     ],
-    "edges": [],
     "groups": []
   }
 }

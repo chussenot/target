@@ -1163,7 +1163,7 @@
           "analysis"
         ],
         "summary": "The targets of a snapshot, one page of rows at a time.",
-        "description": "Every Component, API and Resource of the dependency projection with its metrics, ranks\nand labels. A blast radius is an upper bound over declared dependencies. The document\n`target targets --format json` prints: `data.targets` is the page, `data.matched`\ncounts the rows of every page together and `data.nextCursor` is present when more rows\nfollow; `data.edges` and `data.groups` are not paged. The values of one filter are\nalternatives and the filters combine conjunctively; a filter selects rows and changes\nno value, rank or population.",
+        "description": "Every Component, API and Resource of the dependency projection with its metrics, ranks\nand labels. A blast radius is an upper bound over declared dependencies. `data.targets`\nis the page, `data.matched` counts the rows of every page together and `data.nextCursor`\nis present when more rows follow. `data.groups` holds only the cycles and islands the\nlabels of the rows of the page name, each with a sample of its members; the labels of a\ndependency edge are in the dossier of either end. `data.facets` gives, for `kind`,\n`system`, `domain`, `owner` and `label`, each value with the number of targets of the\nwhole snapshot that have it, whatever the filters of the request. The values of one\nfilter are alternatives and the filters combine conjunctively; a filter selects rows\nand changes no value, rank or population.",
         "operationId": "listTargets",
         "parameters": [
           {
@@ -1318,7 +1318,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope_Targets"
+                  "$ref": "#/components/schemas/Envelope_TargetsPage"
                 }
               }
             }
@@ -2980,46 +2980,6 @@
         },
         "additionalProperties": false
       },
-      "EdgeTarget": {
-        "type": "object",
-        "description": "One dependency edge that carries a label: a `(source, target)` pair of D.",
-        "required": [
-          "source",
-          "target",
-          "edgeIds",
-          "betweenness",
-          "labels"
-        ],
-        "properties": {
-          "betweenness": {
-            "$ref": "#/components/schemas/Score",
-            "description": "The edge betweenness, shared by the class edges."
-          },
-          "edgeIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The ids of the class edges of the pair."
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Label"
-            },
-            "description": "The labels, in the order of the identifiers."
-          },
-          "source": {
-            "type": "string",
-            "description": "The node that requires the other, by ref."
-          },
-          "target": {
-            "type": "string",
-            "description": "The node that is required, by ref."
-          }
-        },
-        "additionalProperties": false
-      },
       "ElementCount": {
         "type": "object",
         "description": "A number of nodes and of edges.",
@@ -3453,7 +3413,7 @@
         },
         "additionalProperties": false
       },
-      "Envelope_Targets": {
+      "Envelope_TargetsPage": {
         "type": "object",
         "description": "One response: where it was read from, how it was computed, and what it says.",
         "required": [
@@ -3469,7 +3429,7 @@
           },
           "data": {
             "type": "object",
-            "description": "The targets of one snapshot.",
+            "description": "One page of the targets of one snapshot: the document of the command ([`Targets`]) with\nthe rows of one page, and what a page must not repeat left out (spec `http-api`,\n\"Targets page and facets\").\n\nWhat differs from [`Targets`], and nothing else does:\n\n- `targets` holds the rows of the page;\n- there is no `edges`: the labels of a dependency edge are in the dossier of either end;\n- `groups` holds only the groups that a label of a row of the page names, and each\n  gives its members as a [`Sample`], where the command lists them all;\n- `facets` and `nextCursor` are members of the page only.",
             "required": [
               "query",
               "populations",
@@ -3478,30 +3438,27 @@
               "matched",
               "platform",
               "labelCounts",
+              "facets",
               "targets",
-              "edges",
               "groups"
             ],
             "properties": {
-              "edges": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EdgeTarget"
-                },
-                "description": "The dependency edges that carry a label, one per `(source, target)` pair, by edge\nbetweenness descending, then source and target."
-              },
               "excludedNodes": {
                 "type": "integer",
                 "format": "int64",
                 "description": "The number of nodes of an excluded type: in the projection as pass-through, never a\ntarget and in no count.",
                 "minimum": 0
               },
+              "facets": {
+                "$ref": "#/components/schemas/TargetsFacets",
+                "description": "The values a filter can take, each with the number of targets of the whole\nsnapshot that have it. Filters do not change these counts."
+              },
               "groups": {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/TargetsGroup"
+                  "$ref": "#/components/schemas/TargetsGroupSummary"
                 },
-                "description": "The cycles and islands that the evidence of a label of `targets` or of `edges`\nnames, each once with all its members, by id. A filter that leaves out every label\nnaming a group leaves out the group. Never paged: over HTTP every page holds the\ngroups, and the edges, of the whole list."
+                "description": "The cycles and islands that the evidence of a label of a row of this page names,\neach once, by id."
               },
               "labelCounts": {
                 "type": "array",
@@ -3513,12 +3470,12 @@
               "matched": {
                 "type": "integer",
                 "format": "int64",
-                "description": "The number of targets the filters keep: the length of `targets` when the document\nholds them all, and of every page together when the service pages them.",
+                "description": "The number of targets the filters keep: the rows of every page together.",
                 "minimum": 0
               },
               "nextCursor": {
                 "type": "string",
-                "description": "Over HTTP, when more targets follow this page: the cursor of the next page. Absent\nfrom the last page and from the output of a command, which holds every target."
+                "description": "When more targets follow this page: the cursor of the next page. Absent from the\nlast page."
               },
               "platform": {
                 "$ref": "#/components/schemas/PlatformMarking",
@@ -3537,7 +3494,7 @@
                 "items": {
                   "$ref": "#/components/schemas/Target"
                 },
-                "description": "The targets the filters keep, in the order asked. Over HTTP, one page of them."
+                "description": "The rows of the page: the targets the filters keep, in the order asked, from the\nposition of the cursor, at most `limit` of them."
               },
               "total": {
                 "type": "integer",
@@ -6187,9 +6144,119 @@
         },
         "additionalProperties": false
       },
-      "Targets": {
+      "TargetsFacetValue": {
         "type": "object",
-        "description": "The targets of one snapshot.",
+        "description": "One value of a facet.",
+        "required": [
+          "value",
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The number of targets of the whole snapshot that have this value. Exact.",
+            "minimum": 0
+          },
+          "value": {
+            "type": "string",
+            "description": "The value, as the filter takes it: a kind, an entity ref or a label identifier.\nA ref is catalog text: untrusted."
+          }
+        },
+        "additionalProperties": false
+      },
+      "TargetsFacets": {
+        "type": "object",
+        "description": "The values of the filters of the targets, each with the number of targets of the whole\nsnapshot that have it (spec `http-api`, \"Targets page and facets\").\n\nThe counts are over every target of the snapshot, whatever the filters of the request:\nthey do not say how many rows a value would add to a list that is filtered already.\nA value no target has is not listed, and a target that declares no owner, no system or\nno domain is counted under no value of that facet: the counts of `kind` add up to the\nnumber of targets, the others need not. Computed once, with the analysis.",
+        "required": [
+          "kind",
+          "system",
+          "domain",
+          "owner",
+          "label"
+        ],
+        "properties": {
+          "domain": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetsFacetValue"
+            },
+            "description": "The declared domains of the declared systems, by ref: values of the `domain` filter."
+          },
+          "kind": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetsFacetValue"
+            },
+            "description": "The kinds, by name: values of the `kind` filter."
+          },
+          "label": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetsFacetValue"
+            },
+            "description": "The labels at least one target carries, in the order of the identifiers: values of\nthe `label` filter."
+          },
+          "owner": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetsFacetValue"
+            },
+            "description": "The declared owners, by ref: values of the `owner` filter."
+          },
+          "system": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetsFacetValue"
+            },
+            "description": "The declared systems, by ref: values of the `system` filter."
+          }
+        },
+        "additionalProperties": false
+      },
+      "TargetsGroupSummary": {
+        "type": "object",
+        "description": "A group as a page names it: what it is and how large, with a sample of its members.\nThe command lists every member ([`Group`]).",
+        "required": [
+          "id",
+          "kind",
+          "size",
+          "members",
+          "excludedTypeMembers"
+        ],
+        "properties": {
+          "excludedTypeMembers": {
+            "$ref": "#/components/schemas/Sample",
+            "description": "The members that have an excluded type, by ref: their number and the first ones."
+          },
+          "id": {
+            "type": "string",
+            "description": "The id: the kind, a colon, and the smallest member ref."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GroupKind",
+            "description": "What the group is."
+          },
+          "members": {
+            "$ref": "#/components/schemas/Sample",
+            "description": "The members, by ref, nodes of an excluded type included: their number and the\nfirst ones."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The number of members. Exact.",
+            "minimum": 0
+          },
+          "throughMultiProviderApi": {
+            "type": "boolean",
+            "description": "For a cycle, whether it goes through a multi-provider API. Absent on an island."
+          }
+        },
+        "additionalProperties": false
+      },
+      "TargetsPage": {
+        "type": "object",
+        "description": "One page of the targets of one snapshot: the document of the command ([`Targets`]) with\nthe rows of one page, and what a page must not repeat left out (spec `http-api`,\n\"Targets page and facets\").\n\nWhat differs from [`Targets`], and nothing else does:\n\n- `targets` holds the rows of the page;\n- there is no `edges`: the labels of a dependency edge are in the dossier of either end;\n- `groups` holds only the groups that a label of a row of the page names, and each\n  gives its members as a [`Sample`], where the command lists them all;\n- `facets` and `nextCursor` are members of the page only.",
         "required": [
           "query",
           "populations",
@@ -6198,30 +6265,27 @@
           "matched",
           "platform",
           "labelCounts",
+          "facets",
           "targets",
-          "edges",
           "groups"
         ],
         "properties": {
-          "edges": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EdgeTarget"
-            },
-            "description": "The dependency edges that carry a label, one per `(source, target)` pair, by edge\nbetweenness descending, then source and target."
-          },
           "excludedNodes": {
             "type": "integer",
             "format": "int64",
             "description": "The number of nodes of an excluded type: in the projection as pass-through, never a\ntarget and in no count.",
             "minimum": 0
           },
+          "facets": {
+            "$ref": "#/components/schemas/TargetsFacets",
+            "description": "The values a filter can take, each with the number of targets of the whole\nsnapshot that have it. Filters do not change these counts."
+          },
           "groups": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TargetsGroup"
+              "$ref": "#/components/schemas/TargetsGroupSummary"
             },
-            "description": "The cycles and islands that the evidence of a label of `targets` or of `edges`\nnames, each once with all its members, by id. A filter that leaves out every label\nnaming a group leaves out the group. Never paged: over HTTP every page holds the\ngroups, and the edges, of the whole list."
+            "description": "The cycles and islands that the evidence of a label of a row of this page names,\neach once, by id."
           },
           "labelCounts": {
             "type": "array",
@@ -6233,12 +6297,12 @@
           "matched": {
             "type": "integer",
             "format": "int64",
-            "description": "The number of targets the filters keep: the length of `targets` when the document\nholds them all, and of every page together when the service pages them.",
+            "description": "The number of targets the filters keep: the rows of every page together.",
             "minimum": 0
           },
           "nextCursor": {
             "type": "string",
-            "description": "Over HTTP, when more targets follow this page: the cursor of the next page. Absent\nfrom the last page and from the output of a command, which holds every target."
+            "description": "When more targets follow this page: the cursor of the next page. Absent from the\nlast page."
           },
           "platform": {
             "$ref": "#/components/schemas/PlatformMarking",
@@ -6257,59 +6321,13 @@
             "items": {
               "$ref": "#/components/schemas/Target"
             },
-            "description": "The targets the filters keep, in the order asked. Over HTTP, one page of them."
+            "description": "The rows of the page: the targets the filters keep, in the order asked, from the\nposition of the cursor, at most `limit` of them."
           },
           "total": {
             "type": "integer",
             "format": "int64",
             "description": "The number of targets of the snapshot: the unmasked nodes of D.",
             "minimum": 0
-          }
-        },
-        "additionalProperties": false
-      },
-      "TargetsGroup": {
-        "type": "object",
-        "description": "A group of nodes that the evidence of labels refers to: listed once, whatever the\nnumber of labels that name it.",
-        "required": [
-          "id",
-          "kind",
-          "size",
-          "members",
-          "excludedTypeMembers"
-        ],
-        "properties": {
-          "excludedTypeMembers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The members that have an excluded type, by ref, sorted."
-          },
-          "id": {
-            "type": "string",
-            "description": "The id: the kind, a colon, and the smallest member ref. The same snapshot and\nconfiguration give the same id, and two groups of one kind share no member."
-          },
-          "kind": {
-            "$ref": "#/components/schemas/GroupKind",
-            "description": "What the group is."
-          },
-          "members": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Every member, by ref, sorted, nodes of an excluded type included. The JSON document\nholds them all; the table and the Markdown show the first ones and the total."
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The number of members. Exact.",
-            "minimum": 0
-          },
-          "throughMultiProviderApi": {
-            "type": "boolean",
-            "description": "For a cycle, whether it goes through a multi-provider API. Absent on an island."
           }
         },
         "additionalProperties": false

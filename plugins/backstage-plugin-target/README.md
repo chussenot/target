@@ -81,9 +81,9 @@ mise run plugin-types   # write src/api/generated/openapi.ts again
   it, run `mise run plugin-types` and commit both; `mise run plugin` fails when they differ.
 - **Recorded answers.** `scripts/record_plugin_responses.sh` runs `target serve` on fixtures
   and writes `src/__testUtils__/recorded/`. The component tests replay them through a mock
-  service worker, so the client under test is the real one. The answers of `generated-large`
-  are a megabyte each and are recorded reduced to what the plugin reads; the script says
-  how. Every other recording is a whole answer.
+  service worker, so the client under test is the real one. Every recording is a whole
+  answer, those of `generated-large` (10,000 entities) included: a page of the targets holds
+  its rows, the groups they cite and the facet values, about 42 kB for five rows.
 - **In a browser.** `docs/harness.md`, "Backstage test application": the application with
   `target serve` behind its proxy.
 - **The canvas.** Cytoscape.js draws on a canvas, which jsdom has not: the component tests

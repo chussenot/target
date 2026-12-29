@@ -11,7 +11,7 @@ export type Problem = Schemas['Problem'];
 export type SnapshotInfo = Schemas['SnapshotInfo'];
 export type AnalysisInfo = Schemas['AnalysisInfo'];
 
-export type TargetsResponse = Schemas['Envelope_Targets'];
+export type TargetsResponse = Schemas['Envelope_TargetsPage'];
 export type TargetsRequest = QueryOf<'listTargets'>;
 export type TargetsSort = NonNullable<TargetsRequest['sort']>;
 export type Target = Schemas['Target'];
@@ -19,6 +19,8 @@ export type Dimension = Schemas['Dimension'];
 export type Label = Schemas['Label'];
 export type LabelId = Schemas['LabelId'];
 export type LabelCount = Schemas['LabelCount'];
+export type TargetsFacets = Schemas['TargetsFacets'];
+export type TargetsFacetValue = Schemas['TargetsFacetValue'];
 
 export type CoverageResponse = Schemas['Envelope_Coverage'];
 export type CoverageRequest = QueryOf<'getCoverage'>;

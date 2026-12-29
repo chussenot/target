@@ -103,6 +103,16 @@ pub enum NodeKind {
 }
 
 impl NodeKind {
+    /// The kind as the catalog and the filters write it, in lower case.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Api => KIND_API,
+            Self::Component => KIND_COMPONENT,
+            Self::Resource => KIND_RESOURCE,
+        }
+    }
+
     fn of(kind: &str) -> Option<Self> {
         match kind {
             KIND_API => Some(Self::Api),

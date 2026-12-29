@@ -24,13 +24,13 @@
 //! `O(n + m)` memory beside the labels and the working memory of the betweenness. On a
 //! pool, the nodes are shared between the threads and collected in the order of the nodes.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rayon::ThreadPool;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
 use crate::config::AnalysisConfig;
-use crate::dto::targets::{Label, LabelId};
+use crate::dto::targets::{FacetValue, Facets, Label, LabelId};
 use crate::metrics::Attributes;
 use crate::metrics::betweenness::{Betweenness, NodeScore};
 use crate::metrics::reach::{Fan, Reach};
@@ -117,6 +117,56 @@ pub struct Analysis {
     nodes: Vec<Option<NodeAnalysis>>,
     /// By index of the edges of D-simple.
     pair_labels: Vec<Vec<Label>>,
+    /// The values of the filters of the targets, with their counts.
+    facets: Facets,
+}
+
+/// The values of one facet, sorted, each with the number of targets that have it.
+fn tallied<K: Ord>(values: impl Iterator<Item = K>, name: impl Fn(K) -> String) -> Vec<FacetValue> {
+    let mut counts: BTreeMap<K, u64> = BTreeMap::new();
+    for value in values {
+        *counts.entry(value).or_default() += 1;
+    }
+    counts
+        .into_iter()
+        .map(|(value, count)| FacetValue {
+            value: name(value),
+            count,
+        })
+        .collect()
+}
+
+/// The facets of the targets: one pass over the unmasked nodes for each facet.
+fn facets(
+    projection: &Projection,
+    attributes: &Attributes,
+    nodes: &[Option<NodeAnalysis>],
+) -> Facets {
+    let targets = || {
+        nodes
+            .iter()
+            .enumerate()
+            .filter_map(|(position, node)| node.as_ref().map(|node| (NodeIx(position), node)))
+    };
+    let declared = |read: fn(&Attributes, NodeIx) -> Option<&str>| {
+        tallied(
+            targets().filter_map(|(ix, _)| read(attributes, ix)),
+            str::to_owned,
+        )
+    };
+    Facets {
+        kind: tallied(
+            targets().map(|(ix, _)| projection.node(ix).kind.id()),
+            |kind| kind.to_owned(),
+        ),
+        system: declared(Attributes::system),
+        domain: declared(Attributes::domain),
+        owner: declared(Attributes::owner),
+        label: tallied(
+            targets().flat_map(|(_, node)| node.labels.iter().map(|label| label.id)),
+            |label| label.id().to_owned(),
+        ),
+    }
 }
 
 impl Analysis {
@@ -218,6 +268,7 @@ impl Analysis {
             }
         };
         let (nodes, pair_labels) = labeller.finish(reached, &structure, &betweenness);
+        let facets = facets(&projection, &attributes, &nodes);
 
         Self {
             config: config.clone(),
@@ -228,7 +279,15 @@ impl Analysis {
             betweenness_computed: with_betweenness,
             nodes,
             pair_labels,
+            facets,
         }
+    }
+
+    /// The values the filters of the targets can take, each with the number of targets
+    /// that have it: computed once, here, and read by every page of the targets.
+    #[must_use]
+    pub const fn facets(&self) -> &Facets {
+        &self.facets
     }
 
     /// Whether the betweenness of this analysis was computed. It always is, except in the

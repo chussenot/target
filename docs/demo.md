@@ -167,7 +167,9 @@ curl -s -H "$auth" "$api/api/v1/coverage" | jq '.data | keys'
 
 Page through the targets, three rows at a time, sorted by direct fan-in. `data.nextCursor` is
 opaque and bound to its snapshot; a `limit` above 500 is a `400` that names the parameter.
-Filters select rows and change no value:
+Filters select rows and change no value. Every page carries `data.facets`, the values of the
+facet filters with the number of targets of the whole snapshot that have each, and only the
+groups its own rows cite:
 
 ```sh
 page="$(curl -s -H "$auth" "$api/api/v1/targets?sort=-fan-in&limit=3")"
@@ -175,6 +177,7 @@ echo "$page" | jq -c '{matched: .data.matched, refs: [.data.targets[].ref]}'
 cursor="$(echo "$page" | jq -r '.data.nextCursor')"
 curl -s -H "$auth" "$api/api/v1/targets?sort=-fan-in&limit=3&cursor=$cursor" | jq -c '[.data.targets[].ref]'
 curl -s -H "$auth" "$api/api/v1/targets?kind=resource&label=potential-spof" | jq -c '[.data.targets[] | {ref, labels: [.labels[].id]}]'
+curl -s -H "$auth" "$api/api/v1/targets?limit=1" | jq -c '.data.facets.kind'
 curl -s -H "$auth" "$api/api/v1/targets?limit=501" | jq '{status, parameter, detail}'
 ```
 

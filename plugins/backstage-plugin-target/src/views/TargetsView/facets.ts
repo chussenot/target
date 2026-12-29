@@ -1,8 +1,8 @@
 import type {
-  CoverageResponse,
   LabelCount,
   LabelId,
-  OverviewResponse,
+  TargetsFacets,
+  TargetsFacetValue,
   TargetsRequest,
 } from '../../api';
 
@@ -34,37 +34,61 @@ export const NO_FACETS: Facets = {
   label: [],
 };
 
-export type FacetOption = { id: string; label: string };
+/**
+ * One value a facet offers. `text` names it; `label` adds the number of targets of the
+ * whole snapshot that have it, which no other facet changes.
+ */
+export type FacetOption = { id: string; text: string; label: string };
 export type FacetOptions = Record<FacetName, FacetOption[]>;
 
-/** The kinds a target can have: the `kind` parameter of the API accepts these three. */
-const KINDS: FacetOption[] = [
-  { id: 'component', label: 'Component' },
-  { id: 'api', label: 'API' },
-  { id: 'resource', label: 'Resource' },
-];
+export const NO_OPTIONS: FacetOptions = {
+  kind: [],
+  system: [],
+  domain: [],
+  owner: [],
+  label: [],
+};
 
-const declared = (refs: readonly (string | null)[]): FacetOption[] =>
-  refs
-    .filter((ref): ref is string => ref !== null)
-    .map(ref => ({ id: ref, label: ref }));
+/** What the counts beside the values are, said once under the facets. */
+export const FACET_COUNTS_NOTE =
+  'The number beside a value counts the targets of the whole snapshot that have it, whatever the other facets.';
+
+/** The kinds a target can have, as the interface writes them. */
+const KINDS: Record<string, string> = {
+  component: 'Component',
+  api: 'API',
+  resource: 'Resource',
+};
+
+const offered = (
+  values: readonly TargetsFacetValue[],
+  text: (value: string) => string,
+): FacetOption[] =>
+  values.map(({ value, count }) => ({
+    id: value,
+    text: text(value),
+    label: `${text(value)} (${count})`,
+  }));
 
 /**
- * The values each facet offers, all read from the API on the snapshot of the view: systems
- * and domains from the overview, owners from the coverage report, labels from the targets
- * answer itself. A value is an entity ref or an identifier, shown as text.
+ * The values each facet offers: the ones the targets answer itself gives in `data.facets`,
+ * in its order, with its counts. A system, a domain or an owner is an entity ref, shown as
+ * text; a label has the display text the API gives it.
  */
 export function facetOptions(
+  facets: TargetsFacets,
   labels: readonly LabelCount[],
-  overview?: OverviewResponse,
-  coverage?: CoverageResponse,
 ): FacetOptions {
+  const ref = (value: string) => value;
   return {
-    kind: KINDS,
-    system: declared(overview?.data.bySystem.groups.map(group => group.ref) ?? []),
-    domain: declared(overview?.data.byDomain.groups.map(group => group.ref) ?? []),
-    owner: declared(coverage?.data.breakdown.byOwner.map(group => group.ref) ?? []),
-    label: labels.map(label => ({ id: label.id, label: label.displayText })),
+    kind: offered(facets.kind, kind => KINDS[kind] ?? kind),
+    system: offered(facets.system, ref),
+    domain: offered(facets.domain, ref),
+    owner: offered(facets.owner, ref),
+    label: offered(
+      facets.label,
+      id => labels.find(label => label.id === id)?.displayText ?? id,
+    ),
   };
 }
 
@@ -91,7 +115,7 @@ export function activeFacets(
       name,
       id,
       text: `${title}: ${
-        options[name].find(option => option.id === id)?.label ?? id
+        options[name].find(option => option.id === id)?.text ?? id
       }`,
     })),
   );

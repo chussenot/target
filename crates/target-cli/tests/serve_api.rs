@@ -11,6 +11,7 @@
 //! | Cursor pagination bound to a snapshot | `paging_through_the_large_fixture`, `default_limit`, `cursor_of_an_evicted_snapshot`, `limit_above_the_maximum`, and `a_cursor_that_was_edited_or_belongs_to_another_list_is_refused`, `a_cursor_keeps_its_snapshot_across_a_refresh` |
 //! | Target sorting with deterministic ties | `ties_ordered_by_entity_ref`, `unknown_sort_dimension`, `repeated_request_is_byte_identical` |
 //! | Target facet filters | `filter_does_not_change_values`, `filter_matching_nothing`, and `filters_combine_conjunctively_and_q_reads_names_and_titles` |
+//! | Targets page and facets | `small_page_of_the_large_fixture`, `facets_count_the_whole_snapshot`, `group_members_are_sampled`, and `a_page_holds_the_groups_of_its_rows_only` |
 //! | Snapshot list endpoint | `two_stored_snapshots` |
 //! | Dossier in Markdown over HTTP | `markdown_dossier_of_the_shared_database`, `unknown_format` |
 //! | CLI JSON and HTTP bodies are one document | `targets_of_the_diamond`, `dossier_of_the_bridge`, and `coverage_of_the_diamond` |
@@ -19,7 +20,12 @@
 //! The what-if half of "Dossier and what-if of the bridge", and every scenario of the
 //! graph, what-if and diff endpoints, are in `serve_graph.rs`. The scenarios that name
 //! `generated-large` run on the generated catalog at 1,200 entities, which keeps `mise run
-//! check` fast: they hold invariants, never values.
+//! check` fast: they hold invariants, never values. "Small page of the large fixture" holds
+//! its bound there scaled to the size, and at the full size behind `--ignored`:
+//!
+//! ```sh
+//! cargo test --release -p target-cli --test serve_api -- --ignored
+//! ```
 
 mod serve_support;
 
@@ -29,6 +35,7 @@ use std::sync::OnceLock;
 use serde_json::Value;
 use target_cli::serve::state::Settings;
 use target_core::dossier::DossierOptions;
+use target_core::dto::targets::{SAMPLE_SIZE, TargetsPage, TargetsPageReport, TargetsReport};
 use target_fixtures::generated_large::{Spec, generate};
 
 use serve_support::{Served, assert_one_document, encoded, request, send};
@@ -43,16 +50,90 @@ const FIRST_SEEN: &str = "1970-01-01T00:00:01.000Z";
 // Helpers
 // ---------------------------------------------------------------------------------------
 
+/// The service on a generated catalog of `entities` entities.
+fn generated(entities: usize) -> Served {
+    let mut served = Served::with(Settings::default());
+    let catalog = generate(&Spec::sized(entities)).expect("a catalog");
+    let source = served.source("generated-large", &catalog.to_yaml());
+    served.ingest(&source);
+    served
+}
+
 /// The service on the generated catalog, shared by the tests that only read it.
 fn large() -> &'static Served {
     static LARGE: OnceLock<Served> = OnceLock::new();
-    LARGE.get_or_init(|| {
-        let mut served = Served::with(Settings::default());
-        let catalog = generate(&Spec::sized(LARGE_ENTITIES)).expect("a catalog");
-        let source = served.source("generated-large", &catalog.to_yaml());
-        served.ingest(&source);
-        served
-    })
+    LARGE.get_or_init(|| generated(LARGE_ENTITIES))
+}
+
+/// The ids of the groups that the labels of the rows of `page` name.
+fn cited_groups(page: &Value) -> BTreeSet<String> {
+    page["data"]["targets"]
+        .as_array()
+        .expect("the targets")
+        .iter()
+        .flat_map(|target| target["labels"].as_array().expect("labels"))
+        .filter_map(|label| {
+            let evidence = &label["evidence"];
+            evidence["group"].as_str().or(evidence["island"].as_str())
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The ids of `data.groups`, each group holding its size and no more members than a sample.
+fn page_groups(page: &Value) -> BTreeSet<String> {
+    page["data"]["groups"]
+        .as_array()
+        .expect("the groups")
+        .iter()
+        .map(|group| {
+            for list in ["members", "excludedTypeMembers"] {
+                let sample = group[list]["sample"].as_array().expect("a sample");
+                let total = group[list]["total"].as_u64().expect("a total");
+                assert!(sample.len() <= SAMPLE_SIZE, "{group}");
+                assert!(total >= sample.len() as u64, "{group}");
+            }
+            assert_eq!(group["members"]["total"], group["size"], "{group}");
+            group["id"].as_str().expect("an id").to_owned()
+        })
+        .collect()
+}
+
+/// The most bytes of a page of five rows at 10,000 entities (bead `tgt-4.7`).
+const SMALL_PAGE_BYTES: usize = 100_000;
+
+/// "Small page of the large fixture" on `served`, a generated catalog of `entities`
+/// entities: the bytes of the body, and of the body without its rows.
+///
+/// The rows of a page do not grow with the catalog; the facets do, with its systems and
+/// owners. So the bound is held twice: on the whole body, and, scaled to the size of the
+/// catalog, on everything but the rows.
+async fn check_small_page(served: &Served, entities: usize) -> (usize, usize) {
+    let answer = served.get("/api/v1/targets?limit=5").await;
+    assert_eq!(answer.status, 200);
+    let page = answer.json();
+    let body = answer.body.len();
+    let rows = serde_json::to_string(&page["data"]["targets"])
+        .expect("rows")
+        .len();
+    assert_eq!(refs(&page).len(), 5);
+    assert!(body < SMALL_PAGE_BYTES, "{body} bytes");
+    let beside_rows = body - rows;
+    let scaled = SMALL_PAGE_BYTES * entities / Spec::large().entities;
+    assert!(
+        beside_rows < scaled,
+        "{beside_rows} bytes beside the rows at {entities} entities, over {scaled}"
+    );
+
+    assert!(page["data"].get("edges").is_none());
+    // The groups of the page are the ones its five rows cite: every one, and no other.
+    let cited = cited_groups(&page);
+    assert!(
+        !cited.is_empty(),
+        "the first rows of the catalog cite a group"
+    );
+    assert_eq!(page_groups(&page), cited);
+    (body, beside_rows)
 }
 
 fn refs(document: &Value) -> Vec<String> {
@@ -713,6 +794,154 @@ spec:
 }
 
 // ---------------------------------------------------------------------------------------
+// Requirement: Targets page and facets
+// ---------------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn small_page_of_the_large_fixture() {
+    check_small_page(large(), LARGE_ENTITIES).await;
+}
+
+/// "Small page of the large fixture" on `generated-large` itself: 10,000 entities.
+#[tokio::test]
+#[ignore = "the full size: run with --release -- --ignored"]
+async fn small_page_of_the_large_fixture_full_size() {
+    let entities = Spec::large().entities;
+    let (body, beside_rows) = check_small_page(&generated(entities), entities).await;
+    println!("limit=5 at {entities} entities: {body} bytes, {beside_rows} beside the rows");
+}
+
+#[tokio::test]
+async fn facets_count_the_whole_snapshot() {
+    let served = Served::fixtures(&["shared-database"]);
+    let whole = served.json("/api/v1/targets").await;
+    let filtered = served.json("/api/v1/targets?kind=resource").await;
+    let facets = &whole["data"]["facets"];
+    assert_eq!(&filtered["data"]["facets"], facets);
+    // Whatever the filter and the order, and on a page that holds one row.
+    for other in [
+        "/api/v1/targets?label=potential-spof&sort=fan-in",
+        "/api/v1/targets?q=no-such-name",
+        "/api/v1/targets?limit=1",
+    ] {
+        assert_eq!(
+            &served.json(other).await["data"]["facets"],
+            facets,
+            "{other}"
+        );
+    }
+
+    let count_of = |facet: &str, value: &str| -> u64 {
+        facets[facet]
+            .as_array()
+            .expect("a facet")
+            .iter()
+            .find(|entry| entry["value"] == value)
+            .map_or(0, |entry| entry["count"].as_u64().expect("a count"))
+    };
+    for facet in ["kind", "system", "domain", "owner", "label"] {
+        let values = facets[facet].as_array().expect("a facet");
+        assert!(!values.is_empty(), "{facet}");
+        // Sorted, once each, and none that no target has.
+        let names: Vec<&str> = values
+            .iter()
+            .map(|entry| entry["value"].as_str().expect("a value"))
+            .collect();
+        if facet != "label" {
+            assert!(names.windows(2).all(|pair| pair[0] < pair[1]), "{names:?}");
+        }
+        assert!(values.iter().all(|entry| entry["count"].as_u64() > Some(0)));
+    }
+    let kinds: u64 = ["api", "component", "resource"]
+        .into_iter()
+        .map(|kind| count_of("kind", kind))
+        .sum();
+    assert_eq!(whole["data"]["total"], kinds);
+    assert_eq!(facets["kind"].as_array().expect("kinds").len(), 3);
+    assert_eq!(filtered["data"]["matched"], count_of("kind", "resource"));
+
+    // Each count is the number of rows its value selects, and the label counts are the
+    // ones of `labelCounts`.
+    for (facet, value) in [
+        ("system", "system:default/orders"),
+        ("domain", "domain:default/retail"),
+        ("owner", "group:default/team-data"),
+        ("label", "potential-spof"),
+    ] {
+        let selected = served
+            .json(&format!("/api/v1/targets?{facet}={value}"))
+            .await;
+        assert!(count_of(facet, value) > 0, "{facet}={value}");
+        assert_eq!(
+            selected["data"]["matched"],
+            count_of(facet, value),
+            "{facet}"
+        );
+    }
+    for label in whole["data"]["labelCounts"].as_array().expect("labels") {
+        let id = label["id"].as_str().expect("an id");
+        assert_eq!(label["targets"], count_of("label", id), "{id}");
+    }
+}
+
+#[tokio::test]
+async fn group_members_are_sampled() {
+    let served = Served::fixtures(&["cycle"]);
+    let page = served.json("/api/v1/targets").await;
+    let groups = page["data"]["groups"].as_array().expect("the groups");
+    let cycle = groups
+        .iter()
+        .find(|group| group["kind"] == "cycle")
+        .expect("the cycle");
+    assert_eq!(cycle["id"], "cycle:component:default/x");
+    assert_eq!(cycle["size"], 3);
+    assert_eq!(
+        cycle["members"],
+        serde_json::json!({
+            "total": 3,
+            "sample": ["component:default/x", "component:default/y", "component:default/z"],
+        })
+    );
+    assert_eq!(
+        cycle["excludedTypeMembers"],
+        serde_json::json!({"total": 0, "sample": []})
+    );
+    assert_eq!(page_groups(&page), cited_groups(&page));
+}
+
+/// A page never holds a group for a row of another page, and the command still lists the
+/// edges and every member.
+#[tokio::test]
+async fn a_page_holds_the_groups_of_its_rows_only() {
+    let served = Served::fixtures(&["cycle"]);
+    let mut seen = BTreeSet::new();
+    let mut without_group = 0;
+    for page in pages(&served, "/api/v1/targets?limit=1").await {
+        let cited = cited_groups(&page);
+        assert_eq!(page_groups(&page), cited);
+        assert!(page["data"].get("edges").is_none());
+        without_group += usize::from(cited.is_empty());
+        seen.extend(cited);
+    }
+    assert!(seen.contains("cycle:component:default/x"));
+    assert!(
+        without_group > 0,
+        "a row outside the cycle has a page without it"
+    );
+
+    let command: Value =
+        serde_json::from_str(&served.command(&["targets", "--format", "json"])).expect("JSON");
+    assert!(command["data"]["edges"].is_array());
+    let cycle = command["data"]["groups"]
+        .as_array()
+        .expect("groups")
+        .iter()
+        .find(|group| group["id"] == "cycle:component:default/x")
+        .expect("the cycle");
+    assert_eq!(cycle["members"].as_array().expect("every member").len(), 3);
+}
+
+// ---------------------------------------------------------------------------------------
 // Requirement: Snapshot list endpoint
 // ---------------------------------------------------------------------------------------
 
@@ -838,13 +1067,62 @@ async fn unknown_format() {
 // Requirement: CLI JSON and HTTP bodies are one document
 // ---------------------------------------------------------------------------------------
 
+/// "Targets of the diamond": the body is the document of the command, apart from the
+/// members that spec `http-api`, "Targets page and facets", names. The body must be,
+/// byte for byte, the output of the command with `snapshot.lastSeenAt` and `data.facets`
+/// added, `data.edges` taken out and `data.groups` replaced by the groups of the body,
+/// each of which must be a group of the command with the same id, kind and size.
+fn assert_one_targets_document(body: &str, command_output: &str, last_seen: &str) {
+    let page: TargetsPageReport = serde_json::from_str(body).expect("a page");
+    let command: TargetsReport = serde_json::from_str(command_output).expect("a document");
+    assert!(!command_output.contains("lastSeenAt"));
+    assert!(!command_output.contains("\"facets\""));
+    assert!(!command_output.contains("nextCursor"));
+    assert_eq!(page.snapshot.last_seen_at.as_deref(), Some(last_seen));
+    assert_eq!(page.data.next_cursor, None, "the whole list in one page");
+
+    for group in &page.data.groups {
+        let whole = command
+            .data
+            .groups
+            .iter()
+            .find(|whole| whole.id == group.id)
+            .unwrap_or_else(|| panic!("{} is not a group of the command", group.id));
+        assert_eq!((whole.kind, whole.size), (group.kind, group.size));
+        assert_eq!(group.members.total, whole.size);
+        assert!(whole.members.starts_with(&group.members.sample));
+    }
+
+    let mut expected = command;
+    expected.snapshot.last_seen_at = page.snapshot.last_seen_at.clone();
+    let expected = TargetsPageReport {
+        tool_version: expected.tool_version,
+        snapshot: expected.snapshot,
+        analysis: expected.analysis,
+        data: TargetsPage {
+            query: expected.data.query,
+            populations: expected.data.populations,
+            excluded_nodes: expected.data.excluded_nodes,
+            total: expected.data.total,
+            matched: expected.data.matched,
+            platform: expected.data.platform,
+            label_counts: expected.data.label_counts,
+            facets: page.data.facets.clone(),
+            targets: expected.data.targets,
+            groups: page.data.groups.clone(),
+            next_cursor: None,
+        },
+    };
+    assert_eq!(body, serde_json::to_string(&expected).expect("JSON"));
+}
+
 #[tokio::test]
 async fn targets_of_the_diamond() {
     let served = Served::fixtures(&["diamond"]);
     let answer = served.get("/api/v1/targets").await;
     assert_eq!(answer.status, 200);
     let command = served.command(&["targets", "--format", "json"]);
-    assert_one_document(&answer.text(), &command, FIRST_SEEN);
+    assert_one_targets_document(&answer.text(), &command, FIRST_SEEN);
     // With an order and filters: the same query on both sides.
     let answer = served
         .get("/api/v1/targets?sort=fan-in&kind=component&owner=group:default/team-diamond")
@@ -861,7 +1139,7 @@ async fn targets_of_the_diamond() {
         "--owner",
         "group:default/team-diamond",
     ]);
-    assert_one_document(&answer.text(), &command, FIRST_SEEN);
+    assert_one_targets_document(&answer.text(), &command, FIRST_SEEN);
 }
 
 #[tokio::test]

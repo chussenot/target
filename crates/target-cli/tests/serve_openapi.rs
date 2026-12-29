@@ -47,7 +47,7 @@ use target_core::dto::diff::DiffReport;
 use target_core::dto::dossier::Dossier;
 use target_core::dto::graph::{Neighborhood, Overview, PathResult};
 use target_core::dto::snapshots::SnapshotEntry;
-use target_core::dto::targets::Targets;
+use target_core::dto::targets::TargetsPage;
 use target_core::dto::whatif::WhatIf;
 use target_core::graph::{MAX_DEPTH, MAX_ELEMENTS};
 use target_core::whatif::MAX_REMOVALS;
@@ -1596,7 +1596,7 @@ fn no_two_types_share_a_schema_name() {
     <Envelope<Vec<SnapshotEntry>> as ToSchema>::schemas(&mut collected);
     <DiffReport as ToSchema>::schemas(&mut collected);
     <Envelope<Coverage> as ToSchema>::schemas(&mut collected);
-    <Envelope<Targets> as ToSchema>::schemas(&mut collected);
+    <Envelope<TargetsPage> as ToSchema>::schemas(&mut collected);
     <Dossier as ToSchema>::schemas(&mut collected);
     <Envelope<Neighborhood> as ToSchema>::schemas(&mut collected);
     <Envelope<PathResult> as ToSchema>::schemas(&mut collected);

@@ -1,6 +1,7 @@
 import { Button, Flex, Select, Tag, TagGroup, Text } from '@backstage/ui';
 import {
   activeFacets,
+  FACET_COUNTS_NOTE,
   FACETS,
   NO_FACETS,
   type FacetName,
@@ -34,7 +35,7 @@ export function TargetsFacets(props: {
               placeholder="Any"
               searchable={options[name].length > 8}
               searchPlaceholder={`Find a ${title.toLowerCase()}`}
-              options={options[name]}
+              options={options[name].map(({ id, label }) => ({ id, label }))}
               value={facets[name]}
               onChange={value =>
                 set(name, Array.isArray(value) ? value.map(String) : [])
@@ -43,6 +44,9 @@ export function TargetsFacets(props: {
           </div>
         ))}
       </Flex>
+      <Text as="p" variant="body-small" color="secondary">
+        {FACET_COUNTS_NOTE}
+      </Text>
       {active.length > 0 && (
         <Flex gap="2" align="center" style={{ flexWrap: 'wrap' }}>
           <Text variant="body-small" color="secondary">
