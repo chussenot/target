@@ -1,0 +1,76 @@
+//! What the tests of this crate share: the fixtures of the set `proposals`, and the manifests
+//! read back by a YAML reader that shares no code with the writer.
+
+// Each test binary uses its own part of this module.
+#![allow(dead_code)]
+
+use std::fs;
+use std::path::Path;
+
+use serde_yaml_ng::Value;
+use target_litmus::Exportable;
+use target_proposal::{Proposal, ReadError};
+
+/// The fixtures the export takes.
+pub const EXPORTABLE: [&str; 4] = [
+    "complete",
+    "complete-json",
+    "complete-retitled",
+    "markup-title",
+];
+
+pub fn read_fixture(name: &str) -> Result<Proposal, ReadError> {
+    let extension = if name == "complete-json" {
+        "json"
+    } else {
+        "yaml"
+    };
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/proposals")
+        .join(format!("{name}.{extension}"));
+    let text = fs::read_to_string(path).unwrap_or_else(|error| panic!("{name}: {error}"));
+    if extension == "json" {
+        Proposal::from_json(&text)
+    } else {
+        Proposal::from_yaml(&text)
+    }
+}
+
+pub fn fixture(name: &str) -> Proposal {
+    read_fixture(name).unwrap_or_else(|error| panic!("{name}: {error}"))
+}
+
+pub fn exportable(proposal: Proposal) -> Exportable {
+    let complete = proposal.into_complete().expect("a complete proposal");
+    Exportable::new(complete).expect("a proposal the export takes")
+}
+
+/// The text of the engine of a proposal.
+pub fn engine_of(proposal: Proposal) -> String {
+    exportable(proposal).chaos_engine().expect("an engine")
+}
+
+/// The text of the engine of a fixture.
+pub fn engine(name: &str) -> String {
+    engine_of(fixture(name))
+}
+
+pub fn read(yaml: &str) -> Value {
+    serde_yaml_ng::from_str(yaml).unwrap_or_else(|error| panic!("{error}\n{yaml}"))
+}
+
+/// The value at a path such as `spec.experiments.0.name`.
+pub fn at<'a>(document: &'a Value, path: &str) -> &'a Value {
+    path.split('.').fold(document, |value, step| {
+        step.parse::<usize>()
+            .map_or_else(|_| value.get(step), |index| value.get(index))
+            .unwrap_or_else(|| panic!("no {path}"))
+    })
+}
+
+/// The string at a path: a number or a boolean there fails.
+pub fn string<'a>(document: &'a Value, path: &str) -> &'a str {
+    at(document, path)
+        .as_str()
+        .unwrap_or_else(|| panic!("{path} is not a string"))
+}

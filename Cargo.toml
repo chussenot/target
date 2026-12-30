@@ -37,6 +37,9 @@ serde_json = { version = "1.0.157", features = ["raw_value"] }
 # YAML. Pinned exactly: one maintainer, frequent releases (docs/explanation/decisions/0013-do-not-store-definitions.md).
 # `serialize` writes proposals (docs/explanation/decisions/0019-rust-types-are-the-schema.md): never with `yaml_12`.
 serde-saphyr = { version = "=3.2.0", default-features = false, features = ["deserialize", "serialize"] }
+# A second YAML reader, for the tests of the manifests of target-litmus: a port of libyaml, no code in
+# common with serde-saphyr, which wrote them. A dev-dependency, never in the shipped binary.
+serde_yaml_ng = "=0.10.0"
 # The protobuf and GraphQL definition parsers (docs/explanation/decisions/0013-do-not-store-definitions.md).
 protox-parse = "0.10.0"
 apollo-parser = "0.8.8"
