@@ -114,7 +114,7 @@ one node, `o1` and `o2` among them, although their group and their system are st
 
 **Finding.** `crates/target-core/src/whatif/document.rs` listed a library among the members of
 an island, unmarked, and counted it in the island size without saying so, against
-`openspec/changes/target-mvp/specs/graph-analytics/spec.md:228` ("masked nodes marked").
+`openspec/specs/graph-analytics/spec.md:228` ("masked nodes marked").
 
 **Reproduced first.** `an_excluded_type_member_of_an_island_or_of_a_cycle_is_marked`
 (`crates/target-core/src/whatif/tests.rs`), on `svc → lib → db` with `lib` a library, did not

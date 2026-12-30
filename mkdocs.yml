@@ -151,6 +151,7 @@ nav:
       - explanation/index.md
       - How to read what TARGET says: explanation/reading-the-output.md
       - The brief: explanation/brief.md
+      - "Change brief: experiment proposals": explanation/brief-experiment-proposals.md
       - Architecture: explanation/architecture.md
       - Risk register: explanation/risks.md
       - Decisions:
@@ -171,6 +172,7 @@ nav:
           - explanation/decisions/0014-self-consumption-and-cycles.md
           - explanation/decisions/0015-coupling-labels.md
           - explanation/decisions/0016-relation-mapping-extensions.md
+          - explanation/decisions/0017-litmus-resources-as-files.md
       - Studies:
           - explanation/studies/index.md
           - explanation/studies/api-definition-parsing.md

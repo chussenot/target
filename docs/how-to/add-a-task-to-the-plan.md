@@ -11,7 +11,7 @@ updated: 2026-12-30
 The plan is written first, and the bead is made from it.
 
 1. Add a line at the end of its slice in
-   [`tasks.md`](../../openspec/changes/target-mvp/tasks.md), under the next free number:
+   [`tasks.md`](../../openspec/changes/archive/2026-12-30-target-mvp/tasks.md), under the next free number:
 
    ```markdown
    - [ ] 5.5 Print the number of excluded types in the coverage summary; verify a test reads the line on `library-pass-through`
@@ -20,7 +20,7 @@ The plan is written first, and the bead is made from it.
    What follows `; verify ` becomes the acceptance criteria of the bead. Do not skip or reuse a
    number: the queue numbers the tasks of a slice in the order they are created.
 
-2. If behaviour changes, change the spec under `openspec/changes/target-mvp/specs/` in the same
+2. If behaviour changes, change the spec under `openspec/specs/` in the same
    commit.
 
 3. In [`scripts/beads-from-tasks.py`](../../scripts/beads-from-tasks.py), add the task to

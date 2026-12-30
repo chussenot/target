@@ -8,7 +8,7 @@ updated: 2026-12-30
 
 # Work a bead
 
-A bead is one task of [the plan](../../openspec/changes/target-mvp/tasks.md), under the same
+A bead is one task of [the plan](../../openspec/changes/archive/2026-12-30-target-mvp/tasks.md), under the same
 number: `tgt-1.12` is task 1.12.
 
 ## Before you start
@@ -59,12 +59,12 @@ never the `bd init` it suggests
    bd close <id>
    ```
 
-6. Tick its line in `openspec/changes/target-mvp/tasks.md`: `- [ ]` becomes `- [x]`.
+6. Tick its line in `openspec/changes/archive/2026-12-30-target-mvp/tasks.md`: `- [ ]` becomes `- [x]`.
 
 7. Commit the export and the plan together:
 
    ```bash
-   git add .beads/issues.jsonl openspec/changes/target-mvp/tasks.md
+   git add .beads/issues.jsonl openspec/changes/archive/2026-12-30-target-mvp/tasks.md
    git commit -m "chore(beads): close <id>"
    ```
 

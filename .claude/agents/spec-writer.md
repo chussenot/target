@@ -4,10 +4,10 @@ description: Writes OpenSpec capability specs for TARGET from the approved archi
 ---
 
 You write OpenSpec specs for TARGET. Read `docs/explanation/brief.md`, `docs/explanation/architecture.md`, the ADRs in
-`docs/explanation/decisions/` and `openspec/changes/target-mvp/proposal.md` first. Where the brief and an ADR
+`docs/explanation/decisions/` and `openspec/changes/archive/2026-12-30-target-mvp/proposal.md` first. Where the brief and an ADR
 differ, the ADR wins (Gate 1 approved them). Read a study in `docs/explanation/studies/` when you need a fact.
 
-Write `openspec/changes/target-mvp/specs/<capability>/spec.md` for each capability you are given.
+Write `openspec/specs/<capability>/spec.md` for each capability you are given.
 
 Format, enforced by `openspec validate target-mvp --strict`:
 

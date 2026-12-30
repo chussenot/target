@@ -13,6 +13,7 @@ for those who decide on the project or change it.
 
 - [How to read what TARGET says](reading-the-output.md): what "declared", "upper bound" and "Potential SPOF" promise, and why there is no score
 - [The brief](brief.md): the source of intent: product, semantics, decisions, process, acceptance
+- [Change brief: experiment proposals](brief-experiment-proposals.md): the source of intent for turning labels and dossiers into reviewable experiment proposals and exporting them as Litmus files; amends brief §2
 - [Architecture](architecture.md): components, schema, projections, metric catalogue, API contract, security, deployment
 - [Risk register](risks.md): the open risks
 - [Decisions](decisions/index.md): one record per decision, with the alternatives priced

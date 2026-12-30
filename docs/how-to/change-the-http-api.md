@@ -14,7 +14,7 @@ answers are made from them, in that order.
 ## Before you start
 
 `mise run check` passed once, for the Node dependencies. The change is in the spec
-[`http-api`](../../openspec/changes/target-mvp/specs/http-api/spec.md).
+[`http-api`](../../openspec/specs/http-api/spec.md).
 
 ## Steps
 

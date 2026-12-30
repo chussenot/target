@@ -31,7 +31,7 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | A Research | done: seven spikes, their studies in [studies](../explanation/studies/index.md) |
 | B Architecture | approved: [architecture.md](../explanation/architecture.md), 16 ADRs, [risks.md](../explanation/risks.md) |
 | Gate 1 | approved 2026-12-29 |
-| C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
+| C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/archive/2026-12-30-target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
 | Gate 2 | passed by instruction, review findings resolved |
 | E Implementation | Slice 1 done, the data gate included: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |

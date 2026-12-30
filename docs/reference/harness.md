@@ -346,8 +346,8 @@ refresh while a view is open. The component tests of the plugin cover all but th
 
 ## Plan and work items
 
-- `openspec/changes/target-mvp/` holds the proposal, the design, one spec per capability and
-  `tasks.md`. `mise run openspec-check` validates it strictly and is part of `mise run check`.
+- `openspec/specs/` holds one spec per capability, the baseline. `openspec/changes/archive/2026-12-30-target-mvp/`
+  holds the proposal, the design and `tasks.md` of the MVP, archived. `mise run openspec-check` validates it strictly and is part of `mise run check`.
 - `.beads/` holds the work queue: one epic per slice, one bead per task, numbered like the
   plan (`tgt-2.5` is task 2.5). `scripts/beads-from-tasks.py <change>` built them, with the
   blockers listed in that script. `.beads/issues.jsonl` is the committed export; the database

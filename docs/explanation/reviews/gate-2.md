@@ -27,7 +27,7 @@ section 1 can still be overturned; each item says what it would cost.
 | 8 | Every fixture carries one fixed island of model-exercising entities | Ranks depend on population size; a fixed island keeps expected values stable | Recompute expectations |
 
 The full list of smaller settlements is in
-[`design.md`](../../../openspec/changes/target-mvp/design.md), "Decisions settled while specifying".
+[`design.md`](../../../openspec/changes/archive/2026-12-30-target-mvp/design.md), "Decisions settled while specifying".
 
 ## 2. Departures from the brief
 

@@ -29,3 +29,4 @@ One record per decision, each pricing its alternatives and not only naming the w
 | [0014](0014-self-consumption-and-cycles.md) | A provider consuming its own API is not a cycle | Gap in brief §3.2. | Approved |
 | [0015](0015-coupling-labels.md) | Cluster coupling is measured by what gets separated | Refines brief §6 and §7.1. | Approved |
 | [0016](0016-relation-mapping-extensions.md) | Relation mapping beyond the five pairs | Extends brief §3.2 with cases the built-in processor really emits. | Approved |
+| [0017](0017-litmus-resources-as-files.md) | TARGET may generate Litmus resources as files, and nothing more | Reverses one item of the exclusions of brief §2; the rest of the list stands. | Proposed |
