@@ -118,7 +118,8 @@ starts the kind cluster.
 - Give containers `--memory`. The machine has 4 cores and 16 GB without swap.
 - `KIND_CLUSTER=name` selects another cluster.
 
-The cluster is for the deployment smoke test. Nothing else needs it.
+The deployment smoke test needs the cluster, and so does the lesson
+[Deploy it on a local Kubernetes cluster](../tutorials/06-deploy-on-a-local-cluster.md).
 
 ### The image
 
@@ -148,8 +149,8 @@ A build takes about four minutes when no layer is cached. Why the binary is buil
 - The binary is linked against musl and is slower than the one `mise run bench` measures:
   [performance baseline](../explanation/studies/performance-baseline.md#the-image), and
   [R26](../explanation/risks.md).
-- The stand-in catalog is the mock
-  catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
+- The stand-in catalog is the mock catalog of the
+  integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
   The same program, with `--page-size 3`, is the paginated catalog of point 1 of
   `mise run demo`.
 
