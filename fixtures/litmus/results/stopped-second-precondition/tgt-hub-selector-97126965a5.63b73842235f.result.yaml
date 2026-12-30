@@ -1,0 +1,43 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentResult
+proposalId: tgt-hub-selector-97126965a5
+proposalDigest: 0185c4240719f404e70c176c9b8d64ae2425525a278214cde619ae15710dd2c2
+reading: inconclusive
+explanation:
+- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
+- "A precondition failed: the target was not answering before the fault."
+- "Nothing was deleted: the ChaosResult names no target."
+verdict: Stopped
+phase: Stopped
+time:
+  kind: notKnown
+probes:
+- name: pre-hub-selector
+  role: precondition
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+- name: pre-second
+  role: precondition
+  verdict: Failed
+  description: "Actual value: 503. Expected value: should be equal to 200"
+- name: hyp-hub-selector
+  role: hypothesis
+  verdict: N/A
+  description: Either probe is not executed or not evaluated
+- name: hyp-second
+  role: hypothesis
+  verdict: N/A
+  description: Either probe is not executed or not evaluated
+counters:
+  passedRuns: 0
+  failedRuns: 0
+  stoppedRuns: 1
+chaosResult:
+  name: tgt-hub-selector-97126965a5-0185c4240719-pod-delete
+  namespace: shop
+  uid: 8ee5da5d-5b4f-4b31-ab3f-4e7e2adc5a21
+  chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
+  jobName: pod-delete-vxuk2v
+original:
+  fileName: stopped-second-precondition.yaml
+  sha256: 0fbd2b566bf743c75afdb69f220b8badad9cb35dde9adf26d35ffed61491676f

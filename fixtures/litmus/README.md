@@ -40,3 +40,16 @@ the run is one of the package of [`complete`](../proposals/README.md):
 | `engine-complete` | the ChaosEngine of `pair-pass` | its timings are those of that run, not those of `complete` |
 
 `crates/target-litmus/tests/run_fixtures.rs` reads every file and holds the values a reading depends on.
+
+## Golden results
+
+`results/<file>/` holds the one result file that attaching `<file>` gives, under its real name: to
+`complete`, or to the proposal the table names. `awaited` and `other-engine` give none. The test
+`golden_results` of `crates/target-litmus/tests/run.rs` compares bytes and never writes a golden file by
+itself; `crates/target-cli/tests/result_attach.rs` holds the command to the same files. The name follows
+from the content, so a change of a text renames the file. After a change that is meant, write them again
+and read the diff:
+
+```sh
+TARGET_UPDATE_GOLDEN=1 mise x -- cargo test --locked -p target-litmus --test run golden_results
+```
