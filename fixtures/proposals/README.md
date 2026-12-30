@@ -39,6 +39,7 @@ output prints them.
 | `selector-not-equal`, `selector-double-equal`, `selector-empty-value` | their selector, supplied: `app!=hub-selector`, `app==hub-selector`, `app=` | complete |
 | `kind-statefulset`, `kind-daemonset` | their workload kind | complete |
 | `litmus-other-version` | it asks for Litmus `3.32.0` | complete |
+| `two-probes` | a second probe, `second`, on another path of the same workload | complete |
 | `markup-title` | its title and its description hold HTML and a `javascript:` link | complete |
 
 ## Invalid
