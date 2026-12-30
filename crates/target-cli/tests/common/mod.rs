@@ -3,7 +3,8 @@
 //!
 //! # The mock catalog
 //!
-//! [`MockCatalog`] is a small HTTP server on a loopback port that answers
+//! [`MockCatalog`] is a small HTTP server on a loopback port (on any address for
+//! `examples/mock_catalog.rs`, the stand-in catalog of the deployment smoke test) that answers
 //! `GET /api/catalog/entities/by-query` the way Backstage does
 //! (`docs/studies/catalog-api.md`): `filter=kind=<kind>` (several are a union), `fields`,
 //! `limit`, `cursor`, and a body `{items, totalItems, pageInfo: {nextCursor?}}`. The cursor
@@ -72,12 +73,18 @@ const CURSOR_SUFFIX: &str = "+/=";
 
 /// The entities of `fixtures/<name>/entities.yaml`, in file order.
 pub fn fixture_entities(name: &str) -> Vec<Value> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
-        .join(name)
-        .join("entities.yaml");
+    entities_of(
+        &Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures")
+            .join(name)
+            .join("entities.yaml"),
+    )
+}
+
+/// The entities of one file of entity YAML, in file order.
+pub fn entities_of(path: &Path) -> Vec<Value> {
     let yaml =
-        fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        fs::read_to_string(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
     serde_saphyr::from_multiple(&yaml).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
 
@@ -265,7 +272,13 @@ pub struct MockCatalog {
 impl MockCatalog {
     /// Starts a mock catalog on a free loopback port.
     pub fn start(config: MockConfig) -> Self {
-        let listener = TcpListener::bind("127.0.0.1:0").expect("a free loopback port");
+        Self::start_on(SocketAddr::from(([127, 0, 0, 1], 0)), config)
+    }
+
+    /// Starts a mock catalog on this address: for the stand-in catalog of the deployment
+    /// smoke test (`examples/mock_catalog.rs`), which other pods must reach.
+    pub fn start_on(address: SocketAddr, config: MockConfig) -> Self {
+        let listener = TcpListener::bind(address).expect("the address to listen on");
         let address = listener.local_addr().expect("the bound address");
         let state = Arc::new(Mutex::new(State {
             config,
