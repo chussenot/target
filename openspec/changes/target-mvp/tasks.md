@@ -55,8 +55,8 @@ working, tested software. Unless a task names another command, it is verified by
 
 ## 5. Slice 5: MVP verification
 
-- [ ] 5.1 Implement `mise run demo` covering the eleven points of brief §15; verify it exits 0 and prints one line per point
-- [ ] 5.2 Record the performance baseline on `generated-large` in `docs/studies/performance-baseline.md`; verify the numbers come from `mise run bench` output committed beside it
+- [x] 5.1 Implement `mise run demo` covering the eleven points of brief §15; verify it exits 0 and prints one line per point
+- [x] 5.2 Record the performance baseline on `generated-large` in `docs/studies/performance-baseline.md`; verify the numbers come from `mise run bench` output committed beside it
 - [ ] 5.3 Add the container image and Kubernetes manifests of architecture §9 and a smoke test on the kind cluster; verify `/readyz` answers in the cluster
 - [ ] 5.4 Finish the README and documentation, run an independent review against brief §15, resolve or record its findings, and update `docs/STATUS.md`; verify `mise run check` and `mise run demo`
 
