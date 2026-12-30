@@ -56,6 +56,11 @@ impl Exportable {
         if workload.kind != WorkloadKind::Deployment {
             unsupported.push(UnsupportedParameter::Kind(workload.kind));
         }
+        if !is_dns_label(&workload.namespace) {
+            unsupported.push(UnsupportedParameter::Namespace {
+                found: shown(&workload.namespace),
+            });
+        }
         if let Some(form) = refused_form(&workload.selector) {
             unsupported.push(UnsupportedParameter::Selector(form));
         }
@@ -83,4 +88,18 @@ impl Exportable {
     pub const fn proposal(&self) -> &CompleteProposal {
         &self.proposal
     }
+}
+
+/// The most characters of a DNS-1123 label.
+const MAX_DNS_LABEL: usize = 63;
+
+/// Whether a text can name a namespace: a DNS-1123 label, as Kubernetes asks. An empty name
+/// would be worse than a refused one: `kubectl` takes it for the namespace of the current context.
+fn is_dns_label(text: &str) -> bool {
+    (1..=MAX_DNS_LABEL).contains(&text.len())
+        && !text.starts_with('-')
+        && !text.ends_with('-')
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }

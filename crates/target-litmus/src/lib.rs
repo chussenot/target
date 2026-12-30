@@ -1,6 +1,6 @@
 //! The Litmus adapter: turns a complete proposal into the files somebody else applies
-//! (`docs/explanation/architecture.md` §12.6). So far it judges whether a proposal can be
-//! exported and renders the `ChaosEngine`; the package around it is not built yet.
+//! (`docs/explanation/architecture.md` §12.6): it judges whether a proposal can be exported, and
+//! renders the package in memory. Writing the files is `target-cli`'s.
 //!
 //! It depends on the contract, `target-proposal`, and on nothing else of TARGET, nor on a
 //! Kubernetes or Litmus client library
@@ -13,12 +13,14 @@
 
 mod engine;
 mod exportable;
+mod package;
 mod probe_role;
 mod refusal;
 mod selector;
 
 pub use engine::RenderError;
 pub use exportable::{ExportConfiguration, Exportable};
+pub use package::{Package, PackageFile};
 pub use probe_role::ProbeRole;
 pub use refusal::{Refusal, UnsupportedParameter};
 pub use selector::SelectorForm;

@@ -14,6 +14,7 @@ pub mod canonical_json;
 mod bounds;
 mod contract;
 mod identity;
+mod package;
 mod read;
 mod schema;
 mod validation;
@@ -27,6 +28,7 @@ pub use contract::{
     Source, Thresholds, TransitEvidence, Validation, Workload, WorkloadKind,
 };
 pub use identity::proposal_id;
+pub use package::{PackageKind, PackageManifest, PackagedFile};
 pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
 pub use schema::schema_json;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};

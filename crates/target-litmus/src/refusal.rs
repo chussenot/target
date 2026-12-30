@@ -96,6 +96,16 @@ pub enum UnsupportedParameter {
     /// The workload is not a Deployment.
     #[error("`workload.kind` is `{}`, and the export takes `deployment` only", kind_name(*.0))]
     Kind(WorkloadKind),
+    /// The namespace is not a name Kubernetes takes. The README of a package writes it in
+    /// commands, where another text could be read as something else.
+    #[error(
+        "`workload.namespace` is `{found}`: the export takes the name of a namespace, at most \
+         63 lower-case letters, digits and `-`, with no `-` at an end"
+    )]
+    Namespace {
+        /// The text found, on one line and cut when long.
+        found: String,
+    },
     /// The selector is not one `key=value`.
     #[error("`workload.selector` is {0}: the export takes `key=value` only")]
     Selector(SelectorForm),
