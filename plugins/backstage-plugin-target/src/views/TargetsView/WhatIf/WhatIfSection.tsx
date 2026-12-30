@@ -145,11 +145,32 @@ export function WhatIfSection(props: {
   );
 }
 
-/** The sizes of the first components an island leaves, and how many more there are. */
-function pieces(after: readonly { size: number }[]): string {
+/**
+ * The sizes of the first components an island leaves, and how many more there are. A size
+ * counts every node; the nodes of an excluded type among them are said.
+ */
+function pieces(
+  after: readonly { size: number; excludedTypeMembers: number }[],
+): string {
   const { shown, hidden } = capped(after);
-  const sizes = shown.map(piece => piece.size).join(', ');
+  const sizes = shown
+    .map(piece =>
+      piece.excludedTypeMembers > 0
+        ? `${piece.size} (${piece.excludedTypeMembers} of an excluded type)`
+        : String(piece.size),
+    )
+    .join(', ');
   return hidden > 0 ? `${sizes}, ${moreNotShown(hidden)}` : sizes;
+}
+
+/** The members of a component that have an excluded type, named; nothing when it has none. */
+function excludedMembers(members: { total: number; sample: string[] }): string {
+  if (members.total === 0) {
+    return '';
+  }
+  const hidden = moreNotShown(members.total - members.sample.length);
+  const names = `${members.sample.join(', ')}${hidden ? ` and ${hidden}` : ''}`;
+  return ` ${members.total} of them of an excluded type (${names}),`;
 }
 
 /**
@@ -259,7 +280,8 @@ function WhatIfResult(props: { response: WhatIfResponse }) {
               style={{ fontSize: 'var(--bui-font-size-2, 0.875rem)' }}
             >
               <Id>{change.before.id}</Id>:{' '}
-              {counted(change.before.size, 'node', 'nodes')} before,{' '}
+              {counted(change.before.size, 'node', 'nodes')} before,
+              {excludedMembers(change.excludedTypeMembers)}{' '}
               {change.removedMembers} of them removed;{' '}
               {change.gone
                 ? 'no node of it is left.'
@@ -273,6 +295,10 @@ function WhatIfResult(props: { response: WhatIfResponse }) {
         </ul>
       )}
       <NotShown hidden={changedIslands.hidden} />
+      <Text as="p" variant="body-small" color="secondary">
+        A connected component counts every node of it, entities of an excluded
+        type included.
+      </Text>
 
       {changedCounts.shown.length > 0 && (
         <>

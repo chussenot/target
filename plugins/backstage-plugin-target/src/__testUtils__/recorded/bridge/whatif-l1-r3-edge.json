@@ -107,7 +107,8 @@
         {
           "before": {
             "id": "island:component:default/l1",
-            "size": 12
+            "size": 12,
+            "excludedTypeMembers": 0
           },
           "members": {
             "total": 12,
@@ -124,19 +125,26 @@
               "component:default/r4"
             ]
           },
+          "excludedTypeMembers": {
+            "total": 0,
+            "sample": []
+          },
           "removedMembers": 2,
           "after": [
             {
               "id": "island:component:default/l2",
-              "size": 5
+              "size": 5,
+              "excludedTypeMembers": 0
             },
             {
               "id": "island:component:default/r1",
-              "size": 4
+              "size": 4,
+              "excludedTypeMembers": 0
             },
             {
               "id": "island:component:default/r4",
-              "size": 1
+              "size": 1,
+              "excludedTypeMembers": 0
             }
           ],
           "gone": false

@@ -1307,7 +1307,8 @@ export interface components {
             island: string;
             /**
              * Format: int64
-             * @description The number of nodes of that island.
+             * @description The number of nodes of that island, nodes of an excluded type included, as in
+             *     `separated` and `pieces`.
              */
             islandSize: number;
             /** @enum {string} */
@@ -1530,9 +1531,17 @@ export interface components {
             after: components["schemas"]["GroupSize"][];
             /** @description The group before the removal. */
             before: components["schemas"]["GroupSize"];
+            /**
+             * @description The members of the group before the removal that have an excluded type, by ref: their
+             *     number and the first ones. Each is also in `members`.
+             */
+            excludedTypeMembers: components["schemas"]["Sample"];
             /** @description Whether the group is gone. */
             gone: boolean;
-            /** @description The first members of the group before the removal, with their total. */
+            /**
+             * @description The first members of the group before the removal, with their total, nodes of an
+             *     excluded type included.
+             */
             members: components["schemas"]["Sample"];
             /**
              * Format: int64
@@ -1592,6 +1601,12 @@ export interface components {
         GroupKind: "cycle" | "island";
         /** @description A group named by its id, with its size. */
         GroupSize: {
+            /**
+             * Format: int64
+             * @description How many of those members have an excluded type: in the projection as pass-through,
+             *     members of the group, never targets.
+             */
+            excludedTypeMembers: number;
             /** @description The id of the group: its kind, a colon, and its smallest member ref. */
             id: string;
             /**

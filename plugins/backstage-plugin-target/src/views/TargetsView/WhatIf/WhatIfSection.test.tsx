@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { setupServer } from 'msw/node';
 import whatIfMore from '../../../__testUtils__/recorded/bridge/whatif-l1-r3-edge.json';
 import whatIf from '../../../__testUtils__/recorded/bridge/whatif-l1.json';
+import whatIfLibrary from '../../../__testUtils__/recorded/library-pass-through/whatif-db.json';
 import notInProjection from '../../../__testUtils__/recorded/problems/not-in-projection.json';
 import snapshotNotHeld from '../../../__testUtils__/recorded/problems/snapshot-not-held.json';
 import { problem, replay, testApi, type Seen } from '../../../__testUtils__/api';
@@ -172,6 +173,34 @@ describe('WhatIfSection', () => {
     // Connectivity is never worded as something that travels.
     expect(result.textContent).not.toMatch(/propagat|spreads?\b|cascade/i);
     expect(result.textContent).not.toMatch(/redundan|alternative path|fall-?back/i);
+  });
+
+  // Spec graph-analytics, "Islands": masked nodes marked. svc requires lib requires db, and
+  // lib has an excluded type: it is a node of the component, counted in its size, and said.
+  it('marks the entities of an excluded type in a connected component, and says the sizes count them', async () => {
+    server.use(replay('/whatif', whatIfLibrary));
+    await renderInTestApp(
+      <WhatIfSection
+        target="resource:default/db"
+        snapshot={whatIfLibrary.snapshot.id}
+        onStale={() => {}}
+      />,
+      { apis: [testApi()] },
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Run the what-if' }));
+
+    const result = await screen.findByTestId('target-whatif-result');
+    expect(
+      within(
+        within(result).getByRole('list', { name: 'Connected components that change' }),
+      ).getByRole('listitem'),
+    ).toHaveTextContent(
+      'island:api:default/mixed-api: 4 nodes before, 1 of them of an excluded type (component:default/lib), 1 of them removed; after, 1 component (nodes in each: 3 (1 of an excluded type)).',
+    );
+    expect(result).toHaveTextContent(
+      'A connected component counts every node of it, entities of an excluded type included.',
+    );
   });
 
   it('shows why the API refused a removal, as text, and keeps the removals', async () => {

@@ -95,6 +95,9 @@ record problems not-in-projection "/api/v1/whatif?remove=resource:default/db&rem
 
 serve_fixture library-pass-through
 record library-pass-through targets "/api/v1/targets?limit=50"
+# svc requires lib requires db, and lib has an excluded type: without db, lib is still a member
+# of the island, marked.
+record library-pass-through whatif-db "/api/v1/whatif?remove=resource:default/db"
 record problems cursor-gone "/api/v1/targets?limit=4&cursor=$cursor"
 
 serve_fixture star

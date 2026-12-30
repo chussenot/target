@@ -95,7 +95,8 @@
         {
           "before": {
             "id": "island:component:default/o1",
-            "size": 6
+            "size": 6,
+            "excludedTypeMembers": 0
           },
           "members": {
             "total": 6,
@@ -108,11 +109,16 @@
               "resource:default/db"
             ]
           },
+          "excludedTypeMembers": {
+            "total": 0,
+            "sample": []
+          },
           "removedMembers": 1,
           "after": [
             {
               "id": "island:component:default/o1",
-              "size": 5
+              "size": 5,
+              "excludedTypeMembers": 0
             }
           ],
           "gone": false

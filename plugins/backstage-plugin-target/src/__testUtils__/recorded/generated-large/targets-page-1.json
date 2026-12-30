@@ -1777,7 +1777,7 @@
           {
             "id": "cluster-coupling",
             "displayText": "Cluster coupling",
-            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). The island, its pieces and the separated count are counts of nodes, nodes of an excluded type included. It describes connectivity of the declared graph only.",
             "evidence": {
               "kind": "separation",
               "separated": 7,
@@ -2005,7 +2005,7 @@
           {
             "id": "cluster-coupling",
             "displayText": "Cluster coupling",
-            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). The island, its pieces and the separated count are counts of nodes, nodes of an excluded type included. It describes connectivity of the declared graph only.",
             "evidence": {
               "kind": "separation",
               "separated": 11,
@@ -2627,7 +2627,7 @@
           {
             "id": "cluster-coupling",
             "displayText": "Cluster coupling",
-            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.",
+            "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). The island, its pieces and the separated count are counts of nodes, nodes of an excluded type included. It describes connectivity of the declared graph only.",
             "evidence": {
               "kind": "separation",
               "separated": 7,
