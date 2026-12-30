@@ -17,9 +17,32 @@ jest.mock('./components/GraphCanvas/cytoscape', () =>
 
 // Spec topology-visualization, "Navigation entry and two views": the plugin as an
 // application installs it, routed by the application.
+// What the application shell of Backstage prints in jsdom, around any plugin: Material UI 4
+// (JSS, findDOMNode) and the header and navigation of @backstage/ui (react-aria). None is of
+// this plugin, whose views print nothing in their own tests. Anything else is still printed.
+const SHELL_NOISE = [
+  '[JSS] processedRuleToParse is not defined',
+  'findDOMNode is deprecated',
+  'A component changed from uncontrolled to controlled',
+  '<Focusable> child must have an interactive ARIA role',
+];
+
 describe('the TARGET plugin', () => {
   const server = setupServer();
   registerMswTestHooks(server);
+
+  beforeAll(() => {
+    for (const level of ['warn', 'error'] as const) {
+      // eslint-disable-next-line no-console
+      const print = console[level];
+      jest.spyOn(console, level).mockImplementation((...args: unknown[]) => {
+        if (!SHELL_NOISE.some(noise => String(args[0]).includes(noise))) {
+          print(...args);
+        }
+      });
+    }
+  });
+  afterAll(() => jest.restoreAllMocks());
 
   it('provides one page, two views under it, and its API', () => {
     expect(plugin.getExtension('page:target')).toBeDefined();
