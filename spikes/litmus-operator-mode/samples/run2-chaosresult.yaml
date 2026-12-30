@@ -1,0 +1,40 @@
+apiVersion: v1
+items:
+- apiVersion: litmuschaos.io/v1alpha1
+  kind: ChaosResult
+  metadata:
+    creationTimestamp: "2026-12-30T18:54:38Z"
+    generation: 4
+    labels:
+      app.kubernetes.io/component: experiment-job
+      app.kubernetes.io/part-of: litmus
+      app.kubernetes.io/version: 3.33.0
+      batch.kubernetes.io/controller-uid: 521b7378-796e-42f0-b1c2-cb606b2c4b7c
+      batch.kubernetes.io/job-name: pod-delete-kbho8a
+      chaosUID: 950417d1-01af-44cb-a34d-53981ae08e07
+      controller-uid: 521b7378-796e-42f0-b1c2-cb606b2c4b7c
+      job-name: pod-delete-kbho8a
+      name: pod-delete
+    name: demo-pod-delete-pod-delete
+    namespace: demo
+    resourceVersion: "1376"
+    uid: b43b4202-c313-464e-880b-407357c2dbc6
+  spec:
+    engine: demo-pod-delete
+    experiment: pod-delete
+  status:
+    experimentStatus:
+      phase: Completed
+      probeSuccessPercentage: "100"
+      verdict: Pass
+    history:
+      failedRuns: 0
+      passedRuns: 2
+      stoppedRuns: 0
+      targets:
+      - chaosStatus: targeted
+        kind: deployment
+        name: demo
+kind: List
+metadata:
+  resourceVersion: ""

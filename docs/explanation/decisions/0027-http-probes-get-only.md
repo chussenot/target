@@ -28,7 +28,7 @@ question 6, run on 3.33.0.
   experiment patches its own engine to `stop`. With `false`, the fault goes on and the
   verdict is `Fail` at the end.
 - `responseCode`, `probeTimeout` and `interval` are strings; an integer is refused.
-  `initialDelaySeconds` is refused by the CRD used in that run.
+  `initialDelaySeconds` is refused by the CRD used in that run (ran, output not kept).
 - The `url` goes through Go `text/template`.
 
 In the dossier, the surfaces of a component list the APIs it is declared to provide, each
@@ -62,6 +62,10 @@ order, on the same URL:
 `insecureSkipVerify: false`, and `probeTimeout`, `interval` and `attempt` are written from
 the proposal. No `EOT` probe: `Continuous` already covers the recovery. No
 `initialDelaySeconds` ([ADR 0022](0022-operator-mode-litmus-3-33.md)).
+
+The two were each run alone, never as this pair: task 3.3 of the change runs the pair, with a
+failure during the fault and with one before the first deletion, before the reading table of
+[ADR 0025](0025-results-come-in-by-file.md) is fixed ([R53](../risks.md)).
 
 The role is in the name because the reading of a result needs it
 ([ADR 0025](0025-results-come-in-by-file.md)).

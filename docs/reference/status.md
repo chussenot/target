@@ -8,7 +8,13 @@ updated: 2026-12-30
 
 # Status
 
-**Stage:** F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
+**Stage:** Gate 3 of the change brief: awaiting the operator. The change
+[experiment proposals](../explanation/brief-experiment-proposals.md) went through its Phases 0
+to 3, preparation, research, architecture, specification and plan. Nothing of it is built and
+nothing starts before the gate: [reviews/gate-3.md](../explanation/reviews/gate-3.md) holds
+sixteen decisions for the operator. See "Experiment proposals, Phases 0 to 3" below.
+
+**The MVP is finished:** Stage F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
 (`tgt-5.2`), the image, the manifests and their smoke test (`tgt-5.3`) and the documentation
 with the independent review against brief §15 (`tgt-5.4`) are closed, and so is the epic. Gates 1 and 2 are passed:
 [reviews/gate-1.md](../explanation/reviews/gate-1.md) and [reviews/gate-2.md](../explanation/reviews/gate-2.md).
@@ -35,8 +41,11 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | Gate 2 | passed by instruction, review findings resolved |
 | E Implementation | Slice 1 done, the data gate included: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
+| Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 proposed ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs and a seventh prepared for the gate, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
+| Gate 3 | awaiting the operator: [reviews/gate-3.md](../explanation/reviews/gate-3.md). The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
 
-Every bead is closed.
+Every bead of the MVP is closed. The 60 beads of the change are open and all but one wait for
+the gate: `bd ready` holds `tgt-xp-1.1`, Gate 3, for the operator, and its slice.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
@@ -77,6 +86,73 @@ Not verified, by anyone, anywhere in this repository:
   local path, an architecture other than x86-64.
 - `mise run smoke` and `mise run bench` in CI: neither is in a workflow.
 - That structural metrics on declared data say anything about real incidents (R2).
+
+## Experiment proposals, Phases 0 to 3
+
+The change of [the change brief](../explanation/brief-experiment-proposals.md), as it stands on
+2026-12-30, before Gate 3. **Nothing of the design is built**: no crate, no command, no route,
+no fixture of the change exists.
+
+Done:
+
+- Phase 0: the MVP plan archived, so that `openspec/specs/` is the baseline; the change brief
+  registered; ADR 0017 drafted.
+- Phase 1: four studies, each with its spike under `spikes/`:
+  [Litmus operator mode](../explanation/studies/litmus-operator-mode.md),
+  [Litmus pod deletion semantics](../explanation/studies/litmus-pod-delete-semantics.md),
+  [proposal contract mechanics](../explanation/studies/proposal-contract-mechanics.md) and
+  [workload hints and downloads](../explanation/studies/workload-hints-and-downloads.md); and
+  the count of workload hints, `mise run hints-count`
+  ([Count the workload hints](../how-to/count-workload-hints.md)), which since the review also
+  counts the declared label selectors by shape.
+- Phase 2: [architecture](../explanation/architecture.md) §12, ADRs 0017 to 0028, all
+  **proposed**, and risks R35 to R50.
+- Phase 3: the change `experiment-proposals`: four new capabilities, `http-api`,
+  `topology-visualization` and, prepared for the gate, `graph-analytics` modified; 54 tasks,
+  each one bead (`tgt-xp-…`).
+- The independent review of Gate 3 and its resolutions: risks R51 to R59, the specs, ADRs
+  0022 to 0025, 0027 and 0028, the plan and the beads amended
+  ([reviews/gate-3.md](../explanation/reviews/gate-3.md), section 4).
+
+Run, in the spikes, on throwaway kind clusters and outside the repository's workspace:
+
+- Litmus 3.33.0 in operator mode: an engine created stopped, started, aborted, completed;
+  pod deletion on a Deployment, `Pass`, under the published rules and under a reduced set;
+  a failing probe with and without `stopOnFailure`, in mode `Continuous` and in mode `SOT`;
+  `annotationCheck` stored and without effect. The logs and the exported ChaosResults are in
+  `spikes/litmus-semantics/samples/` and `spikes/litmus-operator-mode/samples/`.
+- The YAML writer against two independent readers, the schema generation, the dependency
+  rule broken eleven ways and caught, canonical JSON compiled outside the core.
+- The annotation rule of the Backstage Kubernetes plugin, `raw` across a re-ingest, the proxy
+  on YAML, JSON and binary bodies.
+- `mise run hints-count`, on catalogs written for its test only.
+
+Not run, by anyone:
+
+- **Anything of the design**: it does not exist yet.
+- **The count of hints on the real catalog.** The operator has not shared it (R39).
+- **Ran, output not kept**, to run again in task 3.3: the 13 server-side dry runs of the CRD
+  strictness table; the engine that waits for a ChaosExperiment and starts by itself; the
+  refusal of `labelMatchMode` and of `initialDelaySeconds`; the experiment log of the run with
+  `annotationCheck`.
+- **The probe pair the export writes**, an `SOT` precondition and a `Continuous` hypothesis
+  probe on one URL, as a pair; a hypothesis probe that fails before the first deletion (R53).
+- Read, not run: `statefulset` and `daemonset`; the selection rules and the union of a
+  selector's parts; how a percent rounds; `SEQUENCE: serial`; the verdict `Error`; a `Fail`
+  with every probe passed; `experimentImage`; the string of `POD_TERMINATION_ORDER`; whether
+  the fault is held back by a PodDisruptionBudget (the source calls the pod delete API).
+- The splice of the schema into the OpenAPI document and the plugin types made from it; the
+  move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
+  crate; a download in a browser; any GitOps controller (R50, R48).
+- The three ways of bringing a proposals directory to the container (R42).
+- The Mermaid diagrams of architecture §12 in a browser. CI on this tree: nothing was pushed.
+
+**The version.** The workspace says 0.1.0 and `target --version` prints `target 0.1.0`. The
+tags `v0.1.0` and `v0.2.0` both exist and `CHANGELOG.md` has a section for v0.2.0; the commit
+tagged `v0.2.0` changed `CHANGELOG.md` and nothing else, and eight commits follow it. An
+artefact of the change would copy 0.1.0 into `origin.toolVersion`, the `tool-version` label
+and `package.json`. Settling it is the operator's decision: task 1.11 of the plan, second
+after the gate (R59).
 
 ## Slice 2, as it stands
 
@@ -206,7 +282,10 @@ Each is a row of [risks.md](../explanation/risks.md), checked in the code on 202
   service recomputes what-if betweenness on one thread (R32).
 - The memory of the service during a refresh is not measured: the 1 Gi limit of the manifests
   is room left, not a measured bound (R33).
-- No release was cut: the version is 0.1.0, there is no tag and no changelog file yet.
+- The version and the tags disagree: the workspace and `target --version` say 0.1.0, while
+  the tags `v0.1.0` and `v0.2.0` exist and `CHANGELOG.md` records v0.2.0. The commit tagged
+  `v0.2.0` changed the changelog only: the version was not bumped with it. Not settled here:
+  the operator decides the number (R59; task 1.11 of the change).
 
 ## Documentation
 

@@ -101,7 +101,7 @@ run (`statusCheckTimeouts`, 180 s by default; a timeout gives verdict `Error`; r
 Selection (read): `appinfo.applabel` is split on commas and **each part is a separate selector,
 united**; pods are then filtered by owner kind `appkind` (`deployment`, `statefulset`, `daemonset`,
 `deploymentconfig`, `rollout`). `labelMatchMode: intersection` is in the Go types, but the
-`chaos_crds.yaml` of chaos-operator 3.33.0 refuses it as an unknown field (ran), while
+`chaos_crds.yaml` of chaos-operator 3.33.0 refuses it as an unknown field (ran, output not kept: no script or log of the spike holds it), while
 `litmus-operator-v3.31.0.yaml` of the litmus repository declares it. `appkind` and `applabel` go
 together, or the operator sets the engine to `stop`. An `appinfo` with only `appns` targets any pod
 of the namespace.
@@ -123,7 +123,7 @@ of the namespace.
 | `runProperties.attempt`, `retry` | integer | tries before the probe fails; `attempt` wins |
 | `runProperties.stopOnFailure` | boolean | default false |
 
-There is **no `headers` field**: the API server refuses one (ran). `initialDelaySeconds` is refused too.
+There is **no `headers` field**: the API server refuses one (ran, `samples/run.log`). `initialDelaySeconds` is refused too (ran, output not kept).
 
 `Continuous` starts before the fault and runs until the post-chaos check: it covers every deletion
 and the recovery after the last one. `OnChaos` starts at injection and stops after
@@ -185,7 +185,10 @@ GitOps controller.
   declares `labelMatchMode` (question 1).
 - **Probes.** First an `SOT` probe with `stopOnFailure: true` as the precondition, then a
   `Continuous` probe as the hypothesis, optionally an `EOT` probe for recovery. A `Continuous`
-  failure does not say whether it came before the fault; the `SOT` probe settles that.
+  failure does not say whether it came before the fault; the `SOT` probe narrows that and does
+  not settle it: a target that answers once and stops before the first deletion ends the same
+  way, as `samples/chaosresult-stoponfail.yaml` shows for a probe that owed nothing to the
+  deletion. The two probes were each run alone, never as the pair the export writes.
 - **§4.6 and Appendix A: contradicted.** No header can be emitted at all in operator mode.
   Refuse a URL containing `{{`.
 - **Result document** keeps: name, namespace, `uid`, `chaosUID`, `job-name` when present,

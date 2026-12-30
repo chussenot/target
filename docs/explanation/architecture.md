@@ -382,7 +382,7 @@ decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to
 studies ([operator mode](studies/litmus-operator-mode.md),
 [pod deletion](studies/litmus-pod-delete-semantics.md),
 [contract mechanics](studies/proposal-contract-mechanics.md),
-[hints and downloads](studies/workload-hints-and-downloads.md)); its risks are R35 to R50.
+[hints and downloads](studies/workload-hints-and-downloads.md)); its risks are R35 to R50, and R51 to R59 from the review of Gate 3.
 When a part ships, it moves into the section above that it changes, and leaves this one.
 
 New pins: Litmus 3.33.0 (`litmuschaos.io/v1alpha1`, operator mode), schemars 1.2.3, the
@@ -531,10 +531,10 @@ because [drift](../reference/glossary.md) already means something else.
 
 | File | Is |
 |---|---|
-| `chaosengine.yaml` | generated: `engineState: stop`; `appns`, `applabel` with one equality requirement, `appkind`; the supplied service account; every tunable of pod deletion as a quoted string; for each probe an `SOT` precondition and a `Continuous` hypothesis probe, both stopping on failure; id, digest prefix and versions in labels, the whole digest, the refs and the snapshot id in annotations |
-| `chaosexperiment-pod-delete.yaml` | the upstream fault file of Litmus 3.33.0, unmodified, identified by its SHA-256 |
-| `package.json` | the files and their hashes, proposal id and digest, tool version, Litmus version |
-| `README.md` | what applying does, the patch that starts, the patch that stops, how to export the result, what the cluster must already have, and the warnings |
+| `manifests/chaosengine.yaml` | generated: `engineState: stop`; `appns`, `applabel` with one equality requirement, `appkind`; the supplied service account; every tunable of pod deletion as a quoted string; for each probe an `SOT` precondition and a `Continuous` hypothesis probe, both stopping on failure; id, digest prefix and versions in labels, the whole digest, the refs and the snapshot id in annotations |
+| `manifests/chaosexperiment-pod-delete.yaml` | the upstream fault file of Litmus 3.33.0, unmodified, identified by its SHA-256. It names no namespace |
+| `package.json` | the files and their hashes, proposal id and digest, tool version, Litmus version, the environment |
+| `README.md` | the environment and "TARGET cannot tell which cluster this is applied to."; what applying does, one apply command per file with `-n`, the patch that starts, the patch that stops, how to export the result, what the cluster must already have, and the warnings |
 
 Applying a package starts nothing. It does replace a `pod-delete` ChaosExperiment already in
 the namespace, and starts an engine that was waiting for one

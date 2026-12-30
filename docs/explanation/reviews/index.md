@@ -15,6 +15,7 @@ A packet is a record of its day: it is not rewritten when the code moves on.
 |---|---|
 | [Gate 1](gate-1.md) | Decisions for the operator, departures from the brief, open risks and the independent review, covering Stages 0, A and B. |
 | [Gate 2](gate-2.md) | Decisions, departures, risks and the independent review for Stages C (OpenSpec) and D (Beads). |
+| [Gate 3](gate-3.md) | The gate of the change "experiment proposals", after its Phases 0 to 3: sixteen decisions for the operator, departures from the change brief, risks, the independent review and its resolutions, the critical path and what will not be built. Awaiting the operator. |
 | [MVP review](mvp.md) | The independent review of the MVP against the eleven acceptance points of brief §15, its verdict, each finding with its resolution and commit, what was recorded instead of fixed, and what the reviewer did not check. |
 
 | [Data gate](data-gate.md) | The first run on a real catalog, the counts of its coverage report and of its labels, the decision of the operator to continue, and what the run did not check. |

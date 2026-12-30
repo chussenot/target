@@ -94,7 +94,10 @@ without.
   as the four fields no catalog holds ([risks](../risks.md), R39). The plugin and the
   commands are designed for the incomplete draft first.
 - The package README says the selector is the one Backstage lists objects with, and that it
-  selects pods only if they carry the label.
+  selects pods only if they carry the label. It also says the reverse: a selector made from
+  `backstage.io/kubernetes-id` matches every workload of the component that carries the label,
+  not one of them, and the fault picks a pod among all
+  ([ADR 0023](0023-inert-export-without-owner-opt-in.md), [R51](../risks.md)).
 - `scripts/anonymise.py` drops annotations: a real catalog shared through it cannot test
   hints.
 - Promotion into `content` stays open and is listed at the gate with the count beside it.

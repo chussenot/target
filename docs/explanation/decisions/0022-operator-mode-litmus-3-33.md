@@ -20,14 +20,15 @@ Evidence: [Litmus operator mode](../studies/litmus-operator-mode.md).
   on two component repositories and as two images, with no chart, no runner image and no
   operator manifest: it is not a release. The release pages of GitHub could not be reached,
   so "latest stable" rests on tags and artifacts.
-- **An engine is not enough** (ran). Patched to `active` without a `pod-delete`
-  ChaosExperiment in its namespace, an engine starts nothing; the operator retries, and when
-  the ChaosExperiment is applied the waiting engine starts by itself.
+- **An engine is not enough** (ran, output not kept). Patched to `active` without a
+  `pod-delete` ChaosExperiment in its namespace, an engine starts nothing; the operator
+  retries, and when the ChaosExperiment is applied the waiting engine starts by itself.
 - **Three CRD files exist for 3.33.0 and differ on ChaosEngine.** The file on GitHub Pages
   declares `labelMatchMode` and `runProperties.initialDelaySeconds` and no `sloProbe`; the
   copies of the operator repository and of ChaosCenter declare `sloProbe` and
   `evaluationTimeout` and lack the first two. The Pages file is not in the tree at the tag.
-- **The schemas are half open** (ran): types, patterns and probe requirements are enforced;
+- **The schemas are half open** (ran, output of the 13 dry runs not kept; task 3.3 runs them
+  again): types, patterns and probe requirements are enforced;
   anything is accepted directly under `.spec` and under `components`; a ChaosResult accepts
   any content.
 - ChaosCenter keeps probes, projects and the infrastructure in its own database (read, not
@@ -42,10 +43,18 @@ Correct "self-contained". A package holds:
 
 | File | Is |
 |---|---|
-| `chaosengine.yaml` | generated from the proposal ([ADR 0023](0023-inert-export-without-owner-opt-in.md)) |
-| `chaosexperiment-pod-delete.yaml` | `faults/kubernetes/pod-delete/fault.yaml` of `chaos-charts` 3.33.0, **byte for byte**, sha256 `f9c236981d17c1ad90a15031e9021b0748fa2b8f97697074eaed4e725f0a54f0` |
+| `manifests/chaosengine.yaml` | generated from the proposal ([ADR 0023](0023-inert-export-without-owner-opt-in.md)) |
+| `manifests/chaosexperiment-pod-delete.yaml` | `faults/kubernetes/pod-delete/fault.yaml` of `chaos-charts` 3.33.0, **byte for byte**, sha256 `f9c236981d17c1ad90a15031e9021b0748fa2b8f97697074eaed4e725f0a54f0`. It names no namespace |
 | `package.json` | the manifest of the package: files and hashes, proposal id and digest, tool version, Litmus version, the hash and source of the vendored file |
 | `README.md` | for the person who runs it |
+
+The two manifests sit in `manifests/`, apart from `package.json` and the README: a
+`kubectl apply -f` on the root of the first layout, where the four files were side by side,
+met `package.json`, of kind `LitmusPackage`, and failed or applied half. The upstream fault
+file has no `metadata.namespace`: applied without `-n` it goes to the namespace of the
+current context and replaces a `pod-delete` ChaosExperiment there. The README therefore gives
+one command per file, each with `-n <namespace>`, and says the root of a package is not a
+GitOps source (Gate 3 review, M2; [R40](../risks.md)).
 
 It does **not** hold what the cluster must already have, and the README lists it: the three
 CRDs, a `chaos-operator` 3.33.0 that watches the namespace, the service account with its

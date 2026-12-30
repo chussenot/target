@@ -40,8 +40,10 @@ Evidence, from two studies that each ran it on Litmus 3.33.0:
 - The fault's published permissions are eleven rules, all namespaced. A narrower set passed
   one run on a Deployment; that is one run.
 
-Unknown: the behaviour under a GitOps controller. Read, not run: selection rules, ranges,
-`serial`, the `Error` verdict.
+Unknown: the behaviour under a GitOps controller; whether a deletion by the fault is held
+back by a PodDisruptionBudget. Read, not run: selection rules, ranges, `serial`, the `Error`
+verdict, `statefulset` and `daemonset`. Ran, output not kept: the refusal of `labelMatchMode`
+by one CRD file ([studies](../studies/litmus-pod-delete-semantics.md)).
 
 ## Decision
 
@@ -56,12 +58,13 @@ What an export is made of:
 | Rule | How |
 |---|---|
 | Inert when applied | `engineState: stop`, always written. The README gives the patch that starts it and the patch that stops it |
-| One namespace, three coordinates | `appns`, `applabel` and `appkind` are all written; the adapter's type has no optional one. `appkind` is `deployment`, `statefulset` or `daemonset`; only `deployment` was run |
-| The selector is not widened | exactly one equality requirement, `key=value`. A selector with several requirements or a set-based form is refused as an unsupported parameter. `labelMatchMode` is never written |
-| Every tunable written, as quoted strings | `TOTAL_CHAOS_DURATION`, `CHAOS_INTERVAL`, `FORCE`, `PODS_AFFECTED_PERC`, `SEQUENCE`, `RAMP_TIME`, `RANDOMNESS: "false"`, `POD_TERMINATION_ORDER`, `DEFAULT_HEALTH_CHECK: "true"`, and `statusCheckTimeouts`, `jobCleanUpPolicy` on the engine. Ranges and `SEQUENCE: random` are refused |
+| One namespace, three coordinates | `appns`, `applabel` and `appkind` are all written; the adapter's type has no optional one. `appkind` is `deployment`: only that kind was run. A proposal may say `statefulset` or `daemonset`, and the export refuses it as an unsupported parameter until task 3.3 has run them: "one pod" of a StatefulSet can be its primary |
+| The selector is not widened by Litmus | exactly one requirement `key=value`, with a non-empty key and a non-empty value. Several requirements, a set-based form, `key!=value`, `key==value`, a key alone and an empty value are each refused as an unsupported parameter. `labelMatchMode` is never written |
+| Every tunable written, as quoted strings | From the proposal: `TOTAL_CHAOS_DURATION`, `CHAOS_INTERVAL`, `FORCE`, `PODS_AFFECTED_PERC`. Fixed: `SEQUENCE: "parallel"`, `RAMP_TIME: "0"`, `RANDOMNESS: "false"`, `POD_TERMINATION_ORDER: "random"`, `DEFAULT_HEALTH_CHECK: "true"`, and on the engine `jobCleanUpPolicy: retain` and `statusCheckTimeouts` with `delay` 2 and the recovery observation of the proposal as `timeout`. The contract has no field for a range, for the sequence or for the order, so none can be asked for |
+| Bounded rounds | duration 10 to 600 s, interval from 10 s: at most 60 rounds of deletion a run. A safety bound, for the operator to confirm |
 | Never written | `TARGET_PODS`, `NODE_LABEL`, `annotationCheck`, any header, secret or token |
 | Precondition | the first probe is `SOT` with `stopOnFailure: true` on the hypothesis URL ([ADR 0027](0027-http-probes-get-only.md)): a target that does not answer before the fault is not touched |
-| Environment | the environment of the proposal must be in the proposal's own allowed list **and** in the allow-list of whoever exports (`--allow-environment`, `TARGET_ALLOWED_ENVIRONMENTS`), empty by default |
+| Environment | the environment of the proposal must be in the proposal's own allowed list **and** in the allow-list of whoever exports (`--allow-environment`, `TARGET_ALLOWED_ENVIRONMENTS`), empty by default. It is then written where the executor reads: the annotation `target.internal/environment` of the engine, `package.json`, and the first lines of the README with "TARGET cannot tell which cluster this is applied to." |
 | Service account | referenced by a supplied name. The package holds no ServiceAccount, Role or RoleBinding, and lists the eleven published rules as "what Litmus documents" |
 | Namespaced only | a ChaosEngine and a ChaosExperiment, in one namespace |
 | Traceable | labels `target.internal/proposal-id`, `proposal-digest` (12 characters), `tool-version`, `litmus-version`; annotations for the whole digest, the entity refs and the snapshot id |
@@ -71,11 +74,20 @@ What an export is made of:
 
 1. `engineState: stop`. It guards against applying by accident, not against a person who
    starts the engine.
-2. The two allow-lists. They guard against a mistaken name. Whoever runs
-   `target proposal export` sets the flag, and a name cannot tell that `prd-eu` is
-   production. The service's list is the operator's.
+2. The two allow-lists. They guard against a mistaken name, and against nothing else. Whoever
+   runs `target proposal export` sets the flag, and a name cannot tell that `prd-eu` is
+   production. The service's list is the operator's. They do not guard against a wrong
+   `kubectl` context: a namespace and a selector are usually the same in staging and in
+   production, so the manifests of the two differ by one annotation, and nothing checks the
+   cluster a package is applied to ([R52](../risks.md)).
 3. The precondition probe. It guards an unhealthy target, not an unwilling owner.
-4. The single-requirement selector. It keeps Litmus from deleting more than Backstage lists.
+4. The single-requirement selector. It keeps Litmus from uniting several requirements. It
+   does not narrow the selection to the workload under test: `backstage.io/kubernetes-id=<x>`
+   normally sits on every workload of a component, a web tier and a worker alike, and Litmus
+   picks a pod among all pods of the kind that match. A deleted worker pod with the probe on
+   the web URL would end `Pass` and read `supports`. The README says the selector may span
+   several workloads and that the reading assumes the deleted pod serves the probe URL
+   ([R51](../risks.md)).
 5. **The service account.** It is the one control a cluster enforces: nothing is deleted
    unless someone with rights on the namespace created an account allowed to delete pods
    there, and the engine names it. It is consent for a namespace, not for a workload.
@@ -116,4 +128,5 @@ the start is a commit.
   read and not run: the export slice confirms them on kind before the golden files are fixed.
 - The contract's "duration" and "interval" bound rounds, not a number of deletions: a round
   selects again and waits for the pods to come back.
-- New risks: [R35, R37, R47, R48](../risks.md).
+- New risks: [R35, R37, R47, R48](../risks.md), and from the review of Gate 3: R51 (the
+  selector spans workloads), R52 (the environment is a name), R54 to R57.

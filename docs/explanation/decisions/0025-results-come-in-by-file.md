@@ -66,7 +66,7 @@ name of the original. It does not copy the original and does not reproduce its m
 |---|---|---|---|
 | `Pass` | all `Passed` | `supports` | the target kept answering through every round and the recovery |
 | `Fail` | a hypothesis probe `Failed` | `contradicts` | it stopped answering after the precondition had passed |
-| `Stopped` | a hypothesis probe `Failed` | **`contradicts`** | the same observation; the experiment stopped itself because of it |
+| `Stopped` | the precondition `Passed`, a hypothesis probe `Failed` | **`contradicts`**, pending the run of the pair | the same observation; the experiment stopped itself because of it |
 | `Stopped` | a precondition `Failed` | `inconclusive` | the target was not answering before the fault; nothing was deleted |
 | `Stopped` | all `N/A` | `inconclusive` | aborted from outside |
 | `Error` | any | `inconclusive` | the experiment failed, not the hypothesis |
@@ -78,6 +78,19 @@ is never `contradicts`" would make it `inconclusive`. Since the hypothesis probe
 with `stopOnFailure: true`, so that no further pod is deleted once the target stops
 answering, that row is how a contradicted hypothesis normally ends: read as an abort, no run
 could ever contradict.
+
+**That row is pending a run, and has an open point.** The two probes the export writes, an
+`SOT` precondition and a `Continuous` hypothesis probe, both with `stopOnFailure: true`, were
+each run alone and never as a pair. The row needs "precondition `Passed`, hypothesis `Failed`,
+verdict `Stopped`" as Litmus 3.33.0 actually writes it: task 3.3 runs the pair and keeps the
+ChaosResult, and the row is fixed or amended then. The open point:
+`spikes/litmus-semantics/samples/chaosresult-stoponfail.yaml` is a `Continuous` probe whose
+failure owed nothing to the deletion, it expected 503 from a service that answered 200, and
+it ended `Stopped` with the probe `Failed` all the same. A `Continuous` probe starts before
+the fault. A hypothesis probe that fails after the precondition passed and before the first
+deletion would therefore be written the same way and read `contradicts` wrongly. Task 3.3
+runs that case too; until then every `contradicts` says that the file does not show whether
+the probe failed before or after the first deletion ([R53](../risks.md)).
 
 A reading says what was observed once, in one environment. `contradicts` means the probe
 failed during the run, after the precondition passed; it does not show that the deletion
