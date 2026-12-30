@@ -6,9 +6,11 @@
 //! version and analysis configuration give the same draft. Nothing here is written anywhere,
 //! and no document that existed before gains a word about proposals.
 
+mod decision;
 mod hints;
 mod label_selector;
 mod origin;
 
+pub use decision::{Decision, DecisionError, DraftBasis, decide};
 pub use hints::{RULE_CLUSTER, RULE_ENTITY_NAME, WorkloadHints, workload_hints};
 pub use origin::{OriginError, origin};
