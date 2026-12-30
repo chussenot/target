@@ -606,7 +606,7 @@ Open  http://localhost:7007/target  and select Enter to come in as a guest.
   A dossier          select the name db; "Run the what-if" is at its end
   Topology Explorer  "Open in the Topology Explorer" in the dossier, or the second tab
 
-docs/how-to/run-the-demo.md, "Slice 4", says what to look at. Ctrl-C stops the service and the application.
+docs/tutorials/05-see-it-in-backstage.md, steps 3 to 7, says what to look at. Ctrl-C stops the service and the application.
 TEXT
 
 waiting=1

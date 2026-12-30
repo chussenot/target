@@ -47,7 +47,8 @@ spec:
             # --refresh-interval says otherwise. Replace it in your overlay.
             - name: TARGET_CATALOG_URL
               value: https://backstage.example.com
-            # The token of the catalog, restricted to catalog.entity.read (docs/how-to/run-the-demo.md).
+            # The token of the catalog, restricted to catalog.entity.read
+            # (docs/how-to/ingest-from-backstage.md).
             - name: TARGET_CATALOG_TOKEN
               valueFrom:
                 secretKeyRef:
