@@ -62,4 +62,6 @@ never holds the token: the proxy adds it on the server. Its README has the proxy
 configuration. The package is private to this repository and is published to no registry.
 `mise run e2e` drives both views in Chromium through the proxy against a real `target serve`.
 
-Requests to try by hand: [Run the demo](../how-to/run-the-demo.md#slice-3-http-api), "Slice 3".
+Its extensions and routes: [The Backstage plugin](plugin.md). Requests to try by hand:
+[Query the API with curl](../how-to/query-the-api.md). The problem types:
+[Troubleshoot](../how-to/troubleshoot.md#the-api-answers-a-problem).

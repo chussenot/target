@@ -1,6 +1,6 @@
 ---
 title: Reference
-description: Facts about the command line, the HTTP API, the development harness and where the work stands.
+description: Facts about the commands, the API, the configuration, the output, the deployment, the harness and where the work stands.
 audience: everyone
 status: active
 updated: 2026-12-30
@@ -8,10 +8,29 @@ updated: 2026-12-30
 
 # Reference
 
+## Interfaces
+
 - [Command line](cli.md): the commands of `target`, their options, the environment variables and the exit status
 - [HTTP API](http-api.md): what `target serve` answers, its tokens, and where the contract is
+- [Configuration](configuration.md): every flag and environment variable with its default, and the fixed limits
+- [Exit status](exit-status.md): what `0`, `1` and `2` say
+- [The Backstage plugin](plugin.md): its extensions, routes and proxy entry
+- [Kubernetes manifests](kubernetes-manifests.md): every setting of the base, and what an overlay replaces
+
+## What it computes and stores
+
+- [Labels](labels.md): the rule, threshold and evidence of each
+- [Metrics](metrics.md): the dimensions of a target and their fields
+- [Output documents](output-documents.md): the JSON of each command and route
+- [Snapshot store](snapshot-store.md): the data directory, the snapshot file and its id
+- [Glossary](glossary.md): the words of the output, the edge classes, the finding kinds
+
+## The project
+
 - [Development harness](harness.md): the pinned tools, the mise tasks, the workflows, the image, the manifests, the test application, and every test that is not in `check`
 - [Status](status.md): what is done, what was verified and how, and what was not
+
+## Beside its subject
 
 Reference that stays beside what it describes: the format and the rules of the fixtures, in
 [`fixtures/README.md`](../../fixtures/README.md); the requirements, one spec per capability, in

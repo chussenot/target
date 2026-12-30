@@ -27,17 +27,21 @@ holds, for the installed version; `target --version` prints the version.
 `coverage`, `targets`, `dossier` and `whatif` take `--snapshot <id|latest|path>`; they and
 `diff` take `--format table|json|md`; every command takes `--help`, and every command but
 `completions` takes `--data-dir`. The JSON a command prints is the document the
-[HTTP API](http-api.md) serves.
+[HTTP API](http-api.md) serves: [Output documents](output-documents.md).
 
 ## Exit status
 
 | Status | Means |
 |---|---|
 | `0` | the command did what it was asked |
-| `1` | it failed: one line on standard error says why, and nothing was stored |
+| `1` | it failed: one line on standard error says why, and no snapshot was stored |
 | `2` | the command line could not be read |
 
+The cases at the edge: [Exit status](exit-status.md).
+
 ## Environment variables
+
+With every flag and its default in one table: [Configuration](configuration.md).
 
 | Variable | Read by | Holds |
 |---|---|---|
@@ -81,7 +85,7 @@ used.
 | Option | Default | Sets |
 |---|---|---|
 | `--catalog-url <URL>` | `TARGET_CATALOG_URL` | the URL of the Backstage backend to read |
-| `--from-file <PATH>` | | files instead of a catalog: an entity YAML file (one entity per document, as the catalog API returns it), a directory of `.yaml` files such as a fixture directory, or a canonical graph file (JSON with `nodes` and `edges`) |
+| `--from-file <PATH>` | | files instead of a catalog: an entity YAML file (one entity per document, as the catalog API returns it), a directory of `.yaml` and `.yml` files such as a fixture directory, or a canonical graph file (JSON with `nodes` and `edges`) |
 | `--retention <N>` | 30 | how many snapshots to keep, by last-seen time; the latest and the one a running service serves are always kept |
 | `-v`, `--verbose` | | prints the numbers of the catalog fetch on standard error |
 
