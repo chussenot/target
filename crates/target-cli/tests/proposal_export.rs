@@ -482,7 +482,8 @@ fn every_file_of_the_set() {
             "complete",
             "complete-json",
             "complete-retitled",
-            "markup-title"
+            "markup-title",
+            "two-probes"
         ]
     );
 }

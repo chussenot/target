@@ -59,6 +59,7 @@ export has a refusal of its own for it. The others are one file for each rule:
 
 `<name>/golden/` is the package `target proposal export` writes for a file the export takes:
 `complete`, `complete-retitled` and `markup-title`. `complete-json` gives the package of `complete`.
+The export takes `two-probes` too, which has no golden package.
 The test `golden_package` of `crates/target-litmus/tests/golden.rs` compares bytes and never writes
 a golden file by itself; `crates/target-cli/tests/proposal_export.rs` holds the command to the same
 files. After a change of the package that is meant, write them again and read the diff, which is

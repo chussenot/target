@@ -12,11 +12,12 @@ use target_litmus::{ExportConfiguration, Exportable, Package};
 use target_proposal::{Proposal, ReadError};
 
 /// The fixtures the export takes.
-pub const EXPORTABLE: [&str; 4] = [
+pub const EXPORTABLE: [&str; 5] = [
     "complete",
     "complete-json",
     "complete-retitled",
     "markup-title",
+    "two-probes",
 ];
 
 /// The fixtures that have a golden package of their own. `complete-json` is `complete` in
