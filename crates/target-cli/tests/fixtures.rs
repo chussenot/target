@@ -63,7 +63,7 @@ struct Relation {
     target_ref: String,
 }
 
-/// `expected.json`. `analysis` is held by the eleven shape fixtures: its format and its checks
+/// `expected.json`. `analysis` is held by the shape fixtures: its format and its checks
 /// are in `fixtures/analysis.rs`, the values the spec states in `fixtures/scenarios.rs`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -308,7 +308,8 @@ fn derive_relations(fixture: &Fixture) -> Result<Vec<Triple>, String> {
 }
 
 // ---------------------------------------------------------------------------------------
-// The shapes and the island, from the conventions of spec `graph-analytics`
+// The shapes and the island, from the conventions of spec `graph-analytics`. The last three
+// shapes come from the design of the change `experiment-proposals`, section "Fixtures".
 // ---------------------------------------------------------------------------------------
 
 /// A Component, API or Resource of a fixture: kind, name, `spec.type` where the spec fixes
@@ -644,11 +645,268 @@ const SHAPES: &[Shape] = &[
         ],
         domain: None,
     },
+    Shape {
+        name: "workload-hints",
+        members: &[
+            service("u1", "web", "team-web"),
+            service("u2", "web", "team-web"),
+            service("u3", "web", "team-web"),
+            service("u4", "mobile", "team-mobile"),
+            service("u5", "mobile", "team-mobile"),
+            service("hub-selector", "web", "team-web"),
+            service("hub-id", "web", "team-web"),
+            service("hub-both", "web", "team-web"),
+            service("hub-name", "web", "team-web"),
+            service("hub-empty", "web", "team-web"),
+            service("hub-set", "web", "team-web"),
+            service("hub-multi", "web", "team-web"),
+            service("hub-invalid", "web", "team-web"),
+            service("hub-cluster", "web", "team-web"),
+            api("hub-api", "web", "team-web"),
+        ],
+        declared: &[
+            ("u1", "dependsOn", "hub-selector"),
+            ("u1", "dependsOn", "hub-id"),
+            ("u1", "dependsOn", "hub-both"),
+            ("u1", "dependsOn", "hub-name"),
+            ("u1", "dependsOn", "hub-empty"),
+            ("u1", "dependsOn", "hub-set"),
+            ("u1", "dependsOn", "hub-multi"),
+            ("u1", "dependsOn", "hub-invalid"),
+            ("u1", "dependsOn", "hub-cluster"),
+            ("u2", "dependsOn", "hub-selector"),
+            ("u2", "dependsOn", "hub-id"),
+            ("u2", "dependsOn", "hub-both"),
+            ("u2", "dependsOn", "hub-name"),
+            ("u2", "dependsOn", "hub-empty"),
+            ("u2", "dependsOn", "hub-set"),
+            ("u2", "dependsOn", "hub-multi"),
+            ("u2", "dependsOn", "hub-invalid"),
+            ("u2", "dependsOn", "hub-cluster"),
+            ("u3", "dependsOn", "hub-selector"),
+            ("u3", "dependsOn", "hub-id"),
+            ("u3", "dependsOn", "hub-both"),
+            ("u3", "dependsOn", "hub-name"),
+            ("u3", "dependsOn", "hub-empty"),
+            ("u3", "dependsOn", "hub-set"),
+            ("u3", "dependsOn", "hub-multi"),
+            ("u3", "dependsOn", "hub-invalid"),
+            ("u3", "dependsOn", "hub-cluster"),
+            ("u4", "dependsOn", "hub-selector"),
+            ("u4", "dependsOn", "hub-id"),
+            ("u4", "dependsOn", "hub-both"),
+            ("u4", "dependsOn", "hub-name"),
+            ("u4", "dependsOn", "hub-empty"),
+            ("u4", "dependsOn", "hub-set"),
+            ("u4", "dependsOn", "hub-multi"),
+            ("u4", "dependsOn", "hub-invalid"),
+            ("u4", "dependsOn", "hub-cluster"),
+            ("u5", "dependsOn", "hub-selector"),
+            ("u5", "dependsOn", "hub-id"),
+            ("u5", "dependsOn", "hub-both"),
+            ("u5", "dependsOn", "hub-name"),
+            ("u5", "dependsOn", "hub-empty"),
+            ("u5", "dependsOn", "hub-set"),
+            ("u5", "dependsOn", "hub-multi"),
+            ("u5", "dependsOn", "hub-invalid"),
+            ("u5", "dependsOn", "hub-cluster"),
+            ("hub-selector", "providesApi", "hub-api"),
+        ],
+        domain: None,
+    },
+    Shape {
+        name: "workload-hints-changed",
+        members: &[
+            service("u1", "web", "team-web"),
+            service("u2", "web", "team-web"),
+            service("u3", "web", "team-web"),
+            service("u4", "mobile", "team-mobile"),
+            service("u5", "mobile", "team-mobile"),
+            service("hub-selector", "web", "team-web"),
+            service("hub-id", "web", "team-web"),
+            service("hub-name", "web", "team-web"),
+            service("hub-empty", "web", "team-web"),
+            service("hub-set", "web", "team-web"),
+            service("hub-multi", "web", "team-web"),
+            service("hub-invalid", "web", "team-web"),
+            service("hub-cluster", "web", "team-web"),
+            api("hub-api", "web", "team-web"),
+        ],
+        declared: &[
+            ("u1", "dependsOn", "hub-selector"),
+            ("u1", "dependsOn", "hub-id"),
+            ("u1", "dependsOn", "hub-name"),
+            ("u1", "dependsOn", "hub-empty"),
+            ("u1", "dependsOn", "hub-set"),
+            ("u1", "dependsOn", "hub-multi"),
+            ("u1", "dependsOn", "hub-invalid"),
+            ("u1", "dependsOn", "hub-cluster"),
+            ("u2", "dependsOn", "hub-selector"),
+            ("u2", "dependsOn", "hub-id"),
+            ("u2", "dependsOn", "hub-name"),
+            ("u2", "dependsOn", "hub-empty"),
+            ("u2", "dependsOn", "hub-set"),
+            ("u2", "dependsOn", "hub-multi"),
+            ("u2", "dependsOn", "hub-invalid"),
+            ("u2", "dependsOn", "hub-cluster"),
+            ("u3", "dependsOn", "hub-selector"),
+            ("u3", "dependsOn", "hub-id"),
+            ("u3", "dependsOn", "hub-name"),
+            ("u3", "dependsOn", "hub-empty"),
+            ("u3", "dependsOn", "hub-set"),
+            ("u3", "dependsOn", "hub-multi"),
+            ("u3", "dependsOn", "hub-invalid"),
+            ("u3", "dependsOn", "hub-cluster"),
+            ("u4", "dependsOn", "hub-selector"),
+            ("u4", "dependsOn", "hub-id"),
+            ("u4", "dependsOn", "hub-name"),
+            ("u4", "dependsOn", "hub-empty"),
+            ("u4", "dependsOn", "hub-set"),
+            ("u4", "dependsOn", "hub-multi"),
+            ("u4", "dependsOn", "hub-invalid"),
+            ("u4", "dependsOn", "hub-cluster"),
+            ("u5", "dependsOn", "hub-selector"),
+            ("u5", "dependsOn", "hub-name"),
+            ("u5", "dependsOn", "hub-empty"),
+            ("u5", "dependsOn", "hub-set"),
+            ("u5", "dependsOn", "hub-multi"),
+            ("u5", "dependsOn", "hub-invalid"),
+            ("u5", "dependsOn", "hub-cluster"),
+            ("hub-selector", "providesApi", "hub-api"),
+        ],
+        domain: None,
+    },
+    Shape {
+        name: "proposal-rows",
+        members: &[
+            service("web", "storefront", "team-web"),
+            service("mobile", "apps", "team-apps"),
+            service("orders", "storefront", "team-web"),
+            service("pay-a", "storefront", "team-web"),
+            service("pay-b", "storefront", "team-web"),
+            api("orders-api", "storefront", "team-web"),
+            api("pay-api", "storefront", "team-web"),
+            api("orphan-api", "storefront", "team-web"),
+            resource("cache", "storefront", "team-web"),
+            resource("ledger", "storefront", "team-web"),
+        ],
+        declared: &[
+            ("web", "consumesApi", "orders-api"),
+            ("web", "consumesApi", "pay-api"),
+            ("web", "consumesApi", "orphan-api"),
+            ("web", "dependsOn", "cache"),
+            ("web", "dependsOn", "ledger"),
+            ("mobile", "consumesApi", "orders-api"),
+            ("mobile", "consumesApi", "pay-api"),
+            ("mobile", "consumesApi", "orphan-api"),
+            ("mobile", "dependsOn", "cache"),
+            ("mobile", "dependsOn", "ledger"),
+            ("orders", "providesApi", "orders-api"),
+            ("pay-a", "providesApi", "pay-api"),
+            ("pay-b", "providesApi", "pay-api"),
+        ],
+        domain: None,
+    },
 ];
 
 /// The entities that carry annotations, by fixture: no other fixture has one. Each
 /// annotation is its key after `backstage.io/kubernetes-` and its text.
-const ANNOTATED: &[(&str, &[Annotated])] = &[];
+const ANNOTATED: &[(&str, &[Annotated])] = &[
+    (
+        "workload-hints",
+        &[
+            (
+                "component:default/hub-selector",
+                &[
+                    ("label-selector", "app=hub-selector"),
+                    ("namespace", "shop"),
+                ],
+            ),
+            ("component:default/hub-id", &[("id", "hub-id-workload")]),
+            (
+                "component:default/hub-both",
+                &[
+                    ("id", "hub-both-workload"),
+                    ("label-selector", "app=hub-both"),
+                ],
+            ),
+            (
+                "component:default/hub-empty",
+                &[("label-selector", ""), ("namespace", "")],
+            ),
+            (
+                "component:default/hub-set",
+                &[("label-selector", "app in (hub-set, hub-set-canary)")],
+            ),
+            (
+                "component:default/hub-multi",
+                &[("label-selector", "app=hub-multi,tier=web")],
+            ),
+            (
+                "component:default/hub-invalid",
+                &[("label-selector", "app=hub invalid!")],
+            ),
+            (
+                "component:default/hub-cluster",
+                &[
+                    ("cluster", "prd-eu"),
+                    ("label-selector", "app=hub-cluster"),
+                    ("namespace", "shop"),
+                ],
+            ),
+        ],
+    ),
+    (
+        "workload-hints-changed",
+        &[
+            (
+                "component:default/hub-selector",
+                &[
+                    ("label-selector", "app=hub-selector"),
+                    ("namespace", "shop"),
+                ],
+            ),
+            ("component:default/hub-id", &[("id", "hub-id-workload")]),
+            (
+                "component:default/hub-empty",
+                &[("label-selector", ""), ("namespace", "")],
+            ),
+            (
+                "component:default/hub-set",
+                &[("label-selector", "app in (hub-set, hub-set-canary)")],
+            ),
+            (
+                "component:default/hub-multi",
+                &[("label-selector", "app=hub-multi,tier=web")],
+            ),
+            (
+                "component:default/hub-invalid",
+                &[("label-selector", "app=hub invalid!")],
+            ),
+            (
+                "component:default/hub-cluster",
+                &[
+                    ("cluster", "prd-eu"),
+                    ("label-selector", "app=hub-cluster"),
+                    ("namespace", "shop"),
+                ],
+            ),
+        ],
+    ),
+    (
+        "proposal-rows",
+        &[
+            (
+                "component:default/orders",
+                &[("label-selector", "app=orders"), ("namespace", "shop")],
+            ),
+            (
+                "resource:default/cache",
+                &[("label-selector", "app=cache"), ("namespace", "data")],
+            ),
+        ],
+    ),
+];
 
 type Annotated = (&'static str, &'static [(&'static str, &'static str)]);
 
@@ -787,7 +1045,7 @@ fn every_shape_fixture_is_present() {
         .filter(|name| !all.contains_key(*name))
         .collect();
     assert!(missing.is_empty(), "missing fixtures: {missing:?}");
-    assert_eq!(SHAPES.len(), 11);
+    assert_eq!(SHAPES.len(), 14);
 }
 
 #[test]

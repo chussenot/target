@@ -163,6 +163,9 @@ fn conventions_n_counts_the_unmasked_nodes_island_included() {
         ("multi-path", 5),
         ("library-pass-through", 5),
         ("self-consumption", 9),
+        ("workload-hints", 15),
+        ("workload-hints-changed", 14),
+        ("proposal-rows", 10),
     ] {
         let analysis = analysis(fixture);
         assert_eq!(analysis.n, shape_unmasked + ISLAND_UNMASKED, "{fixture}");
@@ -1061,4 +1064,89 @@ fn label_identifiers_filter_by_identifier() {
         .map(|(id, _)| id)
         .collect();
     assert_eq!(carriers, [&id("x"), &id("y"), &id("z")]);
+}
+
+// ---------------------------------------------------------------------------------------
+// The fixtures of the change `experiment-proposals`: what its design states of them,
+// section "Fixtures"
+// ---------------------------------------------------------------------------------------
+
+/// The blast radius of a node and its labels.
+fn position<'a>(analysis: &'a Analysis, id: &str) -> (usize, Vec<&'a str>) {
+    let node = analysis
+        .nodes
+        .get(id)
+        .unwrap_or_else(|| panic!("no unmasked node {id}"));
+    (node.blast_radius.count, labels(node))
+}
+
+#[test]
+fn workload_hints_every_hub_is_a_potential_spof() {
+    let analysis = analysis("workload-hints");
+    // Five consumers, and the API it alone provides.
+    let selector = node(&analysis, "hub-selector");
+    assert_eq!(selector.fan_in.direct.count, 6);
+    assert_eq!(
+        selector.blast_radius.ids,
+        ids(&["hub-api", "u1", "u2", "u3", "u4", "u5"])
+    );
+    assert_eq!(labels(selector), ["fan-in-hub", "potential-spof"]);
+    for hub in [
+        "hub-id",
+        "hub-both",
+        "hub-name",
+        "hub-empty",
+        "hub-set",
+        "hub-multi",
+        "hub-invalid",
+        "hub-cluster",
+    ] {
+        assert_eq!(
+            position(&analysis, &id(hub)),
+            (5, vec!["potential-spof"]),
+            "{hub}"
+        );
+    }
+    assert_eq!(position(&analysis, &id("hub-api")), (0, vec![]));
+    // The other side of the shape: each consumer requires the nine hubs.
+    for consumer in ["u1", "u2", "u3", "u4", "u5"] {
+        assert_eq!(
+            position(&analysis, &id(consumer)),
+            (0, vec!["fan-out-hub"]),
+            "{consumer}"
+        );
+    }
+}
+
+#[test]
+fn workload_hints_changed_hub_id_lost_its_label() {
+    let analysis = analysis("workload-hints-changed");
+    assert_eq!(position(&analysis, &id("hub-id")), (4, vec![]));
+    assert!(!analysis.nodes.contains_key(&id("hub-both")));
+    assert_eq!(
+        position(&analysis, &id("hub-selector")),
+        (6, vec!["fan-in-hub", "potential-spof"])
+    );
+}
+
+#[test]
+fn proposal_rows_apis_and_resources_carry_the_label_of_their_kind_alone() {
+    let analysis = analysis("proposal-rows");
+    for name in ["orders-api", "pay-api", "orphan-api"] {
+        assert_eq!(
+            position(&analysis, &id(name)),
+            (2, vec!["shared-api"]),
+            "{name}"
+        );
+    }
+    for name in ["cache", "ledger"] {
+        assert_eq!(
+            position(&analysis, &format!("resource:default/{name}")),
+            (2, vec!["shared-resource"]),
+            "{name}"
+        );
+    }
+    for name in ["orders", "pay-a", "pay-b"] {
+        assert_eq!(position(&analysis, &id(name)), (3, vec![]), "{name}");
+    }
 }

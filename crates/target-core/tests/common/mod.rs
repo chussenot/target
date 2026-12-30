@@ -12,8 +12,9 @@ use serde_json::Value;
 use target_core::model::Content;
 use target_core::normalize::{Normalized, entity_ref, normalize};
 
-/// The fixtures that hold a shape and the island (spec `graph-analytics`, conventions).
-pub const SHAPE_FIXTURES: [&str; 11] = [
+/// The fixtures that hold a shape and the island (spec `graph-analytics`, conventions, and
+/// the design of the change `experiment-proposals` for the last three).
+pub const SHAPE_FIXTURES: [&str; 14] = [
     "linear-chain",
     "star",
     "fan-out",
@@ -25,6 +26,9 @@ pub const SHAPE_FIXTURES: [&str; 11] = [
     "multi-path",
     "library-pass-through",
     "self-consumption",
+    "workload-hints",
+    "workload-hints-changed",
+    "proposal-rows",
 ];
 
 /// The path of a file of a fixture.
