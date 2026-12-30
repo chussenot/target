@@ -26,7 +26,7 @@ The versions are in [`mise.toml`](../../mise.toml), and nowhere else on this pag
 | cargo-deny | advisories, licences, banned crates and sources (`deny.toml`) |
 | Cocogitto (`cog`) | the commit gate, releases |
 | shellcheck | `lint-scripts` |
-| kind, kubectl | the deployment smoke test |
+| kind, kubectl | the deployment smoke test, the Litmus harness |
 | jq | the scripts |
 | uv | MkDocs with the theme pinned as `MKDOCS_MATERIAL`, for `docs-build` and `docs-serve`; and the YAML parser of `check-docs` |
 
@@ -46,7 +46,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `check-docs` | `scripts/check-docs.sh`: every Markdown file has front matter that is valid YAML, with `title` and `description` as plain strings, and every page of `docs/` and the README an `audience`; the parser comes through uv, from PyPI the first time; every page of `docs/` is in one of the four Diátaxis sections; `nav` in `mkdocs.yml` and the files agree, both ways | `ci`, `docs` |
 | `docs-build` | the strict MkDocs build into `site/`: a dead link, a stale anchor or a `nav` entry without a page fails; needs PyPI the first time, for the theme; not part of `check` | `docs` |
 | `docs-serve` | the site on `127.0.0.1:8000`, with live reload | |
-| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` and `vendor_test.sh`, which recomputes the SHA-256 of the files of Litmus carried in `crates/target-litmus/vendor/` | `ci` |
+| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` and `vendor_test.sh`, which recomputes the SHA-256 of the files of Litmus carried in `crates/target-litmus/vendor/`, and `litmus_test.sh`, the refusals of `scripts/litmus.sh` against stand-ins for kind, docker and kubectl | `ci` |
 | `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
 | `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
 | `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
@@ -58,6 +58,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
 | `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
+| `litmus` | `scripts/litmus.sh`, test only: `mise run litmus -- up` creates the kind cluster `target-litmus` and installs the pinned Litmus on it, `down` deletes it ([below](#litmus-on-a-cluster-of-its-own)); needs Docker; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `scripts/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
 | `openapi` | writes `openapi/target.openapi.json`, the committed copy of the OpenAPI document, from the handlers of `target serve`; `rust` only compares the two and fails when they differ (`crates/target-cli/tests/serve_openapi.rs`); not part of `check` | |
@@ -202,6 +203,37 @@ It does not cover: whether the NetworkPolicy is enforced (the cluster has no pod
 from, and requests through a port-forward are not subject to it), a catalog over HTTPS, a
 volume other than the local-path volume of kind, a node of another architecture, and a write
 the service would attempt and undo without changing the time of a directory.
+
+### Litmus on a cluster of its own
+
+`scripts/litmus.sh` installs Litmus 3.33.0 in operator mode on a kind cluster that serves
+nothing else. It is a test harness: TARGET installs, applies and starts nothing
+([ADR 0017](../explanation/decisions/0017-litmus-resources-as-files.md)), and no part of it is in the binary, the image or a package.
+
+| Command | Does |
+|---|---|
+| `mise run litmus -- up` | creates the cluster `target-litmus` when there is none, or starts it again when it is stopped, then `install`; about two minutes when the images are on the host |
+| `mise run litmus -- install` | the three CRDs, the operator, the `pod-delete` fault, the workload and the service account, on that cluster |
+| `mise run litmus -- fault` | prints the fault file as the harness applies it |
+| `scripts/litmus.sh kubeconfig` | checks the cluster and prints the path of its kubeconfig: the first line of any script that works on it |
+| `mise run litmus -- down` | deletes the cluster, its kubeconfig and the image names it added |
+
+- **Which cluster.** The kubeconfig is a file of the harness, under
+  `~/.cache/target-tool/litmus/`, never `~/.kube/config`. Every `kubectl` command names that file
+  and the context `kind-target-litmus`, so the current context is neither read nor changed. The
+  id of the node container is recorded at creation: a command refuses, before it sends
+  anything, when the cluster does not exist or is another one of the same name.
+- **What it installs.** The two files of `crates/target-litmus/vendor/3.33.0/`, with
+  `imagePullPolicy: Always` turned into `IfNotPresent` in the copy that is applied: the node has
+  no network. The images are pulled on the host by digest and copied in, about 620 MB. The
+  vendored files stay as published.
+- **The workload** is `hub-selector` in the namespace `shop`, two replicas that answer
+  `/health` on port 8080, the names of the proposal fixture `complete`. `up` ends by asking for
+  that address from inside the cluster.
+- **The service account** `litmus-runner` has the eleven rules the fault publishes, all
+  namespaced; the script fails when its Role and the fault file differ.
+
+Remove the cluster when you are done: it holds about 3 GB of disk.
 
 ## Backstage test application
 
