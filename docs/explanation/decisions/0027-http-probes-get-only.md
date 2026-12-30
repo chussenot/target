@@ -1,0 +1,89 @@
+---
+title: "ADR 0027: Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis"
+description: "Confirms change brief §4.6 and corrects its reason: an operator-mode HTTP probe has no headers field at all. Decides the probe modes."
+audience: contributors
+status: proposed
+updated: 2026-12-30
+---
+
+# ADR 0027: Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis
+
+## Context
+
+[Change brief](../brief-experiment-proposals.md) §4.6: a URL is never invented, `GET` only,
+no credential; "Litmus HTTP probe headers are inline, so an endpoint that needs a token
+cannot be probed in this iteration". §13 question 6 asks which mode expresses "keeps
+answering during the fault".
+
+Evidence: [Litmus pod deletion semantics](../studies/litmus-pod-delete-semantics.md),
+question 6, run on 3.33.0.
+
+- The inline `httpProbe` has `url`, `insecureSkipVerify` and `method`. **There is no
+  `headers` field**: the API server refuses one. The brief's reason is wrong and its
+  conclusion holds more strongly.
+- Modes: `SOT`, `EOT`, `Edge`, `Continuous`, `OnChaos`. `Continuous` starts before the fault
+  and runs until the check after it: every deletion and the recovery. `OnChaos` stops after
+  `TOTAL_CHAOS_DURATION` seconds, which can be before the last round ends.
+- `stopOnFailure: true` on an `SOT` probe: nothing is deleted. On a `Continuous` probe: the
+  experiment patches its own engine to `stop`. With `false`, the fault goes on and the
+  verdict is `Fail` at the end.
+- `responseCode`, `probeTimeout` and `interval` are strings; an integer is refused.
+  `initialDelaySeconds` is refused by the CRD used in that run.
+- The `url` goes through Go `text/template`.
+
+In the dossier, the surfaces of a component list the APIs it is declared to provide, each
+with its providers and its operations, method in upper case and path template
+(`crates/target-core/src/dossier/mod.rs`).
+
+## Decision
+
+Confirm §4.6, with the corrected reason.
+
+**What a proposal says.** Each probe names the entity it observes, a URL, the expected
+status and its timings in whole seconds. The URL is always `supplied`. Its resolution entry
+lists **path candidates**: the `GET` operations of an OpenAPI definition whose path holds no
+`{`, of an API the observed entity is declared to provide. They are read from the dossier's
+surfaces and from nothing else; with no candidate, the entry says so. A draft never
+assembles an address.
+
+**What validation refuses.** A scheme other than `http` or `https`; user information in the
+URL; `{{` anywhere in it; a method other than `GET`; any header, in any form. A draft for an
+endpoint that needs a token says the endpoint cannot be probed in this iteration.
+
+**What the adapter writes.** For each probe of the proposal, two Litmus probes, in this
+order, on the same URL:
+
+| Litmus probe | Mode | `stopOnFailure` | Role |
+|---|---|---|---|
+| `pre-<name>` | `SOT` | `true` | precondition: the target answers before anything is deleted |
+| `hyp-<name>` | `Continuous` | `true` | hypothesis: it keeps answering through the fault and the recovery; a failure is also the abort condition |
+
+`method.get.criteria` is `==`, `responseCode` the expected status as a quoted string,
+`insecureSkipVerify: false`, and `probeTimeout`, `interval` and `attempt` are written from
+the proposal. No `EOT` probe: `Continuous` already covers the recovery. No
+`initialDelaySeconds` ([ADR 0022](0022-operator-mode-litmus-3-33.md)).
+
+The role is in the name because the reading of a result needs it
+([ADR 0025](0025-results-come-in-by-file.md)).
+
+## Alternatives
+
+| Option | Price |
+|---|---|
+| `SOT` precondition and `Continuous` hypothesis, both stopping on failure (chosen) | Two request streams per probe against the target. A contradicted hypothesis ends as `Stopped`, which needs the reading rule of ADR 0025. A `Continuous` failure in the seconds between the precondition and the first deletion is read as a contradiction. Endpoints behind a token cannot be probed |
+| `Continuous` alone | One probe. A target already failing reads as a contradiction, and pods are deleted under it |
+| `OnChaos` for the hypothesis | Probes only while the fault is injected. It can stop before the last round ends and never sees the recovery |
+| `stopOnFailure: false` on the hypothesis | The verdict is a plain `Fail`. Rounds go on deleting pods after the target stopped answering |
+| Headers from a Secret reference | Token-protected endpoints. The operator-mode probe has no such field, so it means a command probe with a mounted secret: a credential path, which brief §5.6 excludes |
+| Path candidates from the entity name or from conventions (`/healthz`) | A candidate for every draft. An invented URL, which §4.6 forbids |
+
+## Consequences
+
+- The probe runs in the experiment pod, in the namespace of the engine: the supplied address
+  must be reachable from there. The README says it.
+- A component that provides no API with a parsed OpenAPI definition, or only operations with
+  path parameters, gets a draft with no path candidate. That is expected to be common.
+- Each probe names its observed entity, which keeps dependent tolerance (brief §4.2)
+  possible without a change of shape. It is not built.
+- An API with several declared providers gives no candidate for any of them: which one
+  answers is ambiguous. The spec settles the exact rule with a fixture.

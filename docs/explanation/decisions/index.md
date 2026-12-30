@@ -10,6 +10,8 @@ updated: 2026-12-30
 
 One record per decision, each pricing its alternatives and not only naming the winner
 ([brief](../brief.md) §14). Gate 1 approved 0001 to 0016 ([packet](../reviews/gate-1.md)).
+0017 to 0028 belong to [the change brief](../brief-experiment-proposals.md) and are proposed
+for Gate 3: nothing they describe is built.
 
 | ADR | Decision | About the brief | Status |
 |---|---|---|---|
@@ -30,3 +32,14 @@ One record per decision, each pricing its alternatives and not only naming the w
 | [0015](0015-coupling-labels.md) | Cluster coupling is measured by what gets separated | Refines brief §6 and §7.1. | Approved |
 | [0016](0016-relation-mapping-extensions.md) | Relation mapping beyond the five pairs | Extends brief §3.2 with cases the built-in processor really emits. | Approved |
 | [0017](0017-litmus-resources-as-files.md) | TARGET may generate Litmus resources as files, and nothing more | Reverses one item of the exclusions of brief §2; the rest of the list stands. | Proposed |
+| [0018](0018-contract-and-adapter-crates.md) | Two new crates carry the boundary, and the contract crate owns canonical JSON | Confirms change brief §5.1 and decides its open point. | Proposed |
+| [0019](0019-rust-types-are-the-schema.md) | The Rust types are the schema, rendered by schemars, and the contract holds no float | Confirms change brief §5.2, with a new dependency and rules on the types. | Proposed |
+| [0020](0020-proposals-are-files.md) | Proposals are files in a directory the service only reads, and TARGET records no approval | Confirms change brief §5.3 and prices the directory. | Proposed |
+| [0021](0021-lifecycle-computed-id-and-digest.md) | No lifecycle state is stored; a proposal has an id derived from its question and a digest of its content | Confirms change brief §5.4, defines the id and the digest, renames "origin drift". | Proposed |
+| [0022](0022-operator-mode-litmus-3-33.md) | Operator mode on Litmus 3.33.0, and the package carries the upstream pod-delete ChaosExperiment unmodified | Confirms change brief §5.5 with one correction: an engine alone is not self-contained. | Proposed |
+| [0023](0023-inert-export-without-owner-opt-in.md) | The export is inert and explicit, and claims no opt-in of the workload owner, because Litmus 3 has none | **Overturns** one item of change brief §5.6 (`annotationCheck`); confirms the rest. | Proposed |
+| [0024](0024-workload-hints-from-raw.md) | Workload hints are read from `raw` by a fixed rule table, and the proposal copies what it used | Confirms change brief §5.7 with its limits; settles two points of §4.3. | Proposed |
+| [0025](0025-results-come-in-by-file.md) | A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts | Confirms change brief §5.8; refines §9 on the time and on stopped runs. | Proposed |
+| [0026](0026-contract-identity-and-resolution-section.md) | The contract is `target.internal/v1alpha1`, and the source of a field sits in a separate resolution section | Decides change brief §0 and §6; renames the Target section of §6; narrows §4.3. | Proposed |
+| [0027](0027-http-probes-get-only.md) | Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis | Confirms change brief §4.6 and corrects its reason. | Proposed |
+| [0028](0028-package-as-one-json-document.md) | A package travels over GET as one JSON document of files and hashes, and the plugin gets a section, not a third view | Decides the routes of change brief §10; keeps ADR 0007. | Proposed |

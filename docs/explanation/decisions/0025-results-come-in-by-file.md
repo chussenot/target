@@ -1,0 +1,111 @@
+---
+title: "ADR 0025: A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts"
+description: "Confirms change brief §5.8. Refines §9 on two points the study forces: the ChaosResult holds no time, and one kind of stopped run is an observation, not an abort."
+audience: contributors
+status: proposed
+updated: 2026-12-30
+---
+
+# ADR 0025: A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts
+
+## Context
+
+[Change brief](../brief-experiment-proposals.md) §5.8: `target result attach` reads a
+ChaosResult someone exported and writes a small result file beside the proposal; no route
+receives a result. §9 lists what a result holds, among which "the time", and rules that "an
+aborted or errored run is `inconclusive`, never `contradicts`".
+
+Evidence: [Litmus pod deletion semantics](../studies/litmus-pod-delete-semantics.md),
+question 7, run on 3.33.0 unless marked.
+
+- One ChaosResult per engine and experiment, named `<engine>-pod-delete`, **overwritten by
+  each run**. Its `history` counters are cumulative.
+- **It holds no time of the run.** Only the engine does, in
+  `status.experiments[].lastUpdateTime`.
+- The engine's labels are copied to the ChaosResult, but a `Stopped` result keeps only
+  `chaosUID`.
+- Verdicts: `Awaited` while running; `Pass`; `Fail` when a probe failed and the fault went
+  on; `Stopped`; `Error` (read).
+- **Three different runs end as `Stopped`**: a person patched `stop` (every probe `N/A`); a
+  probe with `stopOnFailure: true` failed (that probe `Failed`, the later ones `N/A`), which
+  the experiment does by patching its own engine.
+- The CRD of ChaosResult accepts any content
+  ([Litmus operator mode](../studies/litmus-operator-mode.md)).
+
+## Decision
+
+Confirm §5.8.
+
+```text
+target result attach <proposal-file> --from <chaosresult-file> [--engine <chaosengine-file>]
+```
+
+**Binding.** The ChaosResult must name, in `spec.engine`, the engine name that follows from
+the proposal file given: its id and the first twelve characters of its digest
+([ADR 0021](0021-lifecycle-computed-id-and-digest.md)), and `pod-delete` as experiment.
+Otherwise the command refuses and says the result belongs to another proposal or another
+version of this one. Labels are read as corroboration only. The result file records the id
+and the whole digest.
+
+**Time.** With `--engine`, the time of the run is the engine's `lastUpdateTime`, and the
+result says it comes from the engine. Without it, the result says the time is **not known**.
+`result attach` reads no clock: the same input files give the same result file, and the
+commit that adds it dates the attachment.
+
+**The result file** is `<id>.<12 characters>.result.yaml` beside the proposal, the characters
+being the start of the SHA-256 of its own canonical JSON. It holds: proposal id and digest;
+name, namespace and `uid` of the ChaosResult, `chaosUID`, `job-name` when present; the time
+or its absence; `phase` and `verdict` as Litmus gave them; the reading; each probe with its
+role, verdict and description; `errorOutput`; the three counters; the SHA-256 and the file
+name of the original. It does not copy the original and does not reproduce its model.
+
+**The reading.** Each probe of a package has a role in its name
+([ADR 0027](0027-http-probes-get-only.md)): precondition or hypothesis.
+
+| Verdict | Probes | Reading | Why |
+|---|---|---|---|
+| `Pass` | all `Passed` | `supports` | the target kept answering through every round and the recovery |
+| `Fail` | a hypothesis probe `Failed` | `contradicts` | it stopped answering after the precondition had passed |
+| `Stopped` | a hypothesis probe `Failed` | **`contradicts`** | the same observation; the experiment stopped itself because of it |
+| `Stopped` | a precondition `Failed` | `inconclusive` | the target was not answering before the fault; nothing was deleted |
+| `Stopped` | all `N/A` | `inconclusive` | aborted from outside |
+| `Error` | any | `inconclusive` | the experiment failed, not the hypothesis |
+| `Awaited` | | refused | the run is not finished |
+| anything else, or a probe the package does not have | | `inconclusive`, with the values as given | not a combination this table knows |
+
+**The third row refines §9** and is a decision for the gate. Read literally, "an aborted run
+is never `contradicts`" would make it `inconclusive`. Since the hypothesis probe is exported
+with `stopOnFailure: true`, so that no further pod is deleted once the target stops
+answering, that row is how a contradicted hypothesis normally ends: read as an abort, no run
+could ever contradict.
+
+A reading says what was observed once, in one environment. `contradicts` means the probe
+failed during the run, after the precondition passed; it does not show that the deletion
+caused it. `supports` does not remove "Potential" from "Potential SPOF". No reading changes
+a label, a rank or a dimension ([ADR 0012](0012-ranking-without-score.md)).
+
+## Alternatives
+
+| Option | Price |
+|---|---|
+| A file from the exported ChaosResult; time from the engine or absent; `Stopped` with a failed hypothesis probe is `contradicts` (chosen) | A result without `--engine` has no time. TARGET cannot tell an exported ChaosResult from one written by hand: the review of the change that adds the file is the only control. Since Litmus overwrites the ChaosResult, a run nobody exported before the next one is lost. A rule of brief §9 is refined |
+| Record the wall-clock time of the attachment | Every result has a time. It is the time of a command, shown where a reader expects the time of a run, and two attachments of one file differ |
+| Require `--engine` | Every result has the time of its run. The engine is gone when someone deleted it, and `result attach` then refuses a real result |
+| Every `Stopped` is `inconclusive`, as §9 reads | No refinement. With `stopOnFailure: true` on the hypothesis probe no run contradicts; with `false`, deletion goes on after the target stopped answering |
+| A route that receives results | Results arrive by themselves. A write route, and an identity the proxy does not forward ([ADR 0020](0020-proposals-are-files.md)) |
+| Read the ChaosResult from the cluster | Nothing to export by hand. TARGET would hold a kubeconfig, which ADR 0017 excludes |
+| Bind by labels | No name to parse. A `Stopped` result has lost them |
+
+## Consequences
+
+- The package README gives the two export commands: `kubectl get chaosresult
+  <engine>-pod-delete -n <ns> -o yaml`, and the same for the engine, to run before the engine
+  is started again.
+- The ChaosResult file is untrusted input: it is read by closed types of TARGET's own, with
+  the limits of the YAML reader, and an unknown verdict is kept as text and read as
+  `inconclusive`.
+- A result whose digest is not the one of the stored file is shown as "of another version",
+  never hidden.
+- The plugin shows a result beside the label, in its own block, with the reading and the
+  words above; it never changes how the label is drawn.
+- Dependent tolerance, when it is built, adds probe roles to this table and nothing else.
