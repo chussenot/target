@@ -20,6 +20,7 @@ use crate::config::Thresholds;
 use crate::dto::targets::{Evidence, Group, GroupKind, Label, LabelId, Sample, UPPER_BOUND};
 use crate::metrics::Attributes;
 use crate::metrics::betweenness::Betweenness;
+use crate::metrics::closure::{Attribute, Closures};
 use crate::metrics::reach::{Fan, Reach};
 use crate::metrics::structure::Structure;
 use crate::projection::{NodeIx, NodeKind, PairIx, Projection};
@@ -189,19 +190,47 @@ impl<'a> Labeller<'a> {
         }
     }
 
-    /// The traversals of the node at `ix`. `None` for a masked node.
-    pub(super) fn reached(&self, reach: &mut Reach<'_>, ix: NodeIx) -> Option<Reached> {
+    /// The size of every blast radius and of every exposure, and the distinct systems,
+    /// domains and owners among each blast radius: computed once for all the nodes.
+    pub(super) fn closures(&self) -> Closures {
+        fn attribute(interned: &Interned) -> Attribute<'_> {
+            Attribute {
+                of: &interned.of,
+                values: interned.names.len(),
+            }
+        }
+        Closures::compute(
+            self.projection,
+            &[
+                attribute(&self.systems),
+                attribute(&self.domains),
+                attribute(&self.owners),
+            ],
+        )
+    }
+
+    /// What is read of the node at `ix`: its neighbours, by a traversal, and its blast
+    /// radius and exposure, from `closures`. `None` for a masked node.
+    pub(super) fn reached(
+        &self,
+        reach: &mut Reach<'_>,
+        closures: &Closures,
+        ix: NodeIx,
+    ) -> Option<Reached> {
         let fan_in = reach.fan_in(ix)?;
         let fan_out = reach.fan_out(ix)?;
-        let dependents = reach.transitive_dependents(ix)?;
-        let exposure = reach.transitive_requirements(ix)?.len();
-        let through_multi_provider_api: Vec<NodeIx> = dependents
-            .iter()
-            .copied()
-            .filter(|&node| self.projection.is_multi_provider_api(node))
-            .collect();
+        let dependents = closures.dependents(ix)?;
+        let exposure = closures.exposure(ix)?;
+        let blast_radius = dependents.blast_radius;
+        let through_multi_provider_api = dependents.through_multi_provider_api.clone();
         let direct = self.spread(&fan_in.direct);
-        let transitive = self.spread(&dependents);
+        // In the order `closures` was given the attributes.
+        let among = |attribute: usize| dependents.distinct.get(attribute).cloned();
+        let transitive = Spread {
+            systems: among(0)?,
+            domains: among(1)?,
+            owners: among(2)?,
+        };
 
         let mut labels = Vec::new();
         match self.projection.node(ix).kind {
@@ -225,11 +254,11 @@ impl<'a> Labeller<'a> {
             }
             NodeKind::Component => {}
         }
-        if reaches(dependents.len(), self.thresholds.potential_spof_floor) && transitive.spans() {
+        if reaches(blast_radius, self.thresholds.potential_spof_floor) && transitive.spans() {
             labels.push(Label::new(
                 LabelId::PotentialSpof,
                 Evidence::BlastRadius {
-                    value: count(dependents.len()),
+                    value: count(blast_radius),
                     qualifier: UPPER_BOUND.to_owned(),
                     floor: self.thresholds.potential_spof_floor,
                     systems: self.systems.names(&transitive.systems),
@@ -242,7 +271,7 @@ impl<'a> Labeller<'a> {
         Some(Reached {
             fan_in,
             fan_out,
-            blast_radius: dependents.len(),
+            blast_radius,
             through_multi_provider_api,
             exposure,
             direct: direct.size(),

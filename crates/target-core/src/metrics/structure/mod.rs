@@ -182,16 +182,16 @@ impl Structure {
 const UNSEEN: usize = usize::MAX;
 
 /// The strongly connected components of D-simple.
-struct Components {
+pub(in crate::metrics) struct Components {
     /// The component of each node.
-    of: Vec<usize>,
+    pub(in crate::metrics) of: Vec<usize>,
     /// The members of each component, in order. A component comes after every component it
     /// can reach: the list is a reverse topological order of the condensation.
-    members: Vec<Vec<NodeIx>>,
+    pub(in crate::metrics) members: Vec<Vec<NodeIx>>,
 }
 
 /// Tarjan's algorithm, with the recursion written as a stack of (node, next edge) frames.
-fn strongly_connected(projection: &Projection) -> Components {
+pub(in crate::metrics) fn strongly_connected(projection: &Projection) -> Components {
     let count = projection.node_count();
     let mut order = vec![UNSEEN; count];
     let mut low = vec![0; count];

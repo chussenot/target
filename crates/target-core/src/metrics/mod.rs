@@ -4,6 +4,7 @@
 //! | Module | Metrics | Projection read |
 //! |---|---|---|
 //! | [`reach`] | fan-in and fan-out, blast radius, exposure, cross-boundary sharing | D-simple |
+//! | [`closure`] | the sizes of the blast radius and of the exposure of every node at once, and what the analysis keeps of each blast radius | D-simple |
 //! | [`structure`] | dependency depth, cycles | D-simple |
 //! | [`betweenness`] | node and edge betweenness, their ranks | D-simple |
 //! | [`path`] | reachability, the shortest dependency path | D-simple |
@@ -21,6 +22,7 @@ use crate::model::Content;
 use crate::projection::{NodeIx, Projection};
 
 pub mod betweenness;
+pub mod closure;
 pub mod path;
 pub mod reach;
 pub mod structure;

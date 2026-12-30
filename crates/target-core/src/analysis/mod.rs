@@ -19,10 +19,12 @@
 //!
 //! # Cost
 //!
-//! With `n` nodes and `m` edges of D-simple: `O(n × (n + m))` time for the betweenness and
-//! as much for the blast radii and exposures, one pair of traversals per node;
-//! `O(n + m)` memory beside the labels and the working memory of the betweenness. On a
-//! pool, the nodes are shared between the threads and collected in the order of the nodes.
+//! With `n` nodes and `m` edges of D-simple: `O(n × (n + m))` time for the betweenness, the
+//! part that dominates. The sizes of the blast radii and of the exposures of all the nodes
+//! are computed together over the condensation, as rows of bits
+//! ([`closure`](crate::metrics::closure)): `O((n + m) × n / 64)` word operations, and at
+//! worst `n² / 8` bytes of working memory. On a pool, the betweenness and the neighbours of
+//! the nodes are shared between the threads and collected in the order of the nodes.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -246,7 +248,10 @@ impl Analysis {
         };
 
         let labeller = labels::Labeller::new(&projection, &attributes, &config.thresholds);
-        // One pair of traversals per node. Each node is computed from the projection alone,
+        // Every blast radius and every exposure at once, over the condensation, on this
+        // thread: a function of the projection.
+        let closures = labeller.closures();
+        // Then the neighbours of each node. Each node is computed from the projection alone,
         // and an indexed collect keeps the order of the nodes: which thread computed a node
         // changes nothing.
         let reached: Vec<Option<labels::Reached>> = match pool {
@@ -255,7 +260,7 @@ impl Analysis {
                     .into_par_iter()
                     .map_init(
                         || Reach::new(&projection, &attributes),
-                        |reach, position| labeller.reached(reach, NodeIx(position)),
+                        |reach, position| labeller.reached(reach, &closures, NodeIx(position)),
                     )
                     .collect()
             }),
@@ -263,7 +268,7 @@ impl Analysis {
                 let mut reach = Reach::new(&projection, &attributes);
                 projection
                     .node_indices()
-                    .map(|ix| labeller.reached(&mut reach, ix))
+                    .map(|ix| labeller.reached(&mut reach, &closures, ix))
                     .collect()
             }
         };
