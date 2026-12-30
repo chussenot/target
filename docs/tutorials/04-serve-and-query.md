@@ -22,7 +22,7 @@ and ingest the fixture:
 ```sh
 export PATH="$(cargo metadata --format-version 1 | jq -r .target_directory)/release:$PATH"
 export TARGET_DATA_DIR="$HOME/target-tutorial"
-target ingest --from-file fixtures/shared-database
+target ingest --from-file fixtures/backstage/shared-database
 ```
 
 ```text

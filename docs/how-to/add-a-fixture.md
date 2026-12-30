@@ -21,11 +21,11 @@ The example is a shape named `pair`: `a` requires `b`.
 
 ## Steps
 
-1. Write `fixtures/pair/entities.yaml`. Start from a copy of the nearest fixture, for a shape
-   `fixtures/linear-chain`, and rename its System and Group. Write both sides of every
+1. Write `fixtures/backstage/pair/entities.yaml`. Start from a copy of the nearest fixture, for a shape
+   `fixtures/backstage/linear-chain`, and rename its System and Group. Write both sides of every
    relation, sorted by type then target.
 
-2. Write `fixtures/pair/expected.json` with `fixture` and `catalog` only, **by hand from the
+2. Write `fixtures/backstage/pair/expected.json` with `fixture` and `catalog` only, **by hand from the
    shape you meant**, not from what a tool prints:
 
    ```json
@@ -88,7 +88,7 @@ To hold the dossier of one target of the fixture byte for byte:
    TARGET_UPDATE_GOLDEN=1 mise x -- cargo test --locked -p target-cli --test dossier golden_files
    ```
 
-3. Read `fixtures/pair/golden/`, or its diff, as a reader of the dossier would, and commit it.
+3. Read `fixtures/backstage/pair/golden/`, or its diff, as a reader of the dossier would, and commit it.
 
 Do steps 2 and 3 again after any change of the dossier that you meant. The command rewrites
 **every** golden file, so the diff shows all that changed.

@@ -71,11 +71,11 @@ pub const BY_QUERY_PATH: &str = "/api/catalog/entities/by-query";
 /// real cursor has.
 const CURSOR_SUFFIX: &str = "+/=";
 
-/// The entities of `fixtures/<name>/entities.yaml`, in file order.
+/// The entities of `fixtures/backstage/<name>/entities.yaml`, in file order.
 pub fn fixture_entities(name: &str) -> Vec<Value> {
     entities_of(
         &Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../fixtures")
+            .join("../../fixtures/backstage")
             .join(name)
             .join("entities.yaml"),
     )

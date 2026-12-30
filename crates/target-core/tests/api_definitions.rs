@@ -168,7 +168,7 @@ fn record_replaces_the_text() {
     // What occurs only inside a definition occurs nowhere in the result.
     let file = fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../fixtures")
+            .join("../../fixtures/backstage")
             .join(FIXTURE)
             .join("entities.yaml"),
     )

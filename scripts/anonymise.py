@@ -5,7 +5,7 @@ Never shipped, never imported by the tool. It reads a directory holding one YAML
 catalog entity, as the catalog API returns them, and writes `entities.yaml` and
 `expected.json` in the format of fixtures/README.md. Needs PyYAML:
 
-    uv run --no-project --with pyyaml python -I scripts/anonymise.py DUMP_DIR fixtures/real-catalog
+    uv run --no-project --with pyyaml python -I scripts/anonymise.py DUMP_DIR fixtures/backstage/real-catalog
 
 What it keeps is the shape: kinds, `spec.type`, `spec.lifecycle`, the declarations of
 KEPT_REFS and every relation. What it replaces or drops:

@@ -47,7 +47,7 @@ serve() {
 serve_fixture() {
   local data="$work/$1"
   if [[ ! -d "$data" ]]; then
-    "$target" ingest --from-file "$repo/fixtures/$1" --data-dir "$data" >/dev/null
+    "$target" ingest --from-file "$repo/fixtures/backstage/$1" --data-dir "$data" >/dev/null
   fi
   serve "$data"
   until curl -fsS "$api/readyz" >/dev/null 2>&1; do sleep 0.1; done

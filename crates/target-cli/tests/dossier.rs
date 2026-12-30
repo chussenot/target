@@ -9,7 +9,7 @@
 //!
 //! # Golden files
 //!
-//! `fixtures/<name>/golden/<ref>.json` and `.md` hold the dossier of one named target of
+//! `fixtures/backstage/<name>/golden/<ref>.json` and `.md` hold the dossier of one named target of
 //! each fixture, made with the default configuration from a snapshot ingested at
 //! [`INGESTED_AT`]: [`GOLDEN`] lists them. The test `golden_files` compares bytes. It never
 //! writes a golden file by itself. After a change of wording or of the document that is
@@ -178,7 +178,7 @@ impl Drop for TempDir {
 
 fn fixture_dir(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(name)
 }
 
@@ -447,7 +447,7 @@ fn walk(value: &Value, known: &BTreeSet<String>, path: &str, counts: &mut usize)
     }
 }
 
-/// The path of a golden file: `fixtures/<name>/golden/<ref with dashes>.<extension>`.
+/// The path of a golden file: `fixtures/backstage/<name>/golden/<ref with dashes>.<extension>`.
 fn golden_path(name: &str, entity_ref: &str, extension: &str) -> PathBuf {
     let file: String = entity_ref
         .chars()
@@ -926,7 +926,7 @@ fn provider_with_outside_consumers() {
     assert!(!refs(&api["consumers"]).contains(&component("svc")));
 }
 
-/// What `fixtures/api-definitions` holds: each API, the status of its definition and the
+/// What `fixtures/backstage/api-definitions` holds: each API, the status of its definition and the
 /// two fields of an operation of its format.
 const DEFINITIONS: [(&str, &str, [&str; 2]); 15] = [
     ("orders-openapi", "parsed", ["method", "path"]),

@@ -55,7 +55,7 @@ impl TempDir {
         SnapshotStore::open(self.data_dir())
     }
 
-    /// Ingests `fixtures/<name>` into the data directory, at `seconds` after the epoch, and
+    /// Ingests `fixtures/backstage/<name>` into the data directory, at `seconds` after the epoch, and
     /// gives the id of its snapshot.
     pub fn ingest_fixture(&self, name: &str, seconds: u64) -> SnapshotId {
         let request = IngestRequest {
@@ -79,7 +79,7 @@ impl Drop for TempDir {
 
 pub fn fixture_dir(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(name)
 }
 

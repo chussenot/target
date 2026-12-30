@@ -142,7 +142,7 @@ impl Fixture {
 }
 
 fn fixtures_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/backstage")
 }
 
 /// One fixture directory. A directory without both files is an error.

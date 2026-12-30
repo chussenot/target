@@ -19,11 +19,14 @@ runs in `mise run check`; the oracle does not.
 ## Layout
 
 ```text
-fixtures/<name>/entities.yaml   the catalog entities, one YAML document each
-fixtures/<name>/expected.json   what is known about them: `catalog` written by hand, `analysis` as below
-fixtures/<name>/golden/         the golden dossiers of one named target, as JSON and as Markdown
-scripts/oracle.py               the test oracle of `analysis`, outside `fixtures/`: every directory here is a fixture
+fixtures/backstage/<name>/entities.yaml   the catalog entities, one YAML document each
+fixtures/backstage/<name>/expected.json   what is known about them: `catalog` written by hand, `analysis` as below
+fixtures/backstage/<name>/golden/         the golden dossiers of one named target, as JSON and as Markdown
+scripts/oracle.py                         the test oracle of `analysis`
 ```
+
+One directory of `fixtures/` to a data source: `backstage/` is the only one today, and every
+directory in it is a fixture.
 
 ## Golden dossiers
 
@@ -403,7 +406,7 @@ Backstage returned it, made anonymous by `scripts/anonymise.py`. It holds what n
 shape has: the degrees, the depth, the kinds and the omissions of a catalog people maintain.
 
 ```sh
-uv run --no-project --with pyyaml python -I scripts/anonymise.py "$DUMP" fixtures/real-catalog
+uv run --no-project --with pyyaml python -I scripts/anonymise.py "$DUMP" fixtures/backstage/real-catalog
 ```
 
 `$DUMP` is a directory of one YAML file per entity. The script writes both files, so here

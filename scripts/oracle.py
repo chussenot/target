@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test oracle for the `analysis` key of fixtures/<name>/expected.json.
+"""Test oracle for the `analysis` key of fixtures/backstage/<name>/expected.json.
 
 A TEST ORACLE. Never shipped, never imported by the tool, and it shares no code with
 `crates/`. It is deliberately naive: plain Python, no graph library, every shortest path
@@ -26,7 +26,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "backstage"
 
 SHAPES = [
     "linear-chain",

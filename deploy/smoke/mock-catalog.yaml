@@ -1,7 +1,7 @@
 # Test only: the stand-in catalog of the deployment smoke test. A pod of the kind cluster has
 # no Backstage to read, so `target serve` reads this: the mock catalog of the integration
 # tests (crates/target-cli/examples/mock_catalog.rs), serving the entities of one fixture from
-# the ConfigMap `mock-catalog-entities`, which the script makes from fixtures/star.
+# the ConfigMap `mock-catalog-entities`, which the script makes from fixtures/backstage/star.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

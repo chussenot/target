@@ -52,7 +52,7 @@ The snapshot id is the hash of the content, and the first line of `ingest`:
 
 ```sh
 before="$(cat ./target-data/latest 2>/dev/null || true)"
-after="$(target ingest --from-file fixtures/shared-database --data-dir ./target-data | awk 'NR == 1 { print $2 }')"
+after="$(target ingest --from-file fixtures/backstage/shared-database --data-dir ./target-data | awk 'NR == 1 { print $2 }')"
 [ "$before" = "$after" ] || target diff "${before:-latest}" "$after" --data-dir ./target-data --format json > changes.json
 ```
 

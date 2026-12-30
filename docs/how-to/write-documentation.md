@@ -86,7 +86,7 @@ would belong to: [`fixtures/README.md`](../../fixtures/README.md),
 [`plugins/backstage-plugin-target/README.md`](../../plugins/backstage-plugin-target/README.md),
 `spikes/graph-engine/README.md`. So does what a tool owns: `openspec/` (the specifications and the plan,
 owned by the OpenSpec workflow), `.beads/`, `.claude/` (agent roles and skills), `CLAUDE.md`
-and the golden dossiers under `fixtures/*/golden/`, which are test data.
+and the golden dossiers under `fixtures/backstage/*/golden/`, which are test data.
 
 [`README.md`](../../README.md) says what TARGET is and is not, why it exists, its status and
 where the documentation is. Command syntax, options, installation and deployment steps belong

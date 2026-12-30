@@ -172,14 +172,14 @@ and applies `deploy/smoke` to the namespace `target-smoke`: the manifests of
 two tokens generated for the run, given to `kubectl` on its standard input and never printed.
 
 The service gets its snapshot as it does in production, by reading a catalog: the stand-in is
-the mock catalog of the integration tests, serving `fixtures/star` from a ConfigMap. The volume
+the mock catalog of the integration tests, serving `fixtures/backstage/star` from a ConfigMap. The volume
 is not seeded.
 
 One line per check. The scenarios are those of spec `http-api`, "Single read-only container":
 
 | Check | Shows |
 |---|---|
-| The image holds one binary and the CA bundle, runs as `65532`, and ingests `fixtures/star` under `docker run --read-only` | the image, before any cluster; the snapshot id the next checks expect |
+| The image holds one binary and the CA bundle, runs as `65532`, and ingests `fixtures/backstage/star` under `docker run --read-only` | the image, before any cluster; the snapshot id the next checks expect |
 | One process, not root, no capability, no new privilege, `/` mounted read-only and `/data` read-write | what the manifests promise, read on the node from `/proc/<pid>` of the service |
 | Empty volume, no catalog yet: `/healthz` 200, `/readyz` 503, the API 401 without the token and 503 with it | "Empty volume, then restart", before the first ingest |
 | The stand-in catalog starts: `/readyz` 200, the readiness probe passes, `/api/v1/targets` answers the `star` snapshot | the same scenario: `/readyz` goes from `503` to `200` |
@@ -291,7 +291,7 @@ and stop `target serve` themselves, without a trace, a video or a screenshot.
 
 | Catalog | Served for |
 |---|---|
-| `fixtures/shared-database` | both views, the dossier, the what-if, the explorer |
+| `fixtures/backstage/shared-database` | both views, the dossier, the what-if, the explorer |
 | the same with one more entity | the snapshot a refresh would bring |
 | 200 generated entities (`fixtures/README.md`) | more targets than a page: the cursor |
 | `backstage/catalog`, read from the backend as `target ingest` reads it | the links from a dossier to Catalog Graph and to the catalog, whose pages exist for these entities only |

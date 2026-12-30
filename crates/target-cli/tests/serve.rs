@@ -47,7 +47,7 @@ fn empty_state(token: Option<ApiToken>) -> AppState {
     AppState::new(token, Limits::default())
 }
 
-/// A state that serves a snapshot of `fixtures/<name>`.
+/// A state that serves a snapshot of `fixtures/backstage/<name>`.
 fn state_serving(name: &str, token: Option<ApiToken>) -> AppState {
     let dir = TempDir::new();
     dir.ingest_fixture(name, 1);

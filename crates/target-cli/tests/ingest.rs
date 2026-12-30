@@ -144,7 +144,7 @@ fn target() -> Command {
 
 fn fixture_path(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(name)
 }
 

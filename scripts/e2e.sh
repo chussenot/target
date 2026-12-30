@@ -168,9 +168,9 @@ ingest() {
   "$target_bin" ingest --from-file "$2" --data-dir "$work/data/$1" >"$work/logs/ingest-$1.log" 2>&1 ||
     fail "the catalog of $1 is ingested" "$(cat "$work/logs/ingest-$1.log")"
 }
-ingest shared-database "$repo/fixtures/shared-database"
+ingest shared-database "$repo/fixtures/backstage/shared-database"
 mkdir "$work/shared-database-next"
-cp "$repo/fixtures/shared-database/entities.yaml" "$work/shared-database-next/entities.yaml"
+cp "$repo/fixtures/backstage/shared-database/entities.yaml" "$work/shared-database-next/entities.yaml"
 cat >>"$work/shared-database-next/entities.yaml" <<'YAML'
 ---
 apiVersion: backstage.io/v1alpha1

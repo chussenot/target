@@ -114,7 +114,7 @@ fn target() -> Command {
 /// Ingests a fixture from its directory and gives the id of its snapshot.
 fn ingest(data_dir: &Path, fixture: &str) -> SnapshotId {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(fixture);
     let output = target()
         .arg("ingest")

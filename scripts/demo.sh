@@ -183,7 +183,7 @@ rows() {
 
 # ingest <name> <fixture>: ingests a fixture and prints the id of its snapshot.
 ingest() {
-  run "ingest-$1" ingest --from-file "$repo/fixtures/$2"
+  run "ingest-$1" ingest --from-file "$repo/fixtures/backstage/$2"
   sed -n '1s/^snapshot //p' "$out/ingest-$1"
 }
 
@@ -217,7 +217,7 @@ shared="$(ingest shared-1 shared-database)"
 grep -qx 'status: stored' "$out/ingest-shared-1" ||
   fail "the first ingest stores a snapshot" "$(sed -n 2p "$out/ingest-shared-1")"
 stored_before="$(sha256sum "$data/snapshots/$shared.json" | cut -d' ' -f1)"
-echo "\$ target ingest --from-file fixtures/shared-database"
+echo "\$ target ingest --from-file fixtures/backstage/shared-database"
 sed 's/^/    /' "$out/ingest-shared-1" | sed "s|$data|<data directory>|"
 again="$(ingest shared-2 shared-database)"
 [[ "$again" == "$shared" ]] || fail "the second ingest prints the same id" "$shared then $again"
@@ -225,7 +225,7 @@ grep -q '^status: already stored' "$out/ingest-shared-2" ||
   fail "the second ingest finds the snapshot stored" "$(sed -n 2p "$out/ingest-shared-2")"
 [[ "$(find "$data/snapshots" -name '*.json' | wc -l)" == 1 ]] ||
   fail "two ingests of one catalog store one snapshot" "$(ls "$data/snapshots")"
-echo "\$ target ingest --from-file fixtures/shared-database"
+echo "\$ target ingest --from-file fixtures/backstage/shared-database"
 sed -n '1,2p' "$out/ingest-shared-2" | sed 's/^/    /'
 
 section "Ingest the same catalog over HTTP, three entities to a page, twice"
@@ -233,7 +233,7 @@ page_size=3
 # A throwaway token, new at every run: in no file, and never printed.
 mock_token="demo-mock-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 TARGET_CATALOG_TOKEN="$mock_token" "$mock_bin" --listen 127.0.0.1:0 \
-  --entities "$repo/fixtures/shared-database/entities.yaml" --page-size "$page_size" \
+  --entities "$repo/fixtures/backstage/shared-database/entities.yaml" --page-size "$page_size" \
   2>"$work/mock.log" &
 mock_pid=$!
 mock_url=""
@@ -264,7 +264,7 @@ grep -q '^status: already stored' "$out/paged-2" ||
   fail "the second paged ingest finds the snapshot stored" "$(sed -n 2p "$out/paged-2")"
 [[ "$(find "$work/paged-data/snapshots" -name '*.json' | wc -l)" == 1 ]] ||
   fail "two paged ingests of one catalog store one snapshot" "$(ls "$work/paged-data/snapshots")"
-entities="$(grep -c '^kind:' "$repo/fixtures/shared-database/entities.yaml")"
+entities="$(grep -c '^kind:' "$repo/fixtures/backstage/shared-database/entities.yaml")"
 requests_1="$(requests_of paged-1)"
 requests_2="$(requests_of paged-2)"
 # One ingest is two passes over the catalog: more than two requests is more than one page.
@@ -286,7 +286,7 @@ followed="$(grep -c '^request [0-9]*: GET /api/catalog/entities/by-query cursor$
 if grep -qF -e "$mock_token" "$work/mock.log" "$out"/paged-*; then
   fail "the token of the mock catalog is in no log and no output of the demo"
 fi
-echo "\$ target ingest --catalog-url <mock catalog> --verbose    (fixtures/shared-database, $page_size entities to a page)"
+echo "\$ target ingest --catalog-url <mock catalog> --verbose    (fixtures/backstage/shared-database, $page_size entities to a page)"
 sed -n '1,3p' "$out/paged-1" | sed 's/^/    /' | sed "s|$mock_url|<mock catalog>|"
 grep '^fetch: [0-9]* attempts' "$out/paged-1.stderr" | sed 's/^/    /'
 echo "\$ target ingest --catalog-url <mock catalog> --verbose"
@@ -372,13 +372,13 @@ bridge="$(ingest bridge bridge)"
 run bridge.json targets --snapshot "$bridge" --format json
 has bridge.json "the two ends of the bridge carry Cluster coupling" \
   '[.data.targets[] | select(any(.labels[]; .id == "cluster-coupling")) | .ref] == ["component:default/r1", "component:default/l1"]'
-echo "\$ target targets --snapshot ${bridge:0:12}... --format json    (fixtures/bridge)"
+echo "\$ target targets --snapshot ${bridge:0:12}... --format json    (fixtures/backstage/bridge)"
 rows "$out/bridge.json"
 cycle="$(ingest cycle cycle)"
 run cycle.json targets --snapshot "$cycle" --format json
 has cycle.json "the three members of the cycle carry Cycle member" \
   '[.data.targets[] | select(any(.labels[]; .id == "cycle-member")) | .ref] | sort == ["component:default/x", "component:default/y", "component:default/z"]'
-echo "\$ target targets --snapshot ${cycle:0:12}... --format json    (fixtures/cycle)"
+echo "\$ target targets --snapshot ${cycle:0:12}... --format json    (fixtures/backstage/cycle)"
 rows "$out/cycle.json"
 point 5 ok "Cluster coupling on the two ends of the bridge (l1, r1); Cycle member on the three nodes of the cycle (x, y, z)"
 
@@ -505,7 +505,7 @@ catalog_token="demo-catalog-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 
 # The service serves the latest snapshot of its data directory: one that holds the
 # shared-database fixture only.
-"$target_bin" ingest --from-file "$repo/fixtures/shared-database" --data-dir "$work/served" >/dev/null
+"$target_bin" ingest --from-file "$repo/fixtures/backstage/shared-database" --data-dir "$work/served" >/dev/null
 started=1
 TARGET_API_TOKEN="$api_token" "$target_bin" serve --listen "127.0.0.1:$port" --data-dir "$work/served" \
   2>"$work/serve.log" &

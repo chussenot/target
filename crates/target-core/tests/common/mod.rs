@@ -30,7 +30,7 @@ pub const SHAPE_FIXTURES: [&str; 11] = [
 /// The path of a file of a fixture.
 pub fn fixture_path(fixture: &str, file: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(fixture)
         .join(file)
 }

@@ -76,7 +76,7 @@ a **snapshot**. Choose the directory that will hold your snapshots, then ingest 
 
 ```sh
 export TARGET_DATA_DIR="$HOME/target-tutorial"
-target ingest --from-file fixtures/shared-database
+target ingest --from-file fixtures/backstage/shared-database
 ```
 
 ```text
@@ -96,7 +96,7 @@ content. The catalog holds 23 entities, and `target` recorded two findings about
 Run the same command again:
 
 ```sh
-target ingest --from-file fixtures/shared-database
+target ingest --from-file fixtures/backstage/shared-database
 ```
 
 ```text

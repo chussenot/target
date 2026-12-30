@@ -77,7 +77,7 @@ then create the namespace and give the stand-in catalog its entities, those of t
 ```sh
 k() { kubectl --context kind-target --namespace target-smoke "$@"; }
 k create namespace target-smoke
-k create configmap mock-catalog-entities --from-file=fixtures/star/entities.yaml
+k create configmap mock-catalog-entities --from-file=fixtures/backstage/star/entities.yaml
 ```
 
 ```text

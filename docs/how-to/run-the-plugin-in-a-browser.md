@@ -25,7 +25,7 @@ Ports `8080` and `7007` of the loopback address must be free.
    ```bash
    export TARGET_API_TOKEN=local-api-token          # the same value for both processes
    export TARGET_DATA_DIR="$(mktemp -d)"
-   target ingest --from-file fixtures/shared-database
+   target ingest --from-file fixtures/backstage/shared-database
    target serve --listen 127.0.0.1:8080 &
    TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
    ```

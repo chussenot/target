@@ -40,7 +40,7 @@ The second form reads a file you copied elsewhere.
 Each `ingest` keeps the 30 last seen. Give another number:
 
 ```sh
-target ingest --from-file fixtures/shared-database --data-dir ./target-data --retention 1
+target ingest --from-file fixtures/backstage/shared-database --data-dir ./target-data --retention 1
 ```
 
 The output ends with what was removed, when something was:

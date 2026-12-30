@@ -65,7 +65,7 @@ fn at(time: &str) -> FixedClock {
 /// The entities of a fixture, as the catalog API would return them.
 fn entities(fixture: &str) -> Vec<Value> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(fixture)
         .join("entities.yaml");
     let yaml = fs::read_to_string(&path).unwrap_or_else(|error| panic!("{fixture}: {error}"));

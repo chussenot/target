@@ -27,7 +27,7 @@ processes them, and TARGET reads `relations` only: a component whose `spec` hold
 1. Ingest a file or a directory:
 
    ```sh
-   target ingest --from-file fixtures/shared-database --data-dir ./target-data
+   target ingest --from-file fixtures/backstage/shared-database --data-dir ./target-data
    ```
 
    ```text

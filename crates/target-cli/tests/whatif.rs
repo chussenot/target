@@ -117,7 +117,7 @@ fn target() -> Command {
 /// Ingests a fixture from its directory.
 fn ingest(data_dir: &Path, fixture: &str) {
     let fixture_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../fixtures")
+        .join("../../fixtures/backstage")
         .join(fixture);
     let output = target()
         .arg("ingest")

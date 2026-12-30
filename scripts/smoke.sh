@@ -7,7 +7,7 @@
 #   scripts/smoke.sh        or: mise run smoke
 #
 # It builds two images (scripts/image.sh): `target`, and a stand-in catalog that is test only,
-# the mock catalog of the integration tests serving fixtures/star. It starts the kind cluster
+# the mock catalog of the integration tests serving fixtures/backstage/star. It starts the kind cluster
 # when there is none (scripts/kind.sh up), copies the images into its node, and applies
 # deploy/smoke to a namespace of its own, `target-smoke`, with a Secret whose two tokens are
 # generated for the run: in memory, in the Secret, in no file, and never printed.
@@ -43,7 +43,7 @@ namespace="target-smoke" # the namespace of deploy/smoke/kustomization.yaml
 image="target:smoke"     # the tags of deploy/smoke
 mock_image="target-mock-catalog:smoke"
 timeout="${SMOKE_TIMEOUT:-180}" # seconds, for each wait
-star="resource:default/h"       # the hub of fixtures/star
+star="resource:default/h"       # the hub of fixtures/backstage/star
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/target-smoke.XXXXXX")"
 mkdir "$work/logs"
@@ -271,10 +271,10 @@ ok "the image holds one binary and the CA bundle, and runs as $user"
 # The id of the `star` snapshot, from the image itself, on a read-only root filesystem: the
 # same entities give the same id from a file and from a catalog (docs/explanation/decisions/0005-snapshot-files.md).
 star_id="$(docker run --rm --read-only --network none --memory 512m \
-  --volume "$repo/fixtures/star:/fixture:ro" "$image" ingest --from-file /fixture 2>"$work/logs/ingest.log" |
+  --volume "$repo/fixtures/backstage/star:/fixture:ro" "$image" ingest --from-file /fixture 2>"$work/logs/ingest.log" |
   sed -n 's/^snapshot //p')"
-[[ "$star_id" =~ ^[0-9a-f]{64}$ ]] || fail "the image ingests fixtures/star" "$(cat "$work/logs/ingest.log")"
-ok "the image ingests fixtures/star on a read-only root filesystem: snapshot ${star_id:0:12}"
+[[ "$star_id" =~ ^[0-9a-f]{64}$ ]] || fail "the image ingests fixtures/backstage/star" "$(cat "$work/logs/ingest.log")"
+ok "the image ingests fixtures/backstage/star on a read-only root filesystem: snapshot ${star_id:0:12}"
 
 # --- The cluster ---------------------------------------------------------------------------
 
@@ -298,7 +298,7 @@ ok "the cluster $cluster is up (it was $cluster_before) and holds the two images
 
 namespace_made=1
 kubectl --context "$context" create namespace "$namespace" >/dev/null
-k create configmap mock-catalog-entities --from-file="entities.yaml=$repo/fixtures/star/entities.yaml" >/dev/null
+k create configmap mock-catalog-entities --from-file="entities.yaml=$repo/fixtures/backstage/star/entities.yaml" >/dev/null
 # The tokens reach kubectl on its standard input: on no command line, in no file.
 k create secret generic target --from-env-file=/dev/stdin >/dev/null <<SECRET
 TARGET_API_TOKEN=$api_token

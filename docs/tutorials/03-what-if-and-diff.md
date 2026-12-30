@@ -21,7 +21,7 @@ repository, set the path and the data directory as you did there, and ingest the
 ```sh
 export PATH="$(cargo metadata --format-version 1 | jq -r .target_directory)/release:$PATH"
 export TARGET_DATA_DIR="$HOME/target-tutorial"
-target ingest --from-file fixtures/shared-database
+target ingest --from-file fixtures/backstage/shared-database
 ```
 
 ```text
@@ -108,7 +108,7 @@ component, `reports`, which declares that it depends on `db`:
 
 ```sh
 mkdir -p "$HOME/target-tutorial-next"
-cp fixtures/shared-database/entities.yaml "$HOME/target-tutorial-next/"
+cp fixtures/backstage/shared-database/entities.yaml "$HOME/target-tutorial-next/"
 cat >> "$HOME/target-tutorial-next/entities.yaml" <<'YAML'
 ---
 apiVersion: backstage.io/v1alpha1
@@ -206,7 +206,7 @@ components are now declared to require it directly.
 The next lessons use the fixture as it is. Ingest it again and remove the copy:
 
 ```sh
-target ingest --from-file fixtures/shared-database
+target ingest --from-file fixtures/backstage/shared-database
 rm -r "$HOME/target-tutorial-next"
 ```
 

@@ -3,7 +3,7 @@
 //! random graph. The same [`Spec`] gives the same entities, byte for byte, on any machine:
 //! the generator holds its own integer generator and draws nothing from the platform.
 //!
-//! The output is catalog entities in the format of `fixtures/<name>/entities.yaml`
+//! The output is catalog entities in the format of `fixtures/backstage/<name>/entities.yaml`
 //! (`fixtures/README.md`), so it goes through `target ingest --from-file` like any fixture.
 //!
 //! # The shape

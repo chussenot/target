@@ -359,11 +359,11 @@ flowchart TB
 
 | Brief §11 item | Where |
 |---|---|
-| Fixtures 1-8 with expected properties | `fixtures/<name>/` entity YAML + `expected.json`; additions from the studies and the review: service → library → resource, a pair joined directly and through a library, sole-provider and multi-provider self-consumption (by `consumesApi` and by `dependsOn`), shared database that is not an articulation point, an articulation point with a leaf beside a second island, `dependsOn` to an API and to a Group, one definition per parse status |
+| Fixtures 1-8 with expected properties | `fixtures/backstage/<name>/` entity YAML + `expected.json`; additions from the studies and the review: service → library → resource, a pair joined directly and through a library, sole-provider and multi-provider self-consumption (by `consumesApi` and by `dependsOn`), shared database that is not an articulation point, an articulation point with a leaf beside a second island, `dependsOn` to an API and to a Group, one definition per parse status |
 | Fixture 9 | `generated-large`, from the seeded generator of `crates/target-fixtures`, invariants only; `generated-dense`, one large cycle, from the same crate, for the benchmark and for the test that holds the analysis to the traversal definition |
 | Unit and property tests | `target-core` |
 | Mock catalog | `target-cli` tests: small pages, 401, 403-as-empty, 429 with `Retry-After`, 5xx, change between passes |
-| Golden dossiers | `fixtures/*/golden/` |
+| Golden dossiers | `fixtures/backstage/*/golden/` |
 | OpenAPI contract | `target-cli` test |
 | Benchmarks | `mise run bench`, baseline in [studies/performance-baseline.md](studies/performance-baseline.md) |
 | The proxy path and the two views | `mise run e2e`, Chromium through the Backstage proxy; `mise run demo`, point 10 |

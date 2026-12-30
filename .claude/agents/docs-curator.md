@@ -99,7 +99,7 @@ does. Anything a reader would come back to look up belongs in `docs/`.
 - **Not yours.** Generated or tool-owned Markdown: `CHANGELOG.md` (Cocogitto, once a
   release is cut), `CLAUDE.md` (the operator's rules), `openspec/` (the specifications and
   the plan, owned by the OpenSpec workflow), `.beads/`, the other roles and the skills under
-  `.claude/`, and the golden dossiers under `fixtures/*/golden/`, which are test data
+  `.claude/`, and the golden dossiers under `fixtures/backstage/*/golden/`, which are test data
   compared byte for byte. Link to them; do not edit them, except a path that moved.
 - **Beside their subject.** `fixtures/README.md`, `plugins/backstage-plugin-target/README.md`
   and `spikes/graph-engine/README.md` describe one directory and stay in it. Keep them true,
