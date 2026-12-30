@@ -5,7 +5,7 @@ Never shipped, never imported by the tool. It reads a directory holding one YAML
 catalog entity, as the catalog API returns them, and writes `entities.yaml` and
 `expected.json` in the format of fixtures/README.md. Needs PyYAML:
 
-    uv run --no-project --with pyyaml python -I fixtures/tools/anonymise.py DUMP_DIR fixtures/real-catalog
+    uv run --no-project --with pyyaml python -I scripts/anonymise.py DUMP_DIR fixtures/real-catalog
 
 What it keeps is the shape: kinds, `spec.type`, `spec.lifecycle`, the declarations of
 KEPT_REFS and every relation. What it replaces or drops:
@@ -136,7 +136,7 @@ def main(dump, out):
 
     out.mkdir(parents=True, exist_ok=True)
     header = (
-        f"# Fixture `{out.name}`: a real catalog, anonymised by fixtures/tools/anonymise.py. Not written by hand.\n"
+        f"# Fixture `{out.name}`: a real catalog, anonymised by scripts/anonymise.py. Not written by hand.\n"
         "# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.\n"
     )
     body = "".join("---\n" + yaml.dump(document, Dumper=yaml.CSafeDumper, sort_keys=False) for _, document in documents)

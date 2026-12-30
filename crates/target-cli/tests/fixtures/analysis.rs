@@ -4,7 +4,7 @@
 //! every recorded value must then agree with those edges and with the other values.
 //!
 //! The values themselves come from the definitions of the spec, derived by hand and by
-//! `fixtures/tools/oracle.py`. The checks here are a third, partial route: reachability,
+//! `scripts/oracle.py`. The checks here are a third, partial route: reachability,
 //! neighbours, islands and removals are recomputed from the recorded edge list, sums of
 //! betweenness are held to the path-count identity, and ranks and labels are recomputed
 //! from the recorded values.

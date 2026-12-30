@@ -929,10 +929,6 @@ fn every_fixture_gives_one_id_from_files_and_from_the_mock_catalog() {
             .file_name()
             .and_then(|name| name.to_str())
             .expect("a fixture name");
-        // `fixtures/tools` holds the test oracle of the analysis expectations, not a fixture.
-        if name == "tools" {
-            continue;
-        }
         let expected = id_of(name);
         let from_directory = ingest_file(&temp.data_dir(), &path);
         assert_eq!(from_directory.id(), expected, "{name}, from its directory");

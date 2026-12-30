@@ -162,7 +162,7 @@ description = "Check every fixture against its expected.json and the rules of fi
 run = [
   "cargo test --locked -p target-cli --test fixtures",
   # A naive recomputation in plain Python, never shipped. The system python3: no pinned tool.
-  "python3 -I fixtures/tools/oracle.py",
+  "python3 -I scripts/oracle.py",
 ]
 
 [tasks.openapi]

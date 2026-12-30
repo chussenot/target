@@ -13,7 +13,7 @@ and owner are defined by the conventions block of spec `graph-analytics`
 this page only describes how the files hold it.
 
 `mise run fixtures` checks every directory here, then runs the test oracle of the analysis
-expectations (`fixtures/tools/oracle.py`). The test (`crates/target-cli/tests/fixtures.rs`) also
+expectations (`scripts/oracle.py`). The test (`crates/target-cli/tests/fixtures.rs`) also
 runs in `mise run check`; the oracle does not.
 
 ## Layout
@@ -22,7 +22,7 @@ runs in `mise run check`; the oracle does not.
 fixtures/<name>/entities.yaml   the catalog entities, one YAML document each
 fixtures/<name>/expected.json   what is known about them: `catalog` written by hand, `analysis` as below
 fixtures/<name>/golden/         the golden dossiers of one named target, as JSON and as Markdown
-fixtures/tools/oracle.py        the test oracle of `analysis`; `tools` is not a fixture
+scripts/oracle.py               the test oracle of `analysis`, outside `fixtures/`: every directory here is a fixture
 ```
 
 ## Golden dossiers
@@ -210,15 +210,15 @@ the values named.
 
 ### The oracle
 
-`fixtures/tools/oracle.py` is a test oracle: never shipped, sharing no code with `crates/`, and
+`scripts/oracle.py` is a test oracle: never shipped, sharing no code with `crates/`, and
 deliberately naive (plain Python, no graph library, every shortest path enumerated, every
 articulation point and bridge found by removing it). It recomputes `analysis` from
 `entities.yaml` and compares it with the committed file.
 
 ```sh
-python3 -I fixtures/tools/oracle.py                 # check the eleven shape fixtures
-python3 -I fixtures/tools/oracle.py --print star    # print the analysis of one
-python3 -I fixtures/tools/oracle.py --write         # rewrite `analysis`, `catalog` untouched
+python3 -I scripts/oracle.py                 # check the eleven shape fixtures
+python3 -I scripts/oracle.py --print star    # print the analysis of one
+python3 -I scripts/oracle.py --write         # rewrite `analysis`, `catalog` untouched
 ```
 
 The text of `analysis` was emitted by `--write`. Its values are held three ways: the oracle; the
@@ -399,11 +399,11 @@ What this fixture cannot hold, and where it is tested instead (`crates/target-co
 ## `real-catalog`
 
 Not a shape fixture, and not written by hand: the catalog of a real organisation, as its
-Backstage returned it, made anonymous by `fixtures/tools/anonymise.py`. It holds what no drawn
+Backstage returned it, made anonymous by `scripts/anonymise.py`. It holds what no drawn
 shape has: the degrees, the depth, the kinds and the omissions of a catalog people maintain.
 
 ```sh
-uv run --no-project --with pyyaml python -I fixtures/tools/anonymise.py "$DUMP" fixtures/real-catalog
+uv run --no-project --with pyyaml python -I scripts/anonymise.py "$DUMP" fixtures/real-catalog
 ```
 
 `$DUMP` is a directory of one YAML file per entity. The script writes both files, so here

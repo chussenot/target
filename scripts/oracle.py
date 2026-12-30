@@ -11,9 +11,9 @@ It reads `entities.yaml` of each of the eleven shape fixtures, recomputes every 
 `analysis` from the definitions of the spec (and the readings of fixtures/README.md), and
 compares the result with the committed `expected.json`.
 
-    python3 -I fixtures/tools/oracle.py                 check every shape fixture (exit 1 on a difference)
-    python3 -I fixtures/tools/oracle.py --print star    print the `analysis` object of one fixture
-    python3 -I fixtures/tools/oracle.py --write         rewrite `analysis` in every expected.json
+    python3 -I scripts/oracle.py                 check every shape fixture (exit 1 on a difference)
+    python3 -I scripts/oracle.py --print star    print the `analysis` object of one fixture
+    python3 -I scripts/oracle.py --write         rewrite `analysis` in every expected.json
 
 `--write` keeps the `catalog` part of each file byte for byte. A difference it produces
 is a change of the oracle of beads 2.2 to 2.8: review it by hand against the spec before
@@ -26,7 +26,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-FIXTURES = Path(__file__).resolve().parent.parent
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
 SHAPES = [
     "linear-chain",

@@ -3,7 +3,7 @@
 //! the default configuration, named after its requirement and its scenario.
 //!
 //! This is a second transcription of the spec: it shares nothing with
-//! `fixtures/tools/oracle.py`, so a slip in the oracle does not pass by agreeing with
+//! `scripts/oracle.py`, so a slip in the oracle does not pass by agreeing with
 //! itself. Scenarios about another configuration (a floor of 6, `p` 100, an empty excluded
 //! list), about `relation-edge-cases` or `generated-large`, and about the commands
 //! (`whatif`, paths, wording, formats) state nothing these files hold.

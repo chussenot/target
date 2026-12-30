@@ -145,10 +145,6 @@ fn fixtures_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
 }
 
-/// The one directory of `fixtures/` that is not a fixture: it holds the test oracle of the
-/// `analysis` expectations (`fixtures/tools/oracle.py`).
-const TOOLS_DIR: &str = "tools";
-
 /// One fixture directory. A directory without both files is an error.
 fn load(name: &str) -> Fixture {
     let path = fixtures_dir().join(name);
@@ -186,7 +182,6 @@ fn load_all() -> &'static BTreeMap<String, Fixture> {
                     .expect("a UTF-8 directory name")
                     .to_owned()
             })
-            .filter(|name| name != TOOLS_DIR)
             .map(|name| {
                 let fixture = load(&name);
                 (name, fixture)

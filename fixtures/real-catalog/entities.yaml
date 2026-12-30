@@ -1,4 +1,4 @@
-# Fixture `real-catalog`: a real catalog, anonymised by fixtures/tools/anonymise.py. Not written by hand.
+# Fixture `real-catalog`: a real catalog, anonymised by scripts/anonymise.py. Not written by hand.
 # Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
 ---
 apiVersion: backstage.io/v1alpha1

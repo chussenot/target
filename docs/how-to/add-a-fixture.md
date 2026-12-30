@@ -55,12 +55,12 @@ The example is a shape named `pair`: `a` requires `b`.
    | `crates/target-cli/tests/fixtures.rs` | a `Shape` in `SHAPES`, and one to the count in `every_shape_fixture_is_present` |
    | `crates/target-cli/tests/fixtures/scenarios.rs` | its number of unmasked nodes in the first test, and a test per scenario you wrote in the spec |
    | `crates/target-core/tests/common/mod.rs` | its name in `SHAPE_FIXTURES`, and one to the length |
-   | `fixtures/tools/oracle.py` | its name in `SHAPES` |
+   | `scripts/oracle.py` | its name in `SHAPES` |
 
 4. Let the oracle write `analysis`, then **read it against the shape**:
 
    ```bash
-   python3 -I fixtures/tools/oracle.py --write
+   python3 -I scripts/oracle.py --write
    git status --short fixtures
    ```
 
