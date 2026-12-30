@@ -97,7 +97,7 @@ fn unsupported_parameter() {
 
 /// The namespace is written in the commands of the README: only a name of a namespace gets there.
 #[test]
-fn a_namespace_kubernetes_does_not_take() {
+fn namespace_that_is_no_name() {
     let export_to = |namespace: &str| {
         let mut proposal = fixture("complete");
         proposal.workload.namespace = Some(namespace.to_owned());
@@ -119,11 +119,12 @@ fn a_namespace_kubernetes_does_not_take() {
         "",
         " ",
         "-n",
+        "-shop",
         "shop-",
         "Shop",
         "shop.web",
         "shop web",
-        "shop; kubectl delete ns shop",
+        "shop; true",
         "$(id)",
         "shop\n```\n",
         "é",
