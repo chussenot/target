@@ -13,8 +13,9 @@ Gate 3 of the change [experiment proposals](../explanation/brief-experiment-prop
 approved on 2026-12-30 by one instruction of the operator: make a recommendation for every
 decision and follow them. The sixteen recommendations of
 [reviews/gate-3.md](../explanation/reviews/gate-3.md) are followed as its "Outcome" says; the
-operator did not answer them one by one and can reopen any of them. Nothing of the change is
-built. See "Experiment proposals, Phases 0 to 3" below.
+operator did not answer them one by one and can reopen any of them. Of the change, only
+the types of a proposal with their YAML and JSON readers are built, in `target-proposal`: no
+command, route or view uses them. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end

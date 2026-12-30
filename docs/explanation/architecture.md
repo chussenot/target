@@ -16,7 +16,8 @@ ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
 [§12](#12-experiment-proposals-approved-at-gate-3-not-built) is the exception: it describes the
 change of [the change brief](brief-experiment-proposals.md), which Gate 3 approved on
-2026-12-30 ([the gate packet](reviews/gate-3.md)) and which is not built.
+2026-12-30 ([the gate packet](reviews/gate-3.md)) and of which no command, route or view is
+built.
 Sections 1 to 11 say nothing of it and stay true until it ships.
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
@@ -82,7 +83,7 @@ flowchart TB
 |---|---|---|
 | `target-core` | `target-proposal`, for canonical JSON; serde, serde_json, rayon, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | `target-litmus`, tokio, reqwest, axum, std::fs, std::net, system time |
 | `target-cli` | `target-core`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle | |
-| `target-proposal` | serde, serde_json, sha2, thiserror. Owns canonical JSON and SHA-256, behind every snapshot id; `target-core` re-exports them ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)) | any crate of TARGET; std::fs, std::net, system time |
+| `target-proposal` | serde, serde_json, serde-saphyr, sha2, thiserror. Owns the types of a proposal, their YAML and JSON readers and their YAML writer, and canonical JSON and SHA-256, behind every snapshot id; `target-core` re-exports them ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)) | any crate of TARGET; std::fs, std::net, system time |
 | `target-litmus` | `target-proposal`. Empty: the adapter of [§12](#12-experiment-proposals-approved-at-gate-3-not-built) is not written | any other crate of TARGET, a Kubernetes client; std::fs, std::net, system time |
 | `target-fixtures` | serde_json | anything of the product: it is the seeded generator of `generated-large` and `generated-dense`, a development dependency of `target-cli` and never in the binary |
 
@@ -380,7 +381,8 @@ flowchart TB
 
 ## 12. Experiment proposals (approved at Gate 3, not built)
 
-**Nothing in this section is built.** It is the design of
+**Nothing in this section is built but the two crates of §12.2, the types of a proposal and
+their readers and writer (§12.4).** It is the design of
 [the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
 ([the gate packet](reviews/gate-3.md), "Outcome"). Its
 decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to
