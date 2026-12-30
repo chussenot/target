@@ -1,6 +1,6 @@
 ---
 title: Experiment proposals
-description: The proposal document, its sections, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, and what its JSON Schema cannot say.
+description: The proposal document, its sections, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, and what the validation of an exported package cannot catch.
 audience: users, contributors
 status: active
 updated: 2026-12-30
@@ -10,8 +10,9 @@ updated: 2026-12-30
 
 An experiment proposal is one file: the hypothesis about one target, the fault that would test
 it, the probes that observe it and its safety conditions. Today `target` checks such a file,
-with [`target proposal validate`](cli.md#target-proposal-validate). It writes none, exports none
-and runs none.
+with [`target proposal validate`](cli.md#target-proposal-validate), and renders a complete one as
+files for Litmus, with `target proposal export` (`--help` describes it). It writes no proposal and
+runs none.
 
 A complete example: [`complete.yaml`](../../fixtures/proposals/complete.yaml). The JSON Schema:
 [`resilience-experiment-proposal.schema.json`](../../schemas/resilience-experiment-proposal.schema.json),
@@ -140,3 +141,26 @@ A document the schema refuses is invalid. The reverse does not hold. The schema 
   and the limits on the file.
 
 Whether a proposal is complete is not in the schema either.
+
+## What the validation of a package cannot catch
+
+`mise run check` validates the two manifests of every golden package
+([`fixtures/proposals/`](../../fixtures/proposals/README.md)) against the schemas of the CRDs
+published for Litmus 3.33.0, offline, and refuses an unknown field wherever a schema is closed. That
+finds a wrong type, a number written without quotes, a value outside an enumeration and a malformed
+probe.
+
+The schemas are open in places. There, Litmus and this validation accept any field:
+
+- directly under `spec` of a ChaosEngine: a misspelt `engineState`, or a field Litmus no longer has;
+- directly under `spec.experiments[].spec.components` of a ChaosEngine;
+- directly under `spec.definition` of a ChaosExperiment.
+
+A schema says nothing either of:
+
+- the names and the values of the tunables of the fault: `value` takes any text;
+- `metadata`, which the API server judges: the test holds it to the fields a package writes;
+- what the cluster has: the namespace, the service account, the operator, the images.
+
+What keeps an unknown field out of an engine is the adapter, whose types have no place for one. That
+a package works is shown by a run and by nothing else.
