@@ -1,6 +1,6 @@
 # The cluster `scripts/kind.sh up` creates: one node, which is also the control plane.
 # Two settings exist only for the Claude Code cloud machine, and change nothing
-# elsewhere (docs/harness.md):
+# elsewhere (docs/reference/harness.md):
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 containerdConfigPatches:

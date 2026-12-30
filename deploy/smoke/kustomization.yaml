@@ -1,4 +1,4 @@
-# Test only: what `scripts/smoke.sh` applies to the kind cluster (docs/harness.md,
+# Test only: what `scripts/smoke.sh` applies to the kind cluster (docs/reference/harness.md,
 # "Deployment smoke test"). The manifests of deploy/kubernetes as they are, plus a stand-in
 # catalog, and three settings a test needs: the images loaded into the node, the stand-in as
 # the catalog, and a refresh every two seconds instead of every five minutes.

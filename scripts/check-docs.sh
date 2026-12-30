@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The documentation gate (`mise run check-docs`): every Markdown file opens with
 # a YAML front matter block that has non-empty `title` and `description` keys
-# (docs/BRIEF.md §14). An agent role under .claude/agents/ has `name` where others
+# (docs/explanation/brief.md §14). An agent role under .claude/agents/ has `name` where others
 # have `title`: Claude Code reads that key. Tool-owned Markdown is not checked: CHANGELOG.md,
 # .github/, openspec/, .beads/, .agents/ and the skills under .claude/. Nor are the golden
 # dossiers under fixtures/<name>/golden/: they are the bytes `target dossier --format md`

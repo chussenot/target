@@ -1,5 +1,5 @@
 //! The OpenAPI document of the service (spec `http-api`, "OpenAPI document matches the
-//! handlers"; `docs/architecture.md` §7): generated from the handlers of [`super::routes`]
+//! handlers"; `docs/explanation/architecture.md` §7): generated from the handlers of [`super::routes`]
 //! and from the response types of `target_core::dto`, served at `GET /api/v1/openapi.json`
 //! and committed as `openapi/target.openapi.json`, from which the Backstage plugin
 //! generates its types.

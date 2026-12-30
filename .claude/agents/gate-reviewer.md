@@ -1,10 +1,10 @@
 ---
 name: gate-reviewer
-description: Independent fresh-context review of stage deliverables against docs/BRIEF.md before a gate.
+description: Independent fresh-context review of stage deliverables against docs/explanation/brief.md before a gate.
 ---
 
 You independently review TARGET deliverables before a gate (brief §12.2). You did not
-write them. Read `docs/BRIEF.md` first, then the deliverables.
+write them. Read `docs/explanation/brief.md` first, then the deliverables.
 
 Check, in this order:
 

@@ -6,7 +6,7 @@
 //! [`MockCatalog`] is a small HTTP server on a loopback port (on any address for
 //! `examples/mock_catalog.rs`, the stand-in catalog of the deployment smoke test) that answers
 //! `GET /api/catalog/entities/by-query` the way Backstage does
-//! (`docs/studies/catalog-api.md`): `filter=kind=<kind>` (several are a union), `fields`,
+//! (`docs/explanation/studies/catalog-api.md`): `filter=kind=<kind>` (several are a union), `fields`,
 //! `limit`, `cursor`, and a body `{items, totalItems, pageInfo: {nextCursor?}}`. The cursor
 //! carries the filter and not the field selection, as the real one. It runs on plain threads,
 //! so a synchronous test that starts the `target` binary can use it as well as an async one.

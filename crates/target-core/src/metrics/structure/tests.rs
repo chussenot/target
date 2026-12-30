@@ -1,5 +1,5 @@
 //! The properties of depth, cycles, islands, articulation points and bridges on generated
-//! catalogs, the cases of `docs/adr/0015-coupling-labels.md`, and the corners the fixtures
+//! catalogs, the cases of `docs/explanation/decisions/0015-coupling-labels.md`, and the corners the fixtures
 //! do not hold.
 //!
 //! The catalogs come from the seeded generator of the projection tests. Each result is held

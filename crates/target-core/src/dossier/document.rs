@@ -3,7 +3,7 @@
 //! and the table are both renderings of [`document`].
 //!
 //! Wording (spec `target-dossier`, "Dossier wording rules"; brief §6;
-//! `docs/adr/0011-upper-bound-wording.md`): every impact count stands in a column or on a
+//! `docs/explanation/decisions/0011-upper-bound-wording.md`): every impact count stands in a column or on a
 //! line that says "upper bound over declared dependencies"; the label is "Potential SPOF";
 //! what is read from the catalog is "declared"; a connectivity finding is worded as
 //! connectivity of the declared graph, never as impact.

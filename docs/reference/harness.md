@@ -58,7 +58,7 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
 | `openapi` | writes `openapi/target.openapi.json`, the committed copy of the OpenAPI document, from the handlers of `target serve`; `rust` only compares the two and fails when they differ (`crates/target-cli/tests/serve_openapi.rs`); not part of `check` | |
-| `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`; the steps of the snapshot load and the parts of the analysis; the time to ready, the request latencies (median, 95th percentile) and the resident memory of `target serve`; then all of it but `diff` again on `generated-dense`, one large cycle; one line per measure (`crates/target-cli/examples/bench.rs`). The recorded run is `docs/studies/performance-baseline.md`; not part of `check`, and no threshold | |
+| `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`; the steps of the snapshot load and the parts of the analysis; the time to ready, the request latencies (median, 95th percentile) and the resident memory of `target serve`; then all of it but `diff` again on `generated-dense`, one large cycle; one line per measure (`crates/target-cli/examples/bench.rs`). The recorded run is `docs/explanation/studies/performance-baseline.md`; not part of `check`, and no threshold | |
 | `demo` | `scripts/demo.sh`: builds `target`, runs ingest, coverage, targets, dossier, what-if and diff on fixtures read from their files, checks each exit status and output, and prints one line per acceptance point of brief §15; then starts `target serve` and the test Backstage with tokens made for the run, checks the proxy, prints the URL and waits for Ctrl-C. `mise run demo -- --no-serve` (or `DEMO_NO_SERVE=1`) stops before the service: under a second after the build, no Node, no port. It stops what it started on every exit and writes in a temporary directory only, build directories apart. The service part needs `mise run backstage` done once; not part of `check` | `ci.yml`, with `--no-serve` |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
@@ -74,7 +74,7 @@ appears in the tree.
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
 `mise run smoke` is in no workflow: it was run in a cloud session only, and nothing here shows
-that `scripts/kind.sh` and the image build behave the same on a GitHub runner ([R30](risks.md)).
+that `scripts/kind.sh` and the image build behave the same on a GitHub runner ([R30](../explanation/risks.md)).
 Neither is `mise run bench`, nor the full-size test of `generated-large`
 (`cargo test --release -p target-cli --test generated_large -- --ignored`): `rust` runs its
 checks at 2,000 entities.
@@ -157,8 +157,8 @@ about four minutes when no layer is cached.
 
   The service in the image was not benchmarked. Another allocator, or a glibc binary on a
   small base image, are the two ways to look for the gap; neither was tried. It is an open
-  decision: [performance baseline](studies/performance-baseline.md), "The image", and
-  [R26](risks.md).
+  decision: [performance baseline](../explanation/studies/performance-baseline.md), "The image", and
+  [R26](../explanation/risks.md).
 - `docker build --target mock-catalog` gives a second image that is test only: the mock
   catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
   The same program, with `--page-size 3`, is the paginated catalog of point 1 of
@@ -166,7 +166,7 @@ about four minutes when no layer is cached.
 
 ### The manifests
 
-`deploy/kubernetes` is what [architecture](architecture.md) §9 draws, as a kustomize base
+`deploy/kubernetes` is what [architecture](../explanation/architecture.md) §9 draws, as a kustomize base
 (`kubectl apply --kustomize`, no other tool):
 
 | File | Holds |
@@ -181,7 +181,7 @@ The Secret is in no file: create it from your secret store, with the keys
 image and `TARGET_CATALOG_URL`; `deploy/smoke` is an example of one, for the test.
 
 Requests are 250m of CPU and 384 Mi, limits 2 CPUs and 1 Gi, with `--threads 2`. They are
-sized for 10,000 entities from the [performance baseline](studies/performance-baseline.md):
+sized for 10,000 entities from the [performance baseline](../explanation/studies/performance-baseline.md):
 the service holds 100 to 220 MB there, and one ingest peaks at 290 MB as a command. The memory
 of a refresh inside the service, which keeps two analyses while it reads a third snapshot, was
 not measured: the limit leaves room for it and is not a measured bound.
@@ -257,7 +257,7 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
   `library` component, a database shared by both systems, one dangling `dependsOn`, one API
   with two providers.
 - The static token is restricted to `catalog.entity.read`, as
-  [ADR 0004](adr/0004-catalog-access.md) requires. The backend refuses to start without it.
+  [ADR 0004](../explanation/decisions/0004-catalog-access.md) requires. The backend refuses to start without it.
 - The proxy endpoint `/target` is configured as in brief §4.3, towards `TARGET_URL`
   (default `http://127.0.0.1:8080`). The token it adds is `TARGET_API_TOKEN` of the
   backend's environment: it is in no file, and the browser never receives it.

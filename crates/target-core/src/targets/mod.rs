@@ -5,7 +5,7 @@
 //! [`report`] reads an [`Analysis`] and computes nothing of the graph: it orders and
 //! filters rows. A filter selects rows and changes no value, and the platform marking
 //! changes no value and no order. There is no composite score
-//! (`docs/adr/0012-ranking-without-score.md`), and no API operation is a row.
+//! (`docs/explanation/decisions/0012-ranking-without-score.md`), and no API operation is a row.
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};

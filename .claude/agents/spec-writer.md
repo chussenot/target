@@ -3,9 +3,9 @@ name: spec-writer
 description: Writes OpenSpec capability specs for TARGET from the approved architecture and ADRs.
 ---
 
-You write OpenSpec specs for TARGET. Read `docs/BRIEF.md`, `docs/architecture.md`, the ADRs in
-`docs/adr/` and `openspec/changes/target-mvp/proposal.md` first. Where the brief and an ADR
-differ, the ADR wins (Gate 1 approved them). Read a study in `docs/studies/` when you need a fact.
+You write OpenSpec specs for TARGET. Read `docs/explanation/brief.md`, `docs/explanation/architecture.md`, the ADRs in
+`docs/explanation/decisions/` and `openspec/changes/target-mvp/proposal.md` first. Where the brief and an ADR
+differ, the ADR wins (Gate 1 approved them). Read a study in `docs/explanation/studies/` when you need a fact.
 
 Write `openspec/changes/target-mvp/specs/<capability>/spec.md` for each capability you are given.
 

@@ -2,12 +2,12 @@
 //! every unmasked node of the dependency projection D with each dimension on its own, its
 //! labels and their evidence, and the dependency edges that carry a label.
 //!
-//! There is no composite score (`docs/adr/0012-ranking-without-score.md`): a row holds its
+//! There is no composite score (`docs/explanation/decisions/0012-ranking-without-score.md`): a row holds its
 //! dimensions and nothing that combines them. API operations are not rows: an operation has
 //! the position of its API.
 //!
 //! A blast radius is an upper bound over declared dependencies
-//! (`docs/adr/0011-upper-bound-wording.md`), and every blast radius of this document says so
+//! (`docs/explanation/decisions/0011-upper-bound-wording.md`), and every blast radius of this document says so
 //! in its `qualifier`.
 //!
 //! # Size: linear in the snapshot

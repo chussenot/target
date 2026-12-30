@@ -1,6 +1,6 @@
 # Dependabot does not read mise.toml, so nothing else notices that a pinned tool has a
 # newer release. Once a week this keeps one issue open that lists them, and closes it
-# when there are none. Bumping stays a change someone makes: docs/harness.md,
+# when there are none. Bumping stays a change someone makes: docs/reference/harness.md,
 # "Bump a pinned tool".
 name: tools
 
@@ -47,7 +47,7 @@ jobs:
             echo "|---|---|---|"
             echo "$rows"
             echo
-            echo "How to bump one: \`docs/harness.md\`, \"Bump a pinned tool\". Written by \`.github/workflows/tools.yml\`, which closes this issue when every tool is current."
+            echo "How to bump one: \`docs/reference/harness.md\`, \"Bump a pinned tool\". Written by \`.github/workflows/tools.yml\`, which closes this issue when every tool is current."
           } > body.md
           cat body.md
           if [ -n "$issue" ]; then

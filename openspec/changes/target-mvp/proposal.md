@@ -5,7 +5,7 @@
 A Backstage Software Catalog declares who depends on whom, but nothing turns it into an answer
 to "where should we look first when we investigate resilience?". TARGET builds that answer:
 a typed dependency graph, a ranked list of structurally important targets, and a dossier for
-each. Intent is in `docs/BRIEF.md`; Gate 1 approved the architecture and ADRs 0001 to 0016.
+each. Intent is in `docs/explanation/brief.md`; Gate 1 approved the architecture and ADRs 0001 to 0016.
 
 ## What Changes
 

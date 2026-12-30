@@ -10,7 +10,7 @@ updated: 2026-12-29
 Backstage topology and structural resilience intelligence.
 Repository: https://github.com/chussenot/target (greenfield, no implementation yet).
 
-You are the lead engineer on TARGET, working with a human operator who reviews your work at defined gates. This file is the source of intent for the project. It is committed as `docs/BRIEF.md`. Read it at the start of every session. When something you find contradicts it, follow §12.4 instead of deviating silently.
+You are the lead engineer on TARGET, working with a human operator who reviews your work at defined gates. This file is the source of intent for the project. It is committed as `docs/explanation/brief.md`. Read it at the start of every session. When something you find contradicts it, follow §12.4 instead of deviating silently.
 
 ## 0. Operator inputs
 
@@ -356,7 +356,7 @@ Every fixture also exercises the model: relation pairs, an `ownedBy` edge that m
 - Integration tests against a mock catalog server that paginates with a small page size and exercises authentication failure, rate limiting and server errors.
 - Golden files for dossiers in JSON and Markdown.
 - A contract test that the OpenAPI document matches the handlers.
-- Benchmarks on the large fixture. Record a baseline in `docs/studies/` before any optimization.
+- Benchmarks on the large fixture. Record a baseline in `docs/explanation/studies/` before any optimization.
 
 Do not weaken a test to make it pass. Fix the cause, or report that you cannot.
 
@@ -364,11 +364,11 @@ Do not weaken a test to make it pass. Fix the cause, or report that you cannot.
 
 ### 12.1 Stages
 
-**Stage 0. Bootstrap.** Check the toolchain. Check the installed OpenSpec and Beads versions and read their own help and generated instructions instead of relying on memory, since both changed their workflows in 2026. Create a short `CLAUDE.md` (pointer to this brief, invariants of §3, commands), `docs/STATUS.md`, `.gitignore`, `mise.toml`.
+**Stage 0. Bootstrap.** Check the toolchain. Check the installed OpenSpec and Beads versions and read their own help and generated instructions instead of relying on memory, since both changed their workflows in 2026. Create a short `CLAUDE.md` (pointer to this brief, invariants of §3, commands), `docs/reference/status.md`, `.gitignore`, `mise.toml`.
 
-**Stage A. Research.** Run the spikes of §13, in parallel subagents where possible. Each produces `docs/studies/<slug>.md`, two pages at most: question, method, evidence with links and versions, answer, confidence, effect on the design. Spike code lives in `spikes/`, is disposable, and never becomes production code without going through specs and beads.
+**Stage A. Research.** Run the spikes of §13, in parallel subagents where possible. Each produces `docs/explanation/studies/<slug>.md`, two pages at most: question, method, evidence with links and versions, answer, confidence, effect on the design. Spike code lives in `spikes/`, is disposable, and never becomes production code without going through specs and beads.
 
-**Stage B. Architecture.** `docs/architecture.md` with Mermaid diagrams: context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model, deployment. One ADR per decision of §4, confirming or overturning it. A risk register.
+**Stage B. Architecture.** `docs/explanation/architecture.md` with Mermaid diagrams: context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model, deployment. One ADR per decision of §4, confirming or overturning it. A risk register.
 
 **Gate 1.**
 
@@ -391,7 +391,7 @@ Do not weaken a test to make it pass. Fix the cause, or report that you cannot.
 
 ### 12.2 Gates
 
-At a gate, write `docs/reviews/gate-<n>.md` and stop. The packet contains:
+At a gate, write `docs/explanation/reviews/gate-<n>.md` and stop. The packet contains:
 
 1. Decisions that need a human call, ranked, each with your recommendation.
 2. Where the work departs from this brief, and why.
@@ -410,7 +410,7 @@ Gate 1 covers Stages A and B. Gate 2 covers Stages C and D together. If the oper
 | 4. Backstage plugin | proxy configuration, Targets view, Topology Explorer | demo in Backstage |
 | 5. MVP verification | demo script, benchmark baseline, documentation | §15 |
 
-Each slice ends with working, tested software, a short list of demo commands, and an updated `docs/STATUS.md`.
+Each slice ends with working, tested software, a short list of demo commands, and an updated `docs/reference/status.md`.
 
 ### 12.4 Working rules
 
@@ -422,7 +422,7 @@ Each slice ends with working, tested software, a short list of demo commands, an
 
 ### 12.5 Session protocol
 
-At the start of a session, read `CLAUDE.md`, this brief and `docs/STATUS.md`. From Stage D on, the Beads ready queue is the work queue. At the end of a session, update `docs/STATUS.md`, update the beads you touched, and commit.
+At the start of a session, read `CLAUDE.md`, this brief and `docs/reference/status.md`. From Stage D on, the Beads ready queue is the work queue. At the end of a session, update `docs/reference/status.md`, update the beads you touched, and commit.
 
 ## 13. Research spikes
 
@@ -442,8 +442,8 @@ Each spike answers closed questions. Keep them short.
 - `mise` is the task runner. No Makefile. At minimum: `mise run check` (format, lint with warnings as errors, tests), `mise run fixtures`, `mise run bench`, `mise run demo`.
 - Conventional commits. Cocogitto owns versions and the changelog.
 - Every Markdown file carries YAML front matter.
-- ADRs in `docs/adr/NNNN-<slug>.md`, each pricing its alternatives, not only naming the winner.
-- Research, measurements and field evidence in `docs/studies/`.
+- ADRs in `docs/explanation/decisions/NNNN-<slug>.md`, each pricing its alternatives, not only naming the winner.
+- Research, measurements and field evidence in `docs/explanation/studies/`.
 - Diagrams are Mermaid inside Markdown.
 - The README explains why the project exists and links to the docs instead of repeating them.
 - Recurring subagent roles are written down as `.claude/agents/<role>.md` and referenced, not inlined.

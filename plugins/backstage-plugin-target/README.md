@@ -93,7 +93,7 @@ mise run plugin-types   # write src/api/generated/openapi.ts again
   its rows, the groups they cite and the facet values, about 42 kB for five rows, and the
   dossier of its first target, whose blast radius is thousands of entities, holds the first
   20 items of every list beside its count (`listLimit`), about 150 kB.
-- **In a browser.** `docs/harness.md`, "Backstage test application": the application with
+- **In a browser.** `docs/reference/harness.md`, "Backstage test application": the application with
   `target serve` behind its proxy.
 - **The canvas.** Cytoscape.js draws on a canvas, which jsdom has not: the component tests
   check what is handed to Cytoscape.js, and one test lays a graph out headless with dagre.

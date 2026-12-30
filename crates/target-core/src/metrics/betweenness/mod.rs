@@ -1,5 +1,5 @@
 //! Node and edge betweenness: how many declared dependency chains transit through a node or
-//! an edge (`docs/adr/0009-deterministic-betweenness.md`).
+//! an edge (`docs/explanation/decisions/0009-deterministic-betweenness.md`).
 //!
 //! # Definition
 //!
@@ -8,7 +8,7 @@
 //! chain carries the share `1 / (number of shortest chains from s to t)`. A node receives
 //! the shares of the chains it is inside of, an edge those of the chains that follow it.
 //!
-//! A masked node (`docs/adr/0010-excluded-types-pass-through.md`) is never the `s` or the
+//! A masked node (`docs/explanation/decisions/0010-excluded-types-pass-through.md`) is never the `s` or the
 //! `t` of a counted chain, and is not in `n`. Chains cross it, and each hop through it counts
 //! in the length. It has no value of its own; an edge with a masked end has a value, and
 //! neither a rank nor a place in the edge rank population.

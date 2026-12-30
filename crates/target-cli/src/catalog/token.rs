@@ -10,7 +10,7 @@ use super::CatalogError;
 /// The environment variable that holds the catalog token. No flag and no file does.
 pub const CATALOG_TOKEN_ENV: &str = "TARGET_CATALOG_TOKEN";
 
-/// The static token of the catalog (`docs/adr/0004-catalog-access.md`).
+/// The static token of the catalog (`docs/explanation/decisions/0004-catalog-access.md`).
 ///
 /// The type has no `Display` and no accessor, and its `Debug` prints no part of the value:
 /// the only way out is the `Authorization` header this module builds.

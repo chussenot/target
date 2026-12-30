@@ -35,7 +35,7 @@ prints one line for each of the eleven acceptance points of brief §15:
 | 8 | `whatif --remove resource:default/db`: before and after, and no snapshot file changed by a byte |
 | 9 | six commands run twice print the same bytes; `targets` on one thread and on four |
 | 10 | the proxy half only, and only with the service: through the proxy of Backstage, `401` without a credential, the targets with a guest's, `404` to a `POST`, the service saw `GET` only, and the page of the plugin answers `200`. The line says `proxy`, not `ok`: the demo draws no view. The Targets view and the Topology Explorer are driven in Chromium by `mise run e2e`, which the demo does not run, and are then yours to open |
-| 11 | the [performance baseline](studies/performance-baseline.md) is recorded; the demo reads it and measures nothing |
+| 11 | the [performance baseline](../explanation/studies/performance-baseline.md) is recorded; the demo reads it and measures nothing |
 
 It also runs `diff` on the snapshots of `linear-chain` and `diamond`.
 
@@ -158,7 +158,7 @@ target dossier resource:default/db-00001 --format md --list-limit 5
 
 Measure every command on it, the service, and all of it again on a denser catalog with one
 large cycle. Each line of the output is one measure. It takes about three minutes, the build
-apart; the recorded run is the [performance baseline](studies/performance-baseline.md):
+apart; the recorded run is the [performance baseline](../explanation/studies/performance-baseline.md):
 
 ```sh
 mise run bench
@@ -310,7 +310,7 @@ serve_pid=$!
 until curl -fsS http://127.0.0.1:8080/readyz > /dev/null 2>&1; do sleep 0.2; done
 ```
 
-Start the test application of `backstage/` ([harness](harness.md)). The first run installs the
+Start the test application of `backstage/` ([harness](../reference/harness.md)). The first run installs the
 Node dependencies; every run checks the plugin and builds the application before the backend
 starts, about a minute. The backend reads `TARGET_API_TOKEN` from the environment exported above
 and adds it to what it forwards; `TARGET_CATALOG_TOKEN` is the token of the catalog, which this
@@ -417,7 +417,7 @@ The same walk, and the states that need a service started in another way, are a 
 drives the plugin through the proxy against a real `target serve`, and the script checks that
 the browser sent `GET` requests to the proxy only and never saw the TARGET token. It starts and
 stops everything itself, so nothing may listen on `127.0.0.1:7007` when it runs, and it needs
-the Chromium of the pinned Playwright ([harness](harness.md), "End-to-end browser test"):
+the Chromium of the pinned Playwright ([harness](../reference/harness.md), "End-to-end browser test"):
 
 ```sh
 mise run e2e
@@ -437,7 +437,7 @@ docker run --rm --read-only --volume "$PWD/fixtures/shared-database:/fixture:ro"
 The same image on the kind cluster of this machine, deployed by the manifests of
 `deploy/kubernetes` beside a stand-in catalog that serves `fixtures/star`. One command builds,
 deploys, checks and removes everything, cluster included when it created it, and prints one
-line per check ([harness](harness.md), "Deployment smoke test"):
+line per check ([harness](../reference/harness.md), "Deployment smoke test"):
 
 ```sh
 mise run smoke
@@ -509,8 +509,8 @@ analysis? TARGET needs no production credential from anyone but you.
 4. Look at the label counts, the "Labels" table at the top of `target targets`, before reading
    any label as a finding. Under the default thresholds the generated catalog of 10,000 entities
    has 3,001 of its 9,066 targets labelled "Potential SPOF", 832 `fan-out-hub` and 561
-   `fan-in-hub` ([R9](risks.md)): the floors are configuration, and yours to raise.
+   `fan-in-hub` ([R9](../explanation/risks.md)): the floors are configuration, and yours to raise.
 
-5. Record the decision in `docs/reviews/data-gate.md` (continue, continue with a narrower
+5. Record the decision in `docs/explanation/reviews/data-gate.md` (continue, continue with a narrower
    scope, or fix the catalog first) and share `coverage.md` if you want the thresholds reviewed
    against it. The report contains entity names and owners: treat it as internal.

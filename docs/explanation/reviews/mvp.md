@@ -10,7 +10,7 @@ updated: 2026-12-30
 **Date:** 2026-12-30. **Bead:** `tgt-5.4`. **Tree reviewed:** `703ff9e` on
 `cc/bold-lovelace-des7vf`.
 
-**Outcome: no blocker.** Nine of the eleven acceptance points of [brief](../BRIEF.md) §15 were
+**Outcome: no blocker.** Nine of the eleven acceptance points of [brief](../brief.md) §15 were
 found met, two partly met. One major and seven minor findings: six are resolved in code, tests
 or the demo, one by documentation and one wording change, one is recorded and not fixed (m5).
 
@@ -77,7 +77,7 @@ in-process mock, followed a cursor. Yet `scripts/demo.sh:208`, `scripts/demo.sh:
 - The three sentences are corrected: the live test reads 18 entities in one page.
 
 **Not done, on purpose.** The catalog client has no page-size flag: the architecture gives it
-none ([ADR 0004](../adr/0004-catalog-access.md) fixes `limit=500`), and the page is the
+none ([ADR 0004](../decisions/0004-catalog-access.md) fixes `limit=500`), and the page is the
 server's to cut. **Still true after the fix:** no real catalog API of more than one page was
 ever read. Pages are followed against the mock catalog only.
 
@@ -89,7 +89,7 @@ curl. The demo draws no view.
 **Resolution.** Commit `b2b7312`. With the service, the line of point 10 now reads `proxy`,
 not `ok`, and says: the proxy half only; the views are driven in Chromium by `mise run e2e`,
 not run here. Without the service it stays `not run` and says that neither half ran. The demo
-still does not run `mise run e2e`. [STATUS](../STATUS.md) and [demo.md](../demo.md) count it
+still does not run `mise run e2e`. [STATUS](../../reference/status.md) and [demo.md](../../how-to/run-the-demo.md) count it
 that way: ten points `ok` and one `proxy`, or ten `ok` and one `not run`.
 
 ### m2. The assertion of point 3 would pass with ownership in the projection
@@ -133,7 +133,7 @@ compile against the document type, which had no place for the mark.
   size, without its members: the rule text of "Cluster coupling", which every output of the
   label prints, now says that the island, its pieces and the separated count are counts of
   nodes, nodes of an excluded type included. No number changed: U counts masked nodes, as
-  reading 3 of [fixtures/README.md](../../fixtures/README.md) already recorded.
+  reading 3 of [fixtures/README.md](../../../fixtures/README.md) already recorded.
 - The what-if DTO changed: `openapi/target.openapi.json` and the plugin types are regenerated.
   Two golden dossiers of `bridge` changed by the one sentence of the rule. The recordings the
   plugin tests replay are those of the service after the change, with their ingestion times
@@ -154,7 +154,7 @@ the scenario "Fan-out hub at the default floor"; two tests carry its name, one o
 (`crates/target-core/tests/label_fixtures.rs`) and one on the expectations
 (`crates/target-cli/tests/fixtures/scenarios.rs`). `expected.json` is checked by
 `mise run fixtures`, its `analysis` against the oracle.
-[fixtures/README.md](../../fixtures/README.md) has the fixture and a table of which fixture
+[fixtures/README.md](../../../fixtures/README.md) has the fixture and a table of which fixture
 carries each label under the defaults and which does not.
 
 **A spec changed.** The scenario and the shape were added to an approved spec, because the
@@ -174,12 +174,12 @@ ingested from its file, then `target targets --format json`: 9,066 targets, labe
 share a rank, which is how 832 and 561 targets are inside it.
 
 **Recorded.** Commit `d4e06f1`. [R9](../risks.md) states the figures. The data gate of the
-[README](../../README.md) and of [demo.md](../demo.md) asks the operator to read the label
+[README](../../../README.md) and of [demo.md](../../how-to/run-the-demo.md) asks the operator to read the label
 counts before reading any label as a finding, and says the floors are configuration.
 
 **Why not fixed.** A rank condition on "Potential SPOF", or a floor relative to the size of the
 catalog, changes the rule of a label. That is a decision for an ADR
-([ADR 0012](../adr/0012-ranking-without-score.md), "Label thresholds"), and it was not taken.
+([ADR 0012](../decisions/0012-ranking-without-score.md), "Label thresholds"), and it was not taken.
 No default moved either: the figures come from a generated catalog, and nothing is known of a
 real one.
 

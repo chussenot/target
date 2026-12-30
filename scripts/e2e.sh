@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The end-to-end browser test of Slice 4: Chromium drives the plugin of
 # plugins/backstage-plugin-target in the Backstage test application, which reaches a real
-# `target serve` through its proxy (spec topology-visualization; docs/harness.md, "End-to-end
+# `target serve` through its proxy (spec topology-visualization; docs/reference/harness.md, "End-to-end
 # browser test").
 #
 #   scripts/e2e.sh [arguments of `playwright test`]        or: mise run e2e

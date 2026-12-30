@@ -1,4 +1,4 @@
-# The image of `target` (docs/architecture.md §9): one static binary, the CA bundle it
+# The image of `target` (docs/explanation/architecture.md §9): one static binary, the CA bundle it
 # verifies the catalog's certificate with and an empty data directory, on no base image.
 #
 #   docker build --tag target:0.1.0 .

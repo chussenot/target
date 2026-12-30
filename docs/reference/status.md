@@ -10,10 +10,10 @@ updated: 2026-12-30
 **Stage:** F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
 (`tgt-5.2`), the image, the manifests and their smoke test (`tgt-5.3`) and the documentation
 with the independent review against brief §15 (`tgt-5.4`) are closed, and so is the epic. Gates 1 and 2 are passed:
-[reviews/gate-1.md](reviews/gate-1.md) and [reviews/gate-2.md](reviews/gate-2.md).
+[reviews/gate-1.md](../explanation/reviews/gate-1.md) and [reviews/gate-2.md](../explanation/reviews/gate-2.md).
 Work queue: `bd ready`.
 
-**The independent review ([reviews/mvp.md](reviews/mvp.md), 2026-12-30): no blocker.** Points
+**The independent review ([reviews/mvp.md](../explanation/reviews/mvp.md), 2026-12-30): no blocker.** Points
 2 to 9 and 11 of brief §15 met, points 1 and 10 partly met; one major and seven minor
 findings. Seven are resolved, one is recorded and not fixed: under the default thresholds a
 third of the generated catalog is a "Potential SPOF" (R9). **The resolutions were not
@@ -21,18 +21,18 @@ re-reviewed by the independent reviewer.**
 
 **Open for the operator:** the data gate (`tgt-1.12`). Nothing was ever run against a real
 catalog, so the epic of Slice 1 (`tgt-1`) stays open, and so does every question that needs
-real data ([risks.md](risks.md)). How to run it: [demo.md](demo.md), "The data gate, for the
+real data ([risks.md](../explanation/risks.md)). How to run it: [demo.md](../how-to/run-the-demo.md), "The data gate, for the
 operator".
 
 | Stage | State |
 |---|---|
 | 0 Bootstrap | done |
 | A Research | done: seven spikes, their studies in `studies/` |
-| B Architecture | approved: [architecture.md](architecture.md), 16 ADRs, [risks.md](risks.md) |
+| B Architecture | approved: [architecture.md](../explanation/architecture.md), 16 ADRs, [risks.md](../explanation/risks.md) |
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
 | Gate 2 | passed by instruction, review findings resolved |
-| E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Every command, request and click is in the [demo](demo.md) |
+| E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Every command, request and click is in the [demo](../how-to/run-the-demo.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 
 Open beads: `tgt-1` (epic) and `tgt-1.12`, the data gate, which only the operator can take.
@@ -85,12 +85,12 @@ Not verified, by anyone, anywhere in this repository:
   `md`, byte-identical on any number of threads.
 - Held by the eleven shape fixtures and their oracle, by golden dossiers, and by the invariants of
   brief §11 on the generator of `generated-large`
-  ([fixtures/README.md](../fixtures/README.md)): at 2,000 entities in `mise run check`, at the
+  ([fixtures/README.md](../../fixtures/README.md)): at 2,000 entities in `mise run check`, at the
   full 10,000 entities and 40,000 declared relations in a test that `check` leaves out.
 - Every blast radius and exposure is counted at once over the condensation, as rows of bits;
   one traversal per node stays the definition, and every count is tested against it
-  ([architecture.md](architecture.md) §6).
-- The [performance baseline](studies/performance-baseline.md), on a shared 4-core machine, at
+  ([architecture.md](../explanation/architecture.md) §6).
+- The [performance baseline](../explanation/studies/performance-baseline.md), on a shared 4-core machine, at
   10,000 entities. On `generated-large`: ingest 1.19 s and 288 MB; every command that reads a
   snapshot between 0.25 and 0.44 s, with a peak of 96 to 152 MB; loading and checking the
   snapshot 0.16 s of each; the whole analysis 0.13 s on one thread, betweenness 0.05 s of it.
@@ -109,7 +109,7 @@ Not verified, by anyone, anywhere in this repository:
   filtered, paged by a cursor bound to its snapshot), `dossier` (JSON or Markdown),
   `graph/neighborhood` (at most 500 elements), `graph/path`, `graph/overview`, `whatif` and
   `openapi.json`. A JSON body is the document the matching command prints.
-- The contract: [openapi/target.openapi.json](../openapi/target.openapi.json) is generated from
+- The contract: [openapi/target.openapi.json](../../openapi/target.openapi.json) is generated from
   the handlers and from the response types, served at `/api/v1/openapi.json` and committed.
   `mise run check` fails when the two differ, when a route is served and not described or the
   reverse, or when a real response of a fixture does not validate against its schema;
@@ -141,7 +141,7 @@ Not verified, by anyone, anywhere in this repository:
   and by `mise run e2e`: Chromium, the proxy and `target serve`, all real, 13 tests in about
   40 s, in CI after the live test ([harness.md](harness.md), "End-to-end browser test").
 - The API gained, for the plugin: `listLimit` on the dossier, the facets and the bounded groups
-  of a targets page ([architecture.md](architecture.md), section 7).
+  of a targets page ([architecture.md](../explanation/architecture.md), section 7).
 - Not held in a browser: a refresh while a view is open (the service loses a snapshot in the
   test by being started on another data directory), and what the harness lists as left to the
   component tests.
@@ -156,7 +156,7 @@ Not verified, by anyone, anywhere in this repository:
   page was ever read. Point 10: the demo checks the proxy and says `proxy`, not `ok`; the two
   views are driven by `mise run e2e`, which the demo does not run. Counted honestly, the demo
   alone shows ten points and half of the eleventh; `mise run e2e` shows the other half.
-- The performance baseline (`tgt-5.2`): [studies/performance-baseline.md](studies/performance-baseline.md),
+- The performance baseline (`tgt-5.2`): [studies/performance-baseline.md](../explanation/studies/performance-baseline.md),
   with the output of `mise run bench` committed beside it, before and after the two
   optimisations made while it was recorded.
 - The image and the manifests (`tgt-5.3`): the `Dockerfile`, `deploy/kubernetes`, and
@@ -167,11 +167,11 @@ Not verified, by anyone, anywhere in this repository:
   in 759.8 ms against 410.0 ms, and no faster on four threads. Keep musl, take another
   allocator (a new dependency), or ship a glibc binary on a small base image (no longer
   static): nothing is implemented and nothing is recommended
-  ([the study](studies/performance-baseline.md), "The image"; R26).
-- The documentation (`tgt-5.4`): the [README](../README.md), this page,
-  [architecture.md](architecture.md) corrected to what is built, [risks.md](risks.md) with the
+  ([the study](../explanation/studies/performance-baseline.md), "The image"; R26).
+- The documentation (`tgt-5.4`): the [README](../../README.md), this page,
+  [architecture.md](../explanation/architecture.md) corrected to what is built, [risks.md](../explanation/risks.md) with the
   open notes of the implementation (R26 to R33).
-- The independent review (`tgt-5.4`): [reviews/mvp.md](reviews/mvp.md) has the verdict per
+- The independent review (`tgt-5.4`): [reviews/mvp.md](../explanation/reviews/mvp.md) has the verdict per
   point, each finding with its resolution and its commit, and what the reviewer did not check.
   What changed with the resolutions:
   - the demo ingests a fixture from the mock catalog three entities to a page, twice, in both
@@ -194,7 +194,7 @@ Not verified, by anyone, anywhere in this repository:
 
 ## Open notes
 
-Each is a row of [risks.md](risks.md), checked in the code on 2026-12-30:
+Each is a row of [risks.md](../explanation/risks.md), checked in the code on 2026-12-30:
 
 - The snapshot store takes no lock: two ingests at once on one data directory are not
   excluded (R27). Files left in `tmp/` by an interrupted write are never removed (R28).

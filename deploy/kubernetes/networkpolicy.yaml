@@ -1,5 +1,5 @@
 # Who may connect to the service: the Backstage backend pods, and nothing else. It limits
-# connections; it does not encrypt them (docs/architecture.md §8). The probes of the kubelet
+# connections; it does not encrypt them (docs/explanation/architecture.md §8). The probes of the kubelet
 # come from the node and are not subject to it.
 #
 # The selector below is a placeholder: give it the labels of your Backstage backend pods,

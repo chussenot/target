@@ -3,7 +3,7 @@
 ## Context
 
 The design was produced and reviewed in Stage B and approved at Gate 1. It is not repeated
-here: `docs/architecture.md` is the design, and each decision is an ADR in `docs/adr/`.
+here: `docs/explanation/architecture.md` is the design, and each decision is an ADR in `docs/explanation/decisions/`.
 
 ## Goals / Non-Goals
 
@@ -64,7 +64,7 @@ The spec writers found gaps in the architecture. Each was settled as follows; Ga
 
 ## Risks / Trade-offs
 
-See `docs/risks.md`. The ones that shape the task order: R1 (sparse catalog) puts coverage in
+See `docs/explanation/risks.md`. The ones that shape the task order: R1 (sparse catalog) puts coverage in
 the first slice; R24 (id stability against a live backend) is tested in the first slice against
 `backstage/`; R23 (Cytoscape inside Backstage) is the first task of the plugin slice.
 

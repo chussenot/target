@@ -49,10 +49,10 @@ use crate::projection::{DEPENDENCY_CLASSES, EdgeIx, NodeIx, NodeKind, PairIx, Pr
 #[cfg(test)]
 mod tests;
 
-/// The greatest depth of a neighbourhood (`docs/architecture.md` §7).
+/// The greatest depth of a neighbourhood (`docs/explanation/architecture.md` §7).
 pub const MAX_DEPTH: u32 = 3;
 
-/// The most elements, nodes plus edges, of a neighbourhood (`docs/architecture.md` §7).
+/// The most elements, nodes plus edges, of a neighbourhood (`docs/explanation/architecture.md` §7).
 pub const MAX_ELEMENTS: usize = 500;
 
 /// A neighbourhood, as it is asked.

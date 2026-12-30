@@ -2,7 +2,7 @@
 //! the same wording as the response it is built from, and nothing the response does not
 //! hold.
 //!
-//! Wording (brief §6, `docs/adr/0011-upper-bound-wording.md`): the impact of a removal is an
+//! Wording (brief §6, `docs/explanation/decisions/0011-upper-bound-wording.md`): the impact of a removal is an
 //! "upper bound over declared dependencies"; a node "loses a declared dependency"; what is
 //! read from the catalog is "declared". The document never says what a node that is not
 //! listed can do.

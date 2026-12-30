@@ -45,7 +45,7 @@ for byte.
 ## `entities.yaml`
 
 Each document is one entity as `GET /api/catalog/entities/by-query` returns it
-([catalog API study](../docs/studies/catalog-api.md)): `apiVersion`, `kind`, `metadata`, `spec`
+([catalog API study](../docs/explanation/studies/catalog-api.md)): `apiVersion`, `kind`, `metadata`, `spec`
 and `relations`. A file is what the catalog holds after processing, not a `catalog-info.yaml`.
 
 Both `spec` and `relations` are present, because the catalog returns both and each says
@@ -57,7 +57,7 @@ something the other does not:
   `kind:namespace/name` in lower case. The list is sorted by type, then target, without duplicates.
 - `spec` is the declaration as its author wrote it (`owner`, `system`, `domain`, `dependsOn`,
   `providesApis`, `consumesApis`). A relation does not say which side declared it
-  ([relation semantics study](../docs/studies/relation-semantics.md)); only `spec` does.
+  ([relation semantics study](../docs/explanation/studies/relation-semantics.md)); only `spec` does.
 
 In the shape fixtures the two always agree: `relations` is exactly what the catalog derives from
 the `spec` fields of the fixture, and the check fails otherwise.
@@ -308,7 +308,7 @@ Dependency relations only; `u → v` means u requires v. Counts include the isla
 | `library-pass-through` | `svc → lib → db`, `app → cache`, `app → lib2 → cache`, API `mixed-api` provided by `svc` and `lib` | 15 | 51 |
 | `self-consumption` | `own-api`, `dep-api` and `pair-api` with providers that also require them | 21 | 67 |
 
-`fan-out` was added after the independent review of the MVP ([review](../docs/reviews/mvp.md),
+`fan-out` was added after the independent review of the MVP ([review](../docs/explanation/reviews/mvp.md),
 finding m4): until then no fixture carried `fan-out-hub` under the default thresholds, and the
 label was tested at a lowered floor only. Its `analysis` was emitted by the oracle, as the others
 were; the values of its scenario (fan-out 5, rank 1 of 10, the only label of the fixture) can be
@@ -443,7 +443,7 @@ What holds it:
   invariants of brief §11 and the scenarios of spec `graph-analytics` that name the fixture, and
   that the snapshot holds exactly the cycles, libraries, dangling targets and multi-provider APIs
   the generator says it planted.
-- `mise run bench` measures every command on it (`docs/harness.md`).
+- `mise run bench` measures every command on it (`docs/reference/harness.md`).
 
 ## `generated-dense`
 
@@ -451,7 +451,7 @@ Not a fixture of brief §11 and not a likely catalog: the second catalog of `mis
 generated like `generated-large` and never committed, where the analysis costs the most.
 `generated-large` is nearly acyclic and half of its declarations are owners and systems, so a
 blast radius there is small. `generated-dense` has the shape the graph engine study measured
-at 10k/40k ([docs/studies/graph-engine.md](../docs/studies/graph-engine.md)): 10,000
+at 10k/40k ([docs/explanation/studies/graph-engine.md](../docs/explanation/studies/graph-engine.md)): 10,000
 Components, APIs and Resources that are all in D, 40,000 dependency declarations that are
 40,000 edges of D, and a share of the API consumption declared against the order of the call
 stack, which closes one cycle of 1,738 nodes. The mean blast radius is about 2,150 nodes, an
@@ -493,4 +493,4 @@ What holds it:
   analysis holds of every blast radius and exposure is what one traversal of the node gives, and
   `target targets` prints the same bytes on one thread and on four.
 - `mise run bench` measures every command and the service on it, under the prefix `dense.`
-  ([docs/studies/performance-baseline.md](../docs/studies/performance-baseline.md)).
+  ([docs/explanation/studies/performance-baseline.md](../docs/explanation/studies/performance-baseline.md)).

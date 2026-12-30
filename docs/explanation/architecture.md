@@ -9,8 +9,8 @@ updated: 2026-12-30
 
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)). Since then it has
 been corrected where the implementation settled what the proposal left open: the sections say
-what is built. Intent is in [the brief](BRIEF.md); evidence is in [studies](studies/); each
-decision has an [ADR](adr/). Where this document and the brief differ, the difference is an
+what is built. Intent is in [the brief](brief.md); evidence is in [studies](studies/); each
+decision has an [ADR](decisions/). Where this document and the brief differ, the difference is an
 ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
@@ -110,7 +110,7 @@ sequenceDiagram
 `serve` runs the same ingest on an interval, one at a time. On success it computes the analysis
 for the new snapshot off the request path and swaps it in atomically. On failure, zero entities,
 or a collapse below the configured share of the previous count, it keeps the previous snapshot
-and logs why ([ADR 0004](adr/0004-catalog-access.md)).
+and logs why ([ADR 0004](decisions/0004-catalog-access.md)).
 
 `target ingest --from-file` feeds entity YAML or a canonical graph file into the same
 `normalize` step. Fixtures and the mock catalog server use it.
@@ -143,7 +143,7 @@ erDiagram
 
 Edge classes: `technical`, `infrastructure`, `api-consumption`, `api-provision`, `containment`,
 `ownership`, `unknown`. Relations of class `organisation` are recognized and not stored
-([ADR 0016](adr/0016-relation-mapping-extensions.md)).
+([ADR 0016](decisions/0016-relation-mapping-extensions.md)).
 
 Meta is written once, with the snapshot file, by the first ingest that produces a content. A
 later ingest of the same content gives the same id, leaves the file untouched and moves only the
@@ -154,7 +154,7 @@ recorded in the snapshot. The coverage report says "Snapshot first ingested" and
 read from" for that reason, and no output names the source of the latest ingest
 ([R34](risks.md)).
 
-Identity ([ADR 0005](adr/0005-snapshot-files.md)): the id covers `content` only, serialized by
+Identity ([ADR 0005](decisions/0005-snapshot-files.md)): the id covers `content` only, serialized by
 RFC 8785 with set-like arrays sorted by a named key. `content` holds no floating-point value and
 no time. The type filter and thresholds are analysis configuration, printed in every output.
 A node appears once; a relation pair gives one edge; different classes between the same pair
@@ -172,10 +172,10 @@ flowchart LR
 
 - **D** holds Component, API and Resource nodes. An edge `u → v` means u requires v.
 - A node of an excluded type stays in D as a **masked pass-through**: paths cross it, but it is
-  never a target and never counted ([ADR 0010](adr/0010-excluded-types-pass-through.md)).
+  never a target and never counted ([ADR 0010](decisions/0010-excluded-types-pass-through.md)).
   This departs from the brief.
 - Order of operations: (1) provider sets are read from the snapshot; (2) edges from a sole
-  provider to its own API are left out ([ADR 0014](adr/0014-self-consumption-and-cycles.md));
+  provider to its own API are left out ([ADR 0014](decisions/0014-self-consumption-and-cycles.md));
   (3) self-relations are dropped; (4) the type mask is applied.
 - An API with several providers keeps every provision edge, each read as required (§3.3). It is
   a coverage finding, and any blast radius, potential-SPOF evidence or what-if result that
@@ -199,7 +199,7 @@ once and never mutated, and the algorithms of the catalogue are hand-written in 
 | Blast radius | D-simple, which reaches what D reaches | **definition**: one breadth-first traversal against the arrows from the node (`Reach`, buffers reused). **For every node at once**, the analysis computes the sizes over the condensation instead: one row of bits per strongly connected component, each the union of the rows of its neighbours, with the distinct systems, domains and owners and the multi-provider APIs read from the rows. The members of one blast radius are one traversal, on demand (a dossier, a what-if). Every closure result is tested against the traversal | count for every target; node ids (start excluded) and counts by kind, system, domain, owner on demand |
 | Exposure | D-simple | the same, along the arrows | same shape |
 | Dependency depth | D condensed | iterative Tarjan, then longest-path DP over the condensation, both directions | `above`, `below` |
-| Betweenness, node and edge | D-simple | hand-written chunked Brandes ([ADR 0009](adr/0009-deterministic-betweenness.md)); directed, endpoints excluded, normalized; on a pool, beside the closures | 12 significant digits |
+| Betweenness, node and edge | D-simple | hand-written chunked Brandes ([ADR 0009](decisions/0009-deterministic-betweenness.md)); directed, endpoints excluded, normalized; on a pool, beside the closures | 12 significant digits |
 | Cycles | D | iterative Tarjan, components larger than one | member ids, sorted |
 | Islands | U | breadth-first search | components sorted by size, then smallest id |
 | Articulation points, bridges | U | iterative Hopcroft–Tarjan, with `separated` and piece sizes in the same pass | ids, `separated`, piece sizes |
@@ -207,7 +207,7 @@ once and never mutated, and the algorithms of the catalogue are hand-written in 
 | Reachability, shortest path | D-simple | one breadth-first traversal against the arrow from the end, then a walk down the distances; among shortest paths, the smallest by node ids in path order | path as node and edge ids |
 
 Closeness, PageRank and any composite are not computed
-([ADR 0012](adr/0012-ranking-without-score.md)).
+([ADR 0012](decisions/0012-ranking-without-score.md)).
 
 Budget, from the [graph engine study](studies/graph-engine.md) on a loaded 4-core machine: the
 whole catalogue in about 1 s at 10k/40k and about 16 s at 50k/200k, dominated by betweenness.
@@ -233,13 +233,13 @@ are configuration, by flag.
 | `transit point` | node: betweenness rank in the top `p`%, value before normalization at least the transit floor, fan-in ≥ 1 and fan-out ≥ 1. Edge: edge betweenness rank in the top `p`%, same floor |
 | `shared resource` | Resource whose direct dependents span ≥ 2 systems or ≥ 2 owners |
 | `shared API` | API whose consumers span ≥ 2 systems or ≥ 2 owners |
-| `cluster coupling` | articulation point or bridge with `separated ≥ s` ([ADR 0015](adr/0015-coupling-labels.md)). The only other label an edge can carry |
+| `cluster coupling` | articulation point or bridge with `separated ≥ s` ([ADR 0015](decisions/0015-coupling-labels.md)). The only other label an edge can carry |
 | `cycle member` | member of a reported cycle (ADR 0014 excludes a component with only its own APIs) |
 | `potential SPOF` | transitive dependents ≥ floor **and** they span ≥ 2 systems or ≥ 2 owners |
 
 Every label prints its rule, thresholds, value, rank and population. Wording rules of brief §6
 apply, with "upper bound over declared dependencies"
-([ADR 0011](adr/0011-upper-bound-wording.md)).
+([ADR 0011](decisions/0011-upper-bound-wording.md)).
 
 ### What-if
 
@@ -280,8 +280,8 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 | Catalog credential | Static token restricted to `catalog.entity.read`. From the environment only. Never logged, never in a snapshot. Type wrapped so that `Debug` prints nothing |
 | Inbound access | With `TARGET_API_TOKEN` set, every `/api/` request needs it (constant-time comparison). Without it, `serve` refuses to bind to anything but loopback |
 | Methods | GET only; the Backstage proxy also allows only GET (refused methods return 404) |
-| Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](adr/0008-service-token-visibility.md)) |
-| Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](adr/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API |
+| Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](decisions/0008-service-token-visibility.md)) |
+| Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](decisions/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API |
 | Data at rest | Snapshots hold the whole catalog minus definitions, and dossiers rank what is most consequential to lose. The volume needs the same protection as the catalog database. On Unix the store creates its directories with the mode `0700` and its files with `0600`: only the user that ran the ingest reads them, so a `target` command or service run as another user on the same data directory is refused by the system. A data directory that already exists keeps its mode (a mount point is the operator's), and files written before this rule keep theirs: tighten those by hand. Nothing is encrypted |
 | Logs | Structured JSON; no response bodies from the catalog; no entity payloads |
 | Supply chain | `cargo deny` (advisories, licenses) in `mise run check`; serde-saphyr pinned exactly |
@@ -310,7 +310,7 @@ flowchart TB
 - One static binary in a minimal image, running as a non-root user with a read-only root
   filesystem; the data directory is the only writable path. The image is the `Dockerfile` of
   the repository and the manifests are `deploy/kubernetes`; `mise run smoke` deploys them on
-  a kind cluster ([harness](harness.md)). As built: the image has no base image and holds,
+  a kind cluster ([harness](../reference/harness.md)). As built: the image has no base image and holds,
   beside the binary, the CA bundle the catalog's certificate is verified with; the binary is
   linked against musl, and is slower than the one the
   [performance baseline](studies/performance-baseline.md) measured, about twice on `targets`
@@ -342,10 +342,10 @@ flowchart TB
   icon. Calls `discoveryApi.getBaseUrl('proxy')` then `fetchApi.fetch`.
 - Targets view: table, facets, dossier panel, what-if. Topology Explorer: Cytoscape.js canvas
   with dagre, loaded lazily, one instance owned by a `useRef`/`useEffect` wrapper, colors from
-  the Backstage theme ([ADR 0006](adr/0006-cytoscape.md)).
+  the Backstage theme ([ADR 0006](decisions/0006-cytoscape.md)).
 - TARGET links to the Catalog Graph plugin for free-form relation browsing and does not rebuild
   its filters ([plugin study](studies/backstage-plugin.md)).
-- Development: the test application of `backstage/` ([harness](harness.md)): the app with the
+- Development: the test application of `backstage/` ([harness](../reference/harness.md)): the app with the
   guest sign-in, a backend of app, auth with the guest provider, catalog and proxy on SQLite in
   memory, and `target serve`. No Docker.
 

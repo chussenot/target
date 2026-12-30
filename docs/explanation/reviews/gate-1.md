@@ -13,7 +13,7 @@ the operator has (a run on the real catalog, whether the catalog is open to all 
 Backstage version): they stay open and do not block Slices 1 to 3.
 
 Covers Stage 0 (bootstrap), Stage A (seven spikes, [studies](../studies/)) and Stage B
-([architecture](../architecture.md), [16 ADRs](../adr/), [risks](../risks.md)). Work is stopped
+([architecture](../architecture.md), [16 ADRs](../decisions/), [risks](../risks.md)). Work is stopped
 here.
 
 **Summary.** Every default of brief §4 survives its spike. The research changed three things
@@ -26,17 +26,17 @@ almost no dependencies, and that can be checked on yours in minutes.
 
 | # | Decision | Recommendation | Why it is yours |
 |---|---|---|---|
-| 1 | **Run a data check on the real catalog now**, before Stages C and D, instead of only at the Slice 1 data gate | **Yes.** Run [`spikes/data-precheck/precheck.py`](../../spikes/data-precheck/precheck.py) (read-only, prints aggregate counts) and share the output | Backstage's own 250-component catalog declares zero dependencies. If yours is similar, the specs and beads of Slices 2 to 4 are premature and the first product is coverage alone. It needs your token and your catalog |
-| 2 | **Is the catalog readable by all engineers?** ([ADR 0008](../adr/0008-service-token-visibility.md)) | Accept the limitation only if yes | TARGET shows the whole graph to every signed-in user, service principals included. If some entities are restricted, the MVP shape is wrong and a backend plugin moves into scope |
+| 1 | **Run a data check on the real catalog now**, before Stages C and D, instead of only at the Slice 1 data gate | **Yes.** Run [`spikes/data-precheck/precheck.py`](../../../spikes/data-precheck/precheck.py) (read-only, prints aggregate counts) and share the output | Backstage's own 250-component catalog declares zero dependencies. If yours is similar, the specs and beads of Slices 2 to 4 are premature and the first product is coverage alone. It needs your token and your catalog |
+| 2 | **Is the catalog readable by all engineers?** ([ADR 0008](../decisions/0008-service-token-visibility.md)) | Accept the limitation only if yes | TARGET shows the whole graph to every signed-in user, service principals included. If some entities are restricted, the MVP shape is wrong and a backend plugin moves into scope |
 | 3 | **Backstage version and frontend system of your instance** (brief §0, blank) | State them before Gate 2 | Spikes pinned 1.58.0 and the new frontend system. 1.58 requires Node 24. An older instance or the old frontend system changes Slice 4 |
-| 4 | **Excluded types pass through instead of being deleted** ([ADR 0010](../adr/0010-excluded-types-pass-through.md)) | Approve | It overturns the letter of §3.2. As written, `service → library → database` hides the database's impact on the service |
-| 5 | **Wording: "upper bound over declared dependencies"** ([ADR 0011](../adr/0011-upper-bound-wording.md)) | Approve | Changes a naming rule of §6. A bare "upper bound" is false when dependencies are undeclared |
-| 6 | **Relation rules the brief leaves open** ([ADR 0016](../adr/0016-relation-mapping-extensions.md), [ADR 0014](../adr/0014-self-consumption-and-cycles.md)) | Approve | `dependsOn` to an API is kept as a dependency; to a Group or System it is a coverage finding; a provider consuming its own API is not a cycle |
-| 7 | **`cluster coupling` by nodes separated, default 5** ([ADR 0015](../adr/0015-coupling-labels.md)) and **rank-plus-floor thresholds** ([ADR 0012](../adr/0012-ranking-without-score.md)) | Approve the rules; tune the numbers on real data | Defaults are judgment, not evidence. No source validates any threshold |
+| 4 | **Excluded types pass through instead of being deleted** ([ADR 0010](../decisions/0010-excluded-types-pass-through.md)) | Approve | It overturns the letter of §3.2. As written, `service → library → database` hides the database's impact on the service |
+| 5 | **Wording: "upper bound over declared dependencies"** ([ADR 0011](../decisions/0011-upper-bound-wording.md)) | Approve | Changes a naming rule of §6. A bare "upper bound" is false when dependencies are undeclared |
+| 6 | **Relation rules the brief leaves open** ([ADR 0016](../decisions/0016-relation-mapping-extensions.md), [ADR 0014](../decisions/0014-self-consumption-and-cycles.md)) | Approve | `dependsOn` to an API is kept as a dependency; to a Group or System it is a coverage finding; a provider consuming its own API is not a cycle |
+| 7 | **`cluster coupling` by nodes separated, default 5** ([ADR 0015](../decisions/0015-coupling-labels.md)) and **rank-plus-floor thresholds** ([ADR 0012](../decisions/0012-ranking-without-score.md)) | Approve the rules; tune the numbers on real data | Defaults are judgment, not evidence. No source validates any threshold |
 | 8 | **Platform marking**: an operator-supplied list of entities badged and filterable in the ranking | Include, configuration only | Not in the brief. Prior art shows platform services dominate hub rankings; without it the first page is what everyone already knows |
 | 9 | **Refresh collapse guard**: reject a refresh that loses more than half the entities | Approve, default 50% | New behaviour. Protects against a token or permission change that returns a valid, smaller catalog |
-| 10 | **Hand-written betweenness** ([ADR 0009](../adr/0009-deterministic-betweenness.md)) | Approve | About 70 lines of owned numerical code instead of a library call, for determinism and a 10x speed-up |
-| 11 | **Do not store API definitions** ([ADR 0013](../adr/0013-do-not-store-definitions.md)) | Approve | Old snapshots cannot be re-parsed after a parser fix |
+| 10 | **Hand-written betweenness** ([ADR 0009](../decisions/0009-deterministic-betweenness.md)) | Approve | About 70 lines of owned numerical code instead of a library call, for determinism and a 10x speed-up |
+| 11 | **Do not store API definitions** ([ADR 0013](../decisions/0013-do-not-store-definitions.md)) | Approve | Old snapshots cannot be re-parsed after a parser fix |
 | 12 | **Backstage's published agent skills** for plugin work | Read them at Slice 4, do not vendor | Third-party content that changes independently of the pinned release |
 | 13 | **Push this branch?** | Decided: pushed on 2026-12-29 at the operator's request | §0 defaulted to local commits only; the session container is temporary |
 
@@ -83,7 +83,7 @@ Full register: [risks.md](../risks.md). The ones to weigh now:
 
 ## 5. Independent review
 
-A subagent with fresh context ([role](../../.claude/agents/gate-reviewer.md)) reviewed all
+A subagent with fresh context ([role](../../../.claude/agents/gate-reviewer.md)) reviewed all
 deliverables against the brief. It re-ran the graph spike (11 of 11 tests pass, determinism
 claim reproduced) and checked two sample files against the catalog study. It found every §13
 question answered, every §4 decision with a priced ADR, and no §2 or §14 violation.

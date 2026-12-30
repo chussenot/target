@@ -13,7 +13,7 @@ It is a record, not a gate: nothing in CI compares against it.
 ## What is recorded
 
 Every number below is copied from the output of `mise run bench`
-([harness](../harness.md), `crates/target-cli/examples/bench.rs`), committed beside this page:
+([harness](../../reference/harness.md), `crates/target-cli/examples/bench.rs`), committed beside this page:
 
 | File | Run on | Holds |
 |---|---|---|
@@ -35,7 +35,7 @@ line is `name key=value ...`; a line that starts with `#` describes the run.
 | A request measure | 200 sequential requests over loopback, 20 for a what-if, each on a connection of its own: median, 95th percentile by nearest rank |
 | A `load.*` or `analysis.*` line | one run, in one process |
 
-Two catalogs ([fixtures/README.md](../../fixtures/README.md)), both generated and ingested by
+Two catalogs ([fixtures/README.md](../../../fixtures/README.md)), both generated and ingested by
 the benchmark:
 
 | | `generated-large` | `generated-dense` |
@@ -237,7 +237,7 @@ definition every result is tested against.
 ## The image
 
 Every number above is of the binary `cargo build --release` makes on the machine, linked
-against glibc. The container image ([harness](../harness.md), "The image") holds another
+against glibc. The container image ([harness](../../reference/harness.md), "The image") holds another
 binary of the same sources: built on Alpine, linked statically against musl, so that it runs
 on no base image. **It is about twice as slow.**
 

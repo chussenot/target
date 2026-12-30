@@ -1,6 +1,6 @@
 # The CI gate: the same tasks as `mise run check`, from the same pinned tools
 # (mise.toml, installed from mise.lock), so a green local check and a green CI
-# run mean the same thing. Reference: docs/harness.md.
+# run mean the same thing. Reference: docs/reference/harness.md.
 name: ci
 
 on:
@@ -36,7 +36,7 @@ jobs:
       # The naive oracle recomputes every fixture expectation, independently of the crates.
       - run: mise run fixtures
       # The acceptance points of brief §15 that need no service, on the binary and the mock
-      # catalog `rust` built: docs/demo.md. A few seconds. Point 1 ingests a fixture from the
+      # catalog `rust` built: docs/how-to/run-the-demo.md. A few seconds. Point 1 ingests a fixture from the
       # mock catalog, on a loopback port, three entities to a page.
       - run: mise run demo -- --no-serve
 
@@ -51,10 +51,10 @@ jobs:
         with:
           version: ${{ env.MISE_VERSION }}
       - run: mise run backstage
-      # `target` against the backend just built: docs/harness.md, "Live test". rustup
+      # `target` against the backend just built: docs/reference/harness.md, "Live test". rustup
       # installs the pinned toolchain on first use.
       - run: mise run live-test
-      # The plugin in a browser, through the proxy, against `target serve`: docs/harness.md,
+      # The plugin in a browser, through the proxy, against `target serve`: docs/reference/harness.md,
       # "End-to-end browser test". Chromium only, at the version of the pinned Playwright.
       - run: mise exec -- yarn playwright install --with-deps chromium
       - run: mise run e2e

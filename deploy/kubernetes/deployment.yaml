@@ -47,7 +47,7 @@ spec:
             # --refresh-interval says otherwise. Replace it in your overlay.
             - name: TARGET_CATALOG_URL
               value: https://backstage.example.com
-            # The token of the catalog, restricted to catalog.entity.read (docs/demo.md).
+            # The token of the catalog, restricted to catalog.entity.read (docs/how-to/run-the-demo.md).
             - name: TARGET_CATALOG_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -79,7 +79,7 @@ spec:
               port: http
             periodSeconds: 5
             timeoutSeconds: 2
-          # Sized for a catalog of 10,000 entities (docs/studies/performance-baseline.md):
+          # Sized for a catalog of 10,000 entities (docs/explanation/studies/performance-baseline.md):
           # the service holds 100 to 220 MB there and an ingest peaks at 290 MB on its own.
           # A refresh inside the service, which holds two analyses while it reads a third,
           # was not measured: the limit leaves room for it. Measure before a larger catalog.

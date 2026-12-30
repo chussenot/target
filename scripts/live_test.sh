@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The live test of Slice 1: `target ingest` and `target coverage` against the Backstage
-# test application of backstage/, a real catalog backend (risk R24 of docs/risks.md).
+# test application of backstage/, a real catalog backend (risk R24 of docs/explanation/risks.md).
 #
 #   scripts/live_test.sh        or: mise run live-test
 #

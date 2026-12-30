@@ -1,7 +1,7 @@
-# target-core does no IO and never reads the clock (docs/adr/0002-one-binary-pure-core.md).
+# target-core does no IO and never reads the clock (docs/explanation/decisions/0002-one-binary-pure-core.md).
 disallowed-methods = [
-  { path = "petgraph::algo::tarjan_scc", reason = "recursive: overflows the stack on deep graphs (docs/studies/graph-engine.md); use kosaraju_scc" },
-  { path = "petgraph::algo::articulation_points::articulation_points", reason = "recursive and undirected-only (docs/studies/graph-engine.md); use the iterative implementation in target-core" },
+  { path = "petgraph::algo::tarjan_scc", reason = "recursive: overflows the stack on deep graphs (docs/explanation/studies/graph-engine.md); use kosaraju_scc" },
+  { path = "petgraph::algo::articulation_points::articulation_points", reason = "recursive and undirected-only (docs/explanation/studies/graph-engine.md); use the iterative implementation in target-core" },
   { path = "std::time::SystemTime::now", reason = "target-core never reads the clock" },
   { path = "std::time::Instant::now", reason = "target-core never reads the clock" },
   { path = "std::env::var", reason = "target-core reads no environment" },

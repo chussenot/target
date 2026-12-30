@@ -17,7 +17,7 @@ section 1 can still be overturned; each item says what it would cost.
 | # | Decision | Why | Cost of overturning |
 |---|---|---|---|
 | 1 | The data gate does not block Slice 2. It is bead `tgt-1.12`, open, for the operator | The instruction was to work through every bead | None: run coverage on the real catalog at any time; thresholds are configuration |
-| 2 | The catalog URL left the snapshot id ([ADR 0005](../adr/0005-snapshot-files.md), amendment) | The id depended on host and port; "same entities, same id" was untestable | Schema version bump |
+| 2 | The catalog URL left the snapshot id ([ADR 0005](../decisions/0005-snapshot-files.md), amendment) | The id depended on host and port; "same entities, same id" was untestable | Schema version bump |
 | 3 | Threshold defaults: top 5 percent; fan-in, fan-out, transit and Potential SPOF floors of 5; `s` = 5 | Only `s` was in an ADR; floors keep small catalogs from labelling everything | Configuration only |
 | 4 | Dossiers exist for entities only. A labelled edge is a surface in both endpoints' dossiers | The CLI and API take an entity ref | One more document type |
 | 5 | Confidence is four pass/fail checks (owner, system, definitions parse, neighbors declare dependencies) | The brief gave examples, not a rule | Local to the dossier |
@@ -26,7 +26,7 @@ section 1 can still be overturned; each item says what it would cost.
 | 8 | Every fixture carries one fixed island of model-exercising entities | Ranks depend on population size; a fixed island keeps expected values stable | Recompute expectations |
 
 The full list of smaller settlements is in
-[`design.md`](../../openspec/changes/target-mvp/design.md), "Decisions settled while specifying".
+[`design.md`](../../../openspec/changes/target-mvp/design.md), "Decisions settled while specifying".
 
 ## 2. Departures from the brief
 

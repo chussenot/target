@@ -26,7 +26,7 @@
 //! A dossier holds no time but those of the snapshot and no generated prose: every sentence
 //! is a fixed wording of this module, filled with ids and counts.
 //!
-//! Wording (`docs/adr/0011-upper-bound-wording.md`): the impact is an "upper bound over
+//! Wording (`docs/explanation/decisions/0011-upper-bound-wording.md`): the impact is an "upper bound over
 //! declared dependencies"; several declared dependency chains between two nodes are each
 //! read as required and say nothing of what a node can do without one of them.
 
@@ -81,7 +81,7 @@ pub const UNKNOWN_DEPENDENCY_CRITICALITY: &str = "Whether each declared dependen
 pub const UNKNOWN_OPERATION_USAGE: &str = "Which operations each consumer uses: the catalog declares the consumers of an API, not \
      those of its operations.";
 
-/// The unknown on what nobody declared (`docs/adr/0011-upper-bound-wording.md`).
+/// The unknown on what nobody declared (`docs/explanation/decisions/0011-upper-bound-wording.md`).
 pub const UNKNOWN_UNDECLARED: &str = "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or \
      a message bus: what nobody declared is in no list and in no count of this dossier, so the \
      real impact can be larger.";

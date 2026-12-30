@@ -1,6 +1,6 @@
 //! What the service answers from: the snapshot it serves and the analysis of that snapshot,
 //! computed once, off the request path, and replaced in one step
-//! (`docs/architecture.md` §3 and §7).
+//! (`docs/explanation/architecture.md` §3 and §7).
 //!
 //! A handler never computes an analysis and never reads the data directory for one: it takes
 //! a [`Pinned`] from the state, which is a pair of shared pointers, and answers from it. A
@@ -10,7 +10,7 @@
 //! The state holds two analysed snapshots at most: the current one and the one that was
 //! current before it (spec `http-api`, "Snapshot pinning"). A request that names
 //! `snapshot=<id>` is answered from either; any other id is not held, whatever the data
-//! directory stores. Two is the rule of `docs/architecture.md` §7: a view made of several
+//! directory stores. Two is the rule of `docs/explanation/architecture.md` §7: a view made of several
 //! requests stays on one snapshot across one refresh, and the memory of the service is
 //! bounded by two analyses.
 

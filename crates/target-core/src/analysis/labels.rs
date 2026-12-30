@@ -1,18 +1,18 @@
-//! The labels and their evidence (spec `graph-analytics`; `docs/architecture.md` §6).
+//! The labels and their evidence (spec `graph-analytics`; `docs/explanation/architecture.md` §6).
 //!
 //! | Label | Carried by | Rule |
 //! |---|---|---|
 //! | `fan-in-hub`, `fan-out-hub` | node | rank of the `direct` count in the top `p` percent **and** count ≥ floor |
 //! | `transit-point` | node | betweenness rank in the top `p` percent, value before normalization ≥ transit floor and above zero, fan-in ≥ 1 and fan-out ≥ 1, `direct` plus `viaExcluded` |
 //! | `transit-point` | edge | edge betweenness rank in the top `p` percent of the edge rank population, same floor |
-//! | `cluster-coupling` | node, edge | articulation point or bridge of U with `separated ≥ s` (`docs/adr/0015-coupling-labels.md`); a bridge labels every `(source, target)` pair it joins |
-//! | `cycle-member` | node | member of a reported cycle (`docs/adr/0014-self-consumption-and-cycles.md`) |
+//! | `cluster-coupling` | node, edge | articulation point or bridge of U with `separated ≥ s` (`docs/explanation/decisions/0015-coupling-labels.md`); a bridge labels every `(source, target)` pair it joins |
+//! | `cycle-member` | node | member of a reported cycle (`docs/explanation/decisions/0014-self-consumption-and-cycles.md`) |
 //! | `shared-resource` | Resource | its direct dependents span ≥ 2 systems or ≥ 2 owners |
 //! | `shared-api` | API | its consumers span ≥ 2 systems or ≥ 2 owners |
 //! | `potential-spof` | node | blast radius count ≥ floor **and** the transitive dependents span ≥ 2 systems or ≥ 2 owners |
 //!
 //! A masked node carries no label, and neither does an edge with a masked end
-//! (`docs/adr/0010-excluded-types-pass-through.md`). The systems and owners a rule counts
+//! (`docs/explanation/decisions/0010-excluded-types-pass-through.md`). The systems and owners a rule counts
 //! are those the dependents declare: the node's own are not among them.
 
 use super::{NodeAnalysis, SpreadSize};

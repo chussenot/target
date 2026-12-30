@@ -46,7 +46,7 @@ The analysis is only as good as what the catalog declares, and the words of ever
   API and are not ranked against each other.
 - The same snapshot, tool version and configuration give byte-identical output.
 
-The rules are brief [§3](docs/BRIEF.md) and the [ADRs](docs/adr/).
+The rules are brief [§3](docs/explanation/brief.md) and the [ADRs](docs/explanation/decisions/).
 
 ## What it is not
 
@@ -60,12 +60,12 @@ The rules are brief [§3](docs/BRIEF.md) and the [ADRs](docs/adr/).
   its relationship with chaos engineering.
 - **Not in the MVP:** a database, per-user permissions, write endpoints, notifications, trend
   dashboards, multi-tenancy. TARGET reads the catalog with a service token, so every signed-in
-  Backstage user sees the whole graph ([ADR 0008](docs/adr/0008-service-token-visibility.md)).
+  Backstage user sees the whole graph ([ADR 0008](docs/explanation/decisions/0008-service-token-visibility.md)).
 - **Not validated on real data.** Everything here was built and measured on fixtures, generated
   catalogs and the example catalog of the test application. Nothing was ever run against a real
   catalog: that is [the data gate](#the-data-gate), and it is open. No source shows that
   structural metrics on declared data predict the impact of real incidents
-  ([risks](docs/risks.md), R1 and R2).
+  ([risks](docs/explanation/risks.md), R1 and R2).
 
 ## Quick start
 
@@ -85,7 +85,7 @@ it starts `target serve` and the Backstage test application, checks the proxy be
 and prints the address of the two views, <http://localhost:7007/target>; it needs
 `mise run check` or `mise run backstage` done once, for the Node dependencies. It draws no
 view itself: `mise run e2e` drives the two views in Chromium. What each of its eleven lines
-shows, and every command by hand, slice by slice: [docs/demo.md](docs/demo.md).
+shows, and every command by hand, slice by slice: [docs/how-to/run-the-demo.md](docs/how-to/run-the-demo.md).
 
 ## The commands
 
@@ -156,10 +156,10 @@ snapshot history and a NetworkPolicy. An overlay of yours sets the namespace, th
 catalog URL and the label of your Backstage pods; the Secret `target`, with the keys
 `TARGET_CATALOG_TOKEN` and `TARGET_API_TOKEN`, is in no manifest and comes from your secret
 store. Without a volume the history is lost at a restart and the current snapshot is read
-again from the catalog. Details: [docs/harness.md](docs/harness.md), "The image" and "The
-manifests", and [architecture](docs/architecture.md) §9.
+again from the catalog. Details: [docs/reference/harness.md](docs/reference/harness.md), "The image" and "The
+manifests", and [architecture](docs/explanation/architecture.md) §9.
 
-Known before you deploy ([risks](docs/risks.md), R22 and R26 to R33):
+Known before you deploy ([risks](docs/explanation/risks.md), R22 and R26 to R33):
 
 - The image is built here and pushed nowhere, and the smoke test runs in no CI workflow.
 - The binary of the image is linked against musl and measured about twice as slow as the one
@@ -201,32 +201,32 @@ report is how you find out, before anyone acts on a target.
    the floors (`--potential-spof-floor`, `--fan-in-floor`, `--fan-out-floor`) or lower
    `--top-percent` until the counts are ones you can read; they are configuration and change
    no snapshot. A rank condition on "Potential SPOF" would change the rule of the label: that
-   is a decision for an ADR and was not taken ([R9](docs/risks.md)).
-5. Record the decision in `docs/reviews/data-gate.md`: continue, continue with a narrower
+   is a decision for an ADR and was not taken ([R9](docs/explanation/risks.md)).
+5. Record the decision in `docs/explanation/reviews/data-gate.md`: continue, continue with a narrower
    scope, or fix the catalog first.
 
 The token configuration and what to look at first in the report:
-[docs/demo.md](docs/demo.md), "The data gate, for the operator".
+[docs/how-to/run-the-demo.md](docs/how-to/run-the-demo.md), "The data gate, for the operator".
 
 ## Status
 
 Version 0.1.0, the MVP of the brief: no release has been cut, and the crates are unpublished
 and carry no licence. What is done, what was verified and how, and what was not:
-[docs/STATUS.md](docs/STATUS.md).
+[docs/reference/status.md](docs/reference/status.md).
 
 ## Documentation
 
 | | |
 |---|---|
-| [docs/BRIEF.md](docs/BRIEF.md) | the source of intent: product, semantics, decisions, process, acceptance |
-| [docs/STATUS.md](docs/STATUS.md) | where the work stands, verified and not verified |
-| [docs/demo.md](docs/demo.md) | one command for the whole product, then every command, request and click |
-| [docs/architecture.md](docs/architecture.md) | components, schema, projections, metric catalogue, API contract, security, deployment |
-| [docs/adr/](docs/adr/) | one record per decision, with the alternatives priced |
-| [docs/risks.md](docs/risks.md) | the open risks |
-| [docs/studies/](docs/studies/) | research and measurements; [the performance baseline](docs/studies/performance-baseline.md) |
-| [docs/reviews/](docs/reviews/) | the gate packets |
-| [docs/harness.md](docs/harness.md) | pinned tools, tasks, CI, the image, the manifests, the test application, every test that is not in `check` |
+| [docs/explanation/brief.md](docs/explanation/brief.md) | the source of intent: product, semantics, decisions, process, acceptance |
+| [docs/reference/status.md](docs/reference/status.md) | where the work stands, verified and not verified |
+| [docs/how-to/run-the-demo.md](docs/how-to/run-the-demo.md) | one command for the whole product, then every command, request and click |
+| [docs/explanation/architecture.md](docs/explanation/architecture.md) | components, schema, projections, metric catalogue, API contract, security, deployment |
+| [docs/explanation/decisions/](docs/explanation/decisions/) | one record per decision, with the alternatives priced |
+| [docs/explanation/risks.md](docs/explanation/risks.md) | the open risks |
+| [docs/explanation/studies/](docs/explanation/studies/) | research and measurements; [the performance baseline](docs/explanation/studies/performance-baseline.md) |
+| [docs/explanation/reviews/](docs/explanation/reviews/) | the gate packets |
+| [docs/reference/harness.md](docs/reference/harness.md) | pinned tools, tasks, CI, the image, the manifests, the test application, every test that is not in `check` |
 | [fixtures/README.md](fixtures/README.md) | the fixtures and their expected properties |
 | [openspec/changes/target-mvp/](openspec/changes/target-mvp/) | the specifications and the plan |
 | [CLAUDE.md](CLAUDE.md) | the invariants and the rules for whoever works here, agent or not |

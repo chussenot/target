@@ -13,7 +13,7 @@
 //! two paths differ decides. Nothing here says anything of the other chains: declared
 //! dependencies are all required, and a second chain is one more requirement.
 //!
-//! A masked node (`docs/adr/0010-excluded-types-pass-through.md`) is crossed, counts as a
+//! A masked node (`docs/explanation/decisions/0010-excluded-types-pass-through.md`) is crossed, counts as a
 //! hop, and is shown in the path with [`PathNode::excluded_type`] set. It is not an end of a
 //! path: asking for one is a [`PathError::ExcludedType`].
 //!

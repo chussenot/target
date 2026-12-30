@@ -12,7 +12,7 @@
 //! computes nothing.
 //!
 //! There is no CORS layer and no CORS header: the only browser path to the service is the
-//! Backstage proxy, which is same-origin for the browser (`docs/adr/0003-plugin-and-proxy.md`).
+//! Backstage proxy, which is same-origin for the browser (`docs/explanation/decisions/0003-plugin-and-proxy.md`).
 //! A preflight `OPTIONS` is refused like any other method.
 
 use std::future::Future;
