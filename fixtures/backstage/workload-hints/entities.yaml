@@ -1,0 +1,728 @@
+# Fixture `workload-hints`: five consumers of nine hubs that differ by their Kubernetes annotations, then the model-exercising island.
+# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: web
+  namespace: default
+spec:
+  owner: group:default/team-web
+relations:
+  - type: hasPart
+    targetRef: api:default/hub-api
+  - type: hasPart
+    targetRef: component:default/hub-both
+  - type: hasPart
+    targetRef: component:default/hub-cluster
+  - type: hasPart
+    targetRef: component:default/hub-empty
+  - type: hasPart
+    targetRef: component:default/hub-id
+  - type: hasPart
+    targetRef: component:default/hub-invalid
+  - type: hasPart
+    targetRef: component:default/hub-multi
+  - type: hasPart
+    targetRef: component:default/hub-name
+  - type: hasPart
+    targetRef: component:default/hub-selector
+  - type: hasPart
+    targetRef: component:default/hub-set
+  - type: hasPart
+    targetRef: component:default/u1
+  - type: hasPart
+    targetRef: component:default/u2
+  - type: hasPart
+    targetRef: component:default/u3
+  - type: ownedBy
+    targetRef: group:default/team-web
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: mobile
+  namespace: default
+spec:
+  owner: group:default/team-mobile
+relations:
+  - type: hasPart
+    targetRef: component:default/u4
+  - type: hasPart
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-mobile
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-web
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: api:default/hub-api
+  - type: ownerOf
+    targetRef: component:default/hub-both
+  - type: ownerOf
+    targetRef: component:default/hub-cluster
+  - type: ownerOf
+    targetRef: component:default/hub-empty
+  - type: ownerOf
+    targetRef: component:default/hub-id
+  - type: ownerOf
+    targetRef: component:default/hub-invalid
+  - type: ownerOf
+    targetRef: component:default/hub-multi
+  - type: ownerOf
+    targetRef: component:default/hub-name
+  - type: ownerOf
+    targetRef: component:default/hub-selector
+  - type: ownerOf
+    targetRef: component:default/hub-set
+  - type: ownerOf
+    targetRef: component:default/u1
+  - type: ownerOf
+    targetRef: component:default/u2
+  - type: ownerOf
+    targetRef: component:default/u3
+  - type: ownerOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-mobile
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/u4
+  - type: ownerOf
+    targetRef: component:default/u5
+  - type: ownerOf
+    targetRef: system:default/mobile
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: u1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+  dependsOn:
+    - component:default/hub-selector
+    - component:default/hub-id
+    - component:default/hub-both
+    - component:default/hub-name
+    - component:default/hub-empty
+    - component:default/hub-set
+    - component:default/hub-multi
+    - component:default/hub-invalid
+    - component:default/hub-cluster
+relations:
+  - type: dependsOn
+    targetRef: component:default/hub-both
+  - type: dependsOn
+    targetRef: component:default/hub-cluster
+  - type: dependsOn
+    targetRef: component:default/hub-empty
+  - type: dependsOn
+    targetRef: component:default/hub-id
+  - type: dependsOn
+    targetRef: component:default/hub-invalid
+  - type: dependsOn
+    targetRef: component:default/hub-multi
+  - type: dependsOn
+    targetRef: component:default/hub-name
+  - type: dependsOn
+    targetRef: component:default/hub-selector
+  - type: dependsOn
+    targetRef: component:default/hub-set
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: u2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+  dependsOn:
+    - component:default/hub-selector
+    - component:default/hub-id
+    - component:default/hub-both
+    - component:default/hub-name
+    - component:default/hub-empty
+    - component:default/hub-set
+    - component:default/hub-multi
+    - component:default/hub-invalid
+    - component:default/hub-cluster
+relations:
+  - type: dependsOn
+    targetRef: component:default/hub-both
+  - type: dependsOn
+    targetRef: component:default/hub-cluster
+  - type: dependsOn
+    targetRef: component:default/hub-empty
+  - type: dependsOn
+    targetRef: component:default/hub-id
+  - type: dependsOn
+    targetRef: component:default/hub-invalid
+  - type: dependsOn
+    targetRef: component:default/hub-multi
+  - type: dependsOn
+    targetRef: component:default/hub-name
+  - type: dependsOn
+    targetRef: component:default/hub-selector
+  - type: dependsOn
+    targetRef: component:default/hub-set
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: u3
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+  dependsOn:
+    - component:default/hub-selector
+    - component:default/hub-id
+    - component:default/hub-both
+    - component:default/hub-name
+    - component:default/hub-empty
+    - component:default/hub-set
+    - component:default/hub-multi
+    - component:default/hub-invalid
+    - component:default/hub-cluster
+relations:
+  - type: dependsOn
+    targetRef: component:default/hub-both
+  - type: dependsOn
+    targetRef: component:default/hub-cluster
+  - type: dependsOn
+    targetRef: component:default/hub-empty
+  - type: dependsOn
+    targetRef: component:default/hub-id
+  - type: dependsOn
+    targetRef: component:default/hub-invalid
+  - type: dependsOn
+    targetRef: component:default/hub-multi
+  - type: dependsOn
+    targetRef: component:default/hub-name
+  - type: dependsOn
+    targetRef: component:default/hub-selector
+  - type: dependsOn
+    targetRef: component:default/hub-set
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: u4
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-mobile
+  system: mobile
+  dependsOn:
+    - component:default/hub-selector
+    - component:default/hub-id
+    - component:default/hub-both
+    - component:default/hub-name
+    - component:default/hub-empty
+    - component:default/hub-set
+    - component:default/hub-multi
+    - component:default/hub-invalid
+    - component:default/hub-cluster
+relations:
+  - type: dependsOn
+    targetRef: component:default/hub-both
+  - type: dependsOn
+    targetRef: component:default/hub-cluster
+  - type: dependsOn
+    targetRef: component:default/hub-empty
+  - type: dependsOn
+    targetRef: component:default/hub-id
+  - type: dependsOn
+    targetRef: component:default/hub-invalid
+  - type: dependsOn
+    targetRef: component:default/hub-multi
+  - type: dependsOn
+    targetRef: component:default/hub-name
+  - type: dependsOn
+    targetRef: component:default/hub-selector
+  - type: dependsOn
+    targetRef: component:default/hub-set
+  - type: ownedBy
+    targetRef: group:default/team-mobile
+  - type: partOf
+    targetRef: system:default/mobile
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: u5
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-mobile
+  system: mobile
+  dependsOn:
+    - component:default/hub-selector
+    - component:default/hub-id
+    - component:default/hub-both
+    - component:default/hub-name
+    - component:default/hub-empty
+    - component:default/hub-set
+    - component:default/hub-multi
+    - component:default/hub-invalid
+    - component:default/hub-cluster
+relations:
+  - type: dependsOn
+    targetRef: component:default/hub-both
+  - type: dependsOn
+    targetRef: component:default/hub-cluster
+  - type: dependsOn
+    targetRef: component:default/hub-empty
+  - type: dependsOn
+    targetRef: component:default/hub-id
+  - type: dependsOn
+    targetRef: component:default/hub-invalid
+  - type: dependsOn
+    targetRef: component:default/hub-multi
+  - type: dependsOn
+    targetRef: component:default/hub-name
+  - type: dependsOn
+    targetRef: component:default/hub-selector
+  - type: dependsOn
+    targetRef: component:default/hub-set
+  - type: ownedBy
+    targetRef: group:default/team-mobile
+  - type: partOf
+    targetRef: system:default/mobile
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-selector
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-label-selector: "app=hub-selector"
+    backstage.io/kubernetes-namespace: "shop"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+  providesApis:
+    - hub-api
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+  - type: providesApi
+    targetRef: api:default/hub-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-id
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-id: "hub-id-workload"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-both
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-id: "hub-both-workload"
+    backstage.io/kubernetes-label-selector: "app=hub-both"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-name
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-empty
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-label-selector: ""
+    backstage.io/kubernetes-namespace: ""
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-set
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-label-selector: "app in (hub-set, hub-set-canary)"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-multi
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-label-selector: "app=hub-multi,tier=web"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-invalid
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-label-selector: "app=hub invalid!"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hub-cluster
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-cluster: "prd-eu"
+    backstage.io/kubernetes-label-selector: "app=hub-cluster"
+    backstage.io/kubernetes-namespace: "shop"
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+relations:
+  - type: dependencyOf
+    targetRef: component:default/u1
+  - type: dependencyOf
+    targetRef: component:default/u2
+  - type: dependencyOf
+    targetRef: component:default/u3
+  - type: dependencyOf
+    targetRef: component:default/u4
+  - type: dependencyOf
+    targetRef: component:default/u5
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: hub-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-web
+  system: web
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: hub-api
+      version: 1.0.0
+    paths:
+      /health:
+        get:
+          responses:
+            "200":
+              description: OK
+      /orders:
+        get:
+          responses:
+            "200":
+              description: OK
+        post:
+          responses:
+            "201":
+              description: Created
+      /orders/{id}:
+        get:
+          parameters:
+            - name: id
+              in: path
+              required: true
+              schema:
+                type: string
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/hub-selector
+  - type: ownedBy
+    targetRef: group:default/team-web
+  - type: partOf
+    targetRef: system:default/web
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-extra
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/extra-svc
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-lib
+  namespace: default
+spec:
+  type: library
+  lifecycle: production
+relations: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-svc
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-extra
+  dependsOn:
+    - component:default/extra-missing
+relations:
+  - type: dependsOn
+    targetRef: component:default/extra-missing
+  - type: ownedBy
+    targetRef: group:default/team-extra
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: extra-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: extra-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p1
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p2
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api

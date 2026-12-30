@@ -8,14 +8,19 @@ use crate::read::{Problem, Reason, shown};
 /// A rule that reads a fact from an annotation of the catalog entity
 /// (`docs/explanation/decisions/0024-workload-hints-from-raw.md`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Rule {
+pub enum Rule {
+    /// The label selector, as written.
     LabelSelector,
+    /// The label selector Backstage makes from its id annotation.
     Id,
+    /// The namespace, as written.
     Namespace,
 }
 
 impl Rule {
-    const fn id(self) -> &'static str {
+    /// The id of the rule, as an entry of `resolution` names it.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
         match self {
             Self::LabelSelector => "backstage-kubernetes/label-selector",
             Self::Id => "backstage-kubernetes/id",
@@ -23,7 +28,9 @@ impl Rule {
         }
     }
 
-    const fn annotation(self) -> &'static str {
+    /// The key of the annotation the rule reads.
+    #[must_use]
+    pub const fn annotation(self) -> &'static str {
         match self {
             Self::LabelSelector => "backstage.io/kubernetes-label-selector",
             Self::Id => "backstage.io/kubernetes-id",
@@ -33,7 +40,8 @@ impl Rule {
 
     /// The value the rule gives for the text of its annotation. An empty text counts as no
     /// annotation.
-    fn value(self, text: &str) -> Option<String> {
+    #[must_use]
+    pub fn value(self, text: &str) -> Option<String> {
         if text.is_empty() {
             return None;
         }

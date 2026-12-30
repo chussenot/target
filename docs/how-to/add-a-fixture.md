@@ -98,7 +98,7 @@ Do steps 2 and 3 again after any change of the dossier that you meant. The comma
 - **`mise run fixtures` passes and the shape is not tested.** A directory missing from `SHAPES`
   is held to the rules of a plain fixture only. Look for its name in the lines of the oracle.
 - **``expected.json has no `analysis` ``**: step 4 is not done.
-- **`every_shape_fixture_is_present` fails with `left: 12, right: 11`**: the count of step 3.
+- **`every_shape_fixture_is_present` fails with `left: 15, right: 14`**: the count of step 3.
 
 What holds the expected values, and why the oracle is naive:
 [`fixtures/README.md`](../../fixtures/README.md#the-oracle).

@@ -130,7 +130,7 @@ impl WhatIfError {
     }
 }
 
-const fn drop_reason(reason: DropReason) -> &'static str {
+pub(crate) const fn drop_reason(reason: DropReason) -> &'static str {
     match reason {
         DropReason::Containment => "a containment edge is an attribute, not a dependency",
         DropReason::Ownership => "an ownership edge is an attribute, not a dependency",

@@ -31,5 +31,6 @@ pub use identity::proposal_id;
 pub use package::{PackageKind, PackageManifest, PackagedFile};
 pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
 pub use schema::schema_json;
+pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;

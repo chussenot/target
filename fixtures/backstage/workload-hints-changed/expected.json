@@ -1,0 +1,1621 @@
+{
+  "fixture": "workload-hints-changed",
+  "catalog": {
+    "entityCount": 24,
+    "entityCountByKind": {"API": 2, "Component": 17, "Group": 3, "System": 2},
+    "entityRefs": [
+      "api:default/extra-api",
+      "api:default/hub-api",
+      "component:default/extra-lib",
+      "component:default/extra-p1",
+      "component:default/extra-p2",
+      "component:default/extra-svc",
+      "component:default/hub-cluster",
+      "component:default/hub-empty",
+      "component:default/hub-id",
+      "component:default/hub-invalid",
+      "component:default/hub-multi",
+      "component:default/hub-name",
+      "component:default/hub-selector",
+      "component:default/hub-set",
+      "component:default/u1",
+      "component:default/u2",
+      "component:default/u3",
+      "component:default/u4",
+      "component:default/u5",
+      "group:default/team-extra",
+      "group:default/team-mobile",
+      "group:default/team-web",
+      "system:default/mobile",
+      "system:default/web"
+    ],
+    "relationCount": 147,
+    "relations": [
+      {"source": "api:default/extra-api", "type": "apiProvidedBy", "target": "component:default/extra-p1"},
+      {"source": "api:default/extra-api", "type": "apiProvidedBy", "target": "component:default/extra-p2"},
+      {"source": "api:default/hub-api", "type": "apiProvidedBy", "target": "component:default/hub-selector"},
+      {"source": "api:default/hub-api", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "api:default/hub-api", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/extra-p1", "type": "providesApi", "target": "api:default/extra-api"},
+      {"source": "component:default/extra-p2", "type": "providesApi", "target": "api:default/extra-api"},
+      {"source": "component:default/extra-svc", "type": "dependsOn", "target": "component:default/extra-missing"},
+      {"source": "component:default/extra-svc", "type": "ownedBy", "target": "group:default/team-extra"},
+      {"source": "component:default/hub-cluster", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-cluster", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-cluster", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-cluster", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-cluster", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-cluster", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-cluster", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-empty", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-empty", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-empty", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-empty", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-empty", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-empty", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-empty", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-id", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-id", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-id", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-id", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-id", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-id", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-invalid", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-invalid", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-invalid", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-invalid", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-invalid", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-invalid", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-invalid", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-multi", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-multi", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-multi", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-multi", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-multi", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-multi", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-multi", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-name", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-name", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-name", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-name", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-name", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-name", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-name", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-selector", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-selector", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-selector", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-selector", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-selector", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-selector", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-selector", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/hub-selector", "type": "providesApi", "target": "api:default/hub-api"},
+      {"source": "component:default/hub-set", "type": "dependencyOf", "target": "component:default/u1"},
+      {"source": "component:default/hub-set", "type": "dependencyOf", "target": "component:default/u2"},
+      {"source": "component:default/hub-set", "type": "dependencyOf", "target": "component:default/u3"},
+      {"source": "component:default/hub-set", "type": "dependencyOf", "target": "component:default/u4"},
+      {"source": "component:default/hub-set", "type": "dependencyOf", "target": "component:default/u5"},
+      {"source": "component:default/hub-set", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/hub-set", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-cluster"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-empty"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-id"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-invalid"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-multi"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-name"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-selector"},
+      {"source": "component:default/u1", "type": "dependsOn", "target": "component:default/hub-set"},
+      {"source": "component:default/u1", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/u1", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-cluster"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-empty"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-id"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-invalid"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-multi"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-name"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-selector"},
+      {"source": "component:default/u2", "type": "dependsOn", "target": "component:default/hub-set"},
+      {"source": "component:default/u2", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/u2", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-cluster"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-empty"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-id"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-invalid"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-multi"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-name"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-selector"},
+      {"source": "component:default/u3", "type": "dependsOn", "target": "component:default/hub-set"},
+      {"source": "component:default/u3", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/u3", "type": "partOf", "target": "system:default/web"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-cluster"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-empty"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-id"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-invalid"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-multi"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-name"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-selector"},
+      {"source": "component:default/u4", "type": "dependsOn", "target": "component:default/hub-set"},
+      {"source": "component:default/u4", "type": "ownedBy", "target": "group:default/team-mobile"},
+      {"source": "component:default/u4", "type": "partOf", "target": "system:default/mobile"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-cluster"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-empty"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-invalid"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-multi"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-name"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-selector"},
+      {"source": "component:default/u5", "type": "dependsOn", "target": "component:default/hub-set"},
+      {"source": "component:default/u5", "type": "ownedBy", "target": "group:default/team-mobile"},
+      {"source": "component:default/u5", "type": "partOf", "target": "system:default/mobile"},
+      {"source": "group:default/team-extra", "type": "ownerOf", "target": "component:default/extra-svc"},
+      {"source": "group:default/team-mobile", "type": "ownerOf", "target": "component:default/u4"},
+      {"source": "group:default/team-mobile", "type": "ownerOf", "target": "component:default/u5"},
+      {"source": "group:default/team-mobile", "type": "ownerOf", "target": "system:default/mobile"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "api:default/hub-api"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-cluster"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-empty"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-id"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-invalid"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-multi"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-name"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-selector"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/hub-set"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/u1"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/u2"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/u3"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "system:default/web"},
+      {"source": "system:default/mobile", "type": "hasPart", "target": "component:default/u4"},
+      {"source": "system:default/mobile", "type": "hasPart", "target": "component:default/u5"},
+      {"source": "system:default/mobile", "type": "ownedBy", "target": "group:default/team-mobile"},
+      {"source": "system:default/web", "type": "hasPart", "target": "api:default/hub-api"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-cluster"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-empty"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-id"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-invalid"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-multi"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-name"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-selector"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/hub-set"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/u1"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/u2"},
+      {"source": "system:default/web", "type": "hasPart", "target": "component:default/u3"},
+      {"source": "system:default/web", "type": "ownedBy", "target": "group:default/team-web"}
+    ],
+    "danglingTargets": ["component:default/extra-missing"]
+  },
+  "analysis": {
+    "thresholds": {
+      "excludedTypes": ["library"],
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "n": 18,
+    "masked": ["component:default/extra-lib"],
+    "rankPopulations": {"nodes": {"size": 18, "topRank": 1}, "edges": {"size": 42, "topRank": 3}},
+    "d": {
+      "edges": [
+        "api:default/extra-api api-provision component:default/extra-p1",
+        "api:default/extra-api api-provision component:default/extra-p2",
+        "api:default/hub-api api-provision component:default/hub-selector",
+        "component:default/u1 technical component:default/hub-cluster",
+        "component:default/u1 technical component:default/hub-empty",
+        "component:default/u1 technical component:default/hub-id",
+        "component:default/u1 technical component:default/hub-invalid",
+        "component:default/u1 technical component:default/hub-multi",
+        "component:default/u1 technical component:default/hub-name",
+        "component:default/u1 technical component:default/hub-selector",
+        "component:default/u1 technical component:default/hub-set",
+        "component:default/u2 technical component:default/hub-cluster",
+        "component:default/u2 technical component:default/hub-empty",
+        "component:default/u2 technical component:default/hub-id",
+        "component:default/u2 technical component:default/hub-invalid",
+        "component:default/u2 technical component:default/hub-multi",
+        "component:default/u2 technical component:default/hub-name",
+        "component:default/u2 technical component:default/hub-selector",
+        "component:default/u2 technical component:default/hub-set",
+        "component:default/u3 technical component:default/hub-cluster",
+        "component:default/u3 technical component:default/hub-empty",
+        "component:default/u3 technical component:default/hub-id",
+        "component:default/u3 technical component:default/hub-invalid",
+        "component:default/u3 technical component:default/hub-multi",
+        "component:default/u3 technical component:default/hub-name",
+        "component:default/u3 technical component:default/hub-selector",
+        "component:default/u3 technical component:default/hub-set",
+        "component:default/u4 technical component:default/hub-cluster",
+        "component:default/u4 technical component:default/hub-empty",
+        "component:default/u4 technical component:default/hub-id",
+        "component:default/u4 technical component:default/hub-invalid",
+        "component:default/u4 technical component:default/hub-multi",
+        "component:default/u4 technical component:default/hub-name",
+        "component:default/u4 technical component:default/hub-selector",
+        "component:default/u4 technical component:default/hub-set",
+        "component:default/u5 technical component:default/hub-cluster",
+        "component:default/u5 technical component:default/hub-empty",
+        "component:default/u5 technical component:default/hub-invalid",
+        "component:default/u5 technical component:default/hub-multi",
+        "component:default/u5 technical component:default/hub-name",
+        "component:default/u5 technical component:default/hub-selector",
+        "component:default/u5 technical component:default/hub-set"
+      ],
+      "leftOut": []
+    },
+    "dSimple": [
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p1",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p2",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "api:default/hub-api",
+        "target": "component:default/hub-selector",
+        "edgeIds": ["api:default/hub-api api-provision component:default/hub-selector"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-cluster",
+        "edgeIds": ["component:default/u1 technical component:default/hub-cluster"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-empty",
+        "edgeIds": ["component:default/u1 technical component:default/hub-empty"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-id",
+        "edgeIds": ["component:default/u1 technical component:default/hub-id"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-invalid",
+        "edgeIds": ["component:default/u1 technical component:default/hub-invalid"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-multi",
+        "edgeIds": ["component:default/u1 technical component:default/hub-multi"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-name",
+        "edgeIds": ["component:default/u1 technical component:default/hub-name"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-selector",
+        "edgeIds": ["component:default/u1 technical component:default/hub-selector"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u1",
+        "target": "component:default/hub-set",
+        "edgeIds": ["component:default/u1 technical component:default/hub-set"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-cluster",
+        "edgeIds": ["component:default/u2 technical component:default/hub-cluster"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-empty",
+        "edgeIds": ["component:default/u2 technical component:default/hub-empty"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-id",
+        "edgeIds": ["component:default/u2 technical component:default/hub-id"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-invalid",
+        "edgeIds": ["component:default/u2 technical component:default/hub-invalid"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-multi",
+        "edgeIds": ["component:default/u2 technical component:default/hub-multi"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-name",
+        "edgeIds": ["component:default/u2 technical component:default/hub-name"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-selector",
+        "edgeIds": ["component:default/u2 technical component:default/hub-selector"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u2",
+        "target": "component:default/hub-set",
+        "edgeIds": ["component:default/u2 technical component:default/hub-set"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-cluster",
+        "edgeIds": ["component:default/u3 technical component:default/hub-cluster"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-empty",
+        "edgeIds": ["component:default/u3 technical component:default/hub-empty"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-id",
+        "edgeIds": ["component:default/u3 technical component:default/hub-id"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-invalid",
+        "edgeIds": ["component:default/u3 technical component:default/hub-invalid"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-multi",
+        "edgeIds": ["component:default/u3 technical component:default/hub-multi"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-name",
+        "edgeIds": ["component:default/u3 technical component:default/hub-name"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-selector",
+        "edgeIds": ["component:default/u3 technical component:default/hub-selector"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u3",
+        "target": "component:default/hub-set",
+        "edgeIds": ["component:default/u3 technical component:default/hub-set"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-cluster",
+        "edgeIds": ["component:default/u4 technical component:default/hub-cluster"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-empty",
+        "edgeIds": ["component:default/u4 technical component:default/hub-empty"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-id",
+        "edgeIds": ["component:default/u4 technical component:default/hub-id"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-invalid",
+        "edgeIds": ["component:default/u4 technical component:default/hub-invalid"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-multi",
+        "edgeIds": ["component:default/u4 technical component:default/hub-multi"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-name",
+        "edgeIds": ["component:default/u4 technical component:default/hub-name"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-selector",
+        "edgeIds": ["component:default/u4 technical component:default/hub-selector"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u4",
+        "target": "component:default/hub-set",
+        "edgeIds": ["component:default/u4 technical component:default/hub-set"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-cluster",
+        "edgeIds": ["component:default/u5 technical component:default/hub-cluster"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-empty",
+        "edgeIds": ["component:default/u5 technical component:default/hub-empty"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-invalid",
+        "edgeIds": ["component:default/u5 technical component:default/hub-invalid"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-multi",
+        "edgeIds": ["component:default/u5 technical component:default/hub-multi"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-name",
+        "edgeIds": ["component:default/u5 technical component:default/hub-name"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-selector",
+        "edgeIds": ["component:default/u5 technical component:default/hub-selector"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/u5",
+        "target": "component:default/hub-set",
+        "edgeIds": ["component:default/u5 technical component:default/hub-set"],
+        "betweenness": {"num": 1, "den": 1, "rank": 1},
+        "labels": []
+      }
+    ],
+    "nodes": {
+      "api:default/extra-api": {
+        "kind": "API",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {"count": 2, "ids": ["component:default/extra-p1", "component:default/extra-p2"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 6
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 2,
+          "ids": ["component:default/extra-p1", "component:default/extra-p2"],
+          "byKind": {"Component": 2},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "consumers": {"count": 0, "ids": []},
+        "labels": []
+      },
+      "api:default/hub-api": {
+        "kind": "API",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["component:default/hub-selector"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 7
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["component:default/hub-selector"],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/web": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-web": 1}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "consumers": {"count": 0, "ids": []},
+        "labels": []
+      },
+      "component:default/extra-p1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 9
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-p2": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 9
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-svc": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 0, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/hub-cluster": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 5,
+            "ids": [
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/hub-empty": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 5,
+            "ids": [
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/hub-id": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 4,
+            "ids": ["component:default/u1", "component:default/u2", "component:default/u3", "component:default/u4"]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 8
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 4,
+          "ids": ["component:default/u1", "component:default/u2", "component:default/u3", "component:default/u4"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 4},
+          "bySystem": {"system:default/mobile": 1, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 1, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/hub-invalid": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 5,
+            "ids": [
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/hub-multi": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 5,
+            "ids": [
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/hub-name": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 5,
+            "ids": [
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/hub-selector": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 6,
+            "ids": [
+              "api:default/hub-api",
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 6,
+          "ids": [
+            "api:default/hub-api",
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"API": 1, "Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 4},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 4}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-in-hub",
+            "value": 6,
+            "floor": 5,
+            "rank": 1,
+            "population": 18,
+            "ids": [
+              "api:default/hub-api",
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          {
+            "id": "potential-spof",
+            "value": 6,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/hub-set": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {
+            "count": 5,
+            "ids": [
+              "component:default/u1",
+              "component:default/u2",
+              "component:default/u3",
+              "component:default/u4",
+              "component:default/u5"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/u1",
+            "component:default/u2",
+            "component:default/u3",
+            "component:default/u4",
+            "component:default/u5"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {"system:default/mobile": 2, "system:default/web": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-mobile": 2, "group:default/team-web": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 2, "ids": ["system:default/mobile", "system:default/web"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 2, "ids": ["group:default/team-mobile", "group:default/team-web"]}
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": ["system:default/mobile", "system:default/web"],
+            "owners": ["group:default/team-mobile", "group:default/team-web"],
+            "throughMultiProviderApi": []
+          }
+        ]
+      },
+      "component:default/u1": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {
+            "count": 8,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 8,
+          "ids": [
+            "component:default/hub-cluster",
+            "component:default/hub-empty",
+            "component:default/hub-id",
+            "component:default/hub-invalid",
+            "component:default/hub-multi",
+            "component:default/hub-name",
+            "component:default/hub-selector",
+            "component:default/hub-set"
+          ],
+          "byKind": {"Component": 8},
+          "bySystem": {"system:default/web": 8},
+          "byDomain": {},
+          "byOwner": {"group:default/team-web": 8}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "value": 8,
+            "floor": 5,
+            "rank": 1,
+            "population": 18,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          }
+        ]
+      },
+      "component:default/u2": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {
+            "count": 8,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 8,
+          "ids": [
+            "component:default/hub-cluster",
+            "component:default/hub-empty",
+            "component:default/hub-id",
+            "component:default/hub-invalid",
+            "component:default/hub-multi",
+            "component:default/hub-name",
+            "component:default/hub-selector",
+            "component:default/hub-set"
+          ],
+          "byKind": {"Component": 8},
+          "bySystem": {"system:default/web": 8},
+          "byDomain": {},
+          "byOwner": {"group:default/team-web": 8}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "value": 8,
+            "floor": 5,
+            "rank": 1,
+            "population": 18,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          }
+        ]
+      },
+      "component:default/u3": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {
+            "count": 8,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 8,
+          "ids": [
+            "component:default/hub-cluster",
+            "component:default/hub-empty",
+            "component:default/hub-id",
+            "component:default/hub-invalid",
+            "component:default/hub-multi",
+            "component:default/hub-name",
+            "component:default/hub-selector",
+            "component:default/hub-set"
+          ],
+          "byKind": {"Component": 8},
+          "bySystem": {"system:default/web": 8},
+          "byDomain": {},
+          "byOwner": {"group:default/team-web": 8}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "value": 8,
+            "floor": 5,
+            "rank": 1,
+            "population": 18,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          }
+        ]
+      },
+      "component:default/u4": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {
+            "count": 8,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 8,
+          "ids": [
+            "component:default/hub-cluster",
+            "component:default/hub-empty",
+            "component:default/hub-id",
+            "component:default/hub-invalid",
+            "component:default/hub-multi",
+            "component:default/hub-name",
+            "component:default/hub-selector",
+            "component:default/hub-set"
+          ],
+          "byKind": {"Component": 8},
+          "bySystem": {"system:default/web": 8},
+          "byDomain": {},
+          "byOwner": {"group:default/team-web": 8}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "value": 8,
+            "floor": 5,
+            "rank": 1,
+            "population": 18,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-id",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          }
+        ]
+      },
+      "component:default/u5": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 11},
+        "fanOut": {
+          "direct": {
+            "count": 7,
+            "ids": [
+              "component:default/hub-cluster",
+              "component:default/hub-empty",
+              "component:default/hub-invalid",
+              "component:default/hub-multi",
+              "component:default/hub-name",
+              "component:default/hub-selector",
+              "component:default/hub-set"
+            ]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 5
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 7,
+          "ids": [
+            "component:default/hub-cluster",
+            "component:default/hub-empty",
+            "component:default/hub-invalid",
+            "component:default/hub-multi",
+            "component:default/hub-name",
+            "component:default/hub-selector",
+            "component:default/hub-set"
+          ],
+          "byKind": {"Component": 7},
+          "bySystem": {"system:default/web": 7},
+          "byDomain": {},
+          "byOwner": {"group:default/team-web": 7}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      }
+    },
+    "cycles": [],
+    "notReportedAsCycle": [],
+    "islands": [
+      {
+        "size": 14,
+        "members": [
+          "api:default/hub-api",
+          "component:default/hub-cluster",
+          "component:default/hub-empty",
+          "component:default/hub-id",
+          "component:default/hub-invalid",
+          "component:default/hub-multi",
+          "component:default/hub-name",
+          "component:default/hub-selector",
+          "component:default/hub-set",
+          "component:default/u1",
+          "component:default/u2",
+          "component:default/u3",
+          "component:default/u4",
+          "component:default/u5"
+        ]
+      },
+      {
+        "size": 3,
+        "members": ["api:default/extra-api", "component:default/extra-p1", "component:default/extra-p2"]
+      },
+      {"size": 1, "members": ["component:default/extra-lib"]},
+      {"size": 1, "members": ["component:default/extra-svc"]}
+    ],
+    "articulationPoints": [
+      {"id": "api:default/extra-api", "pieces": [1, 1], "separated": 1, "masked": false},
+      {"id": "component:default/hub-selector", "pieces": [1, 12], "separated": 1, "masked": false}
+    ],
+    "bridges": [
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p1"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "masked": false
+      },
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p2"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "masked": false
+      },
+      {
+        "nodes": ["api:default/hub-api", "component:default/hub-selector"],
+        "pieces": [1, 13],
+        "separated": 1,
+        "edgeIds": ["api:default/hub-api api-provision component:default/hub-selector"],
+        "masked": false
+      }
+    ]
+  }
+}
