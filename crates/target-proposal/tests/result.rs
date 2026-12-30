@@ -1,0 +1,178 @@
+//! The document of a result as the contract reads and writes it: "Result document" of the spec
+//! `execution-results`. How one is made from a run is tested in `target-litmus`.
+
+use serde_json::{Value, json};
+use target_proposal::{ExperimentResult, ResultReadError, RunTime};
+
+const DIGEST: &str = "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c";
+
+fn document() -> Value {
+    json!({
+        "apiVersion": "target.internal/v1alpha1",
+        "kind": "ResilienceExperimentResult",
+        "proposalId": "tgt-hub-selector-97126965a5",
+        "proposalDigest": DIGEST,
+        "reading": "supports",
+        "explanation": ["The outcome supports the hypothesis."],
+        "verdict": "Pass",
+        "phase": "Completed",
+        "time": {"kind": "chaosEngine", "at": "2026-12-30T21:45:22Z"},
+        "probes": [
+            {"name": "pre-a", "role": "precondition", "verdict": "Passed", "description": "x"},
+            {"name": "hyp-a", "role": "hypothesis", "verdict": "Passed"},
+            {"name": "b", "role": "unknown", "verdict": "Passed"},
+        ],
+        "errorOutput": {"errorCode": "C", "reason": "r"},
+        "counters": {"passedRuns": 1, "failedRuns": 0, "stoppedRuns": 0},
+        "chaosResult": {
+            "name": "n", "namespace": "s", "uid": "u", "chaosUid": "c", "jobName": "j",
+        },
+        "original": {"fileName": "pass.yaml", "sha256": DIGEST},
+    })
+}
+
+fn with(pointer: &str, value: Value) -> Value {
+    let mut document = document();
+    let (parent, key) = pointer.rsplit_once('/').expect("a pointer");
+    document.pointer_mut(parent).expect(pointer)[key] = value;
+    document
+}
+
+/// JSON is YAML: the reader takes the document as `serde_json` writes it.
+fn read(document: &Value) -> Result<ExperimentResult, ResultReadError> {
+    ExperimentResult::from_yaml(&document.to_string())
+}
+
+fn fields(document: &Value) -> Vec<String> {
+    match read(document).expect_err("refused") {
+        ResultReadError::Invalid(reasons) => reasons.into_iter().map(|r| r.field).collect(),
+        error @ ResultReadError::Unreadable(_) => panic!("{error}"),
+    }
+}
+
+#[test]
+fn a_result_reads_back_as_written() {
+    let result = read(&document()).expect("a result");
+    assert_eq!(serde_json::to_value(&result).expect("JSON"), document());
+    let yaml = result.to_yaml().expect("YAML");
+    assert_eq!(ExperimentResult::from_yaml(&yaml), Ok(result));
+}
+
+#[test]
+fn unknown_field_refused() {
+    for pointer in [
+        "/label",
+        "/time/clock",
+        "/probes/0/url",
+        "/counters/runs",
+        "/chaosResult/labels",
+        "/original/content",
+        "/errorOutput/stack",
+    ] {
+        let path = pointer[1..].replace("/0/", "[0]/").replace('/', ".");
+        assert_eq!(fields(&with(pointer, json!("x"))), [path]);
+    }
+    let mut without_time = with("/time", json!({"kind": "notKnown", "at": "x"}));
+    assert_eq!(fields(&without_time), ["time.at"]);
+    without_time["time"] = json!({"kind": "notKnown"});
+    assert_eq!(
+        read(&without_time).expect("a result").time,
+        RunTime::NotKnown {}
+    );
+}
+
+#[test]
+fn a_value_that_is_not_of_the_document_is_refused() {
+    for (pointer, value) in [
+        ("/kind", json!("ResilienceExperimentProposal")),
+        ("/apiVersion", json!("target.internal/v1")),
+        ("/reading", json!("proves")),
+        ("/proposalDigest", json!("8d8cabb09eef")),
+        ("/proposalDigest", json!(DIGEST.to_uppercase())),
+        ("/original/sha256", json!("")),
+        ("/time/at", json!("2026-12-30")),
+        ("/time/at", json!("2026-13-30T21:45:22Z")),
+        ("/time/at", json!("2026-12-30T24:45:22Z")),
+        ("/time/at", json!("2026-12-30T21:45:22+00:00")),
+        ("/counters/passedRuns", json!(-1)),
+        ("/errorOutput", Value::Null),
+        ("/probes/0/role", json!("other")),
+    ] {
+        let path = pointer[1..].replace("/0/", "[0]/").replace('/', ".");
+        assert_eq!(fields(&with(pointer, value)), [path]);
+    }
+    for field in ["proposalId", "reading", "time", "counters", "original"] {
+        let mut document = document();
+        document.as_object_mut().expect("a mapping").remove(field);
+        assert!(fields(&document)[0].starts_with(field), "{field}");
+    }
+}
+
+#[test]
+fn a_text_that_is_no_document_is_refused() {
+    for text in ["[", "a: 1\n---\nb: 2\n", &" ".repeat(262_145)] {
+        let error = ExperimentResult::from_yaml(text).expect_err("refused");
+        assert!(matches!(error, ResultReadError::Unreadable(_)), "{error}");
+    }
+}
+
+/// The name is the id and the start of the SHA-256 of the canonical JSON: the form and the
+/// comments of the file do not count, any value does.
+#[test]
+fn the_file_name_follows_from_the_content() {
+    let result = read(&document()).expect("a result");
+    let name = result.file_name().expect("a name");
+    let hash = name
+        .strip_prefix("tgt-hub-selector-97126965a5.")
+        .and_then(|rest| rest.strip_suffix(".result.yaml"))
+        .expect("the id and the suffix");
+    assert_eq!(hash.len(), 12);
+    assert!(hash.bytes().all(|b| b.is_ascii_hexdigit()));
+    let commented = format!("# a note\n{}", result.to_yaml().expect("YAML"));
+    let commented = ExperimentResult::from_yaml(&commented).expect("a result");
+    assert_eq!(commented.file_name().expect("a name"), name);
+    let other = read(&with("/verdict", json!("Skipped"))).expect("a result");
+    assert_ne!(other.file_name().expect("a name"), name);
+}
+
+/// Text of an untrusted file: it reads back as it was, whatever it holds.
+#[test]
+fn hostile_text_reads_back() {
+    for text in [
+        "",
+        " a ",
+        "a\nb\n",
+        "a\r\nb",
+        "\u{1b}[31m",
+        "- a: b # c",
+        "'\"",
+        "yes",
+        "~",
+        "30",
+        "\t",
+        "<script>alert(1)</script>",
+        "a\n\n  b\n ",
+        "\u{2028}",
+        "é…",
+        "|",
+        "&a *a",
+        "---\n...\n",
+    ] {
+        for pointer in ["/verdict", "/probes/0/description", "/errorOutput/reason"] {
+            let mut result = read(&document()).expect("a result");
+            match pointer {
+                "/verdict" => text.clone_into(&mut result.verdict),
+                "/errorOutput/reason" => {
+                    result.error_output.as_mut().expect("an error").reason = Some(text.to_owned());
+                }
+                _ => result.probes[0].description = Some(text.to_owned()),
+            }
+            let yaml = result.to_yaml().expect("YAML");
+            assert_eq!(
+                ExperimentResult::from_yaml(&yaml).as_ref(),
+                Ok(&result),
+                "{text:?} at {pointer}:\n{yaml}"
+            );
+        }
+    }
+}

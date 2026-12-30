@@ -1,0 +1,34 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentResult
+proposalId: tgt-hub-selector-97126965a5
+proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
+reading: contradicts
+explanation:
+- The outcome contradicts the hypothesis. It was observed once, in one environment.
+- A hypothesis probe failed during the run, after its precondition had passed.
+- The ChaosResult does not show whether the hypothesis probe failed before or after the first deletion.
+verdict: Stopped
+phase: Stopped
+time:
+  kind: notKnown
+probes:
+- name: pre-hub-selector
+  role: precondition
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+- name: hyp-hub-selector
+  role: hypothesis
+  verdict: Failed
+  description: "Get \"[URL removed]\": dial tcp 10.96.67.33:8080: connect: connection refused"
+counters:
+  passedRuns: 0
+  failedRuns: 0
+  stoppedRuns: 1
+chaosResult:
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
+  namespace: shop
+  uid: 496b50c5-0146-4556-8800-09ac23fc3c1a
+  chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
+original:
+  fileName: stopped-hypothesis.yaml
+  sha256: b64b7dd31deea7e7069385037ee9fefa0950aef2d573ef17b33a6687c1879894

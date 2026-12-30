@@ -135,8 +135,8 @@ Then:
 - Say in words which cluster `kind-test` is.
 - Keep `hub-selector.yaml` as you exported it, under review with your other files. The engine is
   named after its digest: once the file changes, the package belongs to another version.
-- Ask for the two files the README exports after the run, the ChaosResult and the ChaosEngine. No
-  command of `target` reads them yet.
+- Ask for the two files the README exports after the run, the ChaosResult and the ChaosEngine:
+  `target result attach` writes a result file beside the proposal from them.
 
 ## Check it worked
 

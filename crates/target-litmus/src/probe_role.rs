@@ -12,7 +12,7 @@ pub enum ProbeRole {
 }
 
 impl ProbeRole {
-    const ALL: [Self; 2] = [Self::Precondition, Self::Hypothesis];
+    pub(crate) const ALL: [Self; 2] = [Self::Precondition, Self::Hypothesis];
 
     const fn prefix(self) -> &'static str {
         match self {

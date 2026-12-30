@@ -1,0 +1,59 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:50:47Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: b7ccbb23-4cd7-41f2-810c-e2e01b6633b1
+    batch.kubernetes.io/job-name: pod-delete-aw88gz
+    chaosUID: 703b0096-f223-4863-9b90-477da64e2ad8
+    controller-uid: b7ccbb23-4cd7-41f2-810c-e2e01b6633b1
+    job-name: pod-delete-aw88gz
+    name: pod-delete
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: 8d8cabb09eef
+    target.internal/proposal-id: tgt-hub-selector-97126965a5
+    target.internal/tool-version: 0.2.0
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
+  namespace: shop
+  resourceVersion: "8977"
+  uid: 5ae5afab-72ed-40aa-9319-c3dd10443708
+spec:
+  engine: tgt-hub-selector-97126965a5-8d8cabb09eef
+  experiment: pod-delete
+status:
+  experimentStatus:
+    errorOutput:
+      errorCode: STATUS_CHECKS_ERROR
+      reason: '{"errorCode":"STATUS_CHECKS_ERROR","phase":"ChaosInject","reason":"container
+        is not in running state","target":"podName: hub-selector-678b5c4df8-t4b7k,
+        containerName: web"}'
+    phase: Error
+    probeSuccessPercentage: "0"
+    verdict: Error
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 0
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-hub-selector
+    status:
+      description: 'The URL http://hub-selector.shop.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-hub-selector
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe

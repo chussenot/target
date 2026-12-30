@@ -10,7 +10,12 @@ use std::path::Path;
 use serde::Serialize;
 use target_proposal::{Completeness, MAX_DOCUMENT_BYTES, Proposal, ReadError, Reason};
 
+pub mod attach;
+pub mod directory;
 pub mod export;
+mod staging;
+
+pub use staging::FileError;
 
 /// Said of every valid proposal: the document only declares that an approval is asked for.
 const NO_APPROVAL: &str = "TARGET records no approval: `safety.approvalRequired` is a \

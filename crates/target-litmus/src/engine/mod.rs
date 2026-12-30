@@ -22,7 +22,7 @@ use manifest::{
 };
 
 /// The characters of the digest a name and a label hold.
-const DIGEST_PREFIX: usize = 12;
+pub(crate) const DIGEST_PREFIX: usize = 12;
 
 /// The seconds between two looks at the pods while Litmus waits for them.
 const STATUS_CHECK_DELAY_SECONDS: u16 = 2;
@@ -152,7 +152,7 @@ impl Exportable {
     }
 }
 
-fn engine_name(id: &str, digest: &str) -> String {
+pub(crate) fn engine_name(id: &str, digest: &str) -> String {
     format!("{id}-{}", digest_prefix(digest))
 }
 

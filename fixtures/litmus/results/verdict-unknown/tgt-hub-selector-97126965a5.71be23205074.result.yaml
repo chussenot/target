@@ -1,0 +1,34 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentResult
+proposalId: tgt-hub-selector-97126965a5
+proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
+reading: inconclusive
+explanation:
+- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
+- TARGET does not know the verdict Litmus gave.
+verdict: Skipped
+phase: Completed
+time:
+  kind: notKnown
+probes:
+- name: pre-hub-selector
+  role: precondition
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+- name: hyp-hub-selector
+  role: hypothesis
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+counters:
+  passedRuns: 1
+  failedRuns: 0
+  stoppedRuns: 0
+chaosResult:
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
+  namespace: shop
+  uid: c141c0ff-5690-4d46-9dc2-5a43e57584f7
+  chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
+  jobName: pod-delete-3wqg0t
+original:
+  fileName: verdict-unknown.yaml
+  sha256: 9dade78083d3bad4b3b4f1cc1c9ff9b1e8ada7b9a9d058bc015196d1d13b0fc7
