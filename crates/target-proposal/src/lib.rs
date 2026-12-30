@@ -11,9 +11,11 @@
 
 pub mod canonical_json;
 
+mod bounds;
 mod contract;
 mod identity;
 mod read;
+mod schema;
 mod validation;
 mod write;
 
@@ -26,6 +28,7 @@ pub use contract::{
 };
 pub use identity::proposal_id;
 pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
+pub use schema::schema_json;
 pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;

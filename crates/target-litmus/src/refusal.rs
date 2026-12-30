@@ -58,11 +58,18 @@ pub enum Refusal {
 impl From<ReadError> for Refusal {
     fn from(error: ReadError) -> Self {
         match error {
-            ReadError::Invalid(Reason {
-                field,
-                problem: Problem::UnknownValue { found, .. },
-            }) if field == FAULT_KIND => Self::UnsupportedFault { found },
-            ReadError::Invalid(reason) => Self::Invalid(vec![reason]),
+            ReadError::Invalid(reasons) => {
+                let fault = reasons.iter().find_map(|reason| match &reason.problem {
+                    Problem::UnknownValue { found, .. } if reason.field == FAULT_KIND => {
+                        Some(found.clone())
+                    }
+                    _ => None,
+                });
+                match fault {
+                    Some(found) => Self::UnsupportedFault { found },
+                    None => Self::Invalid(reasons),
+                }
+            }
             ReadError::TooLarge { .. } | ReadError::Unreadable(_) => Self::Unreadable(error),
         }
     }

@@ -44,8 +44,8 @@ updated: 2026-12-30
 | What-if | the same analysis on a copy of the graph with something removed |
 
 Draft, experiment proposal, origin, package and result are the words of
-[the change brief](../explanation/brief-experiment-proposals.md), which is not built: no
-output of the tool prints them yet.
+[the change brief](../explanation/brief-experiment-proposals.md), built in part: today the tool
+only checks an [experiment proposal](experiment-proposals.md) that someone wrote.
 
 ## Edge classes
 

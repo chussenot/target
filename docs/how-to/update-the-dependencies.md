@@ -47,6 +47,7 @@ Nothing proposes these updates: Dependabot follows the GitHub Actions only. The 
 4. Commit `Cargo.lock`, and `Cargo.toml` if it changed, as `build(deps): …`.
 
 **After `utoipa`**, run `mise run openapi`: the committed document is its output. **After
+`schemars`**, run `mise run schema`, for the same reason. **After
 `rayon`, `petgraph` or anything that computes**, compare a
 [benchmark](record-a-benchmark.md).
 

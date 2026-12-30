@@ -6,7 +6,7 @@
 //! facts and their entries. None of them quotes a URL.
 
 use crate::contract::{Probe, Proposal, WorkloadKind};
-use crate::read::{Problem, Reason, shown};
+use crate::read::{Problem, Reason, joined, shown};
 
 mod resolution;
 mod rules;
@@ -31,11 +31,6 @@ pub enum NotComplete {
     /// The proposal is valid and incomplete.
     #[error("the proposal is incomplete: {}", joined(.0))]
     Incomplete(Vec<Reason>),
-}
-
-fn joined(reasons: &[Reason]) -> String {
-    let reasons: Vec<String> = reasons.iter().map(Reason::to_string).collect();
-    reasons.join("; ")
 }
 
 /// A valid and complete proposal: the only input of an adapter.
@@ -93,8 +88,7 @@ impl Proposal {
     ///
     /// Fails when the document breaks a rule, with every reason.
     pub fn validate(&self) -> Result<Completeness, Vec<Reason>> {
-        let mut invalid = rules::broken(self);
-        invalid.extend(resolution::inconsistencies(self));
+        let invalid = broken(self);
         if !invalid.is_empty() {
             return Err(invalid);
         }
@@ -135,6 +129,66 @@ impl Proposal {
             }])),
         }
     }
+}
+
+/// Every rule the document breaks.
+fn broken(proposal: &Proposal) -> Vec<Reason> {
+    let mut reasons = rules::broken(proposal);
+    reasons.extend(resolution::inconsistencies(proposal));
+    reasons
+}
+
+/// The rules a document breaks beside the defects of its shape, `refused`. A rule that reads a
+/// value that was refused judged a filler: it says nothing.
+pub(crate) fn judged_beside(proposal: &Proposal, refused: &[Reason]) -> Vec<Reason> {
+    // A field the contract does not define replaced nothing.
+    let fillers: Vec<&str> = refused
+        .iter()
+        .filter(|reason| !matches!(reason.problem, Problem::UnknownField { .. }))
+        .map(|reason| reason.field.as_str())
+        .collect();
+    let is_filler = |field: &str| fillers.iter().any(|filler| is_in(field, filler));
+    let mut reasons = broken(proposal);
+    reasons.retain(|reason| {
+        let judged_a_filler = match reason.problem {
+            Problem::WrongId { .. } => [
+                "origin.targetRef",
+                "origin.labelId",
+                "hypothesis.kind",
+                "fault.kind",
+            ]
+            .into_iter()
+            .any(is_filler),
+            // Another fault has other parameters, and the interval is held to the duration.
+            Problem::OutOfBounds { .. } if reason.field.starts_with("fault.") => {
+                is_filler("fault.kind")
+                    || reason.field == "fault.intervalSeconds" && is_filler("fault.durationSeconds")
+            }
+            Problem::RepeatedName => fillers.iter().any(|filler| {
+                filler.starts_with("validation.probes[")
+                    && (filler.ends_with(']') || filler.ends_with(".name"))
+            }),
+            Problem::NotAFact { .. } => is_filler("validation.probes"),
+            Problem::NoEntry
+            | Problem::SeveralEntries
+            | Problem::ValueUnder(_)
+            | Problem::NoValueUnder(_)
+            | Problem::NotFollowing { .. } => fillers
+                .iter()
+                .any(|filler| filler.starts_with("resolution")),
+            _ => false,
+        };
+        !judged_a_filler && !is_filler(&reason.field)
+    });
+    reasons
+}
+
+/// Whether `path` is `parent` or below it.
+fn is_in(path: &str, parent: &str) -> bool {
+    parent.is_empty()
+        || path
+            .strip_prefix(parent)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '[']))
 }
 
 fn complete_workload(proposal: &Proposal) -> Option<CompleteWorkload> {

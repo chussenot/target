@@ -38,6 +38,7 @@ use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery
 use target_core::targets;
 use target_core::whatif::{self, WhatIfRequest};
 
+use crate::proposal;
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
 use crate::serve::logging::LogLevel;
@@ -178,6 +179,13 @@ pub enum Command {
     #[command(after_help = EXIT_STATUS_HELP)]
     Diff(DiffArgs),
 
+    /// Work on an experiment proposal: a file that says how to test one target.
+    ///
+    /// TARGET reads a proposal and never runs one: applying and starting an experiment is
+    /// someone else's, with other tools.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Proposal(ProposalArgs),
+
     /// Serve the read-only HTTP API from the data directory.
     ///
     /// The service answers GET only and writes nothing but its log: one JSON object per
@@ -214,6 +222,53 @@ pub enum Command {
     /// snapshot, no data directory, no token.
     #[command(after_help = COMPLETIONS_HELP)]
     Completions(CompletionsArgs),
+}
+
+/// The arguments of `target proposal`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct ProposalArgs {
+    /// What to do with the proposal.
+    #[command(subcommand)]
+    pub command: ProposalCommand,
+}
+
+/// The commands of `target proposal`.
+#[derive(Debug, Clone, PartialEq, Eq, Subcommand)]
+pub enum ProposalCommand {
+    /// Say whether a proposal file is valid, and whether it is complete.
+    ///
+    /// A valid proposal is printed with its id, its digest and `complete` or `incomplete`, with
+    /// what is left for a person. An incomplete proposal is valid: the exit status is 0. A file
+    /// that is unreadable or invalid gives every reason on standard output, and the status 1.
+    ///
+    /// The file alone is read: no snapshot, no data directory, no token, no clock. Nothing is
+    /// written, and the same file gives the same bytes. TARGET records no approval: the
+    /// document only declares that one is asked for.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Validate(ProposalValidateArgs),
+}
+
+/// The arguments of `target proposal validate`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct ProposalValidateArgs {
+    /// The proposal: read as JSON when its extension is `.json`, as YAML otherwise. At most
+    /// 262,144 bytes
+    #[arg(value_name = "FILE")]
+    pub file: PathBuf,
+
+    /// The output format
+    #[arg(long, value_enum, value_name = "FORMAT", default_value_t = TextFormat::Text)]
+    pub format: TextFormat,
+}
+
+/// The output formats of a command whose report is a few lines.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
+pub enum TextFormat {
+    /// Text, for a terminal.
+    #[default]
+    Text,
+    /// JSON.
+    Json,
 }
 
 /// How to install the script, shown under `target completions --help`.
@@ -990,8 +1045,46 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Whatif(args) => run_whatif(args, stdout, stderr),
         Command::Diff(args) => run_diff(args, stdout, stderr),
         Command::Dossier(args) => run_dossier(args, stdout, stderr),
+        Command::Proposal(args) => match &args.command {
+            ProposalCommand::Validate(args) => run_proposal_validate(args, stdout, stderr),
+        },
         Command::Serve(args) => run_serve(args, stderr),
         Command::Completions(args) => run_completions(args, stdout, stderr),
+    }
+}
+
+fn run_proposal_validate(
+    args: &ProposalValidateArgs,
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+) -> ExitCode {
+    // A stream that cannot be written leaves nothing to report it on.
+    let failed = |stderr: &mut dyn Write, error: &dyn std::fmt::Display| {
+        let _ = writeln!(stderr, "error: proposal validate failed: {error}");
+        ExitCode::from(EXIT_FAILURE)
+    };
+    let report = proposal::validate(&args.file);
+    let rendered = match args.format {
+        TextFormat::Text => report.to_text(),
+        TextFormat::Json => match serde_json::to_string_pretty(&report) {
+            Ok(mut json) => {
+                json.push('\n');
+                json
+            }
+            Err(error) => return failed(stderr, &error),
+        },
+    };
+    if stdout
+        .write_all(rendered.as_bytes())
+        .and_then(|()| stdout.flush())
+        .is_err()
+    {
+        return ExitCode::from(EXIT_FAILURE);
+    }
+    match report.failure() {
+        None => ExitCode::SUCCESS,
+        // The reasons are on standard output, one line each.
+        Some(why) => failed(stderr, &why),
     }
 }
 
@@ -1445,6 +1538,7 @@ mod tests {
                 | Command::Diff(_)
                 | Command::Dossier(_)
                 | Command::Serve(_)
+                | Command::Proposal(_)
                 | Command::Completions(_) => {
                     panic!("coverage was asked")
                 }
@@ -1504,6 +1598,7 @@ mod tests {
             | Command::Diff(_)
             | Command::Dossier(_)
             | Command::Serve(_)
+            | Command::Proposal(_)
             | Command::Completions(_) => {
                 panic!("targets was asked")
             }
@@ -1623,6 +1718,7 @@ mod tests {
             | Command::Diff(_)
             | Command::Dossier(_)
             | Command::Serve(_)
+            | Command::Proposal(_)
             | Command::Completions(_) => {
                 panic!("whatif was asked")
             }
@@ -1642,6 +1738,7 @@ mod tests {
                 | Command::Whatif(_)
                 | Command::Diff(_)
                 | Command::Serve(_)
+                | Command::Proposal(_)
                 | Command::Completions(_) => panic!("dossier was asked"),
             })
         };
@@ -1804,6 +1901,7 @@ mod tests {
             | Command::Whatif(_)
             | Command::Diff(_)
             | Command::Dossier(_)
+            | Command::Proposal(_)
             | Command::Completions(_) => panic!("serve was asked"),
         }
     }

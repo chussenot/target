@@ -51,5 +51,5 @@ export has a refusal of its own for it. The others are one file for each rule:
 | `unknown-field`, `status-field`, `float-duration`, `probe-header`, `probe-post` | the shape of the document: a field or a value the contract does not have |
 | `wrong-id` | the id must follow from the origin |
 | `value-under-inferred`, `value-without-entry`, `entry-without-field`, `declared-not-following` | the values and `resolution` must agree |
-| `probe-userinfo`, `probe-template`, `probe-ftp` | the URL of a probe |
+| `probe-userinfo`, `probe-query`, `probe-template`, `probe-ftp` | the URL of a probe |
 | `share-100`, `duration-over-bound`, `interval-under-bound` | the bounds of the fault |

@@ -14,8 +14,8 @@ approved on 2026-12-30 by one instruction of the operator: make a recommendation
 decision and follow them. The sixteen recommendations of
 [reviews/gate-3.md](../explanation/reviews/gate-3.md) are followed as its "Outcome" says; the
 operator did not answer them one by one and can reopen any of them. Of the change, only
-the types of a proposal with their YAML and JSON readers are built, in `target-proposal`: no
-command, route or view uses them. See "Experiment proposals, Phases 0 to 3" below.
+the contract of a proposal is built, in `target-proposal`, with its JSON Schema and one command,
+`target proposal validate`: no route or view uses it. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -50,10 +50,10 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3, since run. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | starting. Done: 1.1 to 1.7 and 1.11, the crates, the contract, its fixtures and its validation rules; 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md). Next: 1.8 to 1.10 |
+| Change "experiment proposals", Phase 4 | starting. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export, reached by no command yet. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. 2.1 to 2.4, the catalog fixtures of the proposals, the workload hints, the origin and the decision between a draft and a typed refusal, reached by no command yet. In progress: 2.5 to 2.7 and 3.7 to 3.9 |
 
-Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1` to
-`tgt-xp-1.7`, `tgt-xp-1.11` and `tgt-xp-3.1` to `tgt-xp-3.3` are closed and 49 are open. `bd ready` gives
+Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1`, Slice 1
+whole, and `tgt-xp-3.1` to `tgt-xp-3.6` are closed, `tgt-xp-2.1` to `tgt-xp-2.4` too, and 38 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -100,7 +100,8 @@ Not verified, by anyone, anywhere in this repository:
 
 The change of [the change brief](../explanation/brief-experiment-proposals.md), as it stands on
 2026-12-30, after Gate 3 approved it. Of the design, the contract is built: types,
-readers, writer, id, digest and validation, in `crates/target-proposal`; `crates/target-litmus` is empty. **No
+readers, writer, id, digest, validation and JSON Schema, in `crates/target-proposal`, and
+`target proposal validate`; `crates/target-litmus` holds the vendored files only. **No other
 command, no route and no catalog fixture of the change exists.**
 
 Done:
@@ -146,7 +147,8 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 
 Not run, by anyone:
 
-- **Anything of the design**: it does not exist yet.
+- **Anything of the design but the contract and `target proposal validate`**: it does not exist
+  yet. Those two were run on the fixtures only, and reviewed by nobody but their author.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
   still asked, before Slice 2.
 - **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
