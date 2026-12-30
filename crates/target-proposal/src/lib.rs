@@ -10,3 +10,17 @@
 //! `target-core` re-exports.
 
 pub mod canonical_json;
+
+mod contract;
+mod read;
+mod write;
+
+pub use contract::{
+    AnalysisConfiguration, Annotation, ApiVersion, BlastRadiusEvidence, DocumentKind,
+    DossierPointer, ExecutionRequirements, Fault, FaultKind, FaultScope, Hypothesis,
+    HypothesisKind, LabelEvidence, LabelId, LitmusMode, Origin, Probe, ProbeMethod, Proposal,
+    RankEvidence, Recovery, ResolutionEntry, ResolutionEvidence, Safety, Sample, SharingEvidence,
+    Source, Thresholds, TransitEvidence, Validation, Workload, WorkloadKind,
+};
+pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
+pub use write::WriteError;
