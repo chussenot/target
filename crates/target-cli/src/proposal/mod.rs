@@ -11,6 +11,7 @@ use serde::Serialize;
 use target_proposal::{Completeness, MAX_DOCUMENT_BYTES, Proposal, ReadError, Reason};
 
 pub mod attach;
+pub mod directory;
 pub mod export;
 mod staging;
 
