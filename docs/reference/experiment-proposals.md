@@ -1,0 +1,142 @@
+---
+title: Experiment proposals
+description: The proposal document, its sections, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, and what its JSON Schema cannot say.
+audience: users, contributors
+status: active
+updated: 2026-12-30
+---
+
+# Experiment proposals
+
+An experiment proposal is one file: the hypothesis about one target, the fault that would test
+it, the probes that observe it and its safety conditions. Today `target` checks such a file,
+with [`target proposal validate`](cli.md#target-proposal-validate). It writes none, exports none
+and runs none.
+
+A complete example: [`complete.yaml`](../../fixtures/proposals/complete.yaml). The JSON Schema:
+[`resilience-experiment-proposal.schema.json`](../../schemas/resilience-experiment-proposal.schema.json),
+with a description of every field. Why the document is as it is:
+[ADR 0026](../explanation/decisions/0026-contract-identity-and-resolution-section.md),
+[ADR 0019](../explanation/decisions/0019-rust-types-are-the-schema.md).
+
+## The document
+
+`apiVersion` is `target.internal/v1alpha1` and `kind` is `ResilienceExperimentProposal`. YAML and
+JSON are two forms of one document: same verdict, same digest.
+
+| Section | Holds |
+|---|---|
+| top level | `id`, `title`, `description`, and optionally `owner` and `team` |
+| `origin` | the label the proposal comes from: snapshot id, tool version, analysis configuration, target ref, label id, the evidence of the label, and the dossier. A betweenness is decimal text |
+| `hypothesis` | `kind`, always `replica-tolerance`; the statement; the expected behaviour; `supportedBy` and `contradictedBy`, each with at least one observation |
+| `workload` | what a person says runs the target: `environment`, `namespace`, `kind` (`deployment`, `statefulset` or `daemonset`), `selector`, `serviceAccount`. A fact that is not known is absent |
+| `fault` | `kind`, always `pod-delete`; the scope; the duration and the interval |
+| `validation` | the probes, and `recovery.withinSeconds`, the time within which the pods must be running again |
+| `safety` | `approvalRequired`, `allowedEnvironments`, `abortConditions`, `constraints`, `permissions`. Declarations for whoever runs the experiment: TARGET records no approval and enforces nothing |
+| `executionRequirements` | the version and the mode of Litmus, and what the cluster must already have |
+| `resolution` | where each fact about the world comes from |
+
+There is no field for a status, an approval, a time, a credential or an HTTP header, and no
+floating-point number.
+
+**The id** is `tgt-<slug of the target's name>-<10 hexadecimal characters>`. It follows from the
+target ref, the label, the hypothesis kind and the fault kind, and from nothing else: the same
+question has the same id on every snapshot.
+
+**The digest** is the SHA-256 of the canonical JSON of the whole document: any change of content
+gives another one, and a comment, the order of the keys or the quoting gives the same one. It is
+printed and never stored in the file.
+
+## The four sources
+
+`resolution` holds exactly one entry for each of `workload.environment`, `workload.namespace`,
+`workload.kind`, `workload.selector`, `workload.serviceAccount` and the URL of each probe, by
+path: `validation.probes[0].url`.
+
+| Source | Means | The value |
+|---|---|---|
+| `declared` | read from an annotation of the catalog entity, by the rule the entry names | present, and it follows from the annotation in the entry |
+| `supplied` | written by a person | present |
+| `inferred` | a guess: the entry may hold a `suggestion` | absent |
+| `missing` | nothing is known | absent |
+
+To complete a fact, write its value and set its entry to `supplied`.
+
+The rules that can declare a fact:
+
+| Rule | Annotation | Declares |
+|---|---|---|
+| `backstage-kubernetes/label-selector` | `backstage.io/kubernetes-label-selector` | `workload.selector`, the text as written |
+| `backstage-kubernetes/id` | `backstage.io/kubernetes-id` | `workload.selector`, as `backstage.io/kubernetes-id=<text>` |
+| `backstage-kubernetes/namespace` | `backstage.io/kubernetes-namespace` | `workload.namespace`, the text as written |
+
+The fault and the timings have no entry: they are no facts about the world.
+
+## Bounds
+
+The document has no default: every field below must be written, but the URL, absent until someone
+supplies it.
+
+| Field | Takes |
+|---|---|
+| `fault.scope` | `kind: one-pod`, or `kind: percent` with `percent` from 1 to 99: a share stays below all pods |
+| `fault.durationSeconds` | 10 to 600 |
+| `fault.intervalSeconds` | 10 to the duration. With the bounds of the duration, at most 60 rounds of deletion in one run |
+| `validation.probes[].method` | `GET` |
+| `validation.probes[].url` | `http` or `https`, with a host; no user information, no query, no fragment, no `{{` |
+| `validation.probes[].expectedStatus` | 100 to 599 |
+| `validation.probes[].timeoutSeconds`, `intervalSeconds` | 1 to 65535 |
+| `validation.probes[].attempts` | 1 to 255 |
+| `validation.recovery.withinSeconds` | 1 to 65535 |
+| a count of `origin` | 0 to 9007199254740991 |
+| the file | 262,144 bytes |
+
+## Invalid
+
+A document is invalid when a field is unknown, missing or of another type, at any depth, when a
+value is outside its bounds, when the id does not follow from the origin, or when the values and
+`resolution` disagree: a value with no entry or two, an entry for something that is not a fact, a
+value under `inferred` or `missing`, none under `declared` or `supplied`, or a `declared` value
+that does not follow from its annotation.
+
+Also refused, though they may look harmless:
+
+- `null`, or a key with nothing after it: leave an unknown field out;
+- a key written twice. In YAML the whole file is then unreadable;
+- a list where the contract has a mapping, even with the right values in the right order;
+- `30.0` or `3e1` for a whole number, and `30` without quotes for text;
+- an empty `supportedBy` or `contradictedBy`;
+- two probes with one name;
+- a URL without a host, and an empty query or fragment (`http://host/?`);
+- a status outside 100 to 599, and a time or a number of attempts of zero.
+
+Every reason is given: the defects of the shape in the order of the file, then the rules the
+document breaks. A rule is judged when every value it reads could be read, so correcting the
+shape can bring another reason. When the kind of the fault is not known, nothing else is said of
+the fault. A reason never quotes a URL nor a value of the wrong type.
+
+A file is unreadable when it is not one YAML or JSON document in UTF-8, when it holds several
+YAML documents, or when it goes beyond the limits of the reader: its size, 64 levels, 100
+anchors, 100 aliases, 10,000 replayed nodes.
+
+## Incomplete
+
+A valid proposal is `complete` when every entry of `resolution` is `declared` or `supplied`,
+there is at least one probe, and `workload.environment` is in `safety.allowedEnvironments`.
+Otherwise it is `incomplete`, with one reason for each defect. An incomplete proposal is a valid
+document: a draft normally is one.
+
+## What the JSON Schema does not say
+
+A document the schema refuses is invalid. The reverse does not hold. The schema accepts, and
+`target proposal validate` refuses:
+
+- an id that does not follow from the origin;
+- values and `resolution` that disagree;
+- two probes with one name;
+- an interval longer than the duration, up to 600 seconds;
+- `30.0` for a whole number, which JSON Schema takes for an integer;
+- what a reader has already lost when the schema sees the document: a key written twice in JSON,
+  and the limits on the file.
+
+Whether a proposal is complete is not in the schema either.

@@ -24,7 +24,7 @@ They have no flag, are never printed and are never stored.
 
 | Flag | Variable | Default | Read by |
 |---|---|---|---|
-| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions` |
+| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions` and `proposal` |
 | `--catalog-url` | `TARGET_CATALOG_URL` | none | `ingest`, `serve` |
 | `--app-base-url` | `TARGET_APP_BASE_URL` | none | `dossier`, `serve` |
 | `--retention` | | 30 | `ingest`, `serve` |
@@ -52,7 +52,7 @@ Read by `coverage`, `targets`, `dossier`, `whatif` and `serve`.
 | Flag | Default |
 |---|---|
 | `--snapshot` | `latest` |
-| `--format` | `table` |
+| `--format` | `table`; `text` for `proposal validate` |
 | `--list-limit` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` |
 | `--sort` | `blast-radius` |
 
