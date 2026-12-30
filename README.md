@@ -79,6 +79,7 @@ The documentation is in [`docs/`](docs/index.md), sorted on the four
 
 Beside what they describe: [fixtures/README.md](fixtures/README.md), the fixtures and their
 expected properties; [plugins/backstage-plugin-target](plugins/backstage-plugin-target/README.md),
-the plugin and its proxy configuration; [openspec/changes/archive/2026-12-30-target-mvp/](openspec/changes/archive/2026-12-30-target-mvp/),
-the specifications and the plan; [CLAUDE.md](CLAUDE.md), the invariants and the rules for
+the plugin and its proxy configuration; [openspec/specs/](openspec/specs/), the specifications;
+[openspec/changes/experiment-proposals/](openspec/changes/experiment-proposals/), the active change
+and its plan, not built yet; [CLAUDE.md](CLAUDE.md), the invariants and the rules for
 whoever works here, agent or not.

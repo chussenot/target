@@ -8,8 +8,10 @@ updated: 2026-12-30
 
 # Work a bead
 
-A bead is one task of [the plan](../../openspec/changes/archive/2026-12-30-target-mvp/tasks.md), under the same
-number: `tgt-1.12` is task 1.12.
+A bead is one task of [the plan](../../openspec/changes/experiment-proposals/tasks.md) of the active
+change, `experiment-proposals`, under the same number: `tgt-xp-3.4` is its task 3.4. The 49
+beads `tgt-1` to `tgt-5.4` are those of the MVP, all closed; its plan is
+[archived](../../openspec/changes/archive/2026-12-30-target-mvp/tasks.md).
 
 ## Before you start
 
@@ -26,12 +28,13 @@ never the `bd init` it suggests
    ```
 
    ```text
-   ○ tgt-1 P1 [epic] Slice 1: ingest and coverage
-   ○ tgt-1.12 P2 1.12 Data gate, for the operator: run `target ingest` and `target coverage` on the real catalog ← Slice 1: ingest and coverage
+   ○ tgt-xp-1 P1 [epic] Slice 1: contract
+   ○ tgt-xp-1.1 P2 1.1 Record the decisions of Gate 3: rewrite build brief §2 as ADR 0017 states, set ADRs 0017 t ← Slice 1: contract
    ```
 
    Take the first task in the order of the plan. An epic is not work: it holds the tasks of
-   a slice. `tgt-1.12` is the operator's.
+   a slice. `tgt-xp-6.6`, the experiment gate, is the operator's. Nothing starts before Gate 3
+   approves the change.
 
 2. Read it, its acceptance criteria above all, and the specs it names:
 
@@ -46,7 +49,7 @@ never the `bd init` it suggests
    ```
 
    ```text
-   ✓ Updated issue: tgt-5.5 — 5.5 Print the number of excluded types in the coverage summary
+   ✓ Updated issue: tgt-xp-1.3 — 1.3 Implement the contract types with closed sections, the YAML and JSON readers with their
    ```
 
 4. Do the work, tests first, and [commit it](commit-and-open-a-pull-request.md) in small
@@ -59,12 +62,12 @@ never the `bd init` it suggests
    bd close <id>
    ```
 
-6. Tick its line in `openspec/changes/archive/2026-12-30-target-mvp/tasks.md`: `- [ ]` becomes `- [x]`.
+6. Tick its line in `openspec/changes/experiment-proposals/tasks.md`: `- [ ]` becomes `- [x]`.
 
 7. Commit the export and the plan together:
 
    ```bash
-   git add .beads/issues.jsonl openspec/changes/archive/2026-12-30-target-mvp/tasks.md
+   git add .beads/issues.jsonl openspec/changes/experiment-proposals/tasks.md
    git commit -m "chore(beads): close <id>"
    ```
 

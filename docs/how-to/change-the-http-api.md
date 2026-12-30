@@ -13,8 +13,11 @@ answers are made from them, in that order.
 
 ## Before you start
 
-`mise run check` passed once, for the Node dependencies. The change is in the spec
-[`http-api`](../../openspec/specs/http-api/spec.md).
+`mise run check` passed once, for the Node dependencies. The change is specified: the baseline
+is [`http-api`](../../openspec/specs/http-api/spec.md), which you do not edit, and what
+changes goes in the delta of the active change,
+[`openspec/changes/experiment-proposals/specs/http-api/spec.md`](../../openspec/changes/experiment-proposals/specs/http-api/spec.md),
+as an added requirement, or as a modified one with its whole new text.
 
 ## Steps
 

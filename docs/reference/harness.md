@@ -347,12 +347,17 @@ refresh while a view is open. The component tests of the plugin cover all but th
 
 ## Plan and work items
 
-- `openspec/specs/` holds one spec per capability, the baseline. `openspec/changes/archive/2026-12-30-target-mvp/`
-  holds the proposal, the design and `tasks.md` of the MVP, archived. `mise run openspec-check` validates it strictly and is part of `mise run check`.
+- `openspec/specs/` holds one spec per capability, the baseline. `openspec/changes/experiment-proposals/`
+  is the active change: its proposal, its design, `tasks.md`, which is the plan, and under
+  `specs/` one delta spec per capability it adds or modifies. `openspec/changes/archive/2026-12-30-target-mvp/`
+  holds the same for the MVP, archived. `mise run openspec-check` validates the baseline and the
+  active change strictly and is part of `mise run check`.
 - `.beads/` holds the work queue: one epic per slice, one bead per task, numbered like the
-  plan (`tgt-2.5` is task 2.5). `scripts/beads-from-tasks.py <change>` built them, with the
-  blockers listed in that script. `.beads/issues.jsonl` is the committed export; the database
-  itself is not committed, and the session hook rebuilds it with `bd bootstrap`.
+  plan with a prefix per change: `tgt-xp-2.5` is task 2.5 of `experiment-proposals`, `tgt-2.5`
+  task 2.5 of the MVP, closed like its 48 siblings. `scripts/beads-from-tasks.py <change>` built
+  them, with the prefix, the blockers and the order of the slices listed per change in that
+  script. `.beads/issues.jsonl` is the committed export; the database itself is not committed,
+  and the session hook rebuilds it with `bd bootstrap`.
 - `bd init` also writes instruction files for other coding tools (`AGENTS.md`, `.codex/`,
   `.cursor/`, `.agents/`). They were removed: this repository keeps one instruction file,
   `CLAUDE.md`.

@@ -63,9 +63,11 @@ Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extend
 ## Work items
 
 - The active change is `experiment-proposals`; its plan is
-  `openspec/changes/experiment-proposals/tasks.md`, written in Phase 3 of the change brief. The MVP
-  plan is archived under `openspec/changes/archive/2026-12-30-target-mvp/`, and its specs are the
-  baseline in `openspec/specs/`. Every task is one bead: `bd ready`,
+  `openspec/changes/experiment-proposals/tasks.md`, and nothing of it starts before Gate 3
+  approves. The MVP plan is archived under `openspec/changes/archive/2026-12-30-target-mvp/`, and its
+  specs are the baseline in `openspec/specs/`: a behaviour change goes in a delta under
+  `openspec/changes/experiment-proposals/specs/`. Every task is one bead, `tgt-xp-<task>`
+  (`tgt-xp-3.4` is task 3.4; `tgt-<task>` are the closed beads of the MVP): `bd ready`,
   `bd show <id>`, `bd update <id> --claim`, `bd close <id>`. `bd prime` prints the workflow.
 - Work on beads in the order of the plan. Close a bead only when its acceptance criteria are
   met and `mise run check` passes, then tick its task in `tasks.md`.

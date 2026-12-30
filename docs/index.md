@@ -51,5 +51,7 @@ Markdown that stays beside what it describes, in the
 |---|---|
 | [`fixtures/README.md`](../fixtures/README.md) | the fixtures and their expected properties |
 | [`plugins/backstage-plugin-target/README.md`](../plugins/backstage-plugin-target/README.md) | the Backstage plugin: what it adds to an application, its proxy configuration, how to work on it |
-| [`openspec/changes/archive/2026-12-30-target-mvp/`](../openspec/changes/archive/2026-12-30-target-mvp/) | the specifications and the plan |
+| [`openspec/specs/`](../openspec/specs/) | the specifications of what is built, one per capability |
+| [`openspec/changes/experiment-proposals/`](../openspec/changes/experiment-proposals/) | the active change: what it adds to the specifications, and the plan |
+| [`openspec/changes/archive/2026-12-30-target-mvp/`](../openspec/changes/archive/2026-12-30-target-mvp/) | the plan of the MVP, archived |
 | [`CLAUDE.md`](../CLAUDE.md) | the invariants and the rules for whoever works here, agent or not |
