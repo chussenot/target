@@ -24,7 +24,7 @@ use utoipa::openapi::{ContentBuilder, OpenApi as Document, Ref, RefOr};
 use utoipa::{IntoParams, IntoResponses, Modify, OpenApi};
 
 use super::problem::{self, PROBLEM_JSON};
-use super::routes::{coverage, dossier, graph, openapi, snapshots, targets, whatif};
+use super::routes::{coverage, dossier, graph, openapi, proposal, snapshots, targets, whatif};
 use super::splice;
 
 /// The name of the security scheme of the document.
@@ -54,6 +54,7 @@ pub const BEARER: &str = "bearer";
         graph::path,
         graph::overview,
         whatif::compute,
+        proposal::read,
         openapi::read,
     ),
     components(schemas(problem::Document)),
@@ -62,6 +63,7 @@ pub const BEARER: &str = "bearer";
         (name = "snapshots", description = "What the data directory stores, and how two stored snapshots differ."),
         (name = "analysis", description = "What is computed from one snapshot: coverage, targets, dossiers and what-if results."),
         (name = "graph", description = "The dependency projection of one snapshot, as the Topology Explorer reads it."),
+        (name = "proposals", description = "Experiment proposals for a target. TARGET drafts one and runs none."),
         (name = "contract", description = "This document."),
     ),
     modifiers(&Bearer)

@@ -379,7 +379,7 @@ ok "the first ingest succeeded: /readyz went from 503 to 200, and the readiness 
 query_of() {
   case "$1" in
     /api/v1/coverage | /api/v1/graph/overview | /api/v1/openapi.json | /api/v1/snapshots | /api/v1/targets) echo "" ;;
-    /api/v1/dossier) echo "ref=$star" ;;
+    /api/v1/dossier | /api/v1/proposal) echo "ref=$star" ;;
     /api/v1/graph/neighborhood) echo "ref=$star&depth=2" ;;
     /api/v1/graph/path) echo "from=component:default/s1&to=$star" ;;
     /api/v1/snapshots/diff) echo "from=$star_id&to=$star_id" ;;

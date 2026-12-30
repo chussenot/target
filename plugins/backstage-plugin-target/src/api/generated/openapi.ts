@@ -146,6 +146,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The draft of an experiment proposal for one target.
+         * @description A draft is a proposal a person completes: the question the label asks, the workload and
+         *     the probe as far as the catalog declares them, and where each of these facts comes from.
+         *     It is incomplete by design, it is stored nowhere, and TARGET runs no experiment. Every
+         *     blast radius it repeats is an upper bound over declared dependencies.
+         *
+         *     `data.outcome` is `draft` or `refusal`. A refusal is an answer and not an error: most
+         *     labels, and every dependency edge, give one, with a stable reason. The document
+         *     `target proposal draft --format json` prints. With `format=yaml` the body of a draft is
+         *     the proposal alone, the bytes the command prints, and the snapshot id travels in
+         *     `X-Target-Snapshot`; it is also the `origin.snapshotId` of the proposal. A refusal stays
+         *     JSON.
+         */
+        get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots": {
         parameters: {
             query?: never;
@@ -779,6 +809,42 @@ export interface components {
             /** @description Its declared providers, by ref. */
             providers: components["schemas"]["Ids"];
         };
+        /** @description The answer to a request for a draft: `outcome` says which. */
+        DraftAnswer: {
+            /** @description The digest of the proposal: the SHA-256 of its canonical JSON. */
+            digest: string;
+            /** @description The label asked, or the one chosen when none was. */
+            label: components["schemas"]["LabelId"];
+            /**
+             * @description The other labels of the target that would also give a draft, the first by default
+             *     first.
+             */
+            otherLabels: components["schemas"]["LabelId"][];
+            /** @enum {string} */
+            outcome: "draft";
+            /** @description The proposal: valid, and incomplete. */
+            proposal: components["schemas"]["Proposal"];
+        } | {
+            /** @description The dependency edge asked, by its id. Absent when a target was asked. */
+            edgeId?: string;
+            /** @description The reason in words. */
+            explanation: string;
+            /** @description The other ids the reason cites, sorted: the declared providers of an API. */
+            ids: string[];
+            /** @description The label asked, or the one chosen when none was. Absent when neither is. */
+            label?: components["schemas"]["LabelId"];
+            /** @enum {string} */
+            outcome: "refusal";
+            /** @description The stable identifier of the reason. */
+            reason: components["schemas"]["DraftRefusalReason"];
+            /** @description The target asked. Absent when an edge was asked. */
+            targetRef?: string;
+        };
+        /**
+         * @description Why no draft is given. The identifiers are stable.
+         * @enum {string}
+         */
+        DraftRefusalReason: "multi-provider-api" | "api-without-provider" | "resource-without-hints" | "edge-target" | "cycle-member" | "label-not-supported" | "label-not-carried" | "no-label";
         /**
          * @description What a stored edge means. Which classes are dependencies is decided by the projections.
          * @enum {string}
@@ -950,6 +1016,46 @@ export interface components {
                 relations: components["schemas"]["Relations"];
                 /** @description What the type filter excludes, one item per configured type, ordered by type. */
                 typeFilter: components["schemas"]["ExcludedType"][];
+            };
+            /** @description The snapshot the response was read from. */
+            snapshot: components["schemas"]["SnapshotInfo"];
+            /** @description The version of the tool that computed the response. */
+            toolVersion: string;
+        };
+        /** @description One response: where it was read from, how it was computed, and what it says. */
+        Envelope_DraftAnswer: {
+            /** @description The analysis configuration in force. */
+            analysis: components["schemas"]["AnalysisInfo"];
+            /** @description The answer to a request for a draft: `outcome` says which. */
+            data: {
+                /** @description The digest of the proposal: the SHA-256 of its canonical JSON. */
+                digest: string;
+                /** @description The label asked, or the one chosen when none was. */
+                label: components["schemas"]["LabelId"];
+                /**
+                 * @description The other labels of the target that would also give a draft, the first by default
+                 *     first.
+                 */
+                otherLabels: components["schemas"]["LabelId"][];
+                /** @enum {string} */
+                outcome: "draft";
+                /** @description The proposal: valid, and incomplete. */
+                proposal: components["schemas"]["Proposal"];
+            } | {
+                /** @description The dependency edge asked, by its id. Absent when a target was asked. */
+                edgeId?: string;
+                /** @description The reason in words. */
+                explanation: string;
+                /** @description The other ids the reason cites, sorted: the declared providers of an API. */
+                ids: string[];
+                /** @description The label asked, or the one chosen when none was. Absent when neither is. */
+                label?: components["schemas"]["LabelId"];
+                /** @enum {string} */
+                outcome: "refusal";
+                /** @description The stable identifier of the reason. */
+                reason: components["schemas"]["DraftRefusalReason"];
+                /** @description The target asked. Absent when an edge was asked. */
+                targetRef?: string;
             };
             /** @description The snapshot the response was read from. */
             snapshot: components["schemas"]["SnapshotInfo"];
@@ -3727,6 +3833,127 @@ export interface operations {
                 headers: {
                     /** @description Always `Bearer`. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state. */
+            405: {
+                headers: {
+                    /** @description Always `GET`. */
+                    Allow?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request carries a body. The service reads none. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service failed. The reason is in its log, never in the response. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before asking again. Present when too many computations are running. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getProposal: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The entity ref of the target the draft is for: a Component, an API or a Resource of
+                 *     the dependency projection. Give `ref` or `edge`, and not both.
+                 * @example component:default/orders
+                 */
+                ref?: string;
+                /**
+                 * @description The id of a declared dependency edge, `source class target` as every response writes
+                 *     it. No draft is given for an edge: the answer is a refusal that says why. Give `ref`
+                 *     or `edge`, and not both.
+                 */
+                edge?: string;
+                /**
+                 * @description The label the draft is for. Without the parameter: the first the target carries of
+                 *     `potential-spof`, `fan-in-hub` and `transit-point`; `shared-api` for an API.
+                 */
+                label?: "cluster-coupling" | "cycle-member" | "fan-in-hub" | "fan-out-hub" | "potential-spof" | "shared-api" | "shared-resource" | "transit-point";
+                /**
+                 * @description The form of a draft: the JSON document, or the proposal alone as YAML. A refusal is
+                 *     JSON in both. Without the parameter: `json`.
+                 */
+                format?: "json" | "yaml";
+                /**
+                 * @description The id of the snapshot to answer from: 64 lower-case hexadecimal characters, never
+                 *     `latest` and never a path. The service holds the snapshot it serves and the one it
+                 *     served before. Without the parameter the served snapshot answers.
+                 */
+                snapshot?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft or the refusal: JSON by default, in the envelope of its snapshot. With `format=yaml` a draft is the text of a YAML document of the schema `Proposal`, and a refusal is JSON. */
+            200: {
+                headers: {
+                    /** @description The id of the snapshot the draft was made from. Present with a YAML body, which has no envelope to carry it. */
+                    "X-Target-Snapshot"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_DraftAnswer"];
+                    "application/yaml": string;
+                };
+            };
+            /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists. */
+            401: {
+                headers: {
+                    /** @description Always `Bearer`. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service does not hold the snapshot `snapshot` names, or the snapshot holds no such entity, edge or stored snapshot. The `type` says which. */
+            404: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

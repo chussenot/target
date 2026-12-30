@@ -17,6 +17,9 @@ pub const JSON: &str = "application/json";
 /// The media type of a Markdown response.
 pub const MARKDOWN: &str = "text/markdown; charset=utf-8";
 
+/// The media type of a YAML response (RFC 9512, which gives it no `charset`).
+pub const YAML: &str = "application/yaml";
+
 /// The response header that carries the snapshot id of a response that is not JSON and so
 /// has no envelope to carry it.
 pub const SNAPSHOT_HEADER: HeaderName = HeaderName::from_static("x-target-snapshot");
@@ -56,9 +59,18 @@ pub fn answered_from(mut response: Response, pinned: &Pinned) -> Response {
 /// A `200` whose body is `text`, a Markdown document computed from `pinned`. The snapshot
 /// id travels in `X-Target-Snapshot`.
 pub fn markdown(pinned: &Pinned, text: String) -> Response {
+    without_envelope(pinned, MARKDOWN, text)
+}
+
+/// The same for a YAML document.
+pub fn yaml(pinned: &Pinned, text: String) -> Response {
+    without_envelope(pinned, YAML, text)
+}
+
+fn without_envelope(pinned: &Pinned, media_type: &'static str, text: String) -> Response {
     let mut response = (StatusCode::OK, text).into_response();
     let headers = response.headers_mut();
-    headers.insert(CONTENT_TYPE, HeaderValue::from_static(MARKDOWN));
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static(media_type));
     // An id is 64 hexadecimal digits: always a header value.
     if let Ok(id) = HeaderValue::from_str(pinned.id().as_str()) {
         headers.insert(SNAPSHOT_HEADER, id);

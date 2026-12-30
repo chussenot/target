@@ -95,7 +95,8 @@ pub enum DecisionError {
 
 impl DecisionError {
     /// Whether the request named something the snapshot does not hold (`404` over HTTP).
-    /// Every other error is an invalid request (`400`).
+    /// An edge outside the projection is an invalid request (`400`). The last two are no fault of
+    /// the request, but of the analysis or of its configuration (`500`).
     #[must_use]
     pub const fn is_not_found(&self) -> bool {
         match self {
@@ -104,6 +105,13 @@ impl DecisionError {
             Self::EdgeOutsideProjection { .. } | Self::Origin(_) | Self::Proposal(_) => false,
         }
     }
+}
+
+/// Whether `asked` has the form of an edge id, `source class target`, and not of an entity ref: a
+/// ref holds no space inside, and an edge id always does.
+#[must_use]
+pub fn is_edge_id(asked: &str) -> bool {
+    asked.trim().contains(char::is_whitespace)
 }
 
 /// The answer for `asked`, an entity ref or the id of a dependency edge
@@ -119,8 +127,7 @@ pub fn decide(
     asked: &str,
     label: Option<LabelId>,
 ) -> Result<Decision, DecisionError> {
-    // A ref holds no space inside, and an edge id always does.
-    if asked.trim().contains(char::is_whitespace) {
+    if is_edge_id(asked) {
         return edge(analysis, asked, label).map(Decision::Refusal);
     }
     let dossier = whole_dossier(snapshot, analysis, asked)?;
