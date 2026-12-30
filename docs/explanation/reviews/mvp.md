@@ -1,6 +1,7 @@
 ---
 title: MVP review record
 description: The independent review of the MVP against the eleven acceptance points of brief §15, its verdict, each finding with its resolution and commit, what was recorded instead of fixed, and what the reviewer did not check.
+audience: maintainers
 status: findings-resolved-not-re-reviewed
 updated: 2026-12-30
 ---

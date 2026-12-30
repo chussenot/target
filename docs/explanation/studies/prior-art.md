@@ -1,6 +1,7 @@
 ---
 title: "Spike 7: prior art on dependency-graph risk analysis"
 description: Metric definitions worth reusing, known pitfalls, what users found hard to use, and effects on TARGET §6-§7.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

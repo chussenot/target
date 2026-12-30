@@ -1,6 +1,7 @@
 ---
 title: "ADR 0015: Cluster coupling is measured by what gets separated"
 description: "Refines brief §6 and §7.1."
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---

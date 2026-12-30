@@ -1,6 +1,7 @@
 ---
 title: Spike 1, Backstage Catalog API
 description: Pagination, fields, relations, refs, definitions, payload size, limits, token restriction and filtered responses of the catalog API on Backstage 1.58.0.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

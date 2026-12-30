@@ -1,6 +1,7 @@
 ---
 title: "Spike 6: Backstage plugin"
 description: Frontend plugin conventions on Backstage 1.58.0, the proxy path proved end to end, and what Catalog Graph already does.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

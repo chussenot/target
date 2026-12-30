@@ -1,0 +1,29 @@
+---
+title: Studies
+description: The research spikes of brief §13 and the measurements, each with its question, method, evidence and answer.
+audience: contributors
+status: active
+updated: 2026-12-30
+---
+
+# Studies
+
+Research and measured evidence ([brief](../brief.md) §13 and §14). A study is a record of what
+was found when it was written: the decisions taken from it are the [ADRs](../decisions/index.md).
+
+| Study | What it holds |
+|---|---|
+| [API definition parsing](api-definition-parsing.md) | Spike 4 of brief §13. Lenient operation extraction, parser choice, limits, parse statuses, raw definition retention. |
+| [Backstage plugin](backstage-plugin.md) | Frontend plugin conventions on Backstage 1.58.0, the proxy path proved end to end, and what Catalog Graph already does. |
+| [Spike 1: Catalog API](catalog-api.md) | Pagination, fields, relations, refs, definitions, payload size, limits, token restriction and filtered responses of the catalog API on Backstage 1.58.0. |
+| [Graph engine](graph-engine.md) | Spike 3 of brief §13. Which petgraph and rustworkx-core functions compute each §6 metric, their traps, determinism and timings. |
+| [Performance baseline](performance-baseline.md) | Wall time, peak memory and HTTP latency of every command and of the service at 10,000 entities, on a catalog-shaped graph and on a dense one with a large cycle, before and after the two optimisations made while recording it, against the one budget the design states; and the binary of the container image, about twice as slow, an open decision. |
+| [Prior art](prior-art.md) | Metric definitions worth reusing, known pitfalls, what users found hard to use, and effects on TARGET §6-§7. |
+| [Spike 2: Relation semantics](relation-semantics.md) | Relation types, pair completeness, dangling and multi-provider relations, subcomponentOf and relation density on Backstage 1.58.0. |
+| [Visualization](visualization.md) | Cytoscape.js, Sigma.js and Backstage's DependencyGraph measured on a seeded 10k-node, 40k-edge graph. |
+
+The raw runs of the performance baseline are committed beside its page, in
+`performance-baseline/`: [`bench.txt`](performance-baseline/bench.txt) is the recorded run,
+which `mise run demo` reads; [`before.txt`](performance-baseline/before.txt) and
+[`before-closures.txt`](performance-baseline/before-closures.txt) are the two earlier runs the
+page compares it with.

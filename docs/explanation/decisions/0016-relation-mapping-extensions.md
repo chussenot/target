@@ -1,6 +1,7 @@
 ---
 title: "ADR 0016: Relation mapping beyond the five pairs"
 description: "Extends brief §3.2 with cases the built-in processor really emits."
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---

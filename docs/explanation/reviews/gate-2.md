@@ -1,6 +1,7 @@
 ---
 title: Gate 2 review packet
 description: Decisions, departures, risks and the independent review for Stages C (OpenSpec) and D (Beads).
+audience: maintainers
 status: passed-by-instruction
 updated: 2026-12-29
 ---

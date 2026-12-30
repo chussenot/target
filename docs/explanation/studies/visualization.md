@@ -1,6 +1,7 @@
 ---
 title: "Spike 5: graph visualization"
 description: Cytoscape.js, Sigma.js and Backstage's DependencyGraph measured on a seeded 10k-node, 40k-edge graph.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

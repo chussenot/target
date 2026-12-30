@@ -1,6 +1,7 @@
 ---
 title: "ADR 0006: Cytoscape.js canvas with dagre"
 description: "Confirms brief §4.6, picks the layout."
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---

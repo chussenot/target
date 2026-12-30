@@ -1,6 +1,7 @@
 ---
 title: Spike 2, relation semantics
 description: Relation types, pair completeness, dangling and multi-provider relations, subcomponentOf and relation density on Backstage 1.58.0.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

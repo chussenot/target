@@ -1,6 +1,7 @@
 ---
 title: "ADR 0009: Hand-written deterministic betweenness"
 description: "Required by brief §6 determinism."
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---

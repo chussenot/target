@@ -1,6 +1,7 @@
 ---
 title: API definition parsing
 description: Spike 4 of brief §13. Lenient operation extraction, parser choice, limits, parse statuses, raw definition retention.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

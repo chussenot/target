@@ -1,6 +1,7 @@
 ---
 title: Performance baseline
 description: Wall time, peak memory and HTTP latency of every command and of the service at 10,000 entities, on a catalog-shaped graph and on a dense one with a large cycle, before and after the two optimisations made while recording it, against the one budget the design states; and the binary of the container image, about twice as slow, an open decision.
+audience: contributors
 status: complete
 updated: 2026-12-30
 ---

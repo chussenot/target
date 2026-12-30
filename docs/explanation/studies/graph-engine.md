@@ -1,6 +1,7 @@
 ---
 title: Graph engine
 description: Spike 3 of brief §13. Which petgraph and rustworkx-core functions compute each §6 metric, their traps, determinism and timings.
+audience: contributors
 status: complete
 updated: 2026-12-29
 ---

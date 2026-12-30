@@ -1,6 +1,7 @@
 ---
 title: "ADR 0002: One binary, IO-free core"
 description: "Confirms brief §4.2."
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---

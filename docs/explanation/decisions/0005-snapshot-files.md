@@ -1,6 +1,7 @@
 ---
 title: "ADR 0005: Snapshot files with a content-derived id"
 description: "Confirms brief §4.5 and resolves a contradiction between §4.5 and §5."
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---

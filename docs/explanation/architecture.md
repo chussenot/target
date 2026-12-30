@@ -1,6 +1,7 @@
 ---
 title: TARGET architecture
 description: Context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model and deployment. Approved at Gate 1, then kept in step with what was built.
+audience: contributors
 status: approved
 updated: 2026-12-30
 ---
@@ -9,8 +10,8 @@ updated: 2026-12-30
 
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)). Since then it has
 been corrected where the implementation settled what the proposal left open: the sections say
-what is built. Intent is in [the brief](brief.md); evidence is in [studies](studies/); each
-decision has an [ADR](decisions/). Where this document and the brief differ, the difference is an
+what is built. Intent is in [the brief](brief.md); evidence is in [studies](studies/index.md); each
+decision has an [ADR](decisions/index.md). Where this document and the brief differ, the difference is an
 ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0

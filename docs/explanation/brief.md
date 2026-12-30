@@ -1,6 +1,7 @@
 ---
 title: TARGET build brief
 description: Source of intent for building TARGET with a coding agent. Covers product, semantics, decisions, process and gates.
+audience: contributors, maintainers
 status: active
 updated: 2026-12-29
 ---

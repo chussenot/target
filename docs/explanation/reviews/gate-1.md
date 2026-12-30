@@ -1,6 +1,7 @@
 ---
 title: Gate 1 review packet
 description: Decisions for the operator, departures from the brief, open risks and the independent review, covering Stages 0, A and B.
+audience: maintainers
 status: approved
 updated: 2026-12-29
 ---
@@ -12,8 +13,8 @@ recommendation, so every recommendation of section 1 stands. Decisions 1 to 3 ne
 the operator has (a run on the real catalog, whether the catalog is open to all engineers, the
 Backstage version): they stay open and do not block Slices 1 to 3.
 
-Covers Stage 0 (bootstrap), Stage A (seven spikes, [studies](../studies/)) and Stage B
-([architecture](../architecture.md), [16 ADRs](../decisions/), [risks](../risks.md)). Work is stopped
+Covers Stage 0 (bootstrap), Stage A (seven spikes, [studies](../studies/index.md)) and Stage B
+([architecture](../architecture.md), [16 ADRs](../decisions/index.md), [risks](../risks.md)). Work is stopped
 here.
 
 **Summary.** Every default of brief §4 survives its spike. The research changed three things
