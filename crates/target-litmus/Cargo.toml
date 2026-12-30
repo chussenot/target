@@ -13,6 +13,8 @@ target-proposal.workspace = true
 serde.workspace = true
 # The manifests are written as YAML, from closed types.
 serde-saphyr.workspace = true
+# An exported ChaosResult is an open document: it is read as a value, field by field.
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
@@ -20,7 +22,6 @@ thiserror.workspace = true
 jsonschema.workspace = true
 # Reads the manifests back: the crate that wrote them proves nothing about their quotes (ADR 0019).
 serde_yaml_ng.workspace = true
-serde_json.workspace = true
 
 [lints]
 workspace = true

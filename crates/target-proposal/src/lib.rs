@@ -16,6 +16,7 @@ mod contract;
 mod identity;
 mod package;
 mod read;
+mod result;
 mod schema;
 mod validation;
 mod write;
@@ -29,7 +30,11 @@ pub use contract::{
 };
 pub use identity::proposal_id;
 pub use package::{PackageKind, PackageManifest, PackagedFile};
-pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
+pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason, untrusted_json, untrusted_yaml};
+pub use result::{
+    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, OriginalFile, ProbeOutcome,
+    ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime,
+};
 pub use schema::schema_json;
 pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};

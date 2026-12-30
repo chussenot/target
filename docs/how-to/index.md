@@ -10,7 +10,7 @@ updated: 2026-12-30
 
 Each page is the steps for one task, for a reader who has already decided to do it.
 
-The first five groups are for those who use or run TARGET, the last three for those who work on this
+The first six groups are for those who use or run TARGET, the last three for those who work on this
 repository. If you are new to it, begin with the [tutorials](../tutorials/index.md).
 
 ## Install and try
@@ -39,6 +39,10 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 - [Ask a what-if](ask-a-what-if.md): remove entities or edges from a copy of the graph
 - [Compare two snapshots](compare-two-snapshots.md): what changed in the catalog
 - [Use the output in scripts](use-the-output-in-scripts.md): JSON with jq, exit statuses, stable bytes
+
+## Propose an experiment
+
+- [Export a proposal and hand over the package](export-a-proposal.md): draft, supply the missing facts, validate, export, and what to give to whom
 
 ## Serve and integrate
 

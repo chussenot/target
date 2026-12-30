@@ -188,7 +188,7 @@ fn top_percent(stated: u32) -> Result<u8, OriginError> {
 }
 
 /// A number as the JSON dossier prints it: the same serializer writes both.
-fn decimal(stated: f64) -> Result<String, OriginError> {
+pub(super) fn decimal(stated: f64) -> Result<String, OriginError> {
     if !stated.is_finite() {
         return Err(OriginError::Betweenness);
     }

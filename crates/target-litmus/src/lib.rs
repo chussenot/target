@@ -8,6 +8,9 @@
 //! and `deny.toml` hold it. It does no IO, runs no async code and never reads the clock or the
 //! environment.
 //!
+//! It also reads what a run gave: [`result_of_run`] turns an exported `ChaosResult` into the result
+//! document of the contract (`docs/explanation/architecture.md` §12.7).
+//!
 //! [`Exportable`] is the only way to a manifest, and refusing is how one is not made: what
 //! renders cannot be reached by a proposal the export does not take.
 
@@ -16,6 +19,7 @@ mod exportable;
 mod package;
 mod probe_role;
 mod refusal;
+mod run;
 mod selector;
 
 pub use engine::RenderError;
@@ -23,6 +27,7 @@ pub use exportable::{ExportConfiguration, Exportable};
 pub use package::{Package, PackageFile};
 pub use probe_role::ProbeRole;
 pub use refusal::{Refusal, UnsupportedParameter};
+pub use run::{ExportedFile, ExportedKind, RunRefusal, result_of_run};
 pub use selector::SelectorForm;
 
 /// The version of Litmus a package is for.

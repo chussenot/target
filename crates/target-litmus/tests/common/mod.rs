@@ -12,11 +12,12 @@ use target_litmus::{ExportConfiguration, Exportable, Package};
 use target_proposal::{Proposal, ReadError};
 
 /// The fixtures the export takes.
-pub const EXPORTABLE: [&str; 4] = [
+pub const EXPORTABLE: [&str; 5] = [
     "complete",
     "complete-json",
     "complete-retitled",
     "markup-title",
+    "two-probes",
 ];
 
 /// The fixtures that have a golden package of their own. `complete-json` is `complete` in
@@ -143,4 +144,12 @@ pub fn string<'a>(document: &'a Value, path: &str) -> &'a str {
     at(document, path)
         .as_str()
         .unwrap_or_else(|| panic!("{path} is not a string"))
+}
+
+/// The text of a file of the set `litmus`.
+pub fn exported(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/litmus")
+        .join(format!("{name}.yaml"));
+    fs::read_to_string(path).unwrap_or_else(|error| panic!("{name}: {error}"))
 }

@@ -44,9 +44,11 @@ the ranking dimensions. Each of these words, and the rules behind them:
   graph of a snapshot, and not built.
 - **No Datadog**, in any form.
 - **No failure injection**, no experiment orchestration, no change to any infrastructure, and
-  no integration with Toxiproxy, Chaos Mesh or LitmusChaos. TARGET may describe what could be
-  probed and computes hypothetical removals in memory (`target whatif`). That is the whole of
-  its relationship with chaos engineering.
+  no integration with Toxiproxy or Chaos Mesh. TARGET computes hypothetical removals in memory
+  (`target whatif`), drafts experiment proposals, and writes a complete one as files for
+  LitmusChaos, stopped ([how](docs/how-to/export-a-proposal.md)). Somebody else applies and
+  starts them: TARGET talks to no cluster. The Litmus package: exported, run once on kind; not
+  yet run by the operator.
 - **Not in the MVP:** a database, per-user permissions, write endpoints, notifications, trend
   dashboards, multi-tenancy. TARGET reads the catalog with a service token, so every signed-in
   Backstage user sees the whole graph ([ADR 0008](docs/explanation/decisions/0008-service-token-visibility.md)).

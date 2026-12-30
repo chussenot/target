@@ -1,12 +1,13 @@
-//! Writing a proposal as YAML: the same proposal always gives the same bytes.
+//! Writing a document of the contract as YAML: the same document always gives the same bytes.
 
+use serde::Serialize;
 use serde_saphyr::ser_options;
 
 use crate::contract::Proposal;
 
-/// The proposal could not be written.
+/// The document could not be written.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-#[error("the proposal cannot be written as YAML: {0}")]
+#[error("the document cannot be written as YAML: {0}")]
 pub struct WriteError(String);
 
 impl Proposal {
@@ -18,10 +19,15 @@ impl Proposal {
     ///
     /// Fails when the YAML writer refuses the value, which no proposal is known to cause.
     pub fn to_yaml(&self) -> Result<String, WriteError> {
-        // `yaml_12` stays off: it would leave `yes`, `no`, `on` and `off` without quotes, and
-        // the Go reader of kubectl takes them for booleans.
-        let options = ser_options! { folded_wrap_chars: usize::MAX };
-        serde_saphyr::to_string_with_options(self, options)
-            .map_err(|error| WriteError(error.to_string()))
+        yaml(self)
     }
+}
+
+/// A document of the contract as YAML, with a final line feed.
+pub(crate) fn yaml(document: &impl Serialize) -> Result<String, WriteError> {
+    // `yaml_12` stays off: it would leave `yes`, `no`, `on` and `off` without quotes, and the Go
+    // reader of kubectl takes them for booleans.
+    let options = ser_options! { folded_wrap_chars: usize::MAX };
+    serde_saphyr::to_string_with_options(document, options)
+        .map_err(|error| WriteError(error.to_string()))
 }
