@@ -38,7 +38,7 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 | `mise run e2e` | the plugin in Chromium through the Backstage proxy to `target serve`; about 40 s, not part of `check` |
 | `mise run openapi` | rewrites `openapi/target.openapi.json` from the handlers; `check` only compares |
 | `mise run bench` | time, peak memory and output size of every command at 10,000 entities |
-| `mise run demo` | arrives with Slice 5 |
+| `mise run demo` | the eleven acceptance points of brief §15 on fixtures, then the service and the plugin until Ctrl-C; `-- --no-serve` stops before the service |
 
 ## Rules
 

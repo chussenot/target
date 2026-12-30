@@ -1,14 +1,58 @@
 ---
 title: Demo commands
-description: The commands that show each slice working, on fixtures, on the generated catalog and against the Backstage test application, and where to click in the plugin.
+description: One command that shows the MVP end to end on fixtures, then the commands that show each slice working, on fixtures, on the generated catalog and against the Backstage test application, and where to click in the plugin.
 status: active
 updated: 2026-12-29
 ---
 
 # Demo commands
 
-Every command here runs as written from the repository root, after `mise install`. Each slice
-adds its section.
+Every command here runs as written from the repository root, after `mise install`. One command
+shows the whole product; the sections after it take each slice by hand.
+
+## One command
+
+```sh
+mise run backstage    # once: installs the Node dependencies, checks the plugin, builds the test application
+mise run demo
+```
+
+`mise run demo` (`scripts/demo.sh`) needs no credential and no catalog: it reads the fixtures of
+this repository from their files. It builds `target`, then shows the start of what each command
+prints, checks its exit status and the shape of its output, and prints one line for each of the
+eleven acceptance points of brief §15:
+
+| Point | What the demo runs and checks |
+|---|---|
+| 1 | `ingest` of `shared-database` twice: one snapshot id, the second run finds it stored. With the service, also twice over the catalog API of the test application |
+| 2 | `coverage`: the dangling relation, the API declared with two providers, the excluded library |
+| 3 | the snapshot holds typed, directed edges, ownership and containment among them; `db`, which has an owner and a system, has an empty exposure |
+| 4 | `targets`: ranked by blast radius, no combined score, every label with its rule and its evidence |
+| 5 | "Cluster coupling" on the two ends of `bridge`, "Cycle member" on the three nodes of `cycle` |
+| 6 | `db` of `shared-database` is a "Potential SPOF": blast radius 5, an upper bound over declared dependencies, by system and by owner |
+| 7 | `dossier` of `db` as Markdown and as JSON: shared resource, questions, unknowns, confidence; the dossier of an API of `self-consumption`: its operation and its consumers |
+| 8 | `whatif --remove resource:default/db`: before and after, and no snapshot file changed by a byte |
+| 9 | six commands run twice print the same bytes; `targets` on one thread and on four |
+| 10 | with the service: through the proxy of Backstage, `401` without a credential, the targets with a guest's, `404` to a `POST`, and the service saw `GET` only. The two views are then yours to open |
+| 11 | the [performance baseline](studies/performance-baseline.md) is recorded; the demo reads it and measures nothing |
+
+It also runs `diff` on the snapshots of `linear-chain` and `diamond`.
+
+Then it starts `target serve` on `shared-database`, on `127.0.0.1:8793`, and the test
+application of `backstage/`, whose proxy forwards to it; the two tokens are made for the run
+and never printed. After about a minute it prints the URL, <http://localhost:7007/target>, and
+waits: [Slice 4](#slice-4-backstage-plugin) says what to look at in the two views. Ctrl-C stops
+both processes and removes the temporary directory everything was written to.
+
+Without the service, and without Node or a free port, in under a second after the build:
+
+```sh
+mise run demo -- --no-serve
+```
+
+That mode says "not run" for point 10 and exits 0: the views are tested in a browser by
+`mise run e2e`. Two things the demo does not show: a catalog of more than one page, which
+`mise run live-test` reads, and a measure, which `mise run bench` takes.
 
 ## Slice 1: ingest and coverage
 
