@@ -2360,6 +2360,7 @@ dependencies = [
  "subtle",
  "target-core",
  "target-fixtures",
+ "target-proposal",
  "thiserror",
  "tokio",
  "tower",
