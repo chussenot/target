@@ -873,6 +873,46 @@ fn fixture_from_file_equals_fixture_from_the_mock_catalog() {
     assert!(from_catalog.stdout.contains("status: already stored"));
 }
 
+/// Brief §15, point 1: a catalog served in pages smaller than itself, ingested twice by the
+/// command, is one snapshot, with the id its file gives, and every page after the first of
+/// each pass was asked for with a cursor.
+#[test]
+fn a_catalog_of_several_pages_ingested_twice_is_one_snapshot_with_the_id_of_its_file() {
+    let temp = TempDir::new();
+    let entities = fixture_entities("shared-database");
+    let catalog = MockCatalog::start(MockConfig::serving(entities.clone()).page_size(3));
+    let first = ingest_catalog(&temp.data_dir(), &catalog);
+    let pages_of_one_ingest = catalog.requests().len();
+    let second = ingest_catalog(&temp.data_dir(), &catalog);
+
+    assert_eq!(first.id(), id_of("shared-database"));
+    assert_eq!(second.id(), first.id());
+    assert!(first.stdout.contains("status: stored\n"));
+    assert!(second.stdout.contains("status: already stored"));
+    assert_eq!(listed_ids(&temp.data_dir()), [first.id()]);
+
+    // Two passes, each of more than one page: 23 entities, three to a page.
+    let requests = catalog.requests();
+    assert_eq!(requests.len(), 2 * pages_of_one_ingest);
+    let with_cursor = requests
+        .iter()
+        .filter(|request| request.param("cursor").is_some())
+        .count();
+    let first_pages = requests.len() - with_cursor;
+    assert_eq!(first_pages, 4, "two passes of two ingests");
+    assert!(
+        with_cursor >= entities.len().div_ceil(3) - 1,
+        "{with_cursor} requests with a cursor"
+    );
+    assert!(
+        first.stderr.contains(&format!(
+            "fetch: 1 attempts, {pages_of_one_ingest} requests,"
+        )),
+        "{}",
+        first.stderr
+    );
+}
+
 /// Every fixture gives one id from its directory, from its entity file and from the mock
 /// catalog, and that id is the one of its normalized entities.
 #[test]
