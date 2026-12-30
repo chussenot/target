@@ -1,6 +1,6 @@
 ---
 title: Experiment proposals
-description: The proposal document, its sections, which labels give a draft and what a draft holds, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, what an exported package holds, and what its validation cannot catch.
+description: The proposal document, its sections, which labels give a draft and what a draft holds, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, what an exported package holds, what its validation cannot catch, the result of a run and how it is read, and the three facts of a stored proposal.
 audience: users, contributors
 status: active
 updated: 2026-12-30
@@ -12,9 +12,12 @@ An experiment proposal is one file: the hypothesis about one target, the fault t
 it, the probes that observe it and its safety conditions. `target` prints the draft of one, with
 [`target proposal draft`](cli.md#target-proposal-draft), checks one, with
 [`target proposal validate`](cli.md#target-proposal-validate), and renders a complete one as files
-for Litmus, with [`target proposal export`](cli.md#target-proposal-export). It runs none. The path
-from a target to a package:
-[Export a proposal and hand over the package](../how-to/export-a-proposal.md).
+for Litmus, with [`target proposal export`](cli.md#target-proposal-export). It runs none. When somebody
+else ran one, [`target result attach`](cli.md#target-result-attach) keeps what the run gave, and
+[`target proposal status`](cli.md#target-proposal-status) says where each stored proposal stands. The
+path from a target to a package:
+[Export a proposal and hand over the package](../how-to/export-a-proposal.md); from a run to a result:
+[Attach the result of a run](../how-to/attach-a-result.md).
 
 A complete example: [`complete.yaml`](../../fixtures/proposals/complete.yaml). The JSON Schema:
 [`resilience-experiment-proposal.schema.json`](../../schemas/resilience-experiment-proposal.schema.json),
@@ -280,3 +283,103 @@ A schema says nothing either of:
 
 What keeps an unknown field out of an engine is the adapter, whose types have no place for one. That
 a package works is shown by a run and by nothing else.
+
+## The proposals directory
+
+The `.yaml` and `.json` files directly in one directory: proposals under any name, and result files
+beside them, whose names end in `.result.yaml`. Its subdirectories and every other file are not looked
+at. TARGET reads it, and only `target result attach` writes in it.
+
+The files are untrusted. Each of these is listed with its reason and is neither a proposal nor a result:
+
+- a file that is unreadable or [invalid](#invalid), or larger than 262,144 bytes;
+- every file after the first 1,000, in the order of their names;
+- a link that leads out of the directory;
+- a result whose name does not follow from what it holds: it was edited or renamed.
+
+Two proposals with one id are listed as duplicates, and neither as a proposal: one directory holds one
+version of a proposal.
+
+## The three facts
+
+What [`target proposal status`](cli.md#target-proposal-status) computes for each stored proposal, each
+time it is asked. Nothing is stored, and there is no word for the three together.
+
+| Fact | Values | Read from |
+|---|---|---|
+| completeness | `complete`, or `incomplete` with [each reason](#incomplete) | the file |
+| origin | `current`, `changed`, `gone` or `unknown` | the origin in the file, against the snapshot and the analysis configuration asked |
+| results | every result file that names the id, of this version or of another | the result files |
+
+The origin:
+
+| Value | When |
+|---|---|
+| `current` | the target carries the label, with the same evidence, under the same configuration. The snapshot may be another one: both ids are shown |
+| `changed` | the label is gone, a threshold or an excluded type differs, or a value of the evidence differs. Each difference is named |
+| `gone` | the target is not in the snapshot |
+| `unknown` | nothing was ingested |
+
+Two limits:
+
+- **Workload hints are not compared.** A proposal can be `current` while its namespace or its selector is
+  no longer what the catalog declares.
+- **`changed` can be about the rest of the catalog.** The evidence of `fan-in-hub` and `transit-point`
+  holds the rank of the target and the size of the population. One component added anywhere changes the
+  second, and the origin reads `changed`. The differences show it: only `origin.evidence.rank` or
+  `origin.evidence.population` is named, and for a `transit-point` the normalized
+  `origin.evidence.betweenness` too. The evidence of `potential-spof` and `shared-api` holds neither
+  ([R60](../explanation/risks.md)).
+
+## Results
+
+A result is one file, `<id>.<12 characters>.result.yaml`, written beside the proposal by
+[`target result attach`](cli.md#target-result-attach) from the ChaosResult of a run. The 12 characters
+are the start of the SHA-256 of its own content, so two different runs give two files. Its fields:
+
+| Field | Holds |
+|---|---|
+| `apiVersion`, `kind` | `target.internal/v1alpha1`, `ResilienceExperimentResult` |
+| `proposalId`, `proposalDigest` | the id and the whole digest of the version that was run |
+| `reading`, `explanation` | the reading below, and the sentences that say why, with its limits |
+| `verdict`, `phase` | as Litmus gave them |
+| `time` | `kind: chaosEngine` with `at`, the last update time the ChaosEngine gives for the experiment, or `kind: notKnown`. The ChaosResult holds no time, and the time of the attachment is never recorded |
+| `probes` | each with its `name`, its `role` (`precondition`, `hypothesis` or `unknown`), its `verdict` and its `description`, without the URLs |
+| `errorOutput` | what Litmus says of an error of the experiment, when it says something |
+| `counters` | the runs that passed, failed and were stopped. Litmus adds them up over the runs of one engine |
+| `chaosResult` | the name, the namespace and the uid of the ChaosResult, and the uid of the engine and the name of the job when they are there |
+| `original` | the name and the SHA-256 of the exported file, which is not copied |
+
+It holds no label, no rank and no blast radius, and a field the document does not define makes it
+unreadable. An example:
+[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml).
+
+### How a run is read
+
+The first row that applies:
+
+| The ChaosResult | Reading |
+|---|---|
+| the verdict is `Awaited` | refused: the run is not finished |
+| a verdict or a probe status that TARGET does not know, or probes that are not those of the package | `inconclusive`, with the values as given |
+| the verdict is `Error` | `inconclusive`: the experiment failed, not the hypothesis |
+| a precondition is `Failed` | `inconclusive`: the target was not answering before the fault |
+| it names no target | `inconclusive`: nothing was deleted |
+| `Pass`, and every probe is `Passed` | `supports` |
+| `Fail` or `Stopped`, and a hypothesis probe is `Failed` after its precondition `Passed` | `contradicts` |
+| `Stopped`, and no probe is `Failed` | `inconclusive`: the run was stopped from outside |
+| anything else | `inconclusive`, with the values as given |
+
+### What a reading does not say
+
+- Every reading is of what was observed once, in one environment.
+- `supports` does not say that the target is no SPOF: the label stays "Potential SPOF".
+- `contradicts` does not say that the deletion caused the failure. The ChaosResult does not show whether
+  the hypothesis probe failed before or after the first deletion: that probe starts before the fault, and
+  Litmus writes the same verdict in both cases. The passed precondition is the only sign that the target
+  answered before ([R53](../explanation/risks.md)).
+- No reading changes a label, a rank, a metric or a dossier. Structural evidence is declared, and a
+  result is observed: they stay two documents.
+- TARGET cannot tell an exported ChaosResult from one written by hand.
+
+Why: [ADR 0025](../explanation/decisions/0025-results-come-in-by-file.md).

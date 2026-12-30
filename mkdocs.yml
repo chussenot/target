@@ -104,6 +104,7 @@ nav:
           - Use the output in scripts: how-to/use-the-output-in-scripts.md
       - Propose an experiment:
           - Export a proposal and hand over the package: how-to/export-a-proposal.md
+          - Attach the result of a run: how-to/attach-a-result.md
       - Serve and integrate:
           - Run the service: how-to/run-the-service.md
           - Query the API with curl: how-to/query-the-api.md

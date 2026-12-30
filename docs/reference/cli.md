@@ -24,13 +24,15 @@ holds, for the installed version; `target --version` prints the version.
 | `target proposal draft <entity-ref>` | the draft of an [experiment proposal](experiment-proposals.md#drafts) for one labelled target, or why there is none |
 | `target proposal validate <file>` | whether an [experiment proposal](experiment-proposals.md) is valid, and whether it is complete |
 | `target proposal export <file>` | the [package](experiment-proposals.md#the-package) of a complete proposal: files for Litmus that somebody else applies and starts |
+| `target proposal status [<dir>]` | of each stored proposal, whether it is complete, whether its origin still holds, and its results |
+| `target result attach <proposal-file>` | writes the [result](experiment-proposals.md#results) of a run somebody else executed beside its proposal, from the exported ChaosResult |
 | `target serve` | the read-only HTTP API |
 | `target completions <bash\|zsh\|fish>` | the completion script of every command, option and listed value, for one shell |
 
-`coverage`, `targets`, `dossier`, `whatif` and `proposal draft` take
+`coverage`, `targets`, `dossier`, `whatif`, `proposal draft` and `proposal status` take
 `--snapshot <id|latest|path>`; the first four and `diff` take `--format table|json|md`; every
-command takes `--help`, and every command but `completions`, `proposal validate` and
-`proposal export` takes `--data-dir`. The JSON a command prints is the document the
+command takes `--help`, and every command but `completions`, `proposal validate`,
+`proposal export` and `result attach` takes `--data-dir`. The JSON a command prints is the document the
 [HTTP API](http-api.md) serves: [Output documents](output-documents.md).
 
 ## Exit status
@@ -49,27 +51,28 @@ With every flag and its default in one table: [Configuration](configuration.md).
 
 | Variable | Read by | Holds |
 |---|---|---|
-| `TARGET_DATA_DIR` | every command but `completions`, `proposal validate` and `proposal export` | the default of `--data-dir`; without it, `data` |
+| `TARGET_DATA_DIR` | every command but `completions`, `proposal validate`, `proposal export` and `result attach` | the default of `--data-dir`; without it, `data` |
 | `TARGET_CATALOG_URL` | `ingest`, `serve` | the default of `--catalog-url` |
 | `TARGET_CATALOG_TOKEN` | `ingest`, `serve` | the token the catalog is read with. It has no flag and is read from nowhere else; it needs the `catalog.entity.read` permission only |
 | `TARGET_API_TOKEN` | `serve` | the bearer token every path under `/api/` asks for. It has no flag |
 | `TARGET_APP_BASE_URL` | `dossier`, `serve` | the default of `--app-base-url` |
 | `TARGET_ALLOWED_ENVIRONMENTS` | `proposal export` | the default of `--allow-environment`: names separated by commas, with no space taken off |
+| `TARGET_PROPOSALS_DIR` | `proposal status` | the proposals directory, when none is given |
 
 ## Options shared by several commands
 
 | Option | Default | Commands | Sets |
 |---|---|---|---|
-| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions`, `proposal validate` and `proposal export` | the directory that holds the snapshots; created by `ingest` when missing |
-| `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif`, `proposal draft` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
+| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions`, `proposal validate`, `proposal export` and `result attach` | the directory that holds the snapshots; created by `ingest` when missing |
+| `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif`, `proposal draft`, `proposal status` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
 | `--format <table\|json\|md>` | `table` | `coverage`, `targets`, `dossier`, `whatif`, `diff` | aligned text for a terminal, JSON, or Markdown |
 | `--list-limit <N>` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` | the same five | how many items of each list the table and Markdown formats show; `0` shows them all. Counts are never cut |
-| `--threads <N>` | the parallelism available to the process | `targets`, `dossier`, `whatif`, `proposal draft`, `serve` | the worker threads of the analysis; the output is the same, byte for byte, whatever the number |
+| `--threads <N>` | the parallelism available to the process | `targets`, `dossier`, `whatif`, `proposal draft`, `proposal status`, `serve` | the worker threads of the analysis; the output is the same, byte for byte, whatever the number |
 
 ### Analysis configuration
 
-`coverage`, `targets`, `dossier`, `whatif`, `proposal draft` and `serve` take the same
-configuration. It changes what is computed from a snapshot and never the snapshot.
+`coverage`, `targets`, `dossier`, `whatif`, `proposal draft`, `proposal status` and `serve` take the
+same configuration. It changes what is computed from a snapshot and never the snapshot.
 
 | Option | Default | Sets |
 |---|---|---|
@@ -262,6 +265,68 @@ The status is `1` too, without a reason id, when the file cannot be read or the 
 used. A package is written whole or not at all: an export that the system interrupts can leave a
 hidden directory `.<name>.partial-<number>-<number>` beside the one asked, which is no package and
 can be deleted.
+
+## `target proposal status`
+
+`target proposal status [<DIR>]`: of each proposal of a
+[proposals directory](experiment-proposals.md#the-proposals-directory),
+[three facts](experiment-proposals.md#the-three-facts) that are never folded into one: its
+completeness, its origin and its results. Below them, the results whose proposal is not listed, the
+ids several files have, and the files that could not be read, with their reasons. The directory is
+read and never written, and nothing is stored.
+
+| Option | Default | Sets |
+|---|---|---|
+| `<DIR>` | `TARGET_PROPOSALS_DIR` | the directory. With neither, the command line cannot be read, status `2` |
+| `--format <table\|json>` | `table` | text for a terminal, with the text of the files escaped, or JSON |
+
+It takes `--snapshot`, `--data-dir`, `--threads` and the analysis configuration too: a proposal
+drafted under a lowered floor reads `changed` unless the same floor is given here.
+
+```bash
+target ingest --from-file fixtures/backstage/workload-hints/entities.yaml
+target proposal status fixtures/directories/stored
+```
+
+The part of the output that lists the proposals:
+
+```text
+File               Target                          Label           Completeness  Origin   Results
+-----------------  ------------------------------  --------------  ------------  -------  ---------------------------------------
+one-inferred.yaml  component:default/hub-name      Potential SPOF  incomplete    current  none
+complete.yaml      component:default/hub-selector  Potential SPOF  complete      current  supports, contradicts (another version)
+```
+
+The status is `0` when the directory was read, unreadable files included, and `1` when the directory
+does not exist or cannot be read. In a data directory where nothing was ingested every origin is
+`unknown` and the status is `0`; any other snapshot that cannot be read is a failure, `1`. The JSON:
+[Output documents](output-documents.md#proposal-status).
+
+## `target result attach`
+
+`target result attach <PROPOSAL_FILE> --from <CHAOSRESULT_FILE>`: writes one
+[result file](experiment-proposals.md#results) in the directory of the proposal, and changes no other
+file. It reads the files named and nothing else, no snapshot, no data directory, no cluster and no
+clock. The steps: [Attach the result of a run](../how-to/attach-a-result.md).
+
+| Option | Default | Sets |
+|---|---|---|
+| `--from <CHAOSRESULT_FILE>` | required | the ChaosResult, as `kubectl get chaosresult <engine>-pod-delete -o yaml` gives it |
+| `--engine <CHAOSENGINE_FILE>` | none: the time of the run is `not known` | the ChaosEngine of the same run, exported after it: the only file that holds the time of the run |
+
+Each file is read as JSON when its extension is `.json`, as YAML otherwise, and has at most 262,144
+bytes. The same files, under the same names, give the same result, name and bytes: attaching a run a
+second time changes nothing, says `already attached`, and has the status `0`.
+
+A refusal has the status `1`, and nothing is written. The run is refused when:
+
+- the ChaosResult names another engine than the one that follows from the id and the digest of the
+  proposal file, or another experiment than `pod-delete`: the message says whether it belongs to another
+  proposal or to another version of this one, and names both engines;
+- its verdict is `Awaited`: the run is not finished;
+- a file is not what its option says, is too large or cannot be read, or the proposal is not valid;
+- the ChaosEngine is of another engine, or was created again since the run;
+- another file has the name of the result: it is kept.
 
 ## `target serve`
 

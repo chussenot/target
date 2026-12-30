@@ -122,6 +122,44 @@ When `outcome` is `refusal`:
 `snapshot.firstIngestedAt` is the age of the workload hints; the proposal holds no time. The YAML
 output of a refusal is `data` alone.
 
+## Proposal status
+
+`target proposal status --format json` prints [the envelope](#the-envelope). Where nothing was ingested
+it has neither `snapshot` nor `analysis`: `toolVersion` and `data` alone. No route returns it yet, and it
+is not in the OpenAPI document. `data`:
+
+| Member | Holds |
+|---|---|
+| `proposals` | the stored proposals, sorted by id |
+| `resultsWithoutProposal` | the results whose `proposalId` no listed proposal has |
+| `duplicates` | the ids several files have: `id`, `files` |
+| `unread` | the files that could not be read: `file`, `reasons` |
+
+A row of `proposals`:
+
+| Field | Holds |
+|---|---|
+| `file`, `id`, `digest`, `title`, `targetRef`, `labelId` | which proposal it is |
+| `completeness` | `outcome`, `complete` or `incomplete`, and `reasons`, each a `field` and a `message` |
+| `origin` | `outcome`, `current`, `changed`, `gone` or `unknown`; `proposalSnapshotId`; `servedSnapshotId`, absent without a snapshot; `differences`, each a `field`, the value in the `proposal`, the value `now` and an `explanation`; `notCompared`, the limit to show beside it |
+| `results` | the results: those of this version first, then by file name. An empty list when there is none |
+
+A result:
+
+| Field | Holds |
+|---|---|
+| `file` | the name of the result file |
+| `proposalId`, `proposalDigest` | the version that was run |
+| `version` | `this`, or `another` when the digest is not the one of the stored file. Absent under `resultsWithoutProposal` |
+| `reading` | `supports`, `contradicts` or `inconclusive` |
+| `summary` | the reading in a sentence. It names the environment of the proposal for a result of this version |
+| `explanation` | the sentences of the result file |
+| `verdict` | as Litmus gave it |
+| `time` | `kind`: `chaosEngine`, with `at`, or `notKnown` |
+
+No member is a word for the whole proposal. The texts are those of the files, as they are: show them
+as text.
+
 ## Proposal validation
 
 `target proposal validate --format json`. No route returns it, and it is not in the OpenAPI
