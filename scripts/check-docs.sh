@@ -61,6 +61,9 @@ while IFS= read -r problem; do
   [ -z "$problem" ] || fail "$problem"
 done <<<"$problems"
 
+# Byte order from here on: sort and comm must agree, and in a UTF-8 locale uutils' do not.
+export LC_ALL=C
+
 # The pages of the site: what is on disk, as MkDocs sees it. site/ is outside docs/.
 pages="$(find docs -type f -name '*.md' | sort)"
 
