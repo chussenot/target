@@ -38,6 +38,7 @@ use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery
 use target_core::targets;
 use target_core::whatif::{self, WhatIfRequest};
 
+use crate::draft::{self, ProposalDraftArgs};
 use crate::proposal;
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
@@ -246,6 +247,19 @@ pub enum ProposalCommand {
     /// document only declares that one is asked for.
     #[command(after_help = EXIT_STATUS_HELP)]
     Validate(ProposalValidateArgs),
+
+    /// Draft the experiment proposal of one labelled target, or say why there is none.
+    ///
+    /// The draft is a valid and incomplete proposal, printed and stored nowhere: redirect it to
+    /// a file, then complete it. It is made from the dossier of the target and the Kubernetes
+    /// annotations the snapshot keeps, and it writes what is not declared as `inferred` or
+    /// `missing`, never as a value.
+    ///
+    /// Not every label gives a draft. A refusal says why, with a stable reason id: it is an
+    /// answer, printed on standard output with the status 0. A ref or an edge the snapshot does
+    /// not hold fails as not found.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Draft(ProposalDraftArgs),
 }
 
 /// The arguments of `target proposal validate`.
@@ -530,7 +544,7 @@ fn parse_dimension(value: &str) -> Result<Dimension, String> {
     })
 }
 
-fn parse_label(value: &str) -> Result<LabelId, String> {
+pub(crate) fn parse_label(value: &str) -> Result<LabelId, String> {
     LabelId::parse(value).ok_or_else(|| {
         let known: Vec<&str> = LabelId::ALL.iter().map(|known| known.id()).collect();
         format!("not a label; one of: {}", known.join(", "))
@@ -1047,6 +1061,7 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Dossier(args) => run_dossier(args, stdout, stderr),
         Command::Proposal(args) => match &args.command {
             ProposalCommand::Validate(args) => run_proposal_validate(args, stdout, stderr),
+            ProposalCommand::Draft(args) => draft::run(args, stdout, stderr),
         },
         Command::Serve(args) => run_serve(args, stderr),
         Command::Completions(args) => run_completions(args, stdout, stderr),
