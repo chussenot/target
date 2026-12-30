@@ -16,6 +16,12 @@
 //! write that is interrupted leaves a file in `tmp/` at most, and no listing or selection
 //! looks there.
 //!
+//! A snapshot holds the whole catalog (`docs/architecture.md` §8). On Unix every directory
+//! the store creates, the data directory included, has the mode `0700`, and every file it
+//! writes `0600`, less what the umask of the process takes away: readable by their owner
+//! only. A data directory that already exists keeps the mode it has, and so does what an
+//! earlier version wrote in it. On other systems the defaults of the system apply.
+//!
 //! An ingest stores the snapshot, then records its last-seen time, then moves `latest`, then
 //! applies retention. Readers take no lock: each step leaves the directory in a state they
 //! can read. The store assumes one ingest at a time per data directory
@@ -24,7 +30,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fmt;
-use std::fs::{self, File};
+use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process;
@@ -34,6 +40,32 @@ use target_core::TOOL_VERSION;
 use target_core::model::{Content, Meta, ModelError, Snapshot, SnapshotId};
 
 mod time;
+
+/// Creates `path` and the directories above it that are missing, each for its owner only
+/// on Unix (`0700`). A directory that exists is left as it is.
+fn create_private_dir(path: &Path) -> io::Result<()> {
+    let mut builder = DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(path)
+}
+
+/// Creates the file `path`, which must not exist, for writing, for its owner only on Unix
+/// (`0600`). A link or a rename to its final name keeps that mode.
+fn create_private_file(path: &Path) -> io::Result<File> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options.open(path)
+}
 
 pub use time::{Clock, FixedClock, SystemClock, Timestamp, TimestampError};
 
@@ -343,7 +375,7 @@ impl SnapshotStore {
 
         for dir in [SNAPSHOTS_DIR, LAST_SEEN_DIR, TMP_DIR] {
             let dir = self.data_dir.join(dir);
-            fs::create_dir_all(&dir).map_err(|source| self.write_error(&dir, source))?;
+            create_private_dir(&dir).map_err(|source| self.write_error(&dir, source))?;
         }
 
         let created = self.store_snapshot(&snapshot)?;
@@ -379,7 +411,7 @@ impl SnapshotStore {
         match id {
             Some(id) => {
                 let tmp = self.data_dir.join(TMP_DIR);
-                fs::create_dir_all(&tmp).map_err(|source| self.write_error(&tmp, source))?;
+                create_private_dir(&tmp).map_err(|source| self.write_error(&tmp, source))?;
                 self.replace(&path, id.as_str())
             }
             None => match fs::remove_file(&path) {
@@ -397,7 +429,7 @@ impl SnapshotStore {
         loop {
             let serial = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
             let path = tmp.join(format!("{}-{serial}", process::id()));
-            let mut file = match File::create_new(&path) {
+            let mut file = match create_private_file(&path) {
                 Ok(file) => file,
                 // Left by an earlier process of the same pid: take the next name.
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,

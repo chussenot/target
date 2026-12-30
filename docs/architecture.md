@@ -282,7 +282,7 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 | Methods | GET only; the Backstage proxy also allows only GET (refused methods return 404) |
 | Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](adr/0008-service-token-visibility.md)) |
 | Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](adr/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API |
-| Data at rest | Snapshots hold the whole catalog minus definitions, and dossiers rank what is most consequential to lose. The volume needs the same protection as the catalog database |
+| Data at rest | Snapshots hold the whole catalog minus definitions, and dossiers rank what is most consequential to lose. The volume needs the same protection as the catalog database. On Unix the store creates its directories with the mode `0700` and its files with `0600`: only the user that ran the ingest reads them, so a `target` command or service run as another user on the same data directory is refused by the system. A data directory that already exists keeps its mode (a mount point is the operator's), and files written before this rule keep theirs: tighten those by hand. Nothing is encrypted |
 | Logs | Structured JSON; no response bodies from the catalog; no entity payloads |
 | Supply chain | `cargo deny` (advisories, licenses) in `mise run check`; serde-saphyr pinned exactly |
 | Egress | Only the configured catalog URL. Redirects to another host are not followed |

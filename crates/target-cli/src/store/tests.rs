@@ -893,3 +893,82 @@ fn the_latest_snapshot_is_kept_whatever_the_retention() {
     let diamond = ingest(&none, "diamond", T3);
     assert_eq!(listed_ids(&none), [diamond.id]);
 }
+
+// ---------------------------------------------------------------------------------------
+// The data directory holds the whole catalog: nobody but its owner reads it
+// (`docs/architecture.md` §8).
+// ---------------------------------------------------------------------------------------
+
+/// Every path under `dir`, `dir` included, with the permission bits of its mode.
+#[cfg(unix)]
+fn modes(dir: &Path) -> BTreeMap<PathBuf, u32> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let mut found = BTreeMap::new();
+    let mut pending = vec![dir.to_path_buf()];
+    while let Some(path) = pending.pop() {
+        let metadata = fs::symlink_metadata(&path).expect("the path is read");
+        found.insert(path.clone(), metadata.permissions().mode() & 0o777);
+        if metadata.is_dir() {
+            for entry in fs::read_dir(&path).expect("the directory is listed") {
+                pending.push(entry.expect("the entry is read").path());
+            }
+        }
+    }
+    found
+}
+
+/// A data directory the store creates, its directories and every file in it are readable
+/// and writable by their owner only: `0700` and `0600`.
+#[cfg(unix)]
+#[test]
+fn the_data_directory_and_its_files_are_private_to_their_owner() {
+    let temp = TempDir::new();
+    let store = SnapshotStore::open(temp.data_dir());
+    let star = ingest(&store, "star", T1);
+    ingest(&store, "star", T2);
+    ingest(&store, "diamond", T3);
+    store
+        .set_serving(Some(&star.id))
+        .expect("the record is written");
+
+    let modes = modes(&temp.data_dir());
+    let data_dir = temp.data_dir();
+    for name in ["", "snapshots", "last-seen", "tmp"] {
+        let path = if name.is_empty() {
+            data_dir.clone()
+        } else {
+            data_dir.join(name)
+        };
+        assert_eq!(modes.get(&path), Some(&0o700), "{}", path.display());
+    }
+    let files: Vec<(&PathBuf, &u32)> = modes.iter().filter(|(path, _)| path.is_file()).collect();
+    // Two snapshots, their two last-seen records, `latest` and `serving`.
+    assert_eq!(files.len(), 6, "{files:?}");
+    for (path, mode) in files {
+        assert_eq!(*mode, 0o600, "{}", path.display());
+    }
+}
+
+/// A data directory that exists is the operator's, a mount point for instance: its mode is
+/// left as it is. What the store creates in it is private all the same.
+#[cfg(unix)]
+#[test]
+fn an_existing_data_directory_keeps_its_mode_and_what_is_made_in_it_is_private() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let temp = TempDir::new();
+    let data_dir = temp.data_dir();
+    fs::create_dir(&data_dir).expect("the directory is created");
+    fs::set_permissions(&data_dir, fs::Permissions::from_mode(0o755)).expect("the mode is set");
+    let store = SnapshotStore::open(&data_dir);
+    ingest(&store, "star", T1);
+
+    let modes = modes(&data_dir);
+    assert_eq!(modes.get(&data_dir), Some(&0o755));
+    for (path, mode) in &modes {
+        if *path != data_dir {
+            assert_eq!(mode & 0o077, 0, "{}: {mode:o}", path.display());
+        }
+    }
+}
