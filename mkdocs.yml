@@ -1,0 +1,129 @@
+# The documentation site. Source: docs/, sorted on the four Diátaxis axes (see
+# .claude/agents/docs-curator.md). Built by `mise run docs-build`, gated on pull
+# requests and published to GitHub Pages by .github/workflows/docs.yml.
+site_name: TARGET
+site_description: Backstage topology and structural resilience intelligence.
+site_url: https://chussenot.github.io/target/
+repo_url: https://github.com/chussenot/target
+repo_name: chussenot/target
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+site_dir: site
+
+# Fail the build on any warning: an unresolvable link, a nav entry naming a
+# missing page. scripts/check-docs.sh covers the other direction (a page on
+# disk that never reached nav), which MkDocs only reports at INFO.
+strict: true
+validation:
+  links:
+    anchors: warn
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.tracking
+    - navigation.top
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      title: On this page
+  - tables
+  - fenced_code
+  - admonition
+  - attr_list
+  - footnotes
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  # The diagrams of the architecture are Mermaid, as GitHub renders them.
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# GitHub-compatible heading anchors, and links that leave docs/ pointed at the
+# repository on GitHub: the pages are written to be read on GitHub too.
+hooks:
+  - scripts/mkdocs_hooks.py
+
+# Every page under docs/ appears here exactly once; scripts/check-docs.sh
+# fails otherwise. Each section opens with its index.md.
+nav:
+  - Home: index.md
+  - Tutorials:
+      - tutorials/index.md
+  - How-to guides:
+      - how-to/index.md
+      - Install and build: how-to/install-and-build.md
+      - Run the demo: how-to/run-the-demo.md
+      - Take the data gate: how-to/take-the-data-gate.md
+      - Install shell completion: how-to/install-shell-completion.md
+      - Deploy on Kubernetes: how-to/deploy-on-kubernetes.md
+      - Run the plugin in a browser: how-to/run-the-plugin-in-a-browser.md
+      - Bump a pinned tool: how-to/bump-a-pinned-tool.md
+      - Write documentation: how-to/write-documentation.md
+  - Reference:
+      - reference/index.md
+      - Command line: reference/cli.md
+      - HTTP API: reference/http-api.md
+      - Development harness: reference/harness.md
+      - Status: reference/status.md
+  - Explanation:
+      - explanation/index.md
+      - How to read what TARGET says: explanation/reading-the-output.md
+      - The brief: explanation/brief.md
+      - Architecture: explanation/architecture.md
+      - Risk register: explanation/risks.md
+      - Decisions:
+          - explanation/decisions/index.md
+          - explanation/decisions/0001-rust.md
+          - explanation/decisions/0002-one-binary-pure-core.md
+          - explanation/decisions/0003-plugin-and-proxy.md
+          - explanation/decisions/0004-catalog-access.md
+          - explanation/decisions/0005-snapshot-files.md
+          - explanation/decisions/0006-cytoscape.md
+          - explanation/decisions/0007-two-views.md
+          - explanation/decisions/0008-service-token-visibility.md
+          - explanation/decisions/0009-deterministic-betweenness.md
+          - explanation/decisions/0010-excluded-types-pass-through.md
+          - explanation/decisions/0011-upper-bound-wording.md
+          - explanation/decisions/0012-ranking-without-score.md
+          - explanation/decisions/0013-do-not-store-definitions.md
+          - explanation/decisions/0014-self-consumption-and-cycles.md
+          - explanation/decisions/0015-coupling-labels.md
+          - explanation/decisions/0016-relation-mapping-extensions.md
+      - Studies:
+          - explanation/studies/index.md
+          - explanation/studies/api-definition-parsing.md
+          - explanation/studies/backstage-plugin.md
+          - explanation/studies/catalog-api.md
+          - explanation/studies/graph-engine.md
+          - explanation/studies/performance-baseline.md
+          - explanation/studies/prior-art.md
+          - explanation/studies/relation-semantics.md
+          - explanation/studies/visualization.md
+      - Gate reviews:
+          - explanation/reviews/index.md
+          - explanation/reviews/gate-1.md
+          - explanation/reviews/gate-2.md
+          - explanation/reviews/mvp.md

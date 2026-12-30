@@ -32,6 +32,8 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 |---|---|
 | `mise install` | the pinned toolchain, from `mise.lock` |
 | `mise run check` | commits, front matter, shellcheck, format, clippy with `-D warnings`, tests |
+| `mise run docs-build` | the documentation site into `site/`, strict: a dead link or a stale anchor fails; not part of `check` |
+| `mise run docs-serve` | the site on `127.0.0.1:8000`, with live reload |
 | `mise run kind -- up` | the kind cluster (`docs/reference/harness.md`) |
 | `mise run fixtures` | checks every fixture against its `expected.json` |
 | `mise run live-test` | ingest and coverage against the Backstage test application |
@@ -53,6 +55,8 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 - `target/` is Cargo's build directory: ignore it only as `/target/`.
 - Spike code in `spikes/` is disposable and never becomes production code.
 - Recurring subagent roles live in `.claude/agents/`.
+- Documentation lives in `docs/`, one page per question, in the four Diátaxis sections
+  (`tutorials/`, `how-to/`, `reference/`, `explanation/`); the `docs-curator` agent keeps it sorted.
 
 ## Work items
 
