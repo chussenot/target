@@ -10,6 +10,14 @@ publish.workspace = true
 [dependencies]
 # The only crate of TARGET this one may depend on, in any kind of dependency: scripts/crate-deps.sh.
 target-proposal.workspace = true
+serde.workspace = true
+# The manifests are written as YAML, from closed types.
+serde-saphyr.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# Reads the manifests back: the crate that wrote them proves nothing about their quotes (ADR 0019).
+serde_yaml_ng.workspace = true
 
 [lints]
 workspace = true

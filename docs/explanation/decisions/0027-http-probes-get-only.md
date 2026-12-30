@@ -57,8 +57,9 @@ URL; a query or a fragment, because a token in a query would be written into the
 package and the API, and no rule can tell it from a harmless one; `{{` anywhere in it; a method other than `GET`; any header, in any form. A draft for an
 endpoint that needs a token says the endpoint cannot be probed in this iteration.
 
-**What the adapter writes.** For each probe of the proposal, two Litmus probes, in this
-order, on the same URL:
+**What the adapter writes.** For each probe of the proposal, two Litmus probes on
+the same URL. With several probes, every precondition is written before any hypothesis probe, so
+that no hypothesis probe runs while a precondition is still being checked:
 
 | Litmus probe | Mode | `stopOnFailure` | Role |
 |---|---|---|---|

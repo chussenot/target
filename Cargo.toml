@@ -44,6 +44,9 @@ schemars = "=1.2.3"
 # A validator of the committed JSON Schema, in tests only, never in the shipped binary: a
 # dev-dependency. No default feature: it fetches no schema, over HTTP or from a file.
 jsonschema = { version = "=0.68.0", default-features = false }
+# A second YAML reader, for the tests of the manifests of target-litmus: a port of libyaml, no code in
+# common with serde-saphyr, which wrote them. A dev-dependency, never in the shipped binary.
+serde_yaml_ng = "=0.10.0"
 # The protobuf and GraphQL definition parsers (docs/explanation/decisions/0013-do-not-store-definitions.md).
 protox-parse = "0.10.0"
 apollo-parser = "0.8.8"
