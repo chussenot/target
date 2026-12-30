@@ -2,7 +2,7 @@
 title: "ADR 0028: A package travels over GET as one JSON document of files and hashes, and the plugin gets a section, not a third view"
 description: "Decides how the routes of change brief §10 return a proposal, a package and a refusal, adds two exceptions to the response envelope, and keeps ADR 0007."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
@@ -38,7 +38,7 @@ problems, `404` for an unknown id or ref, `400` for an invalid parameter):
 | `/api/v1/proposals` `?ref=` | the stored proposals, each with its computed status ([ADR 0021](0021-lifecycle-computed-id-and-digest.md)), and the files that could not be read | yes: the status depends on the snapshot |
 | `/api/v1/proposal` `?id=` | one stored proposal and its status | yes |
 | `/api/v1/proposal` `?ref=&label=` | a draft, or a refusal | yes |
-| `/api/v1/proposal` `…&format=yaml` | the YAML of the proposal alone, with the snapshot id in `X-Target-Snapshot`, as the Markdown dossier does. The Backstage proxy removes that header: the plugin does not read it, and takes the snapshot id from the origin of the proposal | none |
+| `/api/v1/proposal` `…&format=yaml` | the YAML of the proposal alone, with the snapshot id in `X-Target-Snapshot`, as the Markdown dossier does. The Backstage proxy removes that header: the plugin does not read it, and takes the snapshot id from the origin of the proposal. A refused draft is answered as JSON whatever the format asked (Gate 3, decision 16) | none |
 | `/api/v1/proposal/package` `?id=` | the package of a complete stored proposal, or a refusal | **none** |
 | `/api/v1/results` `?proposal=` | the results that name this id | **none** |
 

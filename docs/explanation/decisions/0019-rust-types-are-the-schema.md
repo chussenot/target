@@ -2,7 +2,7 @@
 title: "ADR 0019: The Rust types are the schema, rendered by schemars, and the contract holds no float"
 description: "Confirms change brief §5.2, with a new dependency, four rules on the types the study found, and a decision on how the OpenAPI document describes a proposal."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 

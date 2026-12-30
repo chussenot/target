@@ -14,8 +14,9 @@ what is built. Intent is in [the brief](brief.md); evidence is in [studies](stud
 decision has an [ADR](decisions/index.md). Where this document and the brief differ, the difference is an
 ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
-[§12](#12-experiment-proposals-proposed-pending-gate-3) is the exception: it describes the
-change of [the change brief](brief-experiment-proposals.md), which is proposed and not built.
+[§12](#12-experiment-proposals-approved-at-gate-3-not-built) is the exception: it describes the
+change of [the change brief](brief-experiment-proposals.md), which Gate 3 approved on
+2026-12-30 ([the gate packet](reviews/gate-3.md)) and which is not built.
 Sections 1 to 11 say nothing of it and stay true until it ships.
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
@@ -373,12 +374,14 @@ flowchart TB
 | The proxy path and the two views | `mise run e2e`, Chromium through the Backstage proxy; `mise run demo`, point 10 |
 | The image and the manifests | `mise run smoke`, on the kind cluster; not in `check`, not in CI |
 
-## 12. Experiment proposals (proposed, pending Gate 3)
+## 12. Experiment proposals (approved at Gate 3, not built)
 
 **Nothing in this section is built.** It is the design of
-[the change brief](brief-experiment-proposals.md), for Gate 3 to approve or change. Its
+[the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
+([the gate packet](reviews/gate-3.md), "Outcome"). Its
 decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to
-[0028](decisions/0028-package-as-one-json-document.md), all proposed; its evidence is four
+[0028](decisions/0028-package-as-one-json-document.md), approved, five of them subject to the
+confirmation on kind of task 3.3; its evidence is four
 studies ([operator mode](studies/litmus-operator-mode.md),
 [pod deletion](studies/litmus-pod-delete-semantics.md),
 [contract mechanics](studies/proposal-contract-mechanics.md),
@@ -407,8 +410,8 @@ outside TARGET. It opens no connection to a cluster, holds no kubeconfig, and of
 control that applies, starts, schedules, stops or approves
 ([ADR 0017](decisions/0017-litmus-resources-as-files.md)).
 
-One fault, pod deletion. One hypothesis, redundancy: the target keeps answering while one of
-its pods is deleted. One platform, Litmus.
+One fault, pod deletion. One hypothesis, of kind `replica-tolerance`: the target keeps
+answering while one of its pods is deleted. One platform, Litmus.
 
 ### 12.2 Crates
 
@@ -467,8 +470,10 @@ No step reads a clock. A draft is computed for one target on request; nothing dr
 
 Which labels give a draft is the table of change brief §4.4: a Component carrying
 `potential-spof`, `fan-in-hub` or `transit-point`; an API carrying `shared-api` with exactly
-one declared provider, the draft being on the provider. Every other case is a typed refusal:
-a multi-provider API, a Resource without declared workload hints, an edge, `cycle-member`.
+one declared provider, the draft being on the provider; a Resource carrying one of the three
+labels of a Component, when it declares workload hints. Every other case is a typed refusal:
+a multi-provider API, a Resource without declared workload hints, an edge, `cycle-member`, an
+API under another label than `shared-api`, a Resource under `shared-resource`.
 
 ### 12.4 The contract
 
@@ -482,9 +487,9 @@ status, no time, no credential, no float.
 |---|---|
 | envelope | `apiVersion`, `kind`, `id`, title, description, optional owner and team |
 | `origin` | snapshot id, tool version, analysis configuration, target ref, label id, the evidence of the label as integers and text, a pointer to the dossier |
-| `hypothesis` | kind (`redundancy`), statement, expected behaviour, what would support it, what would contradict it |
+| `hypothesis` | kind (`replica-tolerance`), statement, expected behaviour, what would support it, what would contradict it |
 | `workload` | environment, namespace, workload kind, selector, service account. Brief §6 calls it "Target" |
-| `fault` | pod deletion: share of pods per round, duration and interval in whole seconds, graceful or forced |
+| `fault` | pod deletion: share of pods per round, duration and interval in whole seconds. No termination parameter: a deletion is never forced |
 | `validation` | probes, each with the entity it observes, a URL, the expected status and timings; the recovery observation |
 | `safety` | approval required, as a declaration for the executor; allowed environments; abort conditions; constraints; what the executor's account must be able to do |
 | `executionRequirements` | Litmus version and mode; what must exist in the cluster |
@@ -584,7 +589,7 @@ target result attach <proposal-file> --from <chaosresult> [--engine <chaosengine
 | Route, `GET` only | Returns | Envelope of §7 |
 |---|---|---|
 | `/api/v1/proposals` | stored proposals with their status; filter by ref | yes |
-| `/api/v1/proposal` | `?id=` a stored one with its status; `?ref=&label=` a draft or a refusal; `format=json` or `yaml` | yes, except `format=yaml` |
+| `/api/v1/proposal` | `?id=` a stored one with its status; `?ref=&label=` a draft or a refusal; `format=json` or `yaml`, a refusal being JSON in both | yes, except a proposal as `format=yaml` |
 | `/api/v1/proposal/package` | `?id=`: one JSON document of the files with their hashes and text, or a refusal | no |
 | `/api/v1/results` | `?proposal=`: the results of that id | no |
 

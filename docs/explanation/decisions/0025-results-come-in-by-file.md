@@ -2,11 +2,15 @@
 title: "ADR 0025: A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts"
 description: "Confirms change brief §5.8. Refines §9 on two points the study forces: the ChaosResult holds no time, and one kind of stopped run is an observation, not an abort."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
 # ADR 0025: A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts
+
+**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
+cluster: what that run contradicts amends this ADR before any code or golden file depends on
+it ([Gate 3](../reviews/gate-3.md), decision 14).
 
 ## Context
 
@@ -73,7 +77,8 @@ name of the original. It does not copy the original and does not reproduce its m
 | `Awaited` | | refused | the run is not finished |
 | anything else, or a probe the package does not have | | `inconclusive`, with the values as given | not a combination this table knows |
 
-**The third row refines §9** and is a decision for the gate. Read literally, "an aborted run
+**The third row refines §9**. Gate 3 accepted it subject to task 3.3 (decision 2): the row
+stays marked pending until the pair has run. Read literally, "an aborted run
 is never `contradicts`" would make it `inconclusive`. Since the hypothesis probe is exported
 with `stopOnFailure: true`, so that no further pod is deleted once the target stops
 answering, that row is how a contradicted hypothesis normally ends: read as an abort, no run

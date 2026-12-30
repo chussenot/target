@@ -2,7 +2,7 @@
 title: "ADR 0020: Proposals are files in a directory the service only reads, and TARGET records no approval"
 description: "Confirms change brief §5.3 and prices how the directory reaches the container."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 

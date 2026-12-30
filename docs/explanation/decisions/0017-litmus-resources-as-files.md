@@ -2,7 +2,7 @@
 title: "ADR 0017: TARGET may generate Litmus resources as files, and nothing more"
 description: "Reverses one item of the exclusions of brief §2; the rest of the list stands."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
@@ -52,7 +52,7 @@ When each text changes:
 
 | Text | Changes when | Why |
 |---|---|---|
-| Brief §2 | Gate 3 approves | it states intent |
+| Brief §2 | Gate 3 approves: done on 2026-12-30 | it states intent |
 | README, `CLAUDE.md`, the boundaries in [architecture](../architecture.md) | the capability ships | they state facts |
 
 ## Alternatives
@@ -66,7 +66,8 @@ When each text changes:
 
 ## Consequences
 
-- The exclusion list of brief §2 is rewritten at Gate 3, item by item as in the table above.
+- The exclusion list of brief §2 was rewritten at Gate 3, on 2026-12-30, item by item as in
+  the table above.
 - A crate boundary carries the rule: the Litmus adapter depends on the proposal contract
   alone, and `mise run check` verifies it (change brief §5.1).
 - No dependency on a Kubernetes or Litmus client library enters the workspace. A check
