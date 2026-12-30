@@ -28,7 +28,7 @@ real data ([risks.md](../explanation/risks.md)). How to run it:
 | Stage | State |
 |---|---|
 | 0 Bootstrap | done |
-| A Research | done: seven spikes, their studies in `studies/` |
+| A Research | done: seven spikes, their studies in [studies](../explanation/studies/index.md) |
 | B Architecture | approved: [architecture.md](../explanation/architecture.md), 16 ADRs, [risks.md](../explanation/risks.md) |
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
