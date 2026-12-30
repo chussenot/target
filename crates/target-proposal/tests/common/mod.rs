@@ -103,6 +103,10 @@ pub fn every_shape() -> Vec<Value> {
         },
         "suggestion": "backstage.io/kubernetes-id=hub-selector",
     });
+    full["workload"]
+        .as_object_mut()
+        .expect("a mapping")
+        .remove("selector");
     let transit = with(
         "/origin/evidence",
         json!({

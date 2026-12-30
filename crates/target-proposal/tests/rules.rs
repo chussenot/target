@@ -17,7 +17,7 @@ use common::{complete, complete_value, fixture, fixture_names, fixture_text, rea
 fn reasons(read: Result<Proposal, ReadError>) -> Vec<Reason> {
     match read {
         Ok(proposal) => proposal.validate().err().unwrap_or_default(),
-        Err(ReadError::Invalid(reason)) => vec![reason],
+        Err(ReadError::Invalid(reasons)) => reasons,
         Err(error) => panic!("the document cannot be read: {error}"),
     }
 }
