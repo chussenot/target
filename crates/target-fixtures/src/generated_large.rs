@@ -202,7 +202,7 @@ pub struct Entity {
 }
 
 impl Entity {
-    fn new(kind: Kind, name: String, spec_type: &'static str) -> Self {
+    pub(crate) fn new(kind: Kind, name: String, spec_type: &'static str) -> Self {
         Self {
             kind,
             name,
@@ -269,7 +269,7 @@ impl Entity {
     }
 
     /// The entity as one YAML document of an `entities.yaml`, the `---` line included.
-    fn write_yaml(&self, out: &mut String) {
+    pub(crate) fn write_yaml(&self, out: &mut String) {
         out.push_str("---\napiVersion: backstage.io/v1alpha1\nkind: ");
         out.push_str(self.kind.name());
         out.push_str("\nmetadata:\n  name: ");
@@ -397,10 +397,10 @@ fn entity_ref(kind: Kind, name: &str) -> String {
 
 /// `SplitMix64`: small, fast, and the same on every platform.
 #[derive(Debug, Clone)]
-struct Rng(u64);
+pub(crate) struct Rng(pub(crate) u64);
 
 impl Rng {
-    const fn next(&mut self) -> u64 {
+    pub(crate) const fn next(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -409,7 +409,7 @@ impl Rng {
     }
 
     /// A number below `bound`; 0 when `bound` is 0.
-    fn below(&mut self, bound: usize) -> usize {
+    pub(crate) fn below(&mut self, bound: usize) -> usize {
         if bound == 0 {
             return 0;
         }

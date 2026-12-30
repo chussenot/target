@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, the API definitions, and how generated-large is generated.
+description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, the API definitions, and how generated-large and generated-dense are generated.
 status: active
 updated: 2026-12-29
 ---
@@ -421,3 +421,53 @@ What holds it:
   that the snapshot holds exactly the cycles, libraries, dangling targets and multi-provider APIs
   the generator says it planted.
 - `mise run bench` measures every command on it (`docs/harness.md`).
+
+## `generated-dense`
+
+Not a fixture of brief §11 and not a likely catalog: the second catalog of `mise run bench`,
+generated like `generated-large` and never committed, where the analysis costs the most.
+`generated-large` is nearly acyclic and half of its declarations are owners and systems, so a
+blast radius there is small. `generated-dense` has the shape the graph engine study measured
+at 10k/40k ([docs/studies/graph-engine.md](../docs/studies/graph-engine.md)): 10,000
+Components, APIs and Resources that are all in D, 40,000 dependency declarations that are
+40,000 edges of D, and a share of the API consumption declared against the order of the call
+stack, which closes one cycle of 1,738 nodes. The mean blast radius is about 2,150 nodes, an
+upper bound over declared dependencies, where `generated-large` has about 40.
+
+The generator is the module `generated_dense` of `crates/target-fixtures`, with the seed of
+`generated-large`:
+
+```sh
+cargo run --release -p target-fixtures --bin generated-large -- --dense "$DIR"
+cargo run --release -p target-fixtures --bin generated-large -- --dense --entities 2000 --back-per-mille 40 "$DIR"
+```
+
+With `--dense`, `--entities` counts the Components, APIs and Resources, and `--relations` the
+dependency declarations (four per entity unless told otherwise). The Groups, Systems and
+Domains come on top (385 at the full size), and so do the owner and system declarations: the
+catalog holds 10,385 entities and 60,626 declared relations. `--back-per-mille` is how many
+API consumptions in a thousand may name any API, also one provided before the consumer
+(20 unless told otherwise): the higher, the larger the cycle.
+
+| Trait | In `generated-dense` |
+|---|---|
+| Kinds | 4,500 Components, all `service`, 3,000 APIs, 2,500 Resources; no `library`, so nothing is masked |
+| Call stack | a Component depends on Components after it in the order and consumes APIs provided after it; every API has one provider |
+| Hubs | a target is drawn with a cubic skew towards the end of the order |
+| One large cycle | 20 API consumptions in a thousand name any API: one cycle of 1,738 nodes |
+| Two classes on one pair | one declaration in a hundred is a `dependsOn` on an API the Component already consumes: 40,000 edges of D, 39,650 of D-simple |
+| Attributes | every entity declares an owner and a system, every system a domain; they are counted and create no path |
+| Weak components | the Resources no draw reached declare and receive nothing: 318 islands |
+
+What holds it:
+
+- `crates/target-fixtures/src/generated_dense.rs`: the same spec gives the same bytes, the counts
+  are those asked, every API has one provider, and a consumption goes against the order only when
+  the spec allows it.
+- `crates/target-cli/tests/generated_large.rs`, `the_dense_catalog_is_counted_as_its_traversals_count_it`,
+  at 2,000 entities in `mise run check` and at the full size behind `--ignored`: every dependency
+  declaration is an edge of D, the largest cycle holds a twentieth of the nodes or more, what the
+  analysis holds of every blast radius and exposure is what one traversal of the node gives, and
+  `target targets` prints the same bytes on one thread and on four.
+- `mise run bench` measures every command and the service on it, under the prefix `dense.`
+  ([docs/studies/performance-baseline.md](../docs/studies/performance-baseline.md)).
