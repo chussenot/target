@@ -49,6 +49,9 @@ struct Metadata {
     /// Only where a spec asks for one: `relation-edge-cases` has a title with markup.
     #[serde(default)]
     title: Option<String>,
+    /// Only in the fixtures of `ANNOTATED`.
+    #[serde(default)]
+    annotations: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -643,6 +646,12 @@ const SHAPES: &[Shape] = &[
     },
 ];
 
+/// The entities that carry annotations, by fixture: no other fixture has one. Each
+/// annotation is its key after `backstage.io/kubernetes-` and its text.
+const ANNOTATED: &[(&str, &[Annotated])] = &[];
+
+type Annotated = (&'static str, &'static [(&'static str, &'static str)]);
+
 const DEPENDENCY_RELATIONS: &[&str] = &[
     "dependsOn",
     "dependencyOf",
@@ -888,6 +897,39 @@ fn entities_are_catalog_entities_in_the_default_namespace() {
                     entity.entity_ref()
                 ));
             }
+        }
+    }
+    assert_no_failures(&failures);
+}
+
+#[test]
+fn annotations_are_those_of_the_table_and_no_other() {
+    let mut failures = Vec::new();
+    for (name, fixture) in load_all() {
+        let wanted: BTreeMap<String, BTreeMap<String, String>> = ANNOTATED
+            .iter()
+            .filter(|(annotated, _)| annotated == name)
+            .flat_map(|(_, entities)| *entities)
+            .map(|(entity_ref, annotations)| {
+                let annotations = annotations
+                    .iter()
+                    .map(|(key, text)| {
+                        (format!("backstage.io/kubernetes-{key}"), (*text).to_owned())
+                    })
+                    .collect();
+                ((*entity_ref).to_owned(), annotations)
+            })
+            .collect();
+        let found: BTreeMap<String, BTreeMap<String, String>> = fixture
+            .entities
+            .iter()
+            .filter(|entity| !entity.metadata.annotations.is_empty())
+            .map(|entity| (entity.entity_ref(), entity.metadata.annotations.clone()))
+            .collect();
+        if found != wanted {
+            failures.push(format!(
+                "{name}: the annotations are {found:?}, the table says {wanted:?}"
+            ));
         }
     }
     assert_no_failures(&failures);
