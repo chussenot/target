@@ -8,5 +8,7 @@
 
 mod hints;
 mod label_selector;
+mod origin;
 
 pub use hints::{RULE_CLUSTER, RULE_ENTITY_NAME, WorkloadHints, workload_hints};
+pub use origin::{OriginError, origin};
