@@ -23,13 +23,13 @@ that reaches your Backstage backend.
 ## Steps
 
 1. Create a static token in your Backstage backend, restricted to `catalog.entity.read`.
-   The configuration to write: [Run the demo](run-the-demo.md#the-data-gate-for-the-operator),
-   step 1.
+   The configuration to write: [Ingest a catalog from Backstage](ingest-from-backstage.md#steps),
+   steps 1 to 3.
 2. Run, from a machine that reaches the backend, with the token in the environment and never
    on the command line:
 
    ```sh
-   export TARGET_CATALOG_TOKEN=...
+   read -rs TARGET_CATALOG_TOKEN && export TARGET_CATALOG_TOKEN
    target ingest --catalog-url https://backstage.example.com --data-dir ./target-data
    target coverage --data-dir ./target-data --format md > coverage.md
    ```
@@ -37,7 +37,7 @@ that reaches your Backstage backend.
    Both commands only read the catalog. The token is never printed and never stored.
 3. Read `coverage.md` and share it if you want the thresholds reviewed against it. It holds
    entity names and owners: treat it as internal. What to look at first in the report:
-   [Run the demo](run-the-demo.md#the-data-gate-for-the-operator), step 3.
+   [Read a coverage report](read-a-coverage-report.md).
 4. Look at how many targets carry each label before anyone reads a label as a finding:
 
    ```sh
@@ -50,7 +50,7 @@ that reaches your Backstage backend.
    and tied values share a rank. A label carried by a third of the catalog says little. Raise
    the floors (`--potential-spof-floor`, `--fan-in-floor`, `--fan-out-floor`) or lower
    `--top-percent` until the counts are ones you can read; they are configuration and change
-   no snapshot. A rank condition on "Potential SPOF" would change the rule of the label: that
+   no snapshot: [Tune the label thresholds](tune-label-thresholds.md). A rank condition on "Potential SPOF" would change the rule of the label: that
    is a decision for an ADR and was not taken ([R9](../explanation/risks.md)).
 5. Record the decision in `docs/explanation/reviews/data-gate.md`: continue, continue with a
    narrower scope, or fix the catalog first. The page needs the front matter and the

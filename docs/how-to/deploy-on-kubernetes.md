@@ -30,7 +30,8 @@ Push the image to a registry your cluster pulls from: nothing here does it.
 [`deploy/kubernetes`](../../deploy/kubernetes) is a kustomize base: a Deployment (not root,
 read-only root filesystem, `/data` the only writable path), a Service, a
 PersistentVolumeClaim for the snapshot history and a NetworkPolicy. An overlay of yours sets
-the namespace, the image, the catalog URL and the label of your Backstage pods.
+the namespace, the image, the catalog URL and the label of your Backstage pods:
+[Write a kustomize overlay](write-a-kustomize-overlay.md).
 [`deploy/smoke`](../../deploy/smoke) is an example of one, for the test.
 
 Without a volume the history is lost at a restart and the current snapshot is read again from
@@ -39,16 +40,22 @@ the catalog.
 ## 3. Create the Secret
 
 The Secret `target`, with the keys `TARGET_CATALOG_TOKEN` and `TARGET_API_TOKEN`, is in no
-manifest and comes from your secret store.
+manifest and comes from your secret store. Create it in the namespace of the overlay, before
+you apply.
 
 ## 4. Apply
 
 ```sh
+kubectl kustomize <your overlay>          # read what will be applied
 kubectl apply --kustomize <your overlay>
+kubectl --namespace <yours> rollout status deployment/target
 ```
 
+The rollout ends when `/readyz` answers `200`, so when a snapshot is served. No overlay for a
+real cluster was applied here: the smoke test applies its own, on kind.
+
 Then configure the proxy of your Backstage towards the Service:
-[the plugin's README](../../plugins/backstage-plugin-target/README.md).
+[Install the plugin in your Backstage](install-the-plugin.md).
 
 ## Known before you deploy
 
@@ -64,7 +71,8 @@ Then configure the proxy of your Backstage towards the Service:
 
 ## Details
 
-What the image holds, what each manifest holds, the sizing and what the smoke test checks:
+Every setting of the manifests: [Kubernetes manifests](../reference/kubernetes-manifests.md).
+What the image holds, the sizing and what the smoke test checks:
 [Development harness](../reference/harness.md#the-image), "The image", "The manifests" and
 "Deployment smoke test". Why it is deployed this way:
 [Architecture](../explanation/architecture.md#9-deployment) §9.
