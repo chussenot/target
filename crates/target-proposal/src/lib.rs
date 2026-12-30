@@ -12,6 +12,7 @@
 pub mod canonical_json;
 
 mod contract;
+mod identity;
 mod read;
 mod write;
 
@@ -22,5 +23,6 @@ pub use contract::{
     RankEvidence, Recovery, ResolutionEntry, ResolutionEvidence, Safety, Sample, SharingEvidence,
     Source, Thresholds, TransitEvidence, Validation, Workload, WorkloadKind,
 };
+pub use identity::proposal_id;
 pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
 pub use write::WriteError;
