@@ -152,5 +152,5 @@ description = "Wall time and peak memory of every command, of the snapshot load 
 run = "cargo run --release --locked --quiet -p target-cli --example bench --"
 
 [tasks.demo]
-description = "MVP acceptance demo (Slice 5)"
-run = "echo 'not implemented: arrives with Slice 5' >&2; exit 1"
+description = "The eleven acceptance points of brief §15 on fixtures, one line per point, then `target serve` and the test Backstage until Ctrl-C; `mise run demo -- --no-serve` stops before the service, needs no Node and no port, and is what CI runs"
+run = "scripts/demo.sh"
