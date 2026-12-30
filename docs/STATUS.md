@@ -8,9 +8,8 @@ updated: 2026-12-30
 # Status
 
 **Stage:** F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
-(`tgt-5.2`) and the image, the manifests and their smoke test (`tgt-5.3`) are closed. `tgt-5.4`
-is done and not closed yet: the README and the documentation are up to date, and the
-independent review against brief §15 has run. Gates 1 and 2 are passed:
+(`tgt-5.2`), the image, the manifests and their smoke test (`tgt-5.3`) and the documentation
+with the independent review against brief §15 (`tgt-5.4`) are closed, and so is the epic. Gates 1 and 2 are passed:
 [reviews/gate-1.md](reviews/gate-1.md) and [reviews/gate-2.md](reviews/gate-2.md).
 Work queue: `bd ready`.
 
@@ -34,11 +33,10 @@ operator".
 | C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
 | Gate 2 | passed by instruction, review findings resolved |
 | E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Every command, request and click is in the [demo](demo.md) |
-| F MVP verification | Slice 5: 5.1, 5.2 and 5.3 done; 5.4 done, its bead still open: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
+| F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 
-Open beads: `tgt-1` (epic) and `tgt-1.12`, the data gate, which only the operator can take;
-`tgt-5` (epic) and `tgt-5.4`, whose work is done and which is left to close. Every other bead
-is closed.
+Open beads: `tgt-1` (epic) and `tgt-1.12`, the data gate, which only the operator can take.
+Every other bead is closed.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
