@@ -69,6 +69,9 @@ pub const DEFAULT_NEIGHBOR_SHARE: f64 = 0.5;
 /// `ids`.
 pub const QUESTION_ID_LIMIT: usize = 5;
 
+/// The identifier of the unknown every dossier states first.
+pub const RUNTIME_REDUNDANCY: &str = "runtime-redundancy";
+
 /// The unknown every dossier states first: the runtime redundancy of the target.
 pub const UNKNOWN_RUNTIME_REDUNDANCY: &str = "Runtime redundancy of the target: the catalog cannot show whether it is replicated in \
      production.";
@@ -992,7 +995,7 @@ impl Builder<'_> {
     fn unknowns(&self, surfaces: &Surfaces, blast: &BlastRadius) -> Vec<Unknown> {
         let fixed = |id: &str, text: &str| Phrase::default().text(text).unknown(id, []);
         let mut unknowns = vec![
-            fixed("runtime-redundancy", UNKNOWN_RUNTIME_REDUNDANCY),
+            fixed(RUNTIME_REDUNDANCY, UNKNOWN_RUNTIME_REDUNDANCY),
             fixed("dependency-criticality", UNKNOWN_DEPENDENCY_CRITICALITY),
             fixed("operation-usage", UNKNOWN_OPERATION_USAGE),
             fixed("undeclared-dependencies", UNKNOWN_UNDECLARED),

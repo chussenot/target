@@ -7,10 +7,17 @@
 //! and no document that existed before gains a word about proposals.
 
 mod decision;
+mod draft;
 mod hints;
 mod label_selector;
 mod origin;
+mod probe;
+
+#[cfg(test)]
+mod tests;
 
 pub use decision::{Decision, DecisionError, DraftBasis, decide};
+pub use draft::{LITMUS_VERSION, answer, report};
 pub use hints::{RULE_CLUSTER, RULE_ENTITY_NAME, WorkloadHints, workload_hints};
 pub use origin::{OriginError, origin};
+pub use probe::PROBE_URL;

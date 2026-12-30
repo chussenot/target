@@ -24,15 +24,15 @@ They have no flag, are never printed and are never stored.
 
 | Flag | Variable | Default | Read by |
 |---|---|---|---|
-| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions` and `proposal` |
+| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions` and `proposal validate` |
 | `--catalog-url` | `TARGET_CATALOG_URL` | none | `ingest`, `serve` |
 | `--app-base-url` | `TARGET_APP_BASE_URL` | none | `dossier`, `serve` |
 | `--retention` | | 30 | `ingest`, `serve` |
-| `--threads` | | the parallelism available | `targets`, `dossier`, `whatif`, `serve` |
+| `--threads` | | the parallelism available | `targets`, `dossier`, `whatif`, `proposal draft`, `serve` |
 
 ## Analysis
 
-Read by `coverage`, `targets`, `dossier`, `whatif` and `serve`.
+Read by `coverage`, `targets`, `dossier`, `whatif`, `proposal draft` and `serve`.
 
 | Flag | Default |
 |---|---|
@@ -52,7 +52,7 @@ Read by `coverage`, `targets`, `dossier`, `whatif` and `serve`.
 | Flag | Default |
 |---|---|
 | `--snapshot` | `latest` |
-| `--format` | `table`; `text` for `proposal validate` |
+| `--format` | `table`; `text` for `proposal validate`, `yaml` for `proposal draft` |
 | `--list-limit` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` |
 | `--sort` | `blast-radius` |
 

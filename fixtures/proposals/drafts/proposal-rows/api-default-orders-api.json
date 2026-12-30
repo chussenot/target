@@ -1,0 +1,223 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "outcome": "draft",
+    "label": "shared-api",
+    "otherLabels": [],
+    "digest": "0d94366a1bb47e26d5095f32f84149d1277c8fd00c1b9a6cb0b2da83cf6344dc",
+    "proposal": {
+      "apiVersion": "target.internal/v1alpha1",
+      "kind": "ResilienceExperimentProposal",
+      "id": "tgt-orders-api-8f6fa1ffb2",
+      "title": "orders keeps answering while one of its pods is deleted (Shared API)",
+      "description": "Draft made by TARGET for `api:default/orders-api` under the label Shared API (`shared-api`). A person supplies every fact that `resolution` marks `inferred` or `missing`, and checks those marked `declared`: they are as old as the first ingest of the snapshot.",
+      "owner": "group:default/team-web",
+      "origin": {
+        "snapshotId": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013",
+        "toolVersion": "0.2.0",
+        "analysis": {
+          "excludedTypes": [
+            "library"
+          ],
+          "thresholds": {
+            "topPercent": 5,
+            "fanInFloor": 5,
+            "fanOutFloor": 5,
+            "transitFloor": 5,
+            "potentialSpofFloor": 5,
+            "separatedFloor": 5
+          }
+        },
+        "targetRef": "api:default/orders-api",
+        "labelId": "shared-api",
+        "evidence": {
+          "kind": "sharing",
+          "systems": {
+            "total": 2,
+            "sample": [
+              "system:default/apps",
+              "system:default/storefront"
+            ]
+          },
+          "owners": {
+            "total": 2,
+            "sample": [
+              "group:default/team-apps",
+              "group:default/team-web"
+            ]
+          },
+          "ids": {
+            "total": 2,
+            "sample": [
+              "component:default/mobile",
+              "component:default/web"
+            ]
+          },
+          "provisionEdgeId": "api:default/orders-api api-provision component:default/orders"
+        },
+        "dossier": {
+          "targetRef": "api:default/orders-api",
+          "snapshotId": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013"
+        }
+      },
+      "hypothesis": {
+        "kind": "replica-tolerance",
+        "statement": "`component:default/orders` keeps answering while one of its pods is deleted. It is the only declared provider of `api:default/orders-api`. `api:default/orders-api` carries the label Shared API: it has 2 declared consumers, with 2 declared systems and 2 declared owners among them. The catalog does not say whether several pods run it: this is the unknown `runtime-redundancy` of the dossier.",
+        "expectedBehaviour": "The probe on `component:default/orders` answers 200 from before the first deletion until the pods are running again.",
+        "supportedBy": [
+          "Every check of the probe on `component:default/orders` passed, from before the first deletion until the pods were running again."
+        ],
+        "contradictedBy": [
+          "The probe on `component:default/orders` passed before the first deletion and failed after it."
+        ]
+      },
+      "workload": {
+        "namespace": "shop",
+        "selector": "app=orders"
+      },
+      "fault": {
+        "kind": "pod-delete",
+        "scope": {
+          "kind": "one-pod"
+        },
+        "durationSeconds": 30,
+        "intervalSeconds": 10
+      },
+      "validation": {
+        "probes": [
+          {
+            "name": "orders",
+            "observes": "component:default/orders",
+            "method": "GET",
+            "expectedStatus": 200,
+            "timeoutSeconds": 2,
+            "intervalSeconds": 2,
+            "attempts": 3
+          }
+        ],
+        "recovery": {
+          "withinSeconds": 180
+        }
+      },
+      "safety": {
+        "approvalRequired": true,
+        "allowedEnvironments": [],
+        "abortConditions": [
+          "The probe on `component:default/orders` stops answering 200."
+        ],
+        "constraints": [
+          "The workload runs at least two replicas: the catalog does not say how many."
+        ],
+        "permissions": [
+          "Delete pods in the namespace of the workload."
+        ]
+      },
+      "executionRequirements": {
+        "litmusVersion": "3.33.0",
+        "litmusMode": "operator",
+        "cluster": [
+          "The CRDs and the operator of Litmus 3.33.0.",
+          "The service account named in the workload section."
+        ]
+      },
+      "resolution": [
+        {
+          "field": "workload.environment",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "An environment is never in the catalog."
+            ]
+          }
+        },
+        {
+          "field": "workload.namespace",
+          "source": "declared",
+          "rule": "backstage-kubernetes/namespace",
+          "evidence": {
+            "annotation": {
+              "key": "backstage.io/kubernetes-namespace",
+              "text": "shop"
+            }
+          }
+        },
+        {
+          "field": "workload.kind",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "The catalog does not say which kind of workload runs the entity."
+            ]
+          }
+        },
+        {
+          "field": "workload.selector",
+          "source": "declared",
+          "rule": "backstage-kubernetes/label-selector",
+          "evidence": {
+            "annotation": {
+              "key": "backstage.io/kubernetes-label-selector",
+              "text": "app=orders"
+            }
+          }
+        },
+        {
+          "field": "workload.serviceAccount",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "A service account is never in the catalog."
+            ]
+          }
+        },
+        {
+          "field": "validation.probes[0].url",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "An address is never in the catalog, and none is guessed.",
+              "The path candidates are the declared `GET` operations that need no path parameter, of the APIs this entity alone is declared to provide.",
+              "A probe sends no header: an endpoint that needs a token cannot be probed."
+            ],
+            "pathCandidates": [
+              "/health"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

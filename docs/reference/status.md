@@ -14,8 +14,8 @@ approved on 2026-12-30 by one instruction of the operator: make a recommendation
 decision and follow them. The sixteen recommendations of
 [reviews/gate-3.md](../explanation/reviews/gate-3.md) are followed as its "Outcome" says; the
 operator did not answer them one by one and can reopen any of them. Of the change, only
-the contract of a proposal is built, in `target-proposal`, with its JSON Schema and one command,
-`target proposal validate`: no route or view uses it. See "Experiment proposals, Phases 0 to 3" below.
+the contract of a proposal and its generation are built, with two commands,
+`target proposal validate` and `target proposal draft`: no route or view uses them. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -50,10 +50,10 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3, since run. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | starting. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.4, the catalog fixtures of the proposals, the workload hints, the origin and the decision between a draft and a typed refusal, reached by no command yet. In progress: 2.5 to 2.7 and 3.11 |
+| Change "experiment proposals", Phase 4 | starting. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). In progress: 3.11 |
 
-Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1`, Slice 1
-whole, and `tgt-xp-3.1` to `tgt-xp-3.10` are closed, `tgt-xp-2.1` to `tgt-xp-2.4` too, and 34 are open. `bd ready` gives
+Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1`, Slice 1,
+and `tgt-xp-2`, Slice 2, whole, and `tgt-xp-3.1` to `tgt-xp-3.10` are closed, and 30 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -72,7 +72,7 @@ review read:
 | `mise run demo` | 10 points `ok` and point 10 `proxy`, not `ok`: through the proxy of the test application, `401` without a credential, `404` to a `POST`, the service saw `GET` only, and the page of the plugin answers. The demo draws no view, and the two views were not looked at by a person in that run |
 | `mise run e2e` | 13 tests pass in Chromium, through the proxy, against a real `target serve` |
 | `mise run live-test` | 21 checks pass against the catalog backend of the test application (Backstage 1.58.0, SQLite) |
-| `mise run fixtures` | passes, the oracle in Python included, on eleven shape fixtures |
+| `mise run fixtures` | passes, the oracle in Python included, on fourteen shape fixtures |
 | the full-size test, `cargo test --release -p target-cli --test generated_large -- --ignored` | passes in 41 s: the invariants of brief §11 at 10,000 entities. `mise run check` runs the same checks at 2,000 entities; the full size is in no task and not in CI |
 | `mise run bench` | runs; its numbers agree with the committed baseline within the noise of the machine |
 | `mise run image`, `mise run smoke` | the image builds; 13 checks pass on the kind cluster, with the store creating its directories `0700` and its files `0600` |
@@ -101,8 +101,9 @@ Not verified, by anyone, anywhere in this repository:
 The change of [the change brief](../explanation/brief-experiment-proposals.md), as it stands on
 2026-12-30, after Gate 3 approved it. Of the design, the contract is built: types,
 readers, writer, id, digest, validation and JSON Schema, in `crates/target-proposal`, and
-`target proposal validate`; `crates/target-litmus` holds the vendored files only. **No other
-command, no route and no catalog fixture of the change exists.**
+`target proposal validate`; so is the generation of a draft, in `crates/target-core`, and
+`target proposal draft`, with three catalog fixtures. `crates/target-litmus` holds the vendored files
+and the `ChaosEngine` of a complete proposal. **No route and no view of the change exists.**
 
 Done:
 
@@ -147,8 +148,9 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 
 Not run, by anyone:
 
-- **Anything of the design but the contract and `target proposal validate`**: it does not exist
-  yet. Those two were run on the fixtures only, and reviewed by nobody but their author.
+- **A route, a view or a proposals directory of the design**: they do not exist yet. The contract,
+  the generation and their two commands were run on the fixtures only, and reviewed by nobody but
+  their authors: no draft was made from the real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
   still asked, before Slice 2.
 - **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
@@ -198,7 +200,7 @@ task with its manifest and its output, on Litmus 3.33.0 and a kind cluster, 2026
 - The analysis of one snapshot: projections D and U, every metric of brief §6, the labels with
   their evidence, what-if removal, snapshot diff and the dossier, each in `table`, `json` and
   `md`, byte-identical on any number of threads.
-- Held by the eleven shape fixtures and their oracle, by golden dossiers, and by the invariants of
+- Held by the fourteen shape fixtures and their oracle, by golden dossiers, and by the invariants of
   brief §11 on the generator of `generated-large`
   ([fixtures/README.md](../../fixtures/README.md)): at 2,000 entities in `mise run check`, at the
   full 10,000 entities and 40,000 declared relations in a test that `check` leaves out.
@@ -296,7 +298,7 @@ task with its manifest and its output, on Litmus 3.33.0 and a kind cluster, 2026
   - a what-if marks the members of an island or of a cycle that have an excluded type, in the
     JSON, the table, the Markdown and the plugin, and says that sizes count them; the what-if
     response type changed, and the OpenAPI document with it (m3);
-  - `fan-out`, an eleventh shape fixture, carries "Fan-out hub" under the default thresholds,
+  - `fan-out`, a shape fixture added then, carries "Fan-out hub" under the default thresholds,
     with a scenario added to spec `graph-analytics` (m4);
   - the coverage report says "Snapshot first read from": a snapshot names the source and the
     tool version of its first ingest only (m6, R34);

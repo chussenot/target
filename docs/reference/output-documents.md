@@ -96,6 +96,32 @@ or more.
 Members: `toolVersion`, `from`, `to` and `data`, which has `sameSnapshot`, `schemaVersion`,
 `nodes`, `edges`, `definitions`, `findings` and `kindCounts`.
 
+## Proposal draft
+
+`target proposal draft --format json` prints [the envelope](#the-envelope). No route returns it yet,
+and it is not in the OpenAPI document. `data`, when `outcome` is `draft`:
+
+| Field | Holds |
+|---|---|
+| `outcome` | `draft` |
+| `label` | the id of the label the draft is for |
+| `otherLabels` | the ids of the other labels of the target that also give a draft |
+| `digest` | the digest of the proposal |
+| `proposal` | the [proposal](experiment-proposals.md), the document the YAML output holds |
+
+When `outcome` is `refusal`:
+
+| Field | Holds |
+|---|---|
+| `reason` | the [reason id](experiment-proposals.md#which-labels-give-a-draft) |
+| `explanation` | the reason, in one or two sentences |
+| `targetRef`, or `edgeId` | what was asked |
+| `label` | the label the refusal is about, when it is about one |
+| `ids` | the declared providers of the API, for `multi-provider-api`; empty for every other reason |
+
+`snapshot.firstIngestedAt` is the age of the workload hints; the proposal holds no time. The YAML
+output of a refusal is `data` alone.
+
 ## Proposal validation
 
 `target proposal validate --format json`. No route returns it, and it is not in the OpenAPI

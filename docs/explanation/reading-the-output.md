@@ -1,6 +1,6 @@
 ---
 title: How to read what TARGET says
-description: Why every output says declared, upper bound and Potential SPOF, why there is no score, and what the catalog cannot tell.
+description: Why every output says declared, upper bound and Potential SPOF, why there is no score, what the catalog cannot tell, and how to read the draft of an experiment proposal.
 audience: everyone
 status: active
 updated: 2026-12-30
@@ -31,6 +31,31 @@ The analysis is only as good as what the catalog declares, and the words of ever
 - API operations are listed in a dossier as surfaces to probe. They have the position of their
   API and are not ranked against each other.
 - The same snapshot, tool version and configuration give byte-identical output.
+
+## A draft of an experiment proposal
+
+`target proposal draft` turns a label into a question that an experiment can answer. It answers
+nothing itself.
+
+- **The hypothesis is a template.** "Keeps answering while one of its pods is deleted" is written
+  for every target. The numbers beside it are the evidence of the label: they say why the target
+  is worth the question, and not what the answer will be.
+- **A draft is incomplete on purpose.** The environment, the workload kind, the service account and
+  the probe URL are in no catalog. They are written as `missing`, with the reason, and a person
+  supplies them.
+- **`declared` is not checked.** A namespace or a selector marked `declared` is the text of an
+  annotation, as old as the first ingest of the snapshot. Nobody asked a cluster whether it selects
+  anything. An annotation that changed since, and nothing else with it, does not show.
+- **`inferred` is a guess, kept apart from the values.** The name of the entity is offered as a
+  selector because Backstage would try it. It is a suggestion to confirm.
+- **A refusal is an answer.** A label can be true and still give no pod to delete: a cycle, a
+  dependency edge, an API with several declared providers, a Resource nothing says is run as pods.
+
+Which labels give a draft, the reason ids and the rule of each hint:
+[Experiment proposals](../reference/experiment-proposals.md#drafts). Why hints are read this way:
+[ADR 0024](decisions/0024-workload-hints-from-raw.md).
+
+## Where the rules come from
 
 The rules are [brief](brief.md) §3 and the [ADRs](decisions/index.md): the wording of the upper
 bound is [ADR 0011](decisions/0011-upper-bound-wording.md), the absence of a score

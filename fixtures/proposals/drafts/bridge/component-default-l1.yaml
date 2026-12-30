@@ -1,0 +1,111 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentProposal
+id: tgt-l1-540c1b205a
+title: l1 keeps answering while one of its pods is deleted (Transit point)
+description: "Draft made by TARGET for `component:default/l1` under the label Transit point (`transit-point`). A person supplies every fact that `resolution` marks `inferred` or `missing`, and checks those marked `declared`: they are as old as the first ingest of the snapshot."
+owner: group:default/team-bridge
+origin:
+  snapshotId: 93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036
+  toolVersion: "0.2.0"
+  analysis:
+    excludedTypes:
+    - library
+    thresholds:
+      topPercent: 5
+      fanInFloor: 5
+      fanOutFloor: 5
+      transitFloor: 5
+      potentialSpofFloor: 5
+      separatedFloor: 5
+  targetRef: component:default/l1
+  labelId: transit-point
+  evidence:
+    kind: transit
+    betweenness: "0.142857142857"
+    beforeNormalization: "30.0"
+    floor: 5
+    topPercent: 5
+    topRank: 1
+    rank: 1
+    population: 16
+    fanIn: 2
+    fanOut: 1
+  dossier:
+    targetRef: component:default/l1
+    snapshotId: 93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036
+hypothesis:
+  kind: replica-tolerance
+  statement: "`component:default/l1` keeps answering while one of its pods is deleted. `component:default/l1` carries the label Transit point: its betweenness is 0.142857142857 over declared dependencies, rank 1 of 16, with a fan-in of 2 and a fan-out of 1. The catalog does not say whether several pods run it: this is the unknown `runtime-redundancy` of the dossier."
+  expectedBehaviour: The probe on `component:default/l1` answers 200 from before the first deletion until the pods are running again.
+  supportedBy:
+  - Every check of the probe on `component:default/l1` passed, from before the first deletion until the pods were running again.
+  contradictedBy:
+  - The probe on `component:default/l1` passed before the first deletion and failed after it.
+workload: {}
+fault:
+  kind: pod-delete
+  scope:
+    kind: one-pod
+  durationSeconds: 30
+  intervalSeconds: 10
+validation:
+  probes:
+  - name: l1
+    observes: component:default/l1
+    method: GET
+    expectedStatus: 200
+    timeoutSeconds: 2
+    intervalSeconds: 2
+    attempts: 3
+  recovery:
+    withinSeconds: 180
+safety:
+  approvalRequired: true
+  allowedEnvironments: []
+  abortConditions:
+  - The probe on `component:default/l1` stops answering 200.
+  constraints:
+  - "The workload runs at least two replicas: the catalog does not say how many."
+  permissions:
+  - Delete pods in the namespace of the workload.
+executionRequirements:
+  litmusVersion: "3.33.0"
+  litmusMode: operator
+  cluster:
+  - The CRDs and the operator of Litmus 3.33.0.
+  - The service account named in the workload section.
+resolution:
+- field: workload.environment
+  source: missing
+  evidence:
+    reasoning:
+    - An environment is never in the catalog.
+- field: workload.namespace
+  source: missing
+  evidence:
+    reasoning:
+    - The entity declares no namespace, and none is guessed.
+- field: workload.kind
+  source: missing
+  evidence:
+    reasoning:
+    - The catalog does not say which kind of workload runs the entity.
+- field: workload.selector
+  source: inferred
+  rule: backstage-kubernetes/entity-name
+  evidence:
+    reasoning:
+    - The entity declares no selector and no id. Backstage then looks for the entity name.
+  suggestion: backstage.io/kubernetes-id=l1
+- field: workload.serviceAccount
+  source: missing
+  evidence:
+    reasoning:
+    - A service account is never in the catalog.
+- field: validation.probes[0].url
+  source: missing
+  evidence:
+    reasoning:
+    - An address is never in the catalog, and none is guessed.
+    - "No path candidate is declared: no OpenAPI definition of an API this entity alone is declared to provide gives a `GET` operation that needs no path parameter."
+    - "A probe sends no header: an endpoint that needs a token cannot be probed."

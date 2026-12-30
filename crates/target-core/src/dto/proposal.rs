@@ -1,10 +1,41 @@
-//! The refusal of a draft (spec `proposal-generation`, "Refusal is a typed answer"): the
-//! documented answer for a target or a label no experiment proposal is drafted for. It is an
-//! answer and not an error, and it holds no proposal.
+//! The answer to a request for the draft of an experiment proposal (spec
+//! `proposal-generation`): the draft, or a refusal, the documented answer for a target or a
+//! label none is drafted for. A refusal is an answer and not an error, and it holds no proposal.
+//!
+//! The proposal is a type of `target-proposal`, whose JSON Schema is the authority
+//! (`docs/explanation/decisions/0019-rust-types-are-the-schema.md`): it derives no
+//! `utoipa::ToSchema`, so [`DraftAnswer`] and [`Draft`] derive none either until a route
+//! returns them.
 
 use serde::{Deserialize, Serialize};
+use target_proposal::Proposal;
 
 use super::targets::LabelId;
+
+/// The answer to a request for a draft: `outcome` says which.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "outcome", rename_all = "kebab-case")]
+pub enum DraftAnswer {
+    /// A draft is given.
+    Draft(Box<Draft>),
+    /// None is, and this says why.
+    Refusal(Refusal),
+}
+
+/// A draft and the label it is for. It is stored nowhere.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Draft {
+    /// The label asked, or the one chosen when none was.
+    pub label: LabelId,
+    /// The other labels of the target that would also give a draft, the first by default
+    /// first.
+    pub other_labels: Vec<LabelId>,
+    /// The digest of the proposal: the SHA-256 of its canonical JSON.
+    pub digest: String,
+    /// The proposal: valid, and incomplete.
+    pub proposal: Proposal,
+}
 
 /// Why no draft is given. The identifiers are stable.
 #[derive(

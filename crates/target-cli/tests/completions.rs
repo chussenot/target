@@ -15,6 +15,7 @@ const COMMANDS: [&str; 11] = [
     "proposal",
     "validate",
     "export",
+    "draft",
     "serve",
     "completions",
 ];
