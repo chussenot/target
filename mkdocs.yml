@@ -75,10 +75,29 @@ nav:
   - How-to guides:
       - how-to/index.md
       - Install and build: how-to/install-and-build.md
-      - Run the demo: how-to/run-the-demo.md
-      - Take the data gate: how-to/take-the-data-gate.md
       - Install shell completion: how-to/install-shell-completion.md
+      - Run the demo: how-to/run-the-demo.md
+      - Ingest a catalog from Backstage: how-to/ingest-from-backstage.md
+      - Ingest from files: how-to/ingest-from-files.md
+      - Read a coverage report: how-to/read-a-coverage-report.md
+      - Take the data gate: how-to/take-the-data-gate.md
+      - Choose a snapshot and keep fewer of them: how-to/choose-a-snapshot.md
+      - Find the Potential SPOFs: how-to/find-potential-spofs.md
+      - Sort and filter the targets: how-to/sort-and-filter-targets.md
+      - Tune the label thresholds: how-to/tune-label-thresholds.md
+      - Exclude component types: how-to/exclude-component-types.md
+      - Mark platform entities: how-to/mark-platform-entities.md
+      - Write the dossier of a target: how-to/write-a-dossier.md
+      - Ask a what-if: how-to/ask-a-what-if.md
+      - Compare two snapshots: how-to/compare-two-snapshots.md
+      - Run the service: how-to/run-the-service.md
+      - Query the API with curl: how-to/query-the-api.md
+      - Read the service logs: how-to/read-the-service-logs.md
+      - Install the plugin in your Backstage: how-to/install-the-plugin.md
       - Deploy on Kubernetes: how-to/deploy-on-kubernetes.md
+      - Write a kustomize overlay: how-to/write-a-kustomize-overlay.md
+      - Use the output in scripts: how-to/use-the-output-in-scripts.md
+      - Troubleshoot: how-to/troubleshoot.md
       - Run the plugin in a browser: how-to/run-the-plugin-in-a-browser.md
       - Bump a pinned tool: how-to/bump-a-pinned-tool.md
       - Write documentation: how-to/write-documentation.md
@@ -86,6 +105,15 @@ nav:
       - reference/index.md
       - Command line: reference/cli.md
       - HTTP API: reference/http-api.md
+      - Configuration: reference/configuration.md
+      - Exit status: reference/exit-status.md
+      - Output documents: reference/output-documents.md
+      - Labels: reference/labels.md
+      - Metrics: reference/metrics.md
+      - Snapshot store: reference/snapshot-store.md
+      - The Backstage plugin: reference/plugin.md
+      - Kubernetes manifests: reference/kubernetes-manifests.md
+      - Glossary: reference/glossary.md
       - Development harness: reference/harness.md
       - Status: reference/status.md
   - Explanation:
