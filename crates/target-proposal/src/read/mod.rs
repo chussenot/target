@@ -7,7 +7,8 @@ use std::fmt;
 use serde::Deserialize;
 
 use crate::contract::{
-    BlastRadiusEvidence, Proposal, RankEvidence, SharingEvidence, Source, TransitEvidence,
+    BlastRadiusEvidence, FaultKind, Proposal, RankEvidence, SharingEvidence, Source,
+    TransitEvidence,
 };
 
 mod tree;
@@ -96,6 +97,45 @@ pub enum Problem {
     /// The field holds a floating-point number, or an integer beyond 2^53 - 1.
     #[error("must be a whole number, of at most 9007199254740991")]
     Number,
+    /// The id is not the one of the question the proposal asks.
+    #[error(
+        "must be `{expected}`, the id that follows from its origin, its hypothesis and its fault"
+    )]
+    WrongId {
+        /// The id that follows.
+        expected: String,
+    },
+    /// A number the type takes and a rule does not.
+    #[error("must be from {least} to {most}: {why}")]
+    OutOfBounds {
+        /// The smallest number.
+        least: u16,
+        /// The largest number.
+        most: u16,
+        /// What the number is, and what the bound is for.
+        why: &'static str,
+    },
+    /// Two probes have one name.
+    #[error("is already the name of another probe")]
+    RepeatedName,
+    /// The text of a URL does not start with a scheme.
+    #[error("must start with `http://` or `https://`")]
+    NoScheme,
+    /// The scheme of a URL is not one a probe can use.
+    #[error("has the scheme `{found}`, which is not supported: expected `http`, `https`")]
+    Scheme {
+        /// The scheme found.
+        found: String,
+    },
+    /// A URL holds a user name or a password. It is never quoted.
+    #[error("holds user information before its host: a proposal holds no credential")]
+    UserInformation,
+    /// A URL names no host.
+    #[error("names no host")]
+    NoHost,
+    /// A URL holds the opening of a template, which Litmus would expand.
+    #[error("contains `{{{{`: a URL is never a template")]
+    Template,
     /// The field states a fact about the world, and no entry says where it comes from.
     #[error("has no entry in `resolution`")]
     NoEntry,
@@ -255,9 +295,23 @@ fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
             None => Ok(proposal),
         },
         Err(reason) => Err(ReadError::Invalid(
-            tagged_refusal(tree, |path| reason.field.starts_with(path)).unwrap_or(reason),
+            unsupported_fault(tree, &reason)
+                .or_else(|| tagged_refusal(tree, |path| reason.field.starts_with(path)))
+                .unwrap_or(reason),
         )),
     }
+}
+
+/// The refusal of the kind of a fault, when `reason` is about the fault. Another fault has
+/// other parameters, and may name them first: what is wrong is the fault.
+fn unsupported_fault(document: &Tree, reason: &Reason) -> Option<Reason> {
+    let kind = document.get("fault")?.get("kind")?;
+    if !reason.field.starts_with("fault.") {
+        return None;
+    }
+    FaultKind::deserialize(Reader(kind))
+        .err()
+        .map(|reason| reason.at("fault.kind"))
 }
 
 /// The refusal of a tagged enum of the document, among those whose path is `asked`.

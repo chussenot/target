@@ -1,13 +1,15 @@
 //! What makes a readable document a valid proposal, and a valid proposal a complete one
 //! (`docs/explanation/decisions/0026-contract-identity-and-resolution-section.md`).
 //!
-//! Everything here is a function of the document alone. Every reason is given, in the order
-//! of the contract and not of the file, and none of them quotes a URL.
+//! Everything here is a function of the document alone. Every reason is given, whatever the
+//! order of the fields in the file: the id, the hypothesis, the fault and the probes, then the
+//! facts and their entries. None of them quotes a URL.
 
 use crate::contract::{Probe, Proposal, WorkloadKind};
 use crate::read::{Problem, Reason, shown};
 
 mod resolution;
+mod rules;
 
 /// Whether a valid proposal can be exported as it is.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -89,7 +91,8 @@ impl Proposal {
     ///
     /// Fails when the document breaks a rule, with every reason.
     pub fn validate(&self) -> Result<Completeness, Vec<Reason>> {
-        let invalid = resolution::inconsistencies(self);
+        let mut invalid = rules::broken(self);
+        invalid.extend(resolution::inconsistencies(self));
         if !invalid.is_empty() {
             return Err(invalid);
         }
