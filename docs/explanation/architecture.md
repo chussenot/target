@@ -384,7 +384,8 @@ flowchart TB
 **Of this section, the contract, the generation of a draft and the export are built:** the two new
 crates of §12.2, all of §12.4 and §12.6, the commands `target proposal draft`, `validate` and
 `export` (§12.8), `mise run schema` and `mise run litmus`
-([reference](../reference/experiment-proposals.md)). **Not built:** the computed status (§12.5), the
+([reference](../reference/experiment-proposals.md)). The comparison of origins of §12.5 is built, in
+`target-core`. **Not built:** the rest of the computed status (§12.5), the
 results (§12.7), `target proposal status` and `target result attach`, every route, the plugin
 section (§12.9) and the proposals directory of a deployment (§12.10). The rest is the design of
 [the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
