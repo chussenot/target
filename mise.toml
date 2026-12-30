@@ -148,7 +148,7 @@ env = { TARGET_UPDATE_OPENAPI = "1" }
 run = "cargo test --locked -p target-cli --test serve_openapi served_document_equals_the_committed_copy"
 
 [tasks.bench]
-description = "Wall time and peak memory of every command on generated-large (10,000 entities, 40,000 declared relations), one line per measure; arguments after -- go to the benchmark (--entities, --relations, --seed, --runs)"
+description = "Wall time and peak memory of every command, of the snapshot load and of the analysis, and the latency and memory of the service, on generated-large and generated-dense (10,000 entities), one line per measure; arguments after -- go to the benchmark (--entities, --relations, --seed, --runs, --requests, --whatif-requests)"
 run = "cargo run --release --locked --quiet -p target-cli --example bench --"
 
 [tasks.demo]

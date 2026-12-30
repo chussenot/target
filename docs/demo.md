@@ -108,8 +108,9 @@ target targets --format json --threads 4 | sha256sum
 target dossier resource:default/db-00001 --format md --list-limit 5
 ```
 
-Measure every command on it. Each line of the output is one measure: wall time, peak memory and
-the size of the JSON output. It takes about a minute, the build apart:
+Measure every command on it, the service, and all of it again on a denser catalog with one
+large cycle. Each line of the output is one measure. It takes about three minutes, the build
+apart; the recorded run is the [performance baseline](studies/performance-baseline.md):
 
 ```sh
 mise run bench
