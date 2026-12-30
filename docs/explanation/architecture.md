@@ -80,9 +80,13 @@ flowchart TB
 
 | Crate | Depends on | Must not depend on |
 |---|---|---|
-| `target-core` | serde, serde_json, rayon, sha2, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | tokio, reqwest, axum, std::fs, std::net, system time |
+| `target-core` | `target-proposal`, for canonical JSON; serde, serde_json, rayon, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | `target-litmus`, tokio, reqwest, axum, std::fs, std::net, system time |
 | `target-cli` | `target-core`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle | |
+| `target-proposal` | serde, serde_json, sha2, thiserror. Owns canonical JSON and SHA-256, behind every snapshot id; `target-core` re-exports them ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)) | any crate of TARGET; std::fs, std::net, system time |
+| `target-litmus` | `target-proposal`. Empty: the adapter of [§12](#12-experiment-proposals-approved-at-gate-3-not-built) is not written | any other crate of TARGET, a Kubernetes client; std::fs, std::net, system time |
 | `target-fixtures` | serde_json | anything of the product: it is the seeded generator of `generated-large` and `generated-dense`, a development dependency of `target-cli` and never in the binary |
+
+`scripts/crate-deps.sh` holds the rules between the crates of TARGET, in `check`.
 
 The frontend is a separate package, `backstage-plugin-target` (npm scope `@internal`), in
 `plugins/`. Its TypeScript types are generated from the OpenAPI document.

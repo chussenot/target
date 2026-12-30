@@ -46,9 +46,9 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `check-docs` | `scripts/check-docs.sh`: every Markdown file has front matter that is valid YAML, with `title` and `description` as plain strings, and every page of `docs/` and the README an `audience`; the parser comes through uv, from PyPI the first time; every page of `docs/` is in one of the four Diátaxis sections; `nav` in `mkdocs.yml` and the files agree, both ways | `ci`, `docs` |
 | `docs-build` | the strict MkDocs build into `site/`: a dead link, a stale anchor or a `nav` entry without a page fails; needs PyPI the first time, for the theme; not part of `check` | `docs` |
 | `docs-serve` | the site on `127.0.0.1:8000`, with live reload | |
-| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
+| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` and `crate-deps_test.sh`, the self-test of `crate-deps.sh` | `ci` |
 | `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
-| `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
+| `rust` | `scripts/crate-deps.sh`: which crate of TARGET each crate may depend on, in any kind of dependency ([ADR 0018](../explanation/decisions/0018-contract-and-adapter-crates.md)); then `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
 | `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
 | `plugin` | `plugins/backstage-plugin-target`: its generated types equal what `openapi/target.openapi.json` gives, then types, lint and component tests; needs the install of `backstage` | `ci`, through `backstage` |
 | `plugin-types` | writes the plugin's types from `openapi/target.openapi.json`; `plugin` only compares; not part of `check` | |

@@ -31,6 +31,13 @@ allow-wildcard-paths = true
 # TARGET never talks to these (docs/explanation/brief.md §2).
 deny = [
   { crate = "datadog-api-client", reason = "excluded permanently by the brief" },
+  # TARGET opens no connection to a cluster and writes its manifests from types of its own
+  # (docs/explanation/decisions/0018-contract-and-adapter-crates.md).
+  { crate = "k8s-openapi", reason = "no Kubernetes client library (ADR 0018)" },
+  { crate = "kube", reason = "no Kubernetes client library (ADR 0018)" },
+  { crate = "kube-client", reason = "no Kubernetes client library (ADR 0018)" },
+  { crate = "kube-core", reason = "no Kubernetes client library (ADR 0018)" },
+  { crate = "kube-runtime", reason = "no Kubernetes client library (ADR 0018)" },
 ]
 
 [sources]
