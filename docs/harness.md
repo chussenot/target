@@ -44,7 +44,8 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `commits-check` | every commit since `main` is a conventional commit | `ci` (pull requests) |
 | `check-docs` | every Markdown file has front matter with `title` and `description` | `ci` |
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
-| `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests; a no-op until the workspace exists | `ci` |
+| `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
+| `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
 | `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
 | `plugin` | `plugins/backstage-plugin-target`: its generated types equal what `openapi/target.openapi.json` gives, then types, lint and component tests; needs the install of `backstage` | `ci`, through `backstage` |
 | `plugin-types` | writes the plugin's types from `openapi/target.openapi.json`; `plugin` only compares; not part of `check` | |
@@ -55,7 +56,7 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
 | `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
-| `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, through `rust`, for the test; nothing runs the oracle |
+| `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
 | `openapi` | writes `openapi/target.openapi.json`, the committed copy of the OpenAPI document, from the handlers of `target serve`; `rust` only compares the two and fails when they differ (`crates/target-cli/tests/serve_openapi.rs`); not part of `check` | |
 | `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`; the steps of the snapshot load and the parts of the analysis; the time to ready, the request latencies (median, 95th percentile) and the resident memory of `target serve`; then all of it but `diff` again on `generated-dense`, one large cycle; one line per measure (`crates/target-cli/examples/bench.rs`). The recorded run is `docs/studies/performance-baseline.md`; not part of `check`, and no threshold | |
 | `demo` | `scripts/demo.sh`: builds `target`, runs ingest, coverage, targets, dossier, what-if and diff on fixtures read from their files, checks each exit status and output, and prints one line per acceptance point of brief §15; then starts `target serve` and the test Backstage with tokens made for the run, checks the proxy, prints the URL and waits for Ctrl-C. `mise run demo -- --no-serve` (or `DEMO_NO_SERVE=1`) stops before the service: under a second after the build, no Node, no port. It stops what it started on every exit and writes in a temporary directory only, build directories apart. The service part needs `mise run backstage` done once; not part of `check` | `ci.yml`, with `--no-serve` |
@@ -68,12 +69,15 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `demo -- --no-serve`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
 `mise run smoke` is in no workflow: it was run in a cloud session only, and nothing here shows
-that `scripts/kind.sh` and the image build behave the same on a GitHub runner.
+that `scripts/kind.sh` and the image build behave the same on a GitHub runner ([R30](risks.md)).
+Neither is `mise run bench`, nor the full-size test of `generated-large`
+(`cargo test --release -p target-cli --test generated_large -- --ignored`): `rust` runs its
+checks at 2,000 entities.
 
 Actions are pinned by commit SHA. There is no automatic merge: the review gates of the brief
 (§12.2) are on.
@@ -141,8 +145,8 @@ about four minutes when no layer is cached.
   `docker build`.
 - A catalog behind a private CA: mount its bundle and name it in `SSL_CERT_FILE`.
 - The musl binary is slower than the one `mise run bench` measures, which is linked against
-  glibc: the allocator. On `generated-large` (10,000 entities), same machine, three runs,
-  shortest time and largest peak resident set:
+  glibc. The allocator of musl is the likely cause; it was not profiled. On `generated-large`
+  (10,000 entities), same machine, three runs, shortest time and largest peak resident set:
 
   | Command | glibc, as benchmarked | musl, as in the image |
   |---|---|---|
@@ -152,7 +156,9 @@ about four minutes when no layer is cached.
   | `whatif --recompute-betweenness` | 416.5 ms, 141,992 kB | 904.8 ms, 110,136 kB |
 
   The service in the image was not benchmarked. Another allocator, or a glibc binary on a
-  small base image, would close the gap; neither was tried.
+  small base image, are the two ways to look for the gap; neither was tried. It is an open
+  decision: [performance baseline](studies/performance-baseline.md), "The image", and
+  [R26](risks.md).
 - `docker build --target mock-catalog` gives a second image that is test only: the mock
   catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
 

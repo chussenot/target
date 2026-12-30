@@ -1,6 +1,6 @@
 ---
 title: Performance baseline
-description: Wall time, peak memory and HTTP latency of every command and of the service at 10,000 entities, on a catalog-shaped graph and on a dense one with a large cycle, before and after the two optimisations made while recording it, against the one budget the design states.
+description: Wall time, peak memory and HTTP latency of every command and of the service at 10,000 entities, on a catalog-shaped graph and on a dense one with a large cycle, before and after the two optimisations made while recording it, against the one budget the design states; and the binary of the container image, about twice as slow, an open decision.
 status: complete
 updated: 2026-12-30
 ---
@@ -234,11 +234,65 @@ is as fast as it was with the traversals, which ran on every thread (about 380 m
 side by side six times, not in the committed files). One traversal per node remains the
 definition every result is tested against.
 
+## The image
+
+Every number above is of the binary `cargo build --release` makes on the machine, linked
+against glibc. The container image ([harness](../harness.md), "The image") holds another
+binary of the same sources: built on Alpine, linked statically against musl, so that it runs
+on no base image. **It is about twice as slow.**
+
+Measured by `tgt-5.3` when the image was built: `generated-large`, the same machine, the two
+binaries one after the other, 3 runs, the shortest wall time and the largest peak resident
+set. The glibc column is the run made for this comparison, not the baseline above, from which
+it differs by the noise of the machine.
+
+| Command | glibc, as benchmarked | musl, as in the image | Wall time |
+|---|---|---|---|
+| `ingest --from-file` | 1,105.8 ms, 287,784 kB | 1,538.7 ms, 256,048 kB | × 1.4 |
+| `targets --threads 1` | 410.0 ms, 138,476 kB | 759.8 ms, 107,568 kB | × 1.9 |
+| `targets --threads 4` | 364.2 ms, 148,100 kB | 819.4 ms, 107,524 kB | × 2.2 |
+| `whatif --recompute-betweenness` | 416.5 ms, 141,992 kB | 904.8 ms, 110,136 kB | × 2.2 |
+
+Measured again on 2026-12-30 for this page, with the binary copied out of the image
+`target:smoke` and the release binary of the same commit, each command as a process of its
+own, its standard output read through a pipe, 3 runs, twice over: glibc 1,160 ms, 435 ms,
+408 ms and 445 ms; musl 1,541 ms, 794 ms, 839 ms and 938 ms, in the order of the table; peak
+resident set 138,156 kB against 107,300 kB for `targets --threads 1`. The same finding. These
+runs are not in a committed file.
+
+What the table says:
+
+- The musl binary takes 1.4 to 2.2 times the wall time of the glibc binary.
+- Its peak resident set is lower, by 11 % to 27 %.
+- On four threads it is not faster than on one: 819.4 ms against 759.8 ms. The glibc binary
+  gains 11 % from the threads.
+
+What it does not say:
+
+- **The cause was not measured.** The allocator of musl is the usual explanation for a
+  difference of this size in a program that allocates as much as this one, and the four-thread
+  line points the same way; no profile was taken, and no other allocator was tried.
+- **The service inside the image was not benchmarked**: no time to ready, no latency, no
+  resident set. The service lines of this page are of the glibc binary.
+- Nothing on `generated-dense`: the ratio there is unknown.
+
+**Open decision, for the operator. Nothing was implemented and nothing is recommended here.**
+
+| Option | Gives | Costs |
+|---|---|---|
+| Keep musl | the image as it is: one static binary on no base image, 19.9 MB, nothing in it to patch but the binary and the CA bundle | every figure of this page about doubled in the deployed service, to be measured before it is relied on |
+| Another allocator in the musl binary | probably most of the gap, to be measured | a new dependency in the shipped binary, to justify, pin and pass through `cargo deny` |
+| A glibc binary on a small base image | the figures of this page | the binary is no longer static: a base image to pin by digest and to keep patched, and a larger image |
+
+Until it is taken, [architecture](../architecture.md) §9 and [the risk register](../risks.md)
+(R26) carry the finding.
+
 ## What this does not say
 
 - Nothing at 50,000 entities and 200,000 relations: not run. The closures hold at worst one
   row of `n / 8` bytes per component, about 310 MB at 50,000 nodes, by arithmetic.
 - Nothing about a real catalog: both graphs are generated.
+- Nothing about the deployed service: the image holds a slower binary ("The image").
 - Nothing about an ingest from a catalog over HTTP: the benchmark ingests from a file.
 - Nothing about concurrent requests: they are sequential.
 - The file cache was warm, and the `load.*` and `analysis.*` lines are single runs.
@@ -255,4 +309,7 @@ For whoever sets thresholds, or optimises next, in the order of what is left:
 2. A what-if with betweenness recomputed in the service: one thread, 2.3 s on the dense graph.
 3. Checking the id of a snapshot: 86 ms of every command, about half of the load.
 4. `ingest`: 1.2 s and 288 MB, unprofiled.
-5. `targets?limit=50`: 27 ms for a page of 50 rows on either catalog, 217 kB of JSON.
+5. `targets?limit=50`: 27 ms for a page of 50 rows on `generated-large`, 217 kB of JSON; 33 ms
+   on `generated-dense`.
+6. The binary of the image: every one of the above about doubled, if the commands measured in
+   "The image" are a guide.
