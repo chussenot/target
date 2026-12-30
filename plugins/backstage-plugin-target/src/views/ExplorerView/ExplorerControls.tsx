@@ -20,7 +20,7 @@ export function ExplorerControls(props: {
   return (
     <Flex direction="column" gap="2" data-testid="target-explorer-controls">
       <Flex gap="4" align="start" style={{ flexWrap: 'wrap' }}>
-        <div style={{ minWidth: 260, flex: '0 1 320px' }}>
+        <div style={{ minWidth: 260, flex: '0 1 380px' }}>
           <Select
             label="Direction"
             size="small"

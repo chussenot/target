@@ -9,6 +9,7 @@ import {
   confidenceChecks,
   definitionText,
   evidenceFacts,
+  sizesText,
   LIST_LIMIT,
   moreNotShown,
   operationText,
@@ -194,5 +195,13 @@ describe('the text of a dossier', () => {
     expect(clamped('abcdefghij-and-more', 10)).toBe(
       'abcdefghij… (9 more characters not shown)',
     );
+  });
+});
+
+describe('sizesText', () => {
+  it('writes a size that repeats once, with the number of pieces that have it', () => {
+    expect(sizesText([5, 6])).toBe('5, 6');
+    expect(sizesText([1, 1, 1, 1646])).toBe('1 (3 pieces), 1646');
+    expect(sizesText([])).toBe('');
   });
 });

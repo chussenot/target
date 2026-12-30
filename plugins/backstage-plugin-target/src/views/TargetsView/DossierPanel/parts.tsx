@@ -76,7 +76,9 @@ export function Facts(props: { facts: readonly Fact[] }) {
     <dl
       style={{
         display: 'grid',
-        gridTemplateColumns: 'minmax(12rem, max-content) 1fr',
+        // One width for the names of every list of the dossier, so that the values of
+        // one label line up with those of the next; a long name wraps.
+        gridTemplateColumns: 'minmax(8rem, 20rem) 1fr',
         columnGap: 'var(--bui-space-4)',
         rowGap: 'var(--bui-space-1)',
         margin: 0,

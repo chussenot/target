@@ -193,7 +193,6 @@ function NeighborhoodSection(props: {
           description={partialText(left).join(' ')}
         />
       )}
-      <Legend />
       <GraphCanvas
         elements={elements}
         decorations={decorations}
@@ -212,6 +211,9 @@ function NeighborhoodSection(props: {
           onReload={reload}
         />
       )}
+      {/* Under the picture and what was selected in it: above, its eleven lines pushed the
+          canvas out of the first screen. */}
+      <Legend />
       <PathSection
         path={path}
         request={explorer.pathRequest}

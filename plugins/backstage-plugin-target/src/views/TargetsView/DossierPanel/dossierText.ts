@@ -44,6 +44,25 @@ const rankText = (
   `${rank} of ${population}; the top ${topPercent} percent ends at rank ${topRank}`;
 
 /**
+ * The sizes of the pieces, in the order of the API, a size that repeats written once with
+ * the number of pieces that have it: a hub of a real catalog leaves hundreds of pieces of 1.
+ */
+export function sizesText(pieces: readonly number[]): string {
+  const runs: { size: number; count: number }[] = [];
+  for (const size of pieces) {
+    const last = runs[runs.length - 1];
+    if (last?.size === size) {
+      last.count += 1;
+    } else {
+      runs.push({ size, count: 1 });
+    }
+  }
+  return runs
+    .map(({ size, count }) => (count > 1 ? `${size} (${count} pieces)` : String(size)))
+    .join(', ');
+}
+
+/**
  * The evidence of a label as lines of text: the thresholds applied and the values, read from
  * the API and never computed here. A separation is a fact of connectivity with the direction
  * dropped: it is worded as sizes of pieces, never as something that travels.
@@ -96,7 +115,7 @@ export function evidenceFacts(evidence: Evidence): Fact[] {
           name: 'Nodes outside the largest piece without it',
           value: String(evidence.separated),
         },
-        { name: 'Sizes of the pieces', value: evidence.pieces.join(', ') },
+        { name: 'Sizes of the pieces', value: sizesText(evidence.pieces) },
         { name: 'Separated floor', value: String(evidence.floor) },
         {
           name: 'Island of the declared graph, direction dropped',

@@ -107,7 +107,8 @@ export function targetColumns(
       id: 'name',
       label: 'Name',
       isRowHeader: true,
-      minWidth: 180,
+      // Wide enough for the ref under the name: it is what tells two targets apart.
+      minWidth: 240,
       cell: row => (
         <CellText
           title={displayName(row)}
@@ -127,7 +128,7 @@ export function targetColumns(
     {
       id: 'system',
       label: 'System',
-      minWidth: 130,
+      minWidth: 170,
       cell: row => <CellText title={shortRef(row.system, 'system')} />,
     },
     {
@@ -139,7 +140,9 @@ export function targetColumns(
     {
       id: 'labels',
       label: 'Labels',
-      minWidth: 170,
+      // Two or three labels to a line: at one to a line, a target with five makes a row
+      // five lines high and the page shows two targets.
+      minWidth: 250,
       cell: row => (
         <Cell>
           {row.labels.length > 0 ? (
@@ -186,7 +189,13 @@ export function targetColumns(
             </span>
           </Column>
         ),
-        cell: row => <CellText title={formatNumber(value(row))} />,
+        cell: row => (
+          <CellText
+            title={formatNumber(value(row))}
+            // Digits of one width: the values of a column line up and compare by eye.
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          />
+        ),
       }),
     ),
   ];
