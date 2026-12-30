@@ -14,10 +14,10 @@ what is built. Intent is in [the brief](brief.md); evidence is in [studies](stud
 decision has an [ADR](decisions/index.md). Where this document and the brief differ, the difference is an
 ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
-[§12](#12-experiment-proposals-approved-at-gate-3-not-built) is the exception: it describes the
+[§12](#12-experiment-proposals-approved-at-gate-3-built-in-part) is the exception: it describes the
 change of [the change brief](brief-experiment-proposals.md), which Gate 3 approved on
-2026-12-30 ([the gate packet](reviews/gate-3.md)) and of which one command,
-`target proposal validate`, is built and no route or view.
+2026-12-30 ([the gate packet](reviews/gate-3.md)) and of which three commands,
+`target proposal draft`, `validate` and `export`, are built and no route or view.
 Sections 1 to 11 say nothing of it but the crates, and stay true until it ships.
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
@@ -81,10 +81,10 @@ flowchart TB
 
 | Crate | Depends on | Must not depend on |
 |---|---|---|
-| `target-core` | `target-proposal`, for canonical JSON; serde, serde_json, rayon, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | `target-litmus`, tokio, reqwest, axum, std::fs, std::net, system time |
-| `target-cli` | `target-core`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle | |
+| `target-core` | `target-proposal`, for canonical JSON and the types of a draft; serde, serde_json, rayon, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | `target-litmus`, tokio, reqwest, axum, std::fs, std::net, system time |
+| `target-cli` | `target-core`, `target-proposal`, `target-litmus`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle | |
 | `target-proposal` | serde, serde_json, serde-saphyr, schemars, sha2, thiserror (jsonschema in tests only). Owns the types of a proposal, their YAML and JSON readers, their YAML writer, their JSON Schema and their validation, and canonical JSON and SHA-256, behind every snapshot id; `target-core` re-exports them ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)) | any crate of TARGET; std::fs, std::net, system time |
-| `target-litmus` | `target-proposal`. Empty: the adapter of [§12](#12-experiment-proposals-approved-at-gate-3-not-built) is not written | any other crate of TARGET, a Kubernetes client; std::fs, std::net, system time |
+| `target-litmus` | `target-proposal`, serde, serde-saphyr, thiserror (jsonschema, serde_json and serde_yaml_ng in tests only). Owns the export of a complete proposal: the engine, the vendored fault file, the manifest and the README ([§12.6](#126-the-package)) | any other crate of TARGET, a Kubernetes client; std::fs, std::net, system time |
 | `target-fixtures` | serde_json | anything of the product: it is the seeded generator of `generated-large` and `generated-dense`, a development dependency of `target-cli` and never in the binary |
 
 `scripts/crate-deps.sh` holds the rules between the crates of TARGET, in `check`.
@@ -379,12 +379,15 @@ flowchart TB
 | The proxy path and the two views | `mise run e2e`, Chromium through the Backstage proxy; `mise run demo`, point 10 |
 | The image and the manifests | `mise run smoke`, on the kind cluster; not in `check`, not in CI |
 
-## 12. Experiment proposals (approved at Gate 3, not built)
+## 12. Experiment proposals (approved at Gate 3, built in part)
 
-**Of this section, the contract is built and nothing else:** the crate `target-proposal` of
-§12.2, all of §12.4, `target proposal validate` (§12.8) and `mise run schema`
-([reference](../reference/experiment-proposals.md)). `target-litmus` holds the vendored files of
-Litmus and no adapter. The rest is the design of
+**Of this section, the contract, the generation of a draft and the export are built:** the two new
+crates of §12.2, all of §12.4 and §12.6, the commands `target proposal draft`, `validate` and
+`export` (§12.8), `mise run schema` and `mise run litmus`
+([reference](../reference/experiment-proposals.md)). The comparison of origins of §12.5 is built, in
+`target-core`. **Not built:** the rest of the computed status (§12.5), the
+results (§12.7), `target proposal status` and `target result attach`, every route, the plugin
+section (§12.9) and the proposals directory of a deployment (§12.10). The rest is the design of
 [the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
 ([the gate packet](reviews/gate-3.md), "Outcome"). Its
 decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to

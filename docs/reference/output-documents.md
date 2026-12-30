@@ -1,6 +1,6 @@
 ---
 title: Output documents
-description: The JSON document of each command and route, its main fields, and the name of its schema in the OpenAPI document.
+description: The JSON document of each command and route, its main fields, and the name of its schema in the OpenAPI document; and the manifest of an exported package.
 audience: users, contributors
 status: active
 updated: 2026-12-30
@@ -134,3 +134,20 @@ document.
 | `id`, `digest` | of a valid proposal only |
 | `completeness` | `complete` or `incomplete`, of a valid proposal only |
 | `approvalRequired`, `approval` | of a valid proposal only: what it declares, and the sentence that TARGET records no approval |
+
+## Package manifest
+
+`package.json`, one of the four files `target proposal export` writes
+([The package](experiment-proposals.md#the-package)). It is not printed, no route returns it, and it
+is not in the OpenAPI document. It is no Kubernetes resource.
+
+| Member | Holds |
+|---|---|
+| `apiVersion`, `kind` | `target.internal/v1alpha1`, `LitmusPackage` |
+| `proposalId`, `proposalDigest` | the id and the whole digest `target proposal validate` prints for the proposal |
+| `toolVersion` | the version that wrote the package |
+| `litmusVersion`, `litmusMode` | `3.33.0`, `operator` |
+| `environment` | the environment the package was exported for: a name, which identifies no cluster |
+| `files` | the three other files, by path: each a `path`, its `sha256`, and for the fault file the `source`, the address it was published at |
+
+It holds no time, no approval and no hash of itself.

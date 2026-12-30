@@ -123,3 +123,70 @@ pub struct Refusal {
     /// The other ids the reason cites, sorted: the declared providers of an API.
     pub ids: Vec<String>,
 }
+
+/// Whether the label a stored proposal comes from is still what the served snapshot gives, under
+/// the analysis configuration in force (spec `execution-results`, "Origin comparison"). Computed
+/// each time it is asked, and written nowhere.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OriginFact {
+    /// What the comparison found.
+    pub outcome: OriginOutcome,
+    /// The snapshot the proposal says its label was computed on.
+    pub proposal_snapshot_id: String,
+    /// The snapshot the label was recomputed on. Absent when none is served.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub served_snapshot_id: Option<String>,
+    /// Each difference, in the order of the contract. Empty but for `changed`.
+    pub differences: Vec<OriginDifference>,
+    /// What the comparison does not read, in words: to show wherever the fact is.
+    pub not_compared: String,
+}
+
+/// What the comparison of an origin found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum OriginOutcome {
+    /// The target carries the label with the same evidence, under the same configuration. The
+    /// snapshot may be another.
+    Current,
+    /// The label is gone, or the configuration or a value of the evidence differs.
+    Changed,
+    /// The target is not in the served snapshot.
+    Gone,
+    /// No snapshot is served.
+    Unknown,
+}
+
+impl OriginOutcome {
+    /// The identifier.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Current => "current",
+            Self::Changed => "changed",
+            Self::Gone => "gone",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+/// One value of an origin that is no longer what the analysis gives. The texts come from a file
+/// anybody can write: they are escaped, and cut when long.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OriginDifference {
+    /// The path of the value in the proposal, such as
+    /// `origin.analysis.thresholds.potentialSpofFloor`. `origin.labelId` when the target no
+    /// longer carries the label.
+    pub field: String,
+    /// The value in the proposal. Of a list, the items the other side does not hold.
+    pub proposal: String,
+    /// The value now, in the same form. Absent when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub now: Option<String>,
+    /// The difference in words.
+    pub explanation: String,
+}

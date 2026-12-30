@@ -12,11 +12,11 @@ The same for every command.
 
 | Status | Means | Standard error | Stored |
 |---|---|---|---|
-| `0` | the command did what it was asked. No row, no difference and an `already stored` snapshot are successes | empty, or warnings | what the command stores |
-| `1` | it failed | one line starting with `error:` | no snapshot |
+| `0` | the command did what it was asked. No row, no difference and an `already stored` snapshot are successes | empty, or warnings | what the command stores, or the package of `proposal export` |
+| `1` | it failed | one line starting with `error:` | no snapshot, no package |
 | `2` | the command line could not be read: unknown option, value out of range, missing argument, two options that exclude each other, or an `ingest` with nothing to read | the reason, then usually a pointer to `--help` | nothing |
 
-Four cases to know:
+Five cases to know:
 
 - When the reader of a pipe stops early, as `head` does, the status is `1` and nothing is printed on
   standard error.
@@ -25,6 +25,9 @@ Four cases to know:
   every reason is there.
 - `target proposal draft` ends with `0` for a refusal too: it is an answer, on standard output, with
   a reason id. In JSON, `data.outcome` tells a `draft` from a `refusal`.
+- `target proposal export` ends with `1` for a refusal: no package was written. The line on standard
+  error holds a [reason id](cli.md#target-proposal-export). A platform other than `litmus` is a
+  command line that cannot be read, `2`.
 - `target serve` ends with `0` after SIGTERM or SIGINT, and with `1` when it cannot start. A
   refresh that fails does not end it.
 

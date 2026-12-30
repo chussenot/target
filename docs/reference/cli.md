@@ -23,13 +23,14 @@ holds, for the installed version; `target --version` prints the version.
 | `target diff <snapshot-a> <snapshot-b>` | the records added, removed and changed between two snapshots |
 | `target proposal draft <entity-ref>` | the draft of an [experiment proposal](experiment-proposals.md#drafts) for one labelled target, or why there is none |
 | `target proposal validate <file>` | whether an [experiment proposal](experiment-proposals.md) is valid, and whether it is complete |
+| `target proposal export <file>` | the [package](experiment-proposals.md#the-package) of a complete proposal: files for Litmus that somebody else applies and starts |
 | `target serve` | the read-only HTTP API |
 | `target completions <bash\|zsh\|fish>` | the completion script of every command, option and listed value, for one shell |
 
 `coverage`, `targets`, `dossier`, `whatif` and `proposal draft` take
 `--snapshot <id|latest|path>`; the first four and `diff` take `--format table|json|md`; every
-command takes `--help`, and every command but `completions` and `proposal validate` takes
-`--data-dir`. The JSON a command prints is the document the
+command takes `--help`, and every command but `completions`, `proposal validate` and
+`proposal export` takes `--data-dir`. The JSON a command prints is the document the
 [HTTP API](http-api.md) serves: [Output documents](output-documents.md).
 
 ## Exit status
@@ -48,17 +49,18 @@ With every flag and its default in one table: [Configuration](configuration.md).
 
 | Variable | Read by | Holds |
 |---|---|---|
-| `TARGET_DATA_DIR` | every command but `completions` and `proposal validate` | the default of `--data-dir`; without it, `data` |
+| `TARGET_DATA_DIR` | every command but `completions`, `proposal validate` and `proposal export` | the default of `--data-dir`; without it, `data` |
 | `TARGET_CATALOG_URL` | `ingest`, `serve` | the default of `--catalog-url` |
 | `TARGET_CATALOG_TOKEN` | `ingest`, `serve` | the token the catalog is read with. It has no flag and is read from nowhere else; it needs the `catalog.entity.read` permission only |
 | `TARGET_API_TOKEN` | `serve` | the bearer token every path under `/api/` asks for. It has no flag |
 | `TARGET_APP_BASE_URL` | `dossier`, `serve` | the default of `--app-base-url` |
+| `TARGET_ALLOWED_ENVIRONMENTS` | `proposal export` | the default of `--allow-environment`: names separated by commas, with no space taken off |
 
 ## Options shared by several commands
 
 | Option | Default | Commands | Sets |
 |---|---|---|---|
-| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions` and `proposal validate` | the directory that holds the snapshots; created by `ingest` when missing |
+| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions`, `proposal validate` and `proposal export` | the directory that holds the snapshots; created by `ingest` when missing |
 | `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif`, `proposal draft` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
 | `--format <table\|json\|md>` | `table` | `coverage`, `targets`, `dossier`, `whatif`, `diff` | aligned text for a terminal, JSON, or Markdown |
 | `--list-limit <N>` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` | the same five | how many items of each list the table and Markdown formats show; `0` shows them all. Counts are never cut |
@@ -218,6 +220,48 @@ TARGET records no approval: `safety.approvalRequired` is a declaration for whoev
 The status is `0` for a valid proposal, complete or not, and `1` for a file that is unreadable or
 invalid: every reason is then on standard output, and their number on standard error. The JSON:
 [Output documents](output-documents.md#proposal-validation).
+
+## `target proposal export`
+
+`target proposal export <FILE> --to litmus --output <DIR>`: read as JSON when the extension is
+`.json`, as YAML otherwise. It writes the [package](experiment-proposals.md#the-package) of a
+complete proposal. It reads that file and nothing else, no snapshot, no data directory, no cluster
+and no clock, and it applies and starts nothing. The same file and version of the tool give the same
+bytes. The steps: [Export a proposal and hand over the package](../how-to/export-a-proposal.md).
+
+| Option | Default | Sets |
+|---|---|---|
+| `--to <PLATFORM>` | required | the platform: `litmus`, which is Litmus 3.33.0 in operator mode |
+| `-o`, `--output <DIR>` | required | the directory of the package. It must not exist, or be empty, and it is not the working directory; the directory that holds it must exist |
+| `--allow-environment <NAME>` | `TARGET_ALLOWED_ENVIRONMENTS`, else none | an environment you allow, compared with `workload.environment` as text, exactly; repeatable. Giving the flag replaces the variable. The list is empty by default, and an empty list allows none |
+
+```bash
+target proposal export fixtures/proposals/complete.yaml --to litmus --allow-environment kind-test --output package
+```
+
+```text
+package: package
+engine:  tgt-hub-selector-97126965a5-8d8cabb09eef, stopped
+
+TARGET applied and started nothing. The README.md of the package says what applying does, and how to start and stop.
+```
+
+A refusal has the status `1`. Its message starts with a reason id, the first that holds in this
+order, and no file and no directory is written:
+
+| Reason id | The proposal |
+|---|---|
+| `unsupported-fault` | asks for another fault than `pod-delete` |
+| `invalid` | is not a [valid](experiment-proposals.md#invalid) document |
+| `incomplete` | is valid, and something is left for a person: each field is named |
+| `unsupported-parameter` | holds a value the contract accepts and the export does not: a workload kind other than `deployment`, a selector that is not one `key=value`, or a namespace that is not a DNS-1123 label |
+| `environment-not-allowed` | is for an environment that whoever exports does not allow |
+| `litmus-version-mismatch` | asks for another Litmus than 3.33.0 |
+
+The status is `1` too, without a reason id, when the file cannot be read or the directory cannot be
+used. A package is written whole or not at all: an export that the system interrupts can leave a
+hidden directory `.<name>.partial-<number>-<number>` beside the one asked, which is no package and
+can be deleted.
 
 ## `target serve`
 
