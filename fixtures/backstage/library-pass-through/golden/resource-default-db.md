@@ -16,12 +16,12 @@
 - **Snapshot:** `7fa81ca54fc7a13319081157f038c290f5ff5802a4adfa5ffc014b693762bb1e`
 - **First ingested:** `2026-01-01T00:00:00.000Z`
 - **Catalog read:** `file`
-- **Ingested by tool version:** `0.1.0`
+- **Ingested by tool version:** `0.2.0`
 - **Catalog seen to change during the ingest:** no
 
 ## Analysis configuration
 
-- **Tool version:** 0.1.0
+- **Tool version:** 0.2.0
 - **Excluded component types:** `library` (3 excluded)
 - **Nodes of an excluded type:** 3 (crossed by dependency chains, never a target, in no count)
 - **Label thresholds:** top percent (p) 5, fan-in floor 5, fan-out floor 5, transit floor 5, Potential SPOF floor 5, separated floor (s) 5

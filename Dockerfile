@@ -1,7 +1,7 @@
 # The image of `target` (docs/explanation/architecture.md §9): one static binary, the CA bundle it
 # verifies the catalog's certificate with and an empty data directory, on no base image.
 #
-#   docker build --tag target:0.1.0 .
+#   docker build --tag target:0.2.0 .
 #
 # The binary is built in the first stage, by the toolchain of rust-toolchain.toml
 # (scripts/pins_test.sh keeps the two versions in step), for musl, so linked statically.

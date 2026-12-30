@@ -49,12 +49,11 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | starting. Task 1.1, the record of Gate 3, is done. Next in the order of the plan: 1.11, the workspace version. No production code yet |
+| Change "experiment proposals", Phase 4 | starting. Tasks 1.1, the record of Gate 3, and 1.11, the workspace version, are done. Next: 3.1 to 3.3, Litmus on the kind cluster, before any code that reads what they confirm |
 
 Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1`, the record of
-Gate 3, is closed and 59 are open. `bd ready` holds the six slices and three tasks:
-`tgt-xp-1.11`, the workspace version, next in the order of the plan, and `tgt-xp-3.1` and
-`tgt-xp-3.2`, which waited for the gate alone.
+Gate 3, and `tgt-xp-1.11`, the workspace version, are closed and 58 are open. `bd ready` gives
+the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
@@ -166,13 +165,12 @@ Not run, by anyone:
 - The three ways of bringing a proposals directory to the container (R42).
 - The Mermaid diagrams of architecture §12 in a browser. CI on this tree: nothing was pushed.
 
-**The version.** The workspace says 0.1.0 and `target --version` prints `target 0.1.0`. The
-tags `v0.1.0` and `v0.2.0` both exist and `CHANGELOG.md` has a section for v0.2.0; the commit
-tagged `v0.2.0` changed `CHANGELOG.md` and nothing else, and eight commits follow it. An
-artefact of the change would copy 0.1.0 into `origin.toolVersion`, the `tool-version` label
-and `package.json`. Gate 3 settled the number (decision 15): task 1.11 of the plan, next
-after the gate, sets the workspace to 0.2.0, the latest tag (R59). It is not done: the
-workspace still says 0.1.0.
+**The version.** The workspace is at 0.2.0, the latest tag, and `target --version` prints
+`target 0.2.0` (task 1.11; Gate 3, decision 15; R59). The golden dossiers and the recorded
+answers of the plugin were written again by their own commands: only the tool version and, in
+the recordings, the ingestion times differ. The binary built at the tags `v0.1.0` and `v0.2.0`
+says 0.1.0 in both cases: the tags changed no version. `cog bump` still does not write
+`Cargo.toml`, so the next tag needs the same edit.
 
 ## Slice 2, as it stands
 
@@ -302,10 +300,8 @@ Each is a row of [risks.md](../explanation/risks.md), checked in the code on 202
   service recomputes what-if betweenness on one thread (R32).
 - The memory of the service during a refresh is not measured: the 1 Gi limit of the manifests
   is room left, not a measured bound (R33).
-- The version and the tags disagree: the workspace and `target --version` say 0.1.0, while
-  the tags `v0.1.0` and `v0.2.0` exist and `CHANGELOG.md` records v0.2.0. The commit tagged
-  `v0.2.0` changed the changelog only: the version was not bumped with it. Settled at Gate 3
-  and not applied yet: task 1.11 of the change sets the workspace to 0.2.0 (R59).
+- `cog bump` tags a version and does not write it in `Cargo.toml`: each release needs the edit by
+  hand (R59). A snapshot ingested before task 1.11 names tool version 0.1.0.
 
 ## Documentation
 

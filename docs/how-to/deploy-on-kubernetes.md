@@ -19,7 +19,7 @@ several properties were not tested.
 ## 1. Build the image and try it
 
 ```sh
-mise run image    # builds target:0.1.0
+mise run image    # builds target:0.2.0
 mise run smoke    # deploys it on a throwaway kind namespace and checks it
 ```
 

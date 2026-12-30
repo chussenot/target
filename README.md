@@ -59,8 +59,8 @@ the ranking dimensions. Each of these words, and the rules behind them:
 
 ## Status
 
-Version 0.1.0, the MVP of the brief: no release has been cut, and the crates are unpublished
-and carry no licence. The image is built here and pushed nowhere. The data gate, the first
+Version 0.2.0, the MVP of the brief: tagged here, published nowhere, and the crates carry no
+licence. The image is built here and pushed nowhere. The data gate, the first
 run on a real catalog, was taken on 2026-12-30: continue. What is done, what was verified and how, and what was not:
 [docs/reference/status.md](docs/reference/status.md).
 
