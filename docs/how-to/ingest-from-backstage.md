@@ -1,6 +1,6 @@
 ---
 title: Ingest a catalog from Backstage
-description: Create a read-only token restricted to the catalog, read the catalog over HTTP into one snapshot, and check what was read.
+description: Create a read-only token restricted to the catalog, read the catalog over HTTP into one snapshot, check what was read, and look at it in a local Backstage.
 audience: users, maintainers
 status: active
 updated: 2026-12-30
@@ -89,6 +89,45 @@ fetch: 0 duplicate entities dropped, 0 entities without a readable ref, 0 unread
 
 Run it again: an unchanged catalog prints the same id and `already stored`.
 
+## See the snapshot in a local Backstage
+
+To look at what you ingested in the two views of the plugin, without installing the plugin in
+your Backstage, serve the snapshot to the test application of this repository. It needs a clone,
+`mise run backstage` done once, and ports `8080` and `7007` of the loopback address free.
+
+1. From the root of the repository, in one shell, so that both processes get the same token:
+
+   ```sh
+   export TARGET_API_TOKEN="$(openssl rand -hex 24)"
+   export TARGET_CATALOG_TOKEN="$(openssl rand -hex 24)"
+   target serve --data-dir ./target-data --listen 127.0.0.1:8080 &
+   mise run backstage-start
+   ```
+
+   `--data-dir` is the directory `ingest` wrote; the service serves its latest snapshot.
+   `TARGET_CATALOG_TOKEN` is here the token of the test application's own catalog, not the one
+   of step 3: any value of 8 characters or more.
+
+2. Open <http://localhost:7007/target> and select **Enter** to come in as a guest. The snapshot
+   id shown in the Targets view is the one `ingest` printed.
+
+3. Stop the application with Ctrl-C, then the service:
+
+   ```sh
+   kill %1
+   ```
+
+The views show your catalog; the catalog pages of the test application still hold its own
+example entities, so a link from a target to its catalog page finds nothing.
+
+| Symptom | Do |
+|---|---|
+| "Access was refused" in the views | The two processes do not share `TARGET_API_TOKEN`: stop both, start both from one shell |
+| `listen EADDRINUSE: address already in use 127.0.0.1:7007` | An earlier application still holds the port. Ctrl-Z only suspends it: stop it with `kill -9 "$(lsof -ti tcp:7007)"` |
+| The service listens on another port | Set `TARGET_URL=http://127.0.0.1:<port>` for `mise run backstage-start` |
+
+After a new `ingest` into the same directory, restart the service.
+
 ## When the backend's certificate comes from a private CA
 
 Name the CA bundle, in PEM, for the command:
@@ -116,6 +155,9 @@ and the exit status is `1`.
 ## Next
 
 [Read a coverage report](read-a-coverage-report.md) before anything else.
+
+More on the local application: [Run the plugin in a browser](run-the-plugin-in-a-browser.md).
+To serve a snapshot for others: [Run the service](run-the-service.md).
 
 The options: [`target ingest`](../reference/cli.md#target-ingest). Retries and time limits:
 [Configuration](../reference/configuration.md#fixed-behaviour-of-the-catalog-client). Why this
