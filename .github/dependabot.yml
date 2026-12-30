@@ -1,6 +1,6 @@
 # Weekly update pull requests for the pinned action SHAs and, once there is a
 # workspace, Cargo dependencies. The tools in mise.toml are bumped by hand
-# (docs/harness.md, "Bump a pinned tool"): Dependabot does not read mise.toml.
+# (docs/how-to/bump-a-pinned-tool.md): Dependabot does not read mise.toml.
 version: 2
 updates:
   - package-ecosystem: github-actions

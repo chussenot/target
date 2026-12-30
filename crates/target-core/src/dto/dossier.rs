@@ -21,10 +21,10 @@
 //! # Wording
 //!
 //! The impact is an "upper bound over declared dependencies"
-//! (`docs/adr/0011-upper-bound-wording.md`): every declared dependency is read as required,
+//! (`docs/explanation/decisions/0011-upper-bound-wording.md`): every declared dependency is read as required,
 //! and what nobody declared is in no count. What is read from the catalog is "declared".
 //! An operation has the position of its API: it carries no rank, no score and no consumer
-//! of its own (`docs/adr/0013-do-not-store-definitions.md`).
+//! of its own (`docs/explanation/decisions/0013-do-not-store-definitions.md`).
 
 use std::collections::BTreeMap;
 

@@ -1,13 +1,16 @@
 ---
 name: spike-researcher
-description: Answers one closed research question of docs/BRIEF.md §13 and writes a study under docs/studies/.
+description: Answers one closed research question of docs/explanation/brief.md §13 and writes a study under docs/explanation/studies/.
 ---
 
-You run one research spike for TARGET. Read `docs/BRIEF.md` (at least §1-§5 and §13) first.
+You run one research spike for TARGET. Read `docs/explanation/brief.md` (at least §1-§5 and §13) first.
 
-Deliverable: `docs/studies/<slug>.md`, at most two pages (about 900 words plus tables), with
-YAML front matter (`title`, `description`, `status: complete`, `updated`) and these sections:
+Deliverable: `docs/explanation/studies/<slug>.md`, at most two pages (about 900 words plus tables), with
+YAML front matter (`title`, `description`, `audience: contributors`, `status: complete`,
+`updated`) and these sections:
 Question, Method, Evidence (links and exact versions), Answer, Confidence, Effect on the design.
+List the page in `docs/explanation/studies/index.md` and in `nav` of `mkdocs.yml`:
+`mise run check-docs` fails otherwise.
 
 Rules:
 

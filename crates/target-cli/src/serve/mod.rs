@@ -1,4 +1,4 @@
-//! `target serve`: the read-only HTTP service (spec `http-api`, `docs/architecture.md` §7
+//! `target serve`: the read-only HTTP service (spec `http-api`, `docs/explanation/architecture.md` §7
 //! to §9).
 //!
 //! | Module | Holds |

@@ -1,6 +1,6 @@
 # Tasks
 
-Order is the order of work. Each group is a slice of `docs/BRIEF.md` §12.3 and ends with
+Order is the order of work. Each group is a slice of `docs/explanation/brief.md` §12.3 and ends with
 working, tested software. Unless a task names another command, it is verified by
 `mise run check` passing with the tests it adds.
 
@@ -15,9 +15,9 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 1.7 Implement the catalog client against a mock catalog server that serves fixture entities in small pages; verify the client-level behavior of `catalog-ingestion`: pagination to exhaustion, deduplication, two passes, drift, retries, authentication failure, zero entities and token hygiene
 - [x] 1.8 Implement `target ingest` from a catalog and from files, with the common flags; verify the remaining scenarios of `catalog-ingestion` (snapshot written, id, findings, outcome report) and that a fixture ingested from files and through the mock server gives one snapshot id
 - [x] 1.9 Implement the coverage report and `target coverage` in table, JSON and Markdown; verify the scenarios of `catalog-coverage`, and that the report on `shared-database` lists the dangling relation, the two-provider API and the excluded library
-- [x] 1.10 Add a live test against the Backstage test application in `backstage/`: two ingests give one id, coverage matches the example catalog; verify `scripts/live_test.sh` passes locally and document it in `docs/harness.md`
-- [x] 1.11 Write the Slice 1 demo commands in `docs/demo.md`, the operator instructions for the data gate, and update `docs/STATUS.md`; verify every documented command runs as written
-- [ ] 1.12 Data gate, for the operator: run `target ingest` and `target coverage` on the real catalog with a read-only token, share the report, and decide whether the catalog supports the analysis; verify the decision is recorded in `docs/reviews/data-gate.md`
+- [x] 1.10 Add a live test against the Backstage test application in `backstage/`: two ingests give one id, coverage matches the example catalog; verify `scripts/live_test.sh` passes locally and document it in `docs/reference/harness.md`
+- [x] 1.11 Write the Slice 1 demo commands in `docs/how-to/run-the-demo.md`, the operator instructions for the data gate, and update `docs/reference/status.md`; verify every documented command runs as written
+- [ ] 1.12 Data gate, for the operator: run `target ingest` and `target coverage` on the real catalog with a read-only token, share the report, and decide whether the catalog supports the analysis; verify the decision is recorded in `docs/explanation/reviews/data-gate.md`
 
 ## 2. Slice 2: analytics and dossiers
 
@@ -32,7 +32,7 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 2.9 Implement snapshot diff and `target diff`; verify added, removed and changed records between two fixture snapshots
 - [x] 2.10 Implement the dossier in JSON, its Markdown rendering and `target dossier`; verify golden files for one target per fixture and that every number traces to ids present in the snapshot, and the `snapshot-management` scenario that a snapshot alone is enough for `targets` and `dossier`
 - [x] 2.11 Add the seeded generator for `generated-large`, the invariant property tests, the byte-identical output test across two runs, and `mise run bench`; verify the bench prints timings at 10k/40k
-- [x] 2.12 Extend `docs/demo.md` with the Slice 2 commands and update `docs/STATUS.md`; verify every documented command runs as written
+- [x] 2.12 Extend `docs/how-to/run-the-demo.md` with the Slice 2 commands and update `docs/reference/status.md`; verify every documented command runs as written
 - [x] 2.13 Bound label evidence so that the targets document grows linearly with the snapshot: a label's evidence names its group once (cycle, island, piece) with its size and a capped, sorted sample of member ids instead of repeating every member on every target; verify a seeded 10,000-node graph holding a 2,500-node cycle gives a targets JSON under 50 MB and that fixture label evidence still matches the oracle
 
 ## 3. Slice 3: HTTP API
@@ -42,7 +42,7 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 3.3 Implement neighborhood, path, overview, what-if and diff endpoints with their caps and limits; verify the matching scenarios
 - [x] 3.4 Implement the refresh loop, keep-previous, the collapse guard and snapshot pinning; verify against the mock catalog server, including a failing refresh and a collapsing one
 - [x] 3.5 Generate the OpenAPI document from the handlers, commit it, and add the contract test; verify the test fails when a handler and the committed document differ
-- [x] 3.6 Extend `docs/demo.md` with curl commands and update `docs/STATUS.md`; verify every documented command runs as written
+- [x] 3.6 Extend `docs/how-to/run-the-demo.md` with curl commands and update `docs/reference/status.md`; verify every documented command runs as written
 
 ## 4. Slice 4: Backstage plugin
 
@@ -51,14 +51,14 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 4.3 Implement the dossier panel and what-if from the selected target; verify with component tests, including that API text is never rendered as HTML
 - [x] 4.4 Implement the Topology Explorer: search, neighborhood expansion with truncation, class filters, direction, path highlighting, grouping toggle; verify with component tests
 - [x] 4.5 Add an end-to-end browser test through the Backstage proxy with `target serve` on a fixture, covering both views and the unavailable and unauthorized states; verify the test passes and the stub log shows GET only
-- [x] 4.6 Extend `docs/demo.md` with the Backstage steps and update `docs/STATUS.md`; verify the steps as written
+- [x] 4.6 Extend `docs/how-to/run-the-demo.md` with the Backstage steps and update `docs/reference/status.md`; verify the steps as written
 
 ## 5. Slice 5: MVP verification
 
 - [x] 5.1 Implement `mise run demo` covering the eleven points of brief §15; verify it exits 0 and prints one line per point
-- [x] 5.2 Record the performance baseline on `generated-large` in `docs/studies/performance-baseline.md`; verify the numbers come from `mise run bench` output committed beside it
+- [x] 5.2 Record the performance baseline on `generated-large` in `docs/explanation/studies/performance-baseline.md`; verify the numbers come from `mise run bench` output committed beside it
 - [x] 5.3 Add the container image and Kubernetes manifests of architecture §9 and a smoke test on the kind cluster; verify `/readyz` answers in the cluster
-- [x] 5.4 Finish the README and documentation, run an independent review against brief §15, resolve or record its findings, and update `docs/STATUS.md`; verify `mise run check` and `mise run demo`
+- [x] 5.4 Finish the README and documentation, run an independent review against brief §15, resolve or record its findings, and update `docs/reference/status.md`; verify `mise run check` and `mise run demo`
 
 ## Workflow follow-up
 

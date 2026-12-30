@@ -1,5 +1,5 @@
 //! Analysis configuration: what an analysis is told beside the snapshot. It is never part
-//! of a snapshot or of its id, and every output prints it (`docs/architecture.md` §4).
+//! of a snapshot or of its id, and every output prints it (`docs/explanation/architecture.md` §4).
 
 use std::collections::BTreeSet;
 
@@ -16,7 +16,7 @@ pub const DEFAULT_FLOOR: u64 = 5;
 pub const MAX_TOP_PERCENT: u32 = 100;
 
 /// The thresholds of the labels (spec `graph-analytics`, "Label evidence and thresholds";
-/// `docs/adr/0012-ranking-without-score.md`).
+/// `docs/explanation/decisions/0012-ranking-without-score.md`).
 ///
 /// A rank-based label needs both a rank within the top `p` percent of its population and a
 /// value at least its floor: rank alone or floor alone never gives a label.
@@ -34,7 +34,7 @@ pub struct Thresholds {
     /// The least blast radius count of a `potential-spof`.
     pub potential_spof_floor: u64,
     /// `s`: the least `separated` of a `cluster-coupling`
-    /// (`docs/adr/0015-coupling-labels.md`).
+    /// (`docs/explanation/decisions/0015-coupling-labels.md`).
     pub separated_floor: u64,
 }
 
@@ -74,7 +74,7 @@ pub struct AnalysisConfig {
     /// The thresholds of the labels.
     pub thresholds: Thresholds,
     /// The entities the operator marks as platform entities, as node ids
-    /// (`docs/adr/0012-ranking-without-score.md`). A marked entity is shown with a badge and
+    /// (`docs/explanation/decisions/0012-ranking-without-score.md`). A marked entity is shown with a badge and
     /// can be filtered in or out; marking changes no metric, no rank, no label and no order.
     pub platform_entities: BTreeSet<String>,
 }

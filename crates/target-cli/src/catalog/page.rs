@@ -7,7 +7,7 @@ use target_core::normalize::entity_ref;
 
 /// The envelope of a page. Each item stays undecoded text here, so that one item that cannot
 /// be decoded does not take the page with it. `totalItems` is not read: it is frozen at the
-/// first page and is no completeness check (`docs/studies/catalog-api.md`).
+/// first page and is no completeness check (`docs/explanation/studies/catalog-api.md`).
 #[derive(Deserialize)]
 struct Envelope<'a> {
     #[serde(borrow)]

@@ -28,3 +28,6 @@ __pycache__/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# The documentation site (`mise run docs-build`).
+/site/

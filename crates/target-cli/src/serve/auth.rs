@@ -1,5 +1,5 @@
 //! The API token of the service (spec `http-api`, "Bearer token authentication";
-//! `docs/architecture.md` §8).
+//! `docs/explanation/architecture.md` §8).
 //!
 //! The token is read from the environment variable [`API_TOKEN_ENV`] by the command line and
 //! from nowhere else: no flag and no file holds it. The service keeps its SHA-256 digest and

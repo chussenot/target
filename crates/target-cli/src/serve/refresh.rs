@@ -1,6 +1,6 @@
 //! The refresh of the service: it reads the catalog again on an interval and serves what it
 //! read (spec `http-api`, "Refresh keeps the previous snapshot on failure" and "Refresh
-//! collapse guard"; `docs/adr/0004-catalog-access.md`).
+//! collapse guard"; `docs/explanation/decisions/0004-catalog-access.md`).
 //!
 //! One refresh, in order:
 //!

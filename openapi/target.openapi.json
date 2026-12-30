@@ -5804,7 +5804,7 @@
       },
       "SnapshotInfo": {
         "type": "object",
-        "description": "The snapshot a response was read from.\n\nThe last-seen time of `docs/architecture.md` §7 is the one member only the HTTP service\nwrites: the store keeps it outside the snapshot and it moves at every ingest of an\nunchanged catalog, so the output of a command, which is the same bytes for the same\nsnapshot, leaves it out. Everything else is the same in both.",
+        "description": "The snapshot a response was read from.\n\nThe last-seen time of `docs/explanation/architecture.md` §7 is the one member only the HTTP service\nwrites: the store keeps it outside the snapshot and it moves at every ingest of an\nunchanged catalog, so the output of a command, which is the same bytes for the same\nsnapshot, leaves it out. Everything else is the same in both.",
         "required": [
           "id",
           "firstIngestedAt",

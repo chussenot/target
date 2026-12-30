@@ -1,6 +1,6 @@
 //! The catalog client: reads a Backstage catalog completely and read-only
-//! (spec `catalog-ingestion`, `docs/adr/0004-catalog-access.md`,
-//! `docs/studies/catalog-api.md`).
+//! (spec `catalog-ingestion`, `docs/explanation/decisions/0004-catalog-access.md`,
+//! `docs/explanation/studies/catalog-api.md`).
 //!
 //! One [`CatalogClient::fetch`] makes two passes over `GET /api/catalog/entities/by-query`:
 //!
@@ -393,7 +393,7 @@ impl<S: Sleeper> CatalogClient<S> {
     ) -> Result<Self, CatalogError> {
         let endpoint = endpoint(catalog_url)?;
         let http = reqwest::Client::builder()
-            // Egress is the configured catalog URL only (`docs/architecture.md` §8).
+            // Egress is the configured catalog URL only (`docs/explanation/architecture.md` §8).
             .redirect(reqwest::redirect::Policy::none())
             .no_proxy()
             .connect_timeout(options.connect_timeout)

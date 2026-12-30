@@ -1,6 +1,6 @@
 #!/bin/bash
 # SessionStart hook for a Claude Code cloud session: turn a fresh container into
-# the contributor machine docs/harness.md describes, so `mise run check`,
+# the contributor machine docs/reference/harness.md describes, so `mise run check`,
 # `openspec`, `bd`, `cog`, `kind` and `kubectl` work from the first command.
 #
 # Runs only in the cloud (CLAUDE_CODE_REMOTE=true); a laptop keeps its own setup.
@@ -98,7 +98,7 @@ for h in github.com static.rust-lang.org index.crates.io static.crates.io nodejs
   case "$code" in 000 | "") blocked="$blocked $h" ;; esac
 done
 if [ -n "$blocked" ]; then
-  network="blocked by the egress policy:$blocked. Rust needs static.rust-lang.org, index.crates.io and static.crates.io; the pinned tools github.com, nodejs.org, registry.npmjs.org, repo.yarnpkg.com and dl.k8s.io; the environment's allowed domains are the fix (docs/harness.md)."
+  network="blocked by the egress policy:$blocked. Rust needs static.rust-lang.org, index.crates.io and static.crates.io; the pinned tools github.com, nodejs.org, registry.npmjs.org, repo.yarnpkg.com and dl.k8s.io; the environment's allowed domains are the fix (docs/reference/harness.md)."
 else
   network="every host the work depends on answers (GitHub releases, crates.io, npm)."
 fi
@@ -121,7 +121,7 @@ else
     done
   fi
   if docker info >/dev/null 2>&1; then
-    docker="the daemon is running. A process inside a container has no outbound network unless it is given the session proxy and CA (/root/.ccr/README.md); limits and kind: docs/harness.md."
+    docker="the daemon is running. A process inside a container has no outbound network unless it is given the session proxy and CA (/root/.ccr/README.md); limits and kind: docs/reference/harness.md."
   else
     docker="dockerd did not start; see /tmp/dockerd.log."
   fi

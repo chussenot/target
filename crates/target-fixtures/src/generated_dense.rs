@@ -1,6 +1,6 @@
 //! The seeded generator of `generated-dense`: the catalog the benchmark measures the
 //! analysis on where it costs the most. It has the size of `generated-large` and another
-//! shape, the one of the graph engine study (`docs/studies/graph-engine.md`, 10k/40k, a
+//! shape, the one of the graph engine study (`docs/explanation/studies/graph-engine.md`, 10k/40k, a
 //! cycle of the order of 1,500 nodes; the study's generator got it at `back` 0.01, this one
 //! at 20 per thousand): every one of its 10,000 Components, APIs and Resources is in the dependency
 //! projection, its 40,000 dependency declarations are 40,000 edges of D, and a share of the

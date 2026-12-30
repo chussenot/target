@@ -1,12 +1,12 @@
 //! The what-if document (spec `graph-analytics`, "What-if removal", "What-if edge removal by
-//! edge id" and "What-if betweenness recomputed on request"; `docs/architecture.md` §6):
+//! edge id" and "What-if betweenness recomputed on request"; `docs/explanation/architecture.md` §6):
 //! what the declared dependency graph says once some nodes and edges are taken out of an
 //! in-memory copy of its projection.
 //!
 //! The removal is a mask over the projection. The snapshot is read and never changed, and
 //! nothing of a what-if is stored.
 //!
-//! Wording (`docs/adr/0011-upper-bound-wording.md`): declared dependencies are conjunctive,
+//! Wording (`docs/explanation/decisions/0011-upper-bound-wording.md`): declared dependencies are conjunctive,
 //! every one is read as required. The document therefore says which nodes **lose a declared
 //! dependency**, as an upper bound over declared dependencies, and says nothing of what a
 //! node that is not listed can do.

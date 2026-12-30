@@ -1,4 +1,4 @@
 disallowed-methods = [
-  { path = "petgraph::algo::tarjan_scc", reason = "recursive: overflows the stack on deep graphs (docs/studies/graph-engine.md); use kosaraju_scc" },
-  { path = "petgraph::algo::articulation_points::articulation_points", reason = "recursive and undirected-only (docs/studies/graph-engine.md); use the iterative implementation in target-core" },
+  { path = "petgraph::algo::tarjan_scc", reason = "recursive: overflows the stack on deep graphs (docs/explanation/studies/graph-engine.md); use kosaraju_scc" },
+  { path = "petgraph::algo::articulation_points::articulation_points", reason = "recursive and undirected-only (docs/explanation/studies/graph-engine.md); use the iterative implementation in target-core" },
 ]

@@ -28,7 +28,7 @@ ignore = true
 multiple-versions = "warn"
 wildcards = "deny"
 allow-wildcard-paths = true
-# TARGET never talks to these (docs/BRIEF.md §2).
+# TARGET never talks to these (docs/explanation/brief.md §2).
 deny = [
   { crate = "datadog-api-client", reason = "excluded permanently by the brief" },
 ]

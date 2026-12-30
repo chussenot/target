@@ -1,5 +1,5 @@
 //! The snapshot store: one data directory of immutable, content-addressed snapshot files
-//! (`docs/adr/0005-snapshot-files.md`, spec `snapshot-management`).
+//! (`docs/explanation/decisions/0005-snapshot-files.md`, spec `snapshot-management`).
 //!
 //! Everything the tool writes lives under the data directory:
 //!
@@ -16,7 +16,7 @@
 //! write that is interrupted leaves a file in `tmp/` at most, and no listing or selection
 //! looks there.
 //!
-//! A snapshot holds the whole catalog (`docs/architecture.md` §8). On Unix every directory
+//! A snapshot holds the whole catalog (`docs/explanation/architecture.md` §8). On Unix every directory
 //! the store creates, the data directory included, has the mode `0700`, and every file it
 //! writes `0600`, less what the umask of the process takes away: readable by their owner
 //! only. A data directory that already exists keeps the mode it has, and so does what an
@@ -25,7 +25,7 @@
 //! An ingest stores the snapshot, then records its last-seen time, then moves `latest`, then
 //! applies retention. Readers take no lock: each step leaves the directory in a state they
 //! can read. The store assumes one ingest at a time per data directory
-//! (`docs/architecture.md` §9).
+//! (`docs/explanation/architecture.md` §9).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;

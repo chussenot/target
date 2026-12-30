@@ -1,0 +1,27 @@
+---
+title: Exit status
+description: The exit statuses of target and what each says about standard output, standard error and the stored files.
+audience: users
+status: active
+updated: 2026-12-30
+---
+
+# Exit status
+
+The same for every command.
+
+| Status | Means | Standard error | Stored |
+|---|---|---|---|
+| `0` | the command did what it was asked. No row, no difference and an `already stored` snapshot are successes | empty, or warnings | what the command stores |
+| `1` | it failed | one line starting with `error:` | no snapshot |
+| `2` | the command line could not be read: unknown option, value out of range, missing argument, two options that exclude each other, or an `ingest` with nothing to read | the reason, then usually a pointer to `--help` | nothing |
+
+Two cases to know:
+
+- When the reader of a pipe stops early, as `head` does, the status is `1` and nothing is printed on
+  standard error.
+- `target serve` ends with `0` after SIGTERM or SIGINT, and with `1` when it cannot start. A
+  refresh that fails does not end it.
+
+The messages: [Troubleshoot](../how-to/troubleshoot.md). In a script:
+[Use the output in scripts](../how-to/use-the-output-in-scripts.md#stop-on-a-failure).

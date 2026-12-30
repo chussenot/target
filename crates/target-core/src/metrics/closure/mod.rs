@@ -31,7 +31,7 @@
 //! operations for the two passes, in place of one pair of traversals per node,
 //! `O(n × (n + m))`. On a catalog with a large cycle or long chains that is the difference
 //! between seconds and milliseconds at ten thousand nodes
-//! (`docs/studies/performance-baseline.md`).
+//! (`docs/explanation/studies/performance-baseline.md`).
 //!
 //! Memory: a row is `n / 8` bytes, and a row is dropped when the last component that reads
 //! it has done so. At worst every row is alive at once: `c × n / 8` bytes, 12.5 MB at ten

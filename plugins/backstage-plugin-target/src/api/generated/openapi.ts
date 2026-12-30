@@ -2251,7 +2251,7 @@ export interface components {
         /**
          * @description The snapshot a response was read from.
          *
-         *     The last-seen time of `docs/architecture.md` §7 is the one member only the HTTP service
+         *     The last-seen time of `docs/explanation/architecture.md` §7 is the one member only the HTTP service
          *     writes: the store keeps it outside the snapshot and it moves at every ingest of an
          *     unchanged catalog, so the output of a command, which is the same bytes for the same
          *     snapshot, leaves it out. Everything else is the same in both.

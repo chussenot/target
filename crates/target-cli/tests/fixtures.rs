@@ -198,7 +198,7 @@ fn assert_no_failures(failures: &[String]) {
 }
 
 // ---------------------------------------------------------------------------------------
-// What the catalog does with a declaration (docs/studies/relation-semantics.md)
+// What the catalog does with a declaration (docs/explanation/studies/relation-semantics.md)
 // ---------------------------------------------------------------------------------------
 
 /// `spec` field, relation on the declaring entity, relation on the target, default kind of

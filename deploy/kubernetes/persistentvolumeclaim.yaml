@@ -1,6 +1,6 @@
 # The snapshot files: the history a diff reads, and the snapshot served at a restart before
 # the catalog is read again. It holds the whole catalog minus the API definitions: protect it
-# as the catalog database (docs/architecture.md §8).
+# as the catalog database (docs/explanation/architecture.md §8).
 #
 # Size: every catalog change writes a whole file, 22 MB at 10,000 entities, and the newest 30
 # are kept (--retention).

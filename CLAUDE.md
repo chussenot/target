@@ -7,7 +7,7 @@ updated: 2026-12-29
 
 # TARGET
 
-Source of intent: [docs/BRIEF.md](docs/BRIEF.md). Read it and [docs/STATUS.md](docs/STATUS.md)
+Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md). Read it and [docs/reference/status.md](docs/reference/status.md)
 at the start of every session. When evidence contradicts the brief, follow §12.4.
 
 ## Invariants (brief §3)
@@ -32,7 +32,9 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 |---|---|
 | `mise install` | the pinned toolchain, from `mise.lock` |
 | `mise run check` | commits, front matter, shellcheck, format, clippy with `-D warnings`, tests |
-| `mise run kind -- up` | the kind cluster (`docs/harness.md`) |
+| `mise run docs-build` | the documentation site into `site/`, strict: a dead link or a stale anchor fails; not part of `check` |
+| `mise run docs-serve` | the site on `127.0.0.1:8000`, with live reload |
+| `mise run kind -- up` | the kind cluster (`docs/reference/harness.md`) |
 | `mise run fixtures` | checks every fixture against its `expected.json` |
 | `mise run live-test` | ingest and coverage against the Backstage test application |
 | `mise run e2e` | the plugin in Chromium through the Backstage proxy to `target serve`; about 40 s, not part of `check` |
@@ -49,10 +51,12 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 - Pull requests are drafts and follow `.github/pull_request_template.md`. Nothing merges
   itself: the review gates of the brief are on.
 - **Pinned tools.** Never `latest`. A bump edits `mise.toml`, runs `mise lock`, commits both.
-- All tasks and tools: [docs/harness.md](docs/harness.md).
+- All tasks and tools: [docs/reference/harness.md](docs/reference/harness.md).
 - `target/` is Cargo's build directory: ignore it only as `/target/`.
 - Spike code in `spikes/` is disposable and never becomes production code.
 - Recurring subagent roles live in `.claude/agents/`.
+- Documentation lives in `docs/`, one page per question, in the four Diátaxis sections
+  (`tutorials/`, `how-to/`, `reference/`, `explanation/`); the `docs-curator` agent keeps it sorted.
 
 ## Work items
 

@@ -1,4 +1,4 @@
-//! The metric catalogue (`docs/architecture.md` §6, spec `graph-analytics`), computed from a
+//! The metric catalogue (`docs/explanation/architecture.md` §6, spec `graph-analytics`), computed from a
 //! [`Projection`] and from nothing else of the graph.
 //!
 //! | Module | Metrics | Projection read |
@@ -10,9 +10,9 @@
 //! | [`path`] | reachability, the shortest dependency path | D-simple |
 //! | [`structure`] | islands, articulation points, bridges and `separated` | U |
 //!
-//! A masked node (`docs/adr/0010-excluded-types-pass-through.md`) is crossed by every
+//! A masked node (`docs/explanation/decisions/0010-excluded-types-pass-through.md`) is crossed by every
 //! traversal and is in no reported set and no count. A blast radius is an upper bound over
-//! declared dependencies (`docs/adr/0011-upper-bound-wording.md`): every declared dependency
+//! declared dependencies (`docs/explanation/decisions/0011-upper-bound-wording.md`): every declared dependency
 //! is read as required, and what nobody declared is not in it.
 //!
 //! Every list is in the order of the node ids and every map is a `BTreeMap`: the same

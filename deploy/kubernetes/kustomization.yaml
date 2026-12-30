@@ -1,5 +1,5 @@
-# `target serve` on Kubernetes, as docs/architecture.md §9 draws it. How to use it:
-# docs/harness.md, "Deployment".
+# `target serve` on Kubernetes, as docs/explanation/architecture.md §9 draws it. How to use it:
+# docs/how-to/deploy-on-kubernetes.md. Every setting: docs/reference/kubernetes-manifests.md.
 #
 #   kubectl apply --kustomize deploy/kubernetes
 #

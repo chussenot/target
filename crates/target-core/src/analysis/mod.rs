@@ -1,6 +1,6 @@
 //! The analysis of one snapshot under one configuration: the projections, every metric of
 //! the catalogue and the labels with their evidence, computed once and then read
-//! (`docs/architecture.md` §6, spec `graph-analytics`).
+//! (`docs/explanation/architecture.md` §6, spec `graph-analytics`).
 //!
 //! [`Analysis::compute`] is a function of the content and of the configuration, and of
 //! nothing else: it reads no clock and no environment, and gives the same result on any

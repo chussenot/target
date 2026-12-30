@@ -1,10 +1,10 @@
 //! The response types shared by the CLI's JSON output and the HTTP API
-//! (`docs/architecture.md` §7). Every response is an [`Envelope`]: the snapshot it was read
+//! (`docs/explanation/architecture.md` §7). Every response is an [`Envelope`]: the snapshot it was read
 //! from, the analysis configuration in force, then the data.
 //!
 //! A response holds no time other than what the snapshot itself records, and no
 //! floating-point value other than a betweenness, which is rounded to 12 significant digits
-//! and computed in a fixed order (`docs/adr/0009-deterministic-betweenness.md`): the same
+//! and computed in a fixed order (`docs/explanation/decisions/0009-deterministic-betweenness.md`): the same
 //! snapshot, tool version and configuration serialize to the same bytes.
 //!
 //! Every type here derives `utoipa::ToSchema`: the OpenAPI document of the HTTP service is
@@ -32,7 +32,7 @@ pub mod whatif;
 
 /// The snapshot a response was read from.
 ///
-/// The last-seen time of `docs/architecture.md` §7 is the one member only the HTTP service
+/// The last-seen time of `docs/explanation/architecture.md` §7 is the one member only the HTTP service
 /// writes: the store keeps it outside the snapshot and it moves at every ingest of an
 /// unchanged catalog, so the output of a command, which is the same bytes for the same
 /// snapshot, leaves it out. Everything else is the same in both.

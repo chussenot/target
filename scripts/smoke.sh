@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The deployment smoke test of Slice 5: the image of the Dockerfile, deployed by the manifests
 # of deploy/kubernetes on the kind cluster of this machine, answers /readyz, and holds the two
-# scenarios of spec http-api, "Single read-only container" (docs/harness.md, "Deployment
+# scenarios of spec http-api, "Single read-only container" (docs/reference/harness.md, "Deployment
 # smoke test").
 #
 #   scripts/smoke.sh        or: mise run smoke
@@ -269,7 +269,7 @@ docker rm --volumes "$created" >/dev/null
 ok "the image holds one binary and the CA bundle, and runs as $user"
 
 # The id of the `star` snapshot, from the image itself, on a read-only root filesystem: the
-# same entities give the same id from a file and from a catalog (docs/adr/0005-snapshot-files.md).
+# same entities give the same id from a file and from a catalog (docs/explanation/decisions/0005-snapshot-files.md).
 star_id="$(docker run --rm --read-only --network none --memory 512m \
   --volume "$repo/fixtures/star:/fixture:ro" "$image" ingest --from-file /fixture 2>"$work/logs/ingest.log" |
   sed -n 's/^snapshot //p')"

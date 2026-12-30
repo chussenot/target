@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The demo of the MVP: the eleven acceptance points of brief §15, on the fixtures of this
-# repository, with no credential of anyone (docs/demo.md).
+# repository, with no credential of anyone (docs/how-to/run-the-demo.md).
 #
 #   scripts/demo.sh [--no-serve]        or: mise run demo [-- --no-serve]
 #
@@ -467,14 +467,14 @@ point 9 ok "$identical commands run twice print the same bytes; targets prints t
 
 # --- Point 11: the baseline (point 10 needs the service, below) -------------------------------
 
-baseline="$repo/docs/studies/performance-baseline.md"
-bench="$repo/docs/studies/performance-baseline/bench.txt"
+baseline="$repo/docs/explanation/studies/performance-baseline.md"
+bench="$repo/docs/explanation/studies/performance-baseline/bench.txt"
 baseline_point() {
   [[ -s "$baseline" && -s "$bench" ]] || fail "the performance baseline is recorded" "$baseline" "$bench"
   local wall
   wall="$(sed -n 's/^targets\.threads=1 wall_ms=\([0-9.]*\) .*/\1/p' "$bench")"
   [[ -n "$wall" ]] || fail "the recorded run of the benchmark has the measure targets.threads=1"
-  point 11 ok "the performance baseline is recorded (docs/studies/performance-baseline.md): \`targets\` at 10,000 entities in $wall ms on one thread; read from the committed run, \`mise run bench\` measures again"
+  point 11 ok "the performance baseline is recorded (docs/explanation/studies/performance-baseline.md): \`targets\` at 10,000 entities in $wall ms on one thread; read from the committed run, \`mise run bench\` measures again"
 }
 
 if [[ -n "$no_serve" ]]; then
@@ -606,7 +606,7 @@ Open  http://localhost:7007/target  and select Enter to come in as a guest.
   A dossier          select the name db; "Run the what-if" is at its end
   Topology Explorer  "Open in the Topology Explorer" in the dossier, or the second tab
 
-docs/demo.md, "Slice 4", says what to look at. Ctrl-C stops the service and the application.
+docs/tutorials/05-see-it-in-backstage.md, steps 3 to 7, says what to look at. Ctrl-C stops the service and the application.
 TEXT
 
 waiting=1

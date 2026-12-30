@@ -1,5 +1,5 @@
 //! `target ingest`: reads a catalog or files, normalizes what it read and stores one
-//! snapshot (`docs/architecture.md` §3, specs `catalog-ingestion` and `snapshot-management`).
+//! snapshot (`docs/explanation/architecture.md` §3, specs `catalog-ingestion` and `snapshot-management`).
 //!
 //! | Source | Steps |
 //! |---|---|

@@ -1,7 +1,7 @@
-//! The canonical model: the records of `docs/architecture.md` §4, and the snapshot that holds
+//! The canonical model: the records of `docs/explanation/architecture.md` §4, and the snapshot that holds
 //! them.
 //!
-//! A snapshot has three parts (`docs/adr/0005-snapshot-files.md`). `content` is the model and
+//! A snapshot has three parts (`docs/explanation/decisions/0005-snapshot-files.md`). `content` is the model and
 //! the only part the id covers; `raw` keeps the original catalog entities and is read by no
 //! analysis; `meta` says when, from where and how the snapshot was made.
 //!

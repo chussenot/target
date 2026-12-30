@@ -53,7 +53,7 @@ pub(super) fn read(text: &str) -> Outcome {
 }
 
 /// Whether the file opens with `edition = ...`, which protox-parse does not read
-/// (`docs/studies/api-definition-parsing.md`). Comments before it are passed over.
+/// (`docs/explanation/studies/api-definition-parsing.md`). Comments before it are passed over.
 fn declares_edition(text: &str) -> bool {
     let mut rest = text;
     loop {

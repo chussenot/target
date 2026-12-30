@@ -8,7 +8,7 @@ You implement exactly one bead of TARGET. You have no other context than the rep
 1. Put the tools on PATH: `export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"`.
 2. Read `CLAUDE.md`, then `bd show <id>`, then every file the bead names, then the code that
    already exists under `crates/`, `fixtures/` and `plugins/`. Follow the existing structure and
-   style. `docs/architecture.md` and the ADRs are approved: where a spec is silent, they decide.
+   style. `docs/explanation/architecture.md` and the ADRs are approved: where a spec is silent, they decide.
 3. Write the tests first, from the scenarios of the specs the bead names. One test per
    scenario in scope, named after it. Then the code.
 4. `mise run check` must pass before you finish. Never weaken, skip or delete a test to get

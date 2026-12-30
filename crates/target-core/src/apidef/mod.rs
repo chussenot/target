@@ -1,6 +1,6 @@
 //! API definition records: what is kept of `spec.definition`, and the operations read from it
-//! (spec `canonical-graph-model`, `docs/adr/0013-do-not-store-definitions.md`,
-//! `docs/studies/api-definition-parsing.md`).
+//! (spec `canonical-graph-model`, `docs/explanation/decisions/0013-do-not-store-definitions.md`,
+//! `docs/explanation/studies/api-definition-parsing.md`).
 //!
 //! A definition is untrusted text. It is hashed, measured, read once under fixed limits and
 //! dropped: the record holds the SHA-256, the size, the detected format, one parse status, a

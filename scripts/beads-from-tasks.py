@@ -75,7 +75,7 @@ def main():
                     "--spec-id", f"{root}/tasks.md",
                     "-d", f"{title}. Tasks {number}.x of {root}/tasks.md."]
             # Epic 2 does not wait for epic 1: the data gate (1.12) is the operator's and
-            # stays open while Slice 2 proceeds (docs/reviews/gate-2.md, decision 1).
+            # stays open while Slice 2 proceeds (docs/explanation/reviews/gate-2.md, decision 1).
             if number not in ("1", "2"):
                 args += ["--deps", f"{PREFIX}-{int(number) - 1}"]
             bd(*args)
@@ -88,7 +88,7 @@ def main():
         title = f"{number} {what[:90]}"
         description = (
             f"Task {number} of {root}/tasks.md.\n\n{what}.\n\n"
-            f"Read first: docs/architecture.md, the ADRs it cites, {root}/design.md"
+            f"Read first: docs/explanation/architecture.md, the ADRs it cites, {root}/design.md"
             + (f"\n\nSpecs this task implements (the requirements its verification names):{refs}"
                if refs else "")
         )

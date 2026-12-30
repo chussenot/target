@@ -1,10 +1,10 @@
 //! Normalization: catalog entities in, the canonical content and the raw entities out
-//! (spec `canonical-graph-model`, `docs/adr/0016-relation-mapping-extensions.md`).
+//! (spec `canonical-graph-model`, `docs/explanation/decisions/0016-relation-mapping-extensions.md`).
 //!
 //! The input is untrusted. Each entity is a decoded JSON value of any shape; one that cannot
 //! be read becomes an `undecodable-entity` finding and never stops the others. Edges are read
 //! from the `relations` array, as the catalog API returns it
-//! (`docs/studies/relation-semantics.md`); `spec` is read only to tell which entity declared
+//! (`docs/explanation/studies/relation-semantics.md`); `spec` is read only to tell which entity declared
 //! a relation. The result does not depend on the order of the entities or of their relations.
 //!
 //! `spec.definition` is removed from every stored entity. Each API node gets one definition
@@ -85,7 +85,7 @@ pub mod finding {
 pub const INGESTED_KINDS: [&str; 6] = ["api", "component", "domain", "group", "resource", "system"];
 
 /// The organisation relation types: recognized, never stored as edges and never reported
-/// as unknown (`docs/adr/0016-relation-mapping-extensions.md`).
+/// as unknown (`docs/explanation/decisions/0016-relation-mapping-extensions.md`).
 pub const ORGANISATION_RELATIONS: [&str; 4] = ["childOf", "hasMember", "memberOf", "parentOf"];
 
 /// The kind whose entities carry a definition record.

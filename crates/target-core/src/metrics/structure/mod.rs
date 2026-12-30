@@ -17,12 +17,12 @@
 //!
 //! D is condensed first: each strongly connected component is one step, whether or not it
 //! is reported as a cycle, so every node of a component has the same depth. A hop through a
-//! masked node counts (`docs/adr/0010-excluded-types-pass-through.md`).
+//! masked node counts (`docs/explanation/decisions/0010-excluded-types-pass-through.md`).
 //!
 //! # Cycles
 //!
 //! A strongly connected component of more than one node is a cycle, except the one
-//! `docs/adr/0014-self-consumption-and-cycles.md` keeps out: exactly one Component and,
+//! `docs/explanation/decisions/0014-self-consumption-and-cycles.md` keeps out: exactly one Component and,
 //! besides it, only APIs that this Component provides. Those are listed apart, in
 //! [`Structure::self_consumptions`]. A masked node can be a member of either.
 //!
@@ -32,7 +32,7 @@
 //! or a bridge, the pieces are what its **own** island breaks into once it is removed (the
 //! removed node is in no piece; a removed bridge leaves its two ends), and `separated` is
 //! the number of nodes outside the largest piece
-//! (`docs/adr/0015-coupling-labels.md`). Other islands never count.
+//! (`docs/explanation/decisions/0015-coupling-labels.md`). Other islands never count.
 //!
 //! # Cost
 //!

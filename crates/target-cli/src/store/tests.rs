@@ -896,7 +896,7 @@ fn the_latest_snapshot_is_kept_whatever_the_retention() {
 
 // ---------------------------------------------------------------------------------------
 // The data directory holds the whole catalog: nobody but its owner reads it
-// (`docs/architecture.md` §8).
+// (`docs/explanation/architecture.md` §8).
 // ---------------------------------------------------------------------------------------
 
 /// Every path under `dir`, `dir` included, with the permission bits of its mode.

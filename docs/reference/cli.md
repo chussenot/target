@@ -1,0 +1,169 @@
+---
+title: Command line
+description: The commands of target, the options of each, the environment variables and the exit status.
+audience: users, contributors
+status: active
+updated: 2026-12-30
+---
+
+# Command line
+
+One binary, `target`. `target --help` and `target <command> --help` print what this page
+holds, for the installed version; `target --version` prints the version.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `target ingest` | reads a catalog (`--catalog-url`) or files (`--from-file`) and stores one snapshot; an unchanged catalog gives the same snapshot id |
+| `target coverage` | how completely the snapshot declares its entities and their dependencies: the first thing to read on a new catalog |
+| `target targets` | every Component, API and Resource with its blast radius (an upper bound over declared dependencies), exposure, fan-in, fan-out, depth and betweenness, its labels and their evidence |
+| `target dossier <entity-ref>` | the dossier of one target |
+| `target whatif --remove <entity-ref>` | what the declared graph loses without some nodes or edges; the snapshot is never changed |
+| `target diff <snapshot-a> <snapshot-b>` | the records added, removed and changed between two snapshots |
+| `target serve` | the read-only HTTP API |
+| `target completions <bash\|zsh\|fish>` | the completion script of every command, option and listed value, for one shell |
+
+`coverage`, `targets`, `dossier` and `whatif` take `--snapshot <id|latest|path>`; they and
+`diff` take `--format table|json|md`; every command takes `--help`, and every command but
+`completions` takes `--data-dir`. The JSON a command prints is the document the
+[HTTP API](http-api.md) serves: [Output documents](output-documents.md).
+
+## Exit status
+
+| Status | Means |
+|---|---|
+| `0` | the command did what it was asked |
+| `1` | it failed: one line on standard error says why, and no snapshot was stored |
+| `2` | the command line could not be read |
+
+The cases at the edge: [Exit status](exit-status.md).
+
+## Environment variables
+
+With every flag and its default in one table: [Configuration](configuration.md).
+
+| Variable | Read by | Holds |
+|---|---|---|
+| `TARGET_DATA_DIR` | every command but `completions` | the default of `--data-dir`; without it, `data` |
+| `TARGET_CATALOG_URL` | `ingest`, `serve` | the default of `--catalog-url` |
+| `TARGET_CATALOG_TOKEN` | `ingest`, `serve` | the token the catalog is read with. It has no flag and is read from nowhere else; it needs the `catalog.entity.read` permission only |
+| `TARGET_API_TOKEN` | `serve` | the bearer token every path under `/api/` asks for. It has no flag |
+| `TARGET_APP_BASE_URL` | `dossier`, `serve` | the default of `--app-base-url` |
+
+## Options shared by several commands
+
+| Option | Default | Commands | Sets |
+|---|---|---|---|
+| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions` | the directory that holds the snapshots; created by `ingest` when missing |
+| `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
+| `--format <table\|json\|md>` | `table` | `coverage`, `targets`, `dossier`, `whatif`, `diff` | aligned text for a terminal, JSON, or Markdown |
+| `--list-limit <N>` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` | the same five | how many items of each list the table and Markdown formats show; `0` shows them all. Counts are never cut |
+| `--threads <N>` | the parallelism available to the process | `targets`, `dossier`, `whatif`, `serve` | the worker threads of the analysis; the output is the same, byte for byte, whatever the number |
+
+### Analysis configuration
+
+`coverage`, `targets`, `dossier`, `whatif` and `serve` take the same configuration. It changes
+what is computed from a snapshot and never the snapshot.
+
+| Option | Default | Sets |
+|---|---|---|
+| `--exclude-type <TYPE>` | `library` | a component type to exclude, matched exactly; repeat the flag or separate the types with commas. Giving the flag replaces the default list, and an empty value excludes nothing |
+| `--top-percent <PERCENT>` | 5 | `p`: a rank-based label needs a rank in the top `p` percent of its population; rank 1 is always inside |
+| `--fan-in-floor <N>` | 5 | the least direct fan-in of the label `fan-in-hub` |
+| `--fan-out-floor <N>` | 5 | the least direct fan-out of the label `fan-out-hub` |
+| `--transit-floor <N>` | 5 | the least betweenness, before normalization, of the label `transit-point` |
+| `--potential-spof-floor <N>` | 5 | the least blast radius, an upper bound over declared dependencies, of a Potential SPOF |
+| `--separated-floor <N>` | 5 | `s`: the least number of nodes the label `cluster-coupling` needs separated from the largest piece of an island |
+| `--platform-entity <REF>` | none | an entity to mark as a platform entity, as a full entity ref; repeat the flag or separate the refs with commas. The mark is a badge: it changes no value, no rank, no label and no order |
+
+## `target ingest`
+
+Standard output starts with the line `snapshot <id>`. From files, no network and no token are
+used.
+
+| Option | Default | Sets |
+|---|---|---|
+| `--catalog-url <URL>` | `TARGET_CATALOG_URL` | the URL of the Backstage backend to read |
+| `--from-file <PATH>` | | files instead of a catalog: an entity YAML file (one entity per document, as the catalog API returns it), a directory of `.yaml` and `.yml` files such as a fixture directory, or a canonical graph file (JSON with `nodes` and `edges`) |
+| `--retention <N>` | 30 | how many snapshots to keep, by last-seen time; the latest and the one a running service serves are always kept |
+| `-v`, `--verbose` | | prints the numbers of the catalog fetch on standard error |
+
+## `target coverage`
+
+The report holds no assessment: whether the catalog supports the analysis is for the operator
+to say. It takes the shared options and the analysis configuration, and no other.
+
+## `target targets`
+
+A filter selects rows and changes no value: every value, rank and population is computed on
+the whole snapshot. There is no combined score.
+
+| Option | Default | Sets |
+|---|---|---|
+| `--sort <DIMENSION>` | `blast-radius` | the dimension to sort by, the greatest value first; ties are in the order of the entity refs. One of `blast-radius`, `exposure`, `fan-in`, `fan-out`, `depth-above`, `depth-below`, `betweenness`, `dependent-systems`, `dependent-owners` |
+| `--ascending` | | the smallest value first |
+| `--kind <KIND>` | | keeps the targets of this kind: `component`, `api` or `resource`; repeatable |
+| `--system <REF>` | | keeps the targets that declare this system, as a full entity ref; repeatable |
+| `--domain <REF>` | | keeps the targets whose system declares this domain; repeatable |
+| `--owner <REF>` | | keeps the targets that declare this owner; repeatable |
+| `--label <LABEL>` | | keeps the targets, and the dependency edges, that carry this label: `potential-spof`, `transit-point`, `fan-in-hub`, `fan-out-hub`, `cycle-member`, `cluster-coupling`, `shared-resource` or `shared-api`; repeatable |
+| `--platform <all\|only\|hide>` | `all` | which targets the platform marking selects; with `hide` the output says how many were filtered out |
+
+## `target dossier`
+
+`target dossier <ENTITY_REF>`: the ref of a Component, an API or a Resource, such as
+`resource:default/db`, read in any case; the namespace `default` may be left out. A ref the
+snapshot does not hold fails as not found; a Group, a System or a component of an excluded
+type fails as invalid.
+
+The dossier has ten sections, always in this order: target, snapshot, analysis configuration,
+why, impact, exposure, surfaces to probe, investigation questions, unknowns and confidence.
+
+| Option | Default | Sets |
+|---|---|---|
+| `--app-base-url <URL>` | `TARGET_APP_BASE_URL`, else no link | the base URL of the Backstage app: the dossier then links to the entity page of the target |
+| `--edge-limit <N>` | 10 | the most dependency edges the surfaces list, by edge betweenness and then edge id |
+| `--neighbor-share <SHARE>` | 0.5 | the least share of the direct neighbours of the target that must declare a dependency edge themselves for that confidence check to pass, between 0 and 1 |
+
+## `target whatif`
+
+The removal is made on a copy in memory. At least one of `--remove` and `--remove-edge`; at
+most 50 removals together. A ref or an edge the snapshot does not hold fails as not found;
+one outside the dependency projection (a Group, a containment edge) fails as invalid.
+
+| Option | Sets |
+|---|---|
+| `--remove <REF>...` | a node to remove, as a full entity ref such as `resource:default/db`; give several refs or repeat the flag |
+| `--remove-edge <SOURCE,CLASS,TARGET>` | one dependency edge to remove, with two full entity refs and a class: `technical`, `infrastructure`, `api-consumption` or `api-provision`. The edges of other classes between the same two nodes stay; repeatable |
+| `--recompute-betweenness` | recomputes node and edge betweenness on the reduced graph, and lists every value that changes. Without it the result holds no betweenness value and says so |
+
+## `target diff`
+
+`target diff <SNAPSHOT_A> <SNAPSHOT_B>`: each a full id, `latest`, or the path of a snapshot
+file. A record present only in A is removed, one present only in B is added, and one present
+in both with a different record is changed, with the names of the fields that differ. The
+diff computes no analysis of either snapshot.
+
+## `target serve`
+
+What it answers: [HTTP API](http-api.md). It writes nothing but its log, one JSON object per
+record on standard error, and stops on SIGTERM or SIGINT once the requests in flight are
+answered. It takes the analysis configuration, `--data-dir`, `--threads` and:
+
+| Option | Default | Sets |
+|---|---|---|
+| `--listen <ADDRESS:PORT>` | `127.0.0.1:8080` | the address and port to listen on. Anything but a loopback address needs `TARGET_API_TOKEN` |
+| `--log-level <LEVEL>` | `info` | `error`, `warn`, `info` (every request but the probes, every refresh, start and stop), `debug` (the probes too) or `trace` |
+| `--app-base-url <URL>` | `TARGET_APP_BASE_URL`, else no link | the base URL of the Backstage app: every dossier then links to the entity page of its target |
+| `--whatif-concurrency <N>` | 2 | the most what-if computations at once; one more is answered `503` with `Retry-After` |
+| `--catalog-url <URL>` | `TARGET_CATALOG_URL`, else no refresh | the URL of the Backstage backend to read again on an interval |
+| `--refresh-interval <SECONDS>` | 300 | the seconds between two refreshes. The first one starts with the service; a refresh that takes longer than the interval delays the next one |
+| `--collapse-threshold <PERCENT>` | 50 | a refresh that reads fewer than this share of the entities of the snapshot being served is refused, and the previous snapshot stays. `0` turns the guard off; zero entities is refused whatever this says |
+| `--retention <N>` | 30 | how many snapshots to keep after each refresh, by last-seen time; the latest and the one the service serves are always kept |
+
+## `target completions`
+
+`target completions <bash|zsh|fish>` prints the script on standard output and reads nothing:
+no snapshot, no data directory, no token. Where to write it:
+[Install shell completion](../how-to/install-shell-completion.md).

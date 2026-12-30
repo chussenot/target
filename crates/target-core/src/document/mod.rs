@@ -5,7 +5,7 @@
 //! Text comes in two sorts. [`Span::Text`] is the tool's own wording. [`Span::Catalog`] is
 //! anything read from a snapshot (a ref, a title, a type, a finding detail): it is
 //! untrusted, and every renderer writes it so that it stays text
-//! (`docs/architecture.md` §8).
+//! (`docs/explanation/architecture.md` §8).
 
 mod markdown;
 

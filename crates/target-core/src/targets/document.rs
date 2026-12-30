@@ -2,7 +2,7 @@
 //! the same evidence as the response it is built from, and nothing the response does not
 //! hold.
 //!
-//! Wording (brief §6, `docs/adr/0011-upper-bound-wording.md`): a blast radius is an "upper
+//! Wording (brief §6, `docs/explanation/decisions/0011-upper-bound-wording.md`): a blast radius is an "upper
 //! bound over declared dependencies" wherever it is printed, the label is "Potential SPOF",
 //! and what is read from the catalog is "declared".
 

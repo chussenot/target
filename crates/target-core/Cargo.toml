@@ -23,7 +23,7 @@ thiserror.workspace = true
 utoipa.workspace = true
 
 [dev-dependencies]
-# The oracle of the betweenness tests (docs/adr/0009-deterministic-betweenness.md).
+# The oracle of the betweenness tests (docs/explanation/decisions/0009-deterministic-betweenness.md).
 petgraph.workspace = true
 rustworkx-core.workspace = true
 

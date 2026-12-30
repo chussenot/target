@@ -5,7 +5,7 @@
 //!
 //! - the definition, computed the slow way from the distances and the numbers of shortest
 //!   chains between every two nodes. It knows the mask;
-//! - `rustworkx-core`, the oracle of `docs/adr/0009-deterministic-betweenness.md`. It has
+//! - `rustworkx-core`, the oracle of `docs/explanation/decisions/0009-deterministic-betweenness.md`. It has
 //!   no notion of a mask, so it is read on projections built with no excluded type.
 
 use petgraph::graph::DiGraph;

@@ -1,4 +1,4 @@
-//! The projections every analysis reads: D, D-simple and U (`docs/architecture.md` §5, spec
+//! The projections every analysis reads: D, D-simple and U (`docs/explanation/architecture.md` §5, spec
 //! `graph-analytics`).
 //!
 //! | Projection | Holds | Feeds |
@@ -18,11 +18,11 @@
 //! 1. the provider set of each API is read from the content: the targets of its
 //!    `api-provision` edges, all of them, before anything is left out or masked;
 //! 2. every edge from a sole provider to its own API is left out, whatever its class
-//!    (`docs/adr/0014-self-consumption-and-cycles.md`);
+//!    (`docs/explanation/decisions/0014-self-consumption-and-cycles.md`);
 //! 3. self-relations are dropped;
 //! 4. the type mask is applied: a component whose declared type is an excluded type is
 //!    flagged `masked`. It keeps its edges unchanged and paths cross it
-//!    (`docs/adr/0010-excluded-types-pass-through.md`): the mask removes nothing from D,
+//!    (`docs/explanation/decisions/0010-excluded-types-pass-through.md`): the mask removes nothing from D,
 //!    D-simple or U, and each metric decides what it does not count.
 //!
 //! Every stored edge that is not in D is listed by [`Projection::dropped`] with the reason.

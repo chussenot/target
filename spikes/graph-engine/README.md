@@ -1,6 +1,6 @@
 ---
 title: Graph engine spike code
-description: Disposable code behind docs/studies/graph-engine.md.
+description: Disposable code behind docs/explanation/studies/graph-engine.md.
 ---
 
 ```sh

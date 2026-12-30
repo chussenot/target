@@ -1,6 +1,6 @@
 //! What-if removal: what the declared dependency graph says without some of its nodes and
 //! edges (spec `graph-analytics`, "What-if removal", "What-if edge removal by edge id",
-//! "What-if betweenness recomputed on request"; `docs/architecture.md` §6 and §7).
+//! "What-if betweenness recomputed on request"; `docs/explanation/architecture.md` §6 and §7).
 //!
 //! The removal is a mask over the projection ([`Projection::without`]). The snapshot and
 //! the analysis it is compared with are read and never changed, and nothing is stored.
@@ -15,7 +15,7 @@
 //! as soon as one chain of declared dependencies leads from it to something removed,
 //! whatever other chains it has, and the lists are an upper bound over declared
 //! dependencies. A node of an excluded type is crossed and never counted
-//! (`docs/adr/0010-excluded-types-pass-through.md`): one that requires a removed node is
+//! (`docs/explanation/decisions/0010-excluded-types-pass-through.md`): one that requires a removed node is
 //! not in the direct list, and what reaches it is in the transitive one.
 //!
 //! An edge is removed by its id, `source class target`: one class between two nodes. The
@@ -50,7 +50,7 @@ mod tests;
 
 pub use document::{DEFAULT_LIST_LIMIT, document};
 
-/// The most nodes and edges one what-if removes, together (`docs/architecture.md` §7).
+/// The most nodes and edges one what-if removes, together (`docs/explanation/architecture.md` §7).
 pub const MAX_REMOVALS: usize = 50;
 
 /// What a what-if says of the betweenness it did not recompute.
