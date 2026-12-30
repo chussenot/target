@@ -41,6 +41,7 @@ use target_core::whatif::{self, WhatIfRequest};
 use target_litmus::ExportConfiguration;
 
 use crate::draft::{self, ProposalDraftArgs};
+use crate::proposal::attach::{self, ResultArgs, ResultCommand};
 use crate::proposal::{self, export};
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
@@ -68,7 +69,7 @@ pub const EXIT_FAILURE: u8 = 1;
 /// The exit status of a command line that could not be read. clap uses the same.
 pub const EXIT_USAGE: u8 = 2;
 
-const EXIT_STATUS_HELP: &str = "\
+pub(crate) const EXIT_STATUS_HELP: &str = "\
 Exit status:
   0  the command did what it was asked
   1  it failed: one line on standard error says why, and nothing was stored
@@ -192,6 +193,13 @@ pub enum Command {
     /// someone else's, with other tools.
     #[command(after_help = EXIT_STATUS_HELP)]
     Proposal(ProposalArgs),
+
+    /// Work on the result of an experiment somebody else ran.
+    ///
+    /// TARGET runs nothing and talks to no cluster: it reads what was exported from one. A
+    /// result changes no label, no rank and no dossier.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Result(ResultArgs),
 
     /// Serve the read-only HTTP API from the data directory.
     ///
@@ -1138,6 +1146,9 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
             ProposalCommand::Export(args) => run_proposal_export(args, stdout, stderr),
             ProposalCommand::Draft(args) => draft::run(args, stdout, stderr),
         },
+        Command::Result(args) => match &args.command {
+            ResultCommand::Attach(args) => attach::run(args, stdout, stderr),
+        },
         Command::Serve(args) => run_serve(args, stderr),
         Command::Completions(args) => run_completions(args, stdout, stderr),
     }
@@ -1656,6 +1667,7 @@ mod tests {
                 | Command::Dossier(_)
                 | Command::Serve(_)
                 | Command::Proposal(_)
+                | Command::Result(_)
                 | Command::Completions(_) => {
                     panic!("coverage was asked")
                 }
@@ -1716,6 +1728,7 @@ mod tests {
             | Command::Dossier(_)
             | Command::Serve(_)
             | Command::Proposal(_)
+            | Command::Result(_)
             | Command::Completions(_) => {
                 panic!("targets was asked")
             }
@@ -1836,6 +1849,7 @@ mod tests {
             | Command::Dossier(_)
             | Command::Serve(_)
             | Command::Proposal(_)
+            | Command::Result(_)
             | Command::Completions(_) => {
                 panic!("whatif was asked")
             }
@@ -1856,6 +1870,7 @@ mod tests {
                 | Command::Diff(_)
                 | Command::Serve(_)
                 | Command::Proposal(_)
+                | Command::Result(_)
                 | Command::Completions(_) => panic!("dossier was asked"),
             })
         };
@@ -2019,6 +2034,7 @@ mod tests {
             | Command::Diff(_)
             | Command::Dossier(_)
             | Command::Proposal(_)
+            | Command::Result(_)
             | Command::Completions(_) => panic!("serve was asked"),
         }
     }
