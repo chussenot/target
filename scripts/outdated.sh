@@ -3,7 +3,7 @@
 # and nothing when all are current: `mise run outdated`, and
 # .github/workflows/tools.yml, which keeps an issue open while there are any.
 # Dependabot does not read mise.toml. Covers mise.toml, mise itself, the Rust
-# toolchain and Backstage.
+# toolchain, Backstage and the documentation theme.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -29,3 +29,6 @@ row Rust "$(grep -oE -m1 'channel = "[^"]+' rust-toolchain.toml | cut -d'"' -f2)
 if [ -f backstage/backstage.json ]; then
   row Backstage "$(grep -oE '[0-9]+(\.[0-9]+)+' backstage/backstage.json)" "$(github_latest backstage/backstage)"
 fi
+# The documentation theme, pinned in the [env] table of mise.toml: PyPI says what is latest.
+row mkdocs-material "$(grep -oE -m1 '"mkdocs-material==[0-9.]+' mise.toml | cut -d= -f3)" \
+  "$(curl -fsS https://pypi.org/pypi/mkdocs-material/json | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["info"]["version"])')"

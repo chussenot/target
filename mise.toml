@@ -32,6 +32,10 @@ kind = "0.33.0"
 kubectl = "1.37.4"
 jq = "1.8.2"
 "cargo-deny" = "0.22.3"
+# uv, because the documentation site's toolchain is Python and this repository owns no
+# Python environment: `mise run docs-*` hands the pinned theme to `uvx`, which resolves
+# it once into a cache.
+uv = "0.13.17"
 
 [env]
 # Machine-local settings (gitignored). A missing .env loads nothing.
@@ -41,10 +45,21 @@ _.file = ".env"
 CARGO_TARGET_DIR = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/cargo"
 # Yarn's cache and the one copy of the packages of the workspace.
 YARN_GLOBAL_FOLDER = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/yarn"
+# The documentation site's one dependency, pinned once: `mise run docs-build`, and through it
+# .github/workflows/docs.yml, read it here.
+MKDOCS_MATERIAL = "mkdocs-material==9.8.3"
 
 [tasks."check-docs"]
-description = "Fail if a Markdown file lacks front matter with a title and a description"
+description = "Fail on documentation drift: missing front matter, a page outside the four Diátaxis sections, nav and files disagreeing"
 run = "scripts/check-docs.sh"
+
+[tasks."docs-build"]
+description = "Build the documentation site into site/ exactly as CI does (strict: a dead link or a stale anchor fails); not part of check"
+run = "uvx --with \"$MKDOCS_MATERIAL\" mkdocs build"
+
+[tasks."docs-serve"]
+description = "Serve the documentation site locally with live reload"
+run = "uvx --with \"$MKDOCS_MATERIAL\" mkdocs serve"
 
 [tasks."lint-scripts"]
 description = "shellcheck the scripts and hooks at warning severity, then their self-tests"
