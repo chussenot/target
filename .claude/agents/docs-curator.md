@@ -81,12 +81,14 @@ does. Anything a reader would come back to look up belongs in `docs/`.
   title: Short title, matching the page's H1
   description: One sentence saying what the page gives the reader.
   audience: users | contributors | maintainers | everyone (or a comma-separated list)
-  status: active | approved | complete
+  status: active | proposed (a draft ADR) | approved | complete (a study)
   updated: the day of the last change, as 2026-12-30
   ---
   ```
 
-  The gate asks for `title`, `description` and `audience`. Markdown outside `docs/` that
+  The gate asks for `title`, `description` and `audience`, as plain strings in valid YAML:
+  quote a value that holds `: `. A gate packet may state its own outcome as `status`.
+  Markdown outside `docs/` that
   is not tool-owned needs `title` and `description`.
 
 - **Navigation.** Every page appears exactly once in `mkdocs.yml`'s `nav`, under its

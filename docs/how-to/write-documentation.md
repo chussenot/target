@@ -27,7 +27,7 @@ When a change needs two kinds of content, write two pages and link them. The
 
 ## 2. Write the front matter
 
-Every page, and `README.md`, opens with:
+The title is the H1 of the page. Every page, and `README.md`, opens with:
 
 ```yaml
 ---
@@ -40,17 +40,29 @@ updated: 2026-12-30
 ```
 
 `audience` is who the page is for: `users`, `contributors`, `maintainers` or
-`everyone`, or a comma-separated list of them. `status` and `updated` are the two keys this
-repository already had (brief §14): `active`, `approved` or `complete`, and the day of the
-last change. The gate asks for `title`, `description` and `audience`.
+`everyone`, or a comma-separated list of them. `updated` is the day of the last change.
+`status` is one of:
+
+| `status` | For |
+|---|---|
+| `active` | a page kept in step with the code: most of them |
+| `proposed` | a draft [ADR](write-an-adr.md) |
+| `approved` | an ADR, the architecture or a packet the operator approved |
+| `complete` | a finished [study](write-a-study.md) |
+
+A gate packet may state its own outcome instead.
+
+The gate asks for `title`, `description` and `audience`, as plain strings in valid YAML. **Quote
+a value that holds a colon followed by a space**, or the site prints the front matter as text:
+`title: "ADR 0010: excluded types pass through"`.
 
 Markdown outside `docs/` (a package's `README.md`, an agent role under `.claude/agents/`)
 needs `title` and `description` only; an agent role has `name` in place of `title`.
 
 ## 3. Register the page
 
-Add it to `nav` in [`mkdocs.yml`](../../mkdocs.yml), under its section, and link
-it from the section's `index.md`.
+Add it to `nav` in [`mkdocs.yml`](../../mkdocs.yml), under its section and its group, and link it
+from the section's `index.md`, in the same place.
 
 ## 4. Run the gates
 
@@ -60,7 +72,7 @@ mise run docs-build   # strict build: dead links and stale anchors fail
 mise run docs-serve   # optional: preview at http://127.0.0.1:8000/target/
 ```
 
-Links between pages are relative (`../reference/cli.md#exit-codes`) so they work on
+Links between pages are relative (`../reference/cli.md#exit-status`) so they work on
 GitHub too. A link to a file outside `docs/` (`../../mise.toml`) is rewritten to the
 file on GitHub when the site is built.
 
@@ -79,6 +91,9 @@ and the golden dossiers under `fixtures/*/golden/`, which are test data.
 [`README.md`](../../README.md) says what TARGET is and is not, why it exists, its status and
 where the documentation is. Command syntax, options, installation and deployment steps belong
 here, in `docs/`.
+
+Every key and check of the gate: [Development harness](../reference/harness.md#tasks),
+`check-docs`.
 
 ## Let the docs-curator agent do it
 
