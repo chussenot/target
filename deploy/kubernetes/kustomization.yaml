@@ -1,0 +1,19 @@
+# `target serve` on Kubernetes, as docs/architecture.md §9 draws it. How to use it:
+# docs/harness.md, "Deployment".
+#
+#   kubectl apply --kustomize deploy/kubernetes
+#
+# Not here, on purpose: the Secret `target` (keys TARGET_CATALOG_TOKEN and TARGET_API_TOKEN).
+# No token is ever written in a manifest: create the Secret from your secret store.
+# To set in an overlay of your own: the namespace, the image, the catalog URL, the labels of
+# your Backstage pods in networkpolicy.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - persistentvolumeclaim.yaml
+  - networkpolicy.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: target

@@ -1,0 +1,27 @@
+# Who may connect to the service: the Backstage backend pods, and nothing else. It limits
+# connections; it does not encrypt them (docs/architecture.md §8). The probes of the kubelet
+# come from the node and are not subject to it.
+#
+# The selector below is a placeholder: give it the labels of your Backstage backend pods,
+# and a namespaceSelector beside it when they run in another namespace. The policy has an
+# effect only where the network plugin of the cluster enforces policies.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: target
+  labels:
+    app.kubernetes.io/name: target
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: target
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: backstage
+      ports:
+        - protocol: TCP
+          port: http

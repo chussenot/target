@@ -1,0 +1,15 @@
+# Where the Backstage proxy sends what it forwards: http://target.<namespace>.svc:8080.
+# Plain HTTP inside the cluster, carrying the bearer token (docs/architecture.md §8).
+apiVersion: v1
+kind: Service
+metadata:
+  name: target
+  labels:
+    app.kubernetes.io/name: target
+spec:
+  selector:
+    app.kubernetes.io/name: target
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
