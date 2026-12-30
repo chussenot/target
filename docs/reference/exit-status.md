@@ -16,13 +16,15 @@ The same for every command.
 | `1` | it failed | one line starting with `error:` | no snapshot |
 | `2` | the command line could not be read: unknown option, value out of range, missing argument, two options that exclude each other, or an `ingest` with nothing to read | the reason, then usually a pointer to `--help` | nothing |
 
-Three cases to know:
+Four cases to know:
 
 - When the reader of a pipe stops early, as `head` does, the status is `1` and nothing is printed on
   standard error.
 - `target proposal validate` ends with `0` for a valid proposal, complete or not. For one that is
   unreadable or invalid it ends with `1`, and prints its report on standard output all the same:
   every reason is there.
+- `target proposal draft` ends with `0` for a refusal too: it is an answer, on standard output, with
+  a reason id. In JSON, `data.outcome` tells a `draft` from a `refusal`.
 - `target serve` ends with `0` after SIGTERM or SIGINT, and with `1` when it cannot start. A
   refresh that fails does not end it.
 
