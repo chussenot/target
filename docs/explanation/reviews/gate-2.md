@@ -1,5 +1,5 @@
 ---
-title: Gate 2 review packet
+title: Gate 2
 description: Decisions, departures, risks and the independent review for Stages C (OpenSpec) and D (Beads).
 audience: maintainers
 status: passed-by-instruction

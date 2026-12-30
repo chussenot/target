@@ -1,5 +1,5 @@
 ---
-title: TARGET status
+title: Status
 description: Where the work stands. Updated at the end of every session.
 audience: everyone
 status: active

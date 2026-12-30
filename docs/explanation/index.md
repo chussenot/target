@@ -1,6 +1,6 @@
 ---
 title: Explanation
-description: Why TARGET is built the way it is: the intent, the architecture, the decisions, the evidence and the open risks.
+description: "Why TARGET is built the way it is: the intent, the architecture, the decisions, the evidence and the open risks."
 audience: contributors, maintainers
 status: active
 updated: 2026-12-30

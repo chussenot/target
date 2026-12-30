@@ -1,6 +1,6 @@
 ---
 title: Bump a pinned tool
-description: Change the version of a pinned tool: the pin, the lockfile, the copies that must agree, one commit.
+description: "Change the version of a pinned tool: the pin, the lockfile, the copies that must agree, one commit."
 audience: contributors, maintainers
 status: active
 updated: 2026-12-30

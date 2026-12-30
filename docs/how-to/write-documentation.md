@@ -1,6 +1,6 @@
 ---
 title: Write documentation
-description: Add or change a documentation page: pick the Diátaxis section, write the front matter, register it in the navigation, run the gates, publish.
+description: "Add or change a documentation page: pick the Diátaxis section, write the front matter, register it in the navigation, run the gates, publish."
 audience: contributors
 status: active
 updated: 2026-12-30

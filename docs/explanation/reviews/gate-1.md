@@ -1,5 +1,5 @@
 ---
-title: Gate 1 review packet
+title: Gate 1
 description: Decisions for the operator, departures from the brief, open risks and the independent review, covering Stages 0, A and B.
 audience: maintainers
 status: approved

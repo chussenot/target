@@ -1,5 +1,5 @@
 ---
-title: TARGET risk register
+title: Risk register
 description: Open risks with likelihood, impact, mitigation and the signal that would confirm each one, as they stand at the end of the MVP.
 audience: contributors
 status: active

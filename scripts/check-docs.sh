@@ -2,10 +2,12 @@
 # The documentation gate (`mise run check-docs`; CI's ci and docs workflows). It fails
 # on what MkDocs' strict build does not catch:
 #
-#   1. Front matter. Every Markdown file opens with a YAML front matter block that has
-#      non-empty `title` and `description` keys (brief §14). Every page under docs/, and
-#      README.md, also has a non-empty `audience`. An agent role under .claude/agents/
-#      has `name` where others have `title`: Claude Code reads that key.
+#   1. Front matter. Every Markdown file opens with a front matter block that is valid YAML
+#      and whose `title` and `description` are non-empty strings (brief §14). Every page under
+#      docs/, and README.md, also has an `audience`. An agent role under .claude/agents/ has
+#      `name` where others have `title`: Claude Code reads that key. The YAML is read by
+#      scripts/front_matter.py, with the parser MkDocs itself uses: uv runs it in the
+#      environment of the pinned theme, which asks PyPI for it the first time.
 #   2. Diátaxis. Every page under docs/ sits in one of the four sections (tutorials/,
 #      how-to/, reference/, explanation/) or is the home page, docs/index.md, and every
 #      section opens with an index.md.
@@ -27,9 +29,12 @@ fail() {
   failures=$((failures + 1))
 }
 
+: "${MKDOCS_MATERIAL:?is set by mise.toml: run this through \`mise run check-docs\`}"
+
 SECTIONS="tutorials how-to reference explanation"
 
 # 1. Front matter, of every Markdown file that git tracks or would track.
+to_parse=""
 while IFS= read -r -d '' file; do
   [ -f "$file" ] || continue
   case "$file" in
@@ -43,17 +48,18 @@ while IFS= read -r -d '' file; do
     fail "$file: front matter is not closed by a --- line"
     continue
   fi
-  # The block between the first two `---` lines.
-  block="$(awk 'NR == 1 {next} /^---$/ {exit} {print}' "$file")"
   keys="title description"
   case "$file" in
     .claude/agents/*) keys="name description" ;;
     README.md | docs/*) keys="title description audience" ;;
   esac
-  for key in $keys; do
-    grep -qE "^$key:[[:space:]]*[^[:space:]]" <<<"$block" || fail "$file: front matter has no non-empty '$key'"
-  done
+  to_parse+="$file"$'\t'"$keys"$'\n'
 done < <(git ls-files -z --cached --others --exclude-standard -- '*.md')
+problems="$(printf '%s' "$to_parse" \
+  | uv run --quiet --no-project --with "$MKDOCS_MATERIAL" python -I scripts/front_matter.py)"
+while IFS= read -r problem; do
+  [ -z "$problem" ] || fail "$problem"
+done <<<"$problems"
 
 # The pages of the site: what is on disk, as MkDocs sees it. site/ is outside docs/.
 pages="$(find docs -type f -name '*.md' | sort)"

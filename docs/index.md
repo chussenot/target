@@ -1,6 +1,6 @@
 ---
 title: TARGET
-description: Backstage topology and structural resilience intelligence: the documentation, sorted by the question a reader asks.
+description: "Backstage topology and structural resilience intelligence: the documentation, sorted by the question a reader asks."
 audience: everyone
 status: active
 updated: 2026-12-30

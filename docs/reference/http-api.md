@@ -1,6 +1,6 @@
 ---
 title: HTTP API
-description: What target serve answers: the routes, the two tokens, the refresh, and where the contract is.
+description: "What target serve answers: the routes, the two tokens, the refresh, and where the contract is."
 audience: users, contributors
 status: active
 updated: 2026-12-30
