@@ -35,6 +35,12 @@ The output holds counts only: no entity name, no ref, no annotation value, no ow
 type name, and of the snapshot id its first 12 characters. A hint is declared when the
 annotation is a string that is not blank.
 
+The label selectors are also counted by shape, because the Litmus export of the design takes
+one `key=value` requirement and refuses the rest (ADR 0023, risk R37): exactly one
+`key=value`; several requirements; any other single requirement (set-based, `!=`, `==`, a
+key alone, or a text that is no selector); and an annotation that is present and blank. The
+shape is read from the text; no value is printed.
+
 Exit status: 0 the counts were printed; 1 it failed, one line on standard error says why;
 2 the command line could not be read.
 """
@@ -70,6 +76,8 @@ HINT_KEYS = {
     "kubernetesLabelSelector": "backstage.io/kubernetes-label-selector",
     "kubernetesCluster": "backstage.io/kubernetes-cluster",
 }
+# The shapes of a `backstage.io/kubernetes-label-selector` value, in the order they are printed.
+SELECTOR_SHAPES = ("oneEquality", "severalRequirements", "setBasedOrOther", "empty")
 # What another annotation key must contain, in lower case, to be counted as a custom hint.
 KEY_PATTERNS = ("kubernetes", "k8s", "argo")
 
@@ -178,6 +186,39 @@ def hints(raw, refs):
     }
 
 
+def selector_shape(text):
+    """The shape of one label-selector annotation: a name of SELECTOR_SHAPES.
+
+    `oneEquality` is what the Litmus export of the design takes: one `key=value`, with a key
+    and a value that are not empty and a single `=`. A comma outside parentheses separates
+    requirements. Everything else that is not blank is `setBasedOrOther`.
+    """
+    text = text.strip()
+    if not text:
+        return "empty"
+    depth = 0
+    for character in text:
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth = max(0, depth - 1)
+        elif character == "," and depth == 0:
+            return "severalRequirements"
+    key, equals, value = text.partition("=")
+    plain = equals and key and value and not any(c in key + value for c in "=!() \t")
+    return "oneEquality" if plain else "setBasedOrOther"
+
+
+def selector_shapes(raw, refs):
+    """How many entities of `refs` carry a label-selector annotation of each shape."""
+    counts = Counter()
+    for ref in refs:
+        value = annotations_of(raw, ref).get(HINT_KEYS["kubernetesLabelSelector"])
+        if isinstance(value, str):
+            counts[selector_shape(value)] += 1
+    return {"entities": len(refs), **{shape: counts[shape] for shape in SELECTOR_SHAPES}}
+
+
 def other_keys(raw, refs, show):
     """The custom annotation keys that look like workload hints, over the entities `refs`."""
     entities, components, carrying = Counter(), Counter(), 0
@@ -261,6 +302,8 @@ def count(snapshot, document, show_keys):
         ref for ref, entity in raw.items() if isinstance(entity, dict) and str(entity.get("kind", "")).lower() == "component" and ref not in targets
     )
     counted = sorted(targets) + excluded
+    required = carrying_any("component", REQUIRED_LABELS)
+    resources = carrying_any("resource", LABELS)
     thresholds = analysis.get("thresholds", {})
     return {
         "report": "workload-hints",
@@ -278,7 +321,7 @@ def count(snapshot, document, show_keys):
         "excludedComponents": hints(raw, excluded),
         "labels": labels,
         "candidates": {
-            "requiredComponents": {"labels": list(REQUIRED_LABELS), "components": hints(raw, carrying_any("component", REQUIRED_LABELS))},
+            "requiredComponents": {"labels": list(REQUIRED_LABELS), "components": hints(raw, required)},
             "sharedApis": {
                 "apis": len(shared),
                 "noProvider": sum(1 for ref in shared if not providers.get(ref)),
@@ -287,8 +330,13 @@ def count(snapshot, document, show_keys):
                 "distinctSoleProviders": len(set(single)),
                 "soleProviders": hints(raw, single),
             },
-            "labelledResources": hints(raw, carrying_any("resource", LABELS)),
+            "labelledResources": hints(raw, resources),
             "labelledEdges": len(data.get("edges", [])),
+        },
+        # Each entity once: a component that is also a sole provider is not counted twice.
+        "selectorShapes": {
+            "countedEntities": selector_shapes(raw, counted),
+            "candidates": selector_shapes(raw, sorted(set(required) | set(single) | set(resources))),
         },
         "otherAnnotationKeys": other_keys(raw, counted, show_keys),
     }
@@ -376,6 +424,20 @@ def table(out):
         f"shared-api APIs: {shared['apis']}; with no declared provider {shared['noProvider']}, with one {shared['oneProvider']}"
         f" ({shared['distinctSoleProviders']} distinct providers), with several {shared['severalProviders']}",
         f"dependency edges carrying a label: {candidates['labelledEdges']}",
+        "",
+        "Declared label selectors, by shape (the export of the design takes one key=value only)",
+        *aligned(
+            [
+                ["", "entities", "one key=value", "several", "set-based or other", "blank"],
+                *(
+                    [name, block["entities"], *(block[shape] for shape in SELECTOR_SHAPES)]
+                    for name, block in (
+                        ("targets and components of an excluded type", out["selectorShapes"]["countedEntities"]),
+                        ("candidates of the first iteration, each once", out["selectorShapes"]["candidates"]),
+                    )
+                ),
+            ]
+        ),
         "",
         "Other annotation keys containing " + ", ".join(other["matching"]),
         f"distinct keys: {other['distinctKeys']}; entities carrying one: {other['entitiesWithOne']}; "

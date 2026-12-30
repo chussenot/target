@@ -81,6 +81,11 @@ been added since, ingest into a new, empty data directory and count there.
    labelled resources                                                1   0          0         1        0    1       1          0
    shared-api APIs: 4; with no declared provider 1, with one 2 (2 distinct providers), with several 1
 
+   Declared label selectors, by shape (the export of the design takes one key=value only)
+                                                 entities  one key=value  several  set-based or other  blank
+   targets and components of an excluded type          15              2        0                   0      0
+   candidates of the first iteration, each once         3              1        0                   0      0
+
    Other annotation keys containing kubernetes, k8s, argo
    distinct keys: 2; entities carrying one: 3; kubernetes 0, k8s 1, argo 1
    keys not shown: --show-annotation-keys prints them (a key can be identifying)
@@ -126,6 +131,19 @@ would draft for (brief §4.4): the components carrying `potential-spof`, `fan-in
 counted once per API; and the resources carrying a label. Labelled dependency edges are
 counted and have no hint: an edge is not an entity.
 
+The label selectors are also counted by shape, over the targets with the components of an
+excluded type, and over the entities of the three populations above, each entity once. The
+shape is read from the text of the annotation and no value is printed. In the JSON output
+they are `selectorShapes`, with `oneEquality`, `severalRequirements`, `setBasedOrOther` and
+`empty`.
+
+| Column | Counts the `backstage.io/kubernetes-label-selector` annotations that are |
+|---|---|
+| `one key=value` | exactly one requirement `key=value`, with a key and a value that are not empty and one `=`: the only shape the Litmus export of the design takes |
+| `several` | several requirements, separated by a comma outside parentheses. Backstage reads them as a conjunction and Litmus as a union ([risks](../explanation/risks.md), R37) |
+| `set-based or other` | one requirement of another form: `in`, `notin`, `!=`, `==`, a key alone, `!key`, spaces around the `=`, or a text that is no selector |
+| `blank` | present and empty or made of spaces: counted as absent everywhere else on this page |
+
 ## What the numbers decide
 
 They are evidence for the gate of the change, not a verdict.
@@ -137,6 +155,7 @@ They are evidence for the gate of the change, not a verdict.
 | `id` against `selector` | which of the two rules that turn an annotation into a selector carries the weight |
 | sole providers of `shared-api` APIs | whether a draft on the provider of an API finds a declared workload |
 | labelled resources, `any` | whether "a resource that declares workload hints" is a case that occurs |
+| `one key=value` against `several` and `set-based or other` | how many declared selectors the export can express, and how many it refuses as an unsupported parameter ([ADR 0023](../explanation/decisions/0023-inert-export-without-owner-opt-in.md)) |
 | other annotation keys | whether the catalog names workloads under keys TARGET does not read. Reading one would be a new rule, decided in an ADR |
 
 Zero is a result: it is the normal case the brief expects, and it changes what is worth
