@@ -15,6 +15,7 @@ node_modules/
 # Secrets and local configuration
 .env
 .env.*
+!.env.example
 *.local.yaml
 *.local.toml
 __pycache__/
