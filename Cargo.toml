@@ -22,6 +22,8 @@ target-core = { path = "crates/target-core" }
 # Development only: the generator of `generated-large`. A dev-dependency, never a dependency.
 target-fixtures = { path = "crates/target-fixtures" }
 clap = { version = "4.6", features = ["derive"] }
+# The completion scripts of `target completions`, generated from the same command definition.
+clap_complete = "4.6"
 serde = { version = "1.0", features = ["derive"] }
 # Floor 1.0.157: RUSTSEC-2026-0650, a stack overflow on deep input (docs/studies/api-definition-parsing.md).
 serde_json = { version = "1.0.157", features = ["raw_value"] }

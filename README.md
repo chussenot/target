@@ -107,10 +107,20 @@ target dossier resource:default/db --format md
 | `target whatif --remove <entity-ref>` | what the declared graph loses without some nodes or edges; the snapshot is never changed |
 | `target diff <snapshot-a> <snapshot-b>` | the records added, removed and changed between two snapshots |
 | `target serve` | the read-only HTTP API |
+| `target completions <bash\|zsh\|fish>` | the completion script of every command, option and listed value, for one shell |
 
 `coverage`, `targets`, `dossier` and `whatif` take `--snapshot <id|latest|path>`; they and
-`diff` take `--format table|json|md`; every command takes `--data-dir` and `--help`. The JSON
-a command prints is the document the HTTP API serves.
+`diff` take `--format table|json|md`; every command takes `--help`, and every command but
+`completions` takes `--data-dir`. The JSON a command prints is the document the HTTP API serves.
+
+Shell completion is generated from the command line itself, so it matches the installed
+version. `target completions --help` gives the install path for each shell:
+
+```sh
+target completions bash > ~/.local/share/bash-completion/completions/target
+target completions zsh > "${fpath[1]}/_target"
+target completions fish > ~/.config/fish/completions/target.fish
+```
 
 ## The service and the plugin
 
