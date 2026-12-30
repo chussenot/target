@@ -286,9 +286,6 @@ fn user_information_in_the_url() {
         ("http://a:b@c@host/", true),
         ("http://a:b\\@host/", true),
         ("http://host/users/@me", false),
-        ("http://host/?mail=a@b", false),
-        ("http://host#a@b", false),
-        ("http://host?a@b", false),
         ("http://[::1]:8080/health", false),
     ] {
         let found = with_url(url);
@@ -303,12 +300,41 @@ fn user_information_in_the_url() {
 }
 
 #[test]
+fn query_in_the_url() {
+    let reason = reason_of("invalid/probe-query");
+    assert_eq!(reason.field, "validation.probes[0].url");
+    assert_eq!(reason.problem, Problem::Query);
+    assert!(!format!("{reason} {reason:?}").contains("secret"));
+    // An empty one is one, and what follows it is not a user name.
+    for url in ["http://host/?", "http://host?a@b", "http://host/?a=b?c"] {
+        assert_eq!(only(with_url(url)).problem, Problem::Query, "{url}");
+    }
+}
+
+#[test]
+fn fragment_in_the_url() {
+    let reason = only(with_url("http://host/health#secret"));
+    assert_eq!(reason.field, "validation.probes[0].url");
+    assert_eq!(reason.problem, Problem::Fragment);
+    assert!(!format!("{reason} {reason:?}").contains("secret"));
+    // A `?` after the `#` belongs to the fragment.
+    for url in ["http://host/#", "http://host#a@b", "http://host/#a?b"] {
+        assert_eq!(only(with_url(url)).problem, Problem::Fragment, "{url}");
+    }
+    let both: Vec<Problem> = with_url("http://host/?a#b")
+        .into_iter()
+        .map(|reason| reason.problem)
+        .collect();
+    assert_eq!(both, [Problem::Query, Problem::Fragment]);
+}
+
+#[test]
 fn template_in_the_url() {
     let reason = reason_of("invalid/probe-template");
     assert_eq!(reason.field, "validation.probes[0].url");
     assert!(reason.to_string().contains("`{{`"), "{reason}");
     // Anywhere in it, and one brace is not a template.
-    for url in ["http://host/{{", "http://host/?a={{b}}"] {
+    for url in ["http://host/{{", "http://host/a/{{b}}"] {
         assert_eq!(only(with_url(url)).problem, Problem::Template);
     }
     assert_eq!(with_url("http://host/{id}"), []);
@@ -340,7 +366,7 @@ fn a_url_without_a_scheme_or_a_host() {
     ] {
         assert_eq!(only(with_url(url)).problem, Problem::NoScheme, "{url:?}");
     }
-    for url in ["http://", "https:///health", "http://:8080/", "http://?a"] {
+    for url in ["http://", "https:///health", "http://:8080/"] {
         assert_eq!(only(with_url(url)).problem, Problem::NoHost, "{url:?}");
     }
 }

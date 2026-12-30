@@ -130,6 +130,12 @@ pub enum Problem {
     /// A URL holds a user name or a password. It is never quoted.
     #[error("holds user information before its host: a proposal holds no credential")]
     UserInformation,
+    /// A URL holds a query. It is never quoted.
+    #[error("holds a query: a token can sit in one, and a proposal holds no credential")]
+    Query,
+    /// A URL holds a fragment. It is never quoted.
+    #[error("holds a fragment: no request sends one")]
+    Fragment,
     /// A URL names no host.
     #[error("names no host")]
     NoHost,

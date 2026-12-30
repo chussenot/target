@@ -9,7 +9,7 @@ use common::{COMPLETE, fixture, fixture_names, fixture_text};
 
 /// Every file but `complete` with the paths at which it differs from it. An entry of
 /// `resolution` is named by its field.
-const DIFFERENCES: [(&str, &[&str]); 32] = [
+const DIFFERENCES: [(&str, &[&str]); 33] = [
     ("complete-json", &[]),
     ("complete-retitled", &["title"]),
     (
@@ -56,6 +56,7 @@ const DIFFERENCES: [(&str, &[&str]); 32] = [
     ("invalid/probe-ftp", &["validation/probes/0/url"]),
     ("invalid/probe-header", &["validation/probes/0/headers"]),
     ("invalid/probe-post", &["validation/probes/0/method"]),
+    ("invalid/probe-query", &["validation/probes/0/url"]),
     ("invalid/probe-template", &["validation/probes/0/url"]),
     ("invalid/probe-userinfo", &["validation/probes/0/url"]),
     (

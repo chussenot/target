@@ -173,6 +173,13 @@ fn url_problems(url: &str) -> Vec<Problem> {
             }
         }
     }
+    let before_fragment = url.split('#').next().unwrap_or_default();
+    if before_fragment.contains('?') {
+        problems.push(Problem::Query);
+    }
+    if before_fragment.len() < url.len() {
+        problems.push(Problem::Fragment);
+    }
     if url.contains("{{") {
         problems.push(Problem::Template);
     }
