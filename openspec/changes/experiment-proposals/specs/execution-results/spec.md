@@ -56,7 +56,7 @@ With `--engine`, the time of the run SHALL be the last update time the ChaosEngi
 - **THEN** both result files say the time is not known and are byte-identical
 
 ### Requirement: Reading of a result
-A result SHALL carry one reading. `supports`: verdict `Pass` and every probe passed. `contradicts`: a hypothesis probe failed after its precondition passed, whether the verdict is `Fail` or `Stopped`. `inconclusive`: a precondition failed, the run was stopped with no probe evaluated, the verdict is `Error`, or any combination this rule does not name. An aborted or errored run MUST never read `contradicts`.
+A result SHALL carry one reading. `supports`: verdict `Pass`, every probe passed, and the ChaosResult holds `status.history.targets`. `contradicts`: a hypothesis probe failed after its precondition passed, whether the verdict is `Fail` or `Stopped`, and it holds them too. `inconclusive`: a precondition failed, `status.history.targets` is absent or empty, so that nothing was deleted, the run was stopped with no probe failed, the verdict is `Error`, or any combination this rule does not name. An aborted or errored run MUST never read `contradicts`.
 
 #### Scenario: Pass
 - **WHEN** `pass` is attached
@@ -66,12 +66,16 @@ A result SHALL carry one reading. `supports`: verdict `Pass` and every probe pas
 - **WHEN** `fail-hypothesis`, with verdict `Fail`, and `stopped-hypothesis`, with verdict `Stopped` and the hypothesis probe `Failed`, are attached
 - **THEN** each reads `contradicts`, and each result says that the file does not show whether the probe failed before or after the first deletion
 
+#### Scenario: Hypothesis probe failed and nothing was deleted
+- **WHEN** `stopped-no-target`, with verdict `Stopped`, a precondition `Passed`, a hypothesis probe `Failed` and no `status.history.targets`, is attached
+- **THEN** the reading is `inconclusive`, and the result says that nothing was deleted
+
 #### Scenario: Precondition failed
 - **WHEN** `stopped-precondition`, whose precondition probe is `Failed`, is attached
 - **THEN** the reading is `inconclusive`, and the result says the target was not answering before the fault and nothing was deleted
 
 #### Scenario: Stopped from outside, and errored
-- **WHEN** `stopped-outside`, whose probes are all `N/A`, and `error`, with verdict `Error`, are attached
+- **WHEN** `stopped-outside`, whose precondition is `Passed` and whose hypothesis probe is `N/A`, and `error`, with verdict `Error`, are attached
 - **THEN** each reads `inconclusive`
 
 #### Scenario: Combination the rule does not name

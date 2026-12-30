@@ -1,0 +1,7 @@
+# A budget that allows no voluntary disruption of the two replicas.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: hub-selector}
+spec:
+  minAvailable: 2
+  selector: {matchLabels: {app: hub-selector}}

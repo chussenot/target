@@ -170,7 +170,7 @@ environments; kind `deployment`; service account `litmus-runner`; one probe at
 
 **Litmus files**, set `litmus`, shaped on what task 3.3 observes, the probe pair as the export
 writes it included: the ChaosResults `pass`,
-`fail-hypothesis`, `stopped-hypothesis`, `stopped-precondition`, `stopped-outside`, `error`,
+`fail-hypothesis`, `stopped-hypothesis`, `stopped-no-target`, `stopped-precondition`, `stopped-outside`, `error`,
 `awaited`, `verdict-unknown`, `fail-probes-passed`, `extra-probe`, `other-engine`, and the
 ChaosEngine `engine-complete`, which gives a last update time.
 

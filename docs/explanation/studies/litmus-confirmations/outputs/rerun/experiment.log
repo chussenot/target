@@ -1,0 +1,17 @@
+2026-12-30T21:52:26.848753817Z time="2026-12-30T21:52:26Z" level=info msg="Experiment Name: pod-delete"
+2026-12-30T21:52:26.848828512Z time="2026-12-30T21:52:26Z" level=info msg="[PreReq]: Getting the ENV for the pod-delete experiment"
+2026-12-30T21:52:28.903860843Z time="2026-12-30T21:52:28Z" level=info msg="[PreReq]: Updating the chaos result of pod-delete experiment (SOT)"
+2026-12-30T21:52:38.986023943Z time="2026-12-30T21:52:38Z" level=info msg="The application information is as follows" Chaos Duration=10 Targets="[{namespace: c-rerun, kind: deployment, labels: [app=hub-selector]}]"
+2026-12-30T21:52:38.986051245Z time="2026-12-30T21:52:38Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (pre-chaos)"
+2026-12-30T21:52:38.986054149Z time="2026-12-30T21:52:38Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:52:39.001051572Z time="2026-12-30T21:52:39Z" level=info msg="[Status]: The Container status are as follows" Pod=hub-selector-69d6b944b7-bcl55 Readiness=true container=web
+2026-12-30T21:52:39.004063830Z time="2026-12-30T21:52:39Z" level=info msg="[Status]: The Container status are as follows" Pod=hub-selector-69d6b944b7-m86lq Readiness=true container=web
+2026-12-30T21:52:41.001284633Z time="2026-12-30T21:52:41Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:52:41.005821178Z time="2026-12-30T21:52:41Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-69d6b944b7-bcl55 Status=Running
+2026-12-30T21:52:41.005839583Z time="2026-12-30T21:52:41Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-69d6b944b7-m86lq Status=Running
+2026-12-30T21:52:45.016571505Z time="2026-12-30T21:52:45Z" level=info msg="[Probe]: The http probe information is as follows" Name=pre-answers URL="http://answers.c-rerun.svc.cluster.local:8080/once/a" Run Properties="{2s 1s 0 1  0    true}" Mode=SOT Phase=PreChaos
+2026-12-30T21:52:45.019801993Z time="2026-12-30T21:52:45Z" level=info msg="[Probe]: HTTP get method informations" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=pre-answers URL="http://answers.c-rerun.svc.cluster.local:8080/once/a"
+2026-12-30T21:52:45.022513087Z time="2026-12-30T21:52:45Z" level=info msg="[Probe]: {Actual value: 503}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:52:45.022912210Z time="2026-12-30T21:52:45Z" level=error msg="The pre-answers http probe get method has Failed, err: {\"errorCode\":\"HTTP_PROBE_FAILURE\",\"reason\":\"Actual value: 503. Expected value: should be equal to 200\",\"target\":\"pre-answers\"}"
+2026-12-30T21:52:46.023628069Z time="2026-12-30T21:52:46Z" level=error msg="[Probe]: pre-answers probe has been Failed 😢 " ProbeInstance=PreChaos ProbeStatus=Failed ProbeName=pre-answers ProbeType=httpProbe
+2026-12-30T21:52:46.026072692Z time="2026-12-30T21:52:46Z" level=error msg="Probe Failed, err: probes failed\n --- at /litmus-go/pkg/probe/probe.go:348 (execute) ---\nCaused by: {\"errorCode\":\"HTTP_PROBE_FAILURE\",\"reason\":\"Actual value: 503. Expected value: should be equal to 200\",\"target\":\"pre-answers\"}"

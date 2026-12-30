@@ -109,9 +109,9 @@ The engine SHALL always write the three coordinates of the workload: the namespa
 - **THEN** it is refused with `unsupported-parameter` and nothing is written
 
 ### Requirement: Only the deployment kind is exported
-The export SHALL write the kind `deployment` and no other. A proposal whose workload kind is `statefulset` or `daemonset`, which the contract accepts, MUST be refused with `unsupported-parameter`, the text saying that no run on the pinned Litmus has covered that kind. The limit is lifted by a change of this requirement, after such a run.
+The export SHALL write the kind `deployment` and no other. A proposal whose workload kind is `statefulset` or `daemonset`, which the contract accepts, MUST be refused with `unsupported-parameter`, the text naming the kind and saying that the export takes `deployment` only. The limit is lifted by a change of this requirement.
 
-#### Scenario: Kind that no run has covered
+#### Scenario: Kind the export does not take
 - **WHEN** `kind-statefulset` and `kind-daemonset`, valid and complete proposals whose workload kind is `statefulset` and `daemonset`, are exported
 - **THEN** each is refused with `unsupported-parameter`, the text names the kind and says the export takes `deployment` only, and nothing is written
 
@@ -229,6 +229,13 @@ The README SHALL open with the environment the package was exported for and the 
 #### Scenario: Selector that spans workloads
 - **WHEN** the README of the package of `complete` is read
 - **THEN** it says that every pod of kind `deployment` carrying `app=hub-selector` in `shop` can be picked, that this can be the pods of more than one workload, and that the reading of a result assumes the deleted pod serves the probe URL
+
+### Requirement: README states that a disruption budget does not protect
+The README SHALL state that a PodDisruptionBudget does not hold back the deletions of the fault: Litmus deletes through the pod API, which does not consult a budget. No text of a package MAY say or imply that a budget limits what a run deletes.
+
+#### Scenario: Budget named in the README
+- **WHEN** the README of the package of `complete` is read
+- **THEN** it says that a PodDisruptionBudget on the workload does not hold back a deletion by the fault
 
 ### Requirement: README apply commands
 The README SHALL give one apply command per manifest, each naming its file under `manifests/` and the namespace with `-n`, the fault file first, and no command that applies a directory. It MUST state that the fault file names no namespace, so that applied without `-n` it goes to the namespace of the current context and replaces a `pod-delete` ChaosExperiment there, and that the root of the package is not a GitOps source.

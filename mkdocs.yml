@@ -197,6 +197,7 @@ nav:
           - explanation/studies/visualization.md
           - explanation/studies/litmus-operator-mode.md
           - explanation/studies/litmus-pod-delete-semantics.md
+          - explanation/studies/litmus-confirmations.md
           - explanation/studies/proposal-contract-mechanics.md
           - explanation/studies/workload-hints-and-downloads.md
       - Gate reviews:

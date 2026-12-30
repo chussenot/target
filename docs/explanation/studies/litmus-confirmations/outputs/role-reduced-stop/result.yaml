@@ -1,0 +1,42 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:50:30Z"
+  generation: 2
+  labels:
+    chaosUID: 3e3d4b20-251d-4f57-ac44-32816c0fe84f
+  name: c-role-reduced-stop-pod-delete
+  namespace: c-role-reduced-stop
+  resourceVersion: "8539"
+  uid: 9f9fd967-5a1d-47c6-90ae-f1b53a4b0520
+spec:
+  engine: c-role-reduced-stop
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "50"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://answers.c-role-reduced-stop.svc.cluster.local:8080/once/a
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: 'Actual value: 503. Expected value: should be equal to 200'
+      verdict: Failed
+    type: httpProbe

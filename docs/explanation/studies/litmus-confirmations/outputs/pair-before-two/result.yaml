@@ -1,0 +1,50 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:45:53Z"
+  generation: 2
+  labels:
+    chaosUID: 6d7a8f76-6a06-4458-b627-d2968a2989d8
+  name: c-pair-before-two-pod-delete
+  namespace: c-pair-before-two
+  resourceVersion: "2953"
+  uid: 31dc89a6-6064-47eb-b389-815e6b2d07b0
+spec:
+  engine: c-pair-before-two
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "25"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+  probeStatuses:
+  - mode: SOT
+    name: pre-a
+    status:
+      description: 'The URL http://answers.c-pair-before-two.svc.cluster.local:8080/once/a
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-a
+    status:
+      description: 'Actual value: 503. Expected value: should be equal to 200'
+      verdict: Failed
+    type: httpProbe
+  - mode: SOT
+    name: pre-b
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-b
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe

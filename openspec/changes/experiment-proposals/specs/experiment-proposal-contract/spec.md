@@ -170,7 +170,7 @@ The `fault` section SHALL have the single kind `pod-delete`, with a scope that i
 - **THEN** the document is invalid and the reason says the fault `network-latency` is not supported, and names `pod-delete` as the only one
 
 ### Requirement: Probe rules
-Each probe of `validation` SHALL name the entity it observes, a URL, the expected HTTP status, and a timeout, an interval and a number of attempts as whole numbers. The method is always `GET`. Validation MUST refuse a URL whose scheme is not `http` or `https`, that holds user information, or that contains `{{`; a method other than `GET`; and any header. The section SHALL also hold the recovery observation: the whole seconds within which the pods must be running again.
+Each probe of `validation` SHALL name the entity it observes, a URL, the expected HTTP status, and a timeout, an interval and a number of attempts as whole numbers. The method is always `GET`. Validation MUST refuse a URL whose scheme is not `http` or `https`, that holds user information, a query or a fragment, or that contains `{{`; a method other than `GET`; and any header. The section SHALL also hold the recovery observation: the whole seconds within which the pods must be running again.
 
 #### Scenario: Probe of the complete fixture
 - **WHEN** `complete` is read
@@ -178,6 +178,10 @@ Each probe of `validation` SHALL name the entity it observes, a URL, the expecte
 
 #### Scenario: User information in the URL
 - **WHEN** `invalid/probe-userinfo`, whose URL is `http://user:secret@hub-selector.shop.svc/health`, is validated
+- **THEN** the document is invalid, the reason names the probe, and no output prints `secret`
+
+#### Scenario: Query in the URL
+- **WHEN** `invalid/probe-query`, whose URL is `http://hub-selector.shop.svc/health?token=secret`, is validated
 - **THEN** the document is invalid, the reason names the probe, and no output prints `secret`
 
 #### Scenario: Template in the URL

@@ -1,0 +1,43 @@
+# The fixture workload of the Litmus harness (scripts/litmus.sh), test only: two replicas that
+# answer HTTP. The names are those of the proposal fixture `complete`: namespace `shop`, label
+# `app=hub-selector`, http://hub-selector.shop.svc.cluster.local:8080/health.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hub-selector
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: hub-selector}
+  template:
+    metadata:
+      labels: {app: hub-selector}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: web
+          image: registry.k8s.io/e2e-test-images/agnhost:2.47
+          imagePullPolicy: IfNotPresent
+          args: [netexec, --http-port=8080]
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 1
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hub-selector
+  namespace: shop
+spec:
+  selector: {app: hub-selector}
+  ports: [{port: 8080}]

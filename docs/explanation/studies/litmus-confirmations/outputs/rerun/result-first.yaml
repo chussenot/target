@@ -1,0 +1,41 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:52:03Z"
+  generation: 2
+  labels:
+    chaosUID: 40bccadb-3fcc-4e89-b4c9-c42c11d77d9d
+  name: c-rerun-pod-delete
+  namespace: c-rerun
+  resourceVersion: "9754"
+  uid: 5a634262-8530-4ca7-9b4b-11f2d7352da1
+spec:
+  engine: c-rerun
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "50"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://answers.c-rerun.svc.cluster.local:8080/once/a did
+        respond with correct status code. Actual code: ''200''. Expected code: ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: 'Actual value: 503. Expected value: should be equal to 200'
+      verdict: Failed
+    type: httpProbe

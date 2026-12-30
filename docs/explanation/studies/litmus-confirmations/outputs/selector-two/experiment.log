@@ -1,0 +1,114 @@
+2026-12-30T21:48:51.332772989Z time="2026-12-30T21:48:51Z" level=info msg="Experiment Name: pod-delete"
+2026-12-30T21:48:51.333011235Z time="2026-12-30T21:48:51Z" level=info msg="[PreReq]: Getting the ENV for the pod-delete experiment"
+2026-12-30T21:48:53.393014757Z time="2026-12-30T21:48:53Z" level=info msg="[PreReq]: Updating the chaos result of pod-delete experiment (SOT)"
+2026-12-30T21:48:59.428426689Z time="2026-12-30T21:48:59Z" level=info msg="The application information is as follows" Targets="[{namespace: c-selector-two, kind: deployment, labels: [app=hub-selector tier=web]}]" Chaos Duration=10
+2026-12-30T21:48:59.428471005Z time="2026-12-30T21:48:59Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (pre-chaos)"
+2026-12-30T21:48:59.428476328Z time="2026-12-30T21:48:59Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:48:59.440476023Z time="2026-12-30T21:48:59Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=agent-w8jj6 Readiness=true
+2026-12-30T21:48:59.440523322Z time="2026-12-30T21:48:59Z" level=info msg="[Status]: The Container status are as follows" Readiness=true container=web Pod=hub-selector-69d6b944b7-msbjl
+2026-12-30T21:48:59.440528501Z time="2026-12-30T21:48:59Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=hub-selector-69d6b944b7-pb8q5 Readiness=true
+2026-12-30T21:49:01.442061687Z time="2026-12-30T21:49:01Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:01.447352510Z time="2026-12-30T21:49:01Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=agent-w8jj6
+2026-12-30T21:49:01.447395111Z time="2026-12-30T21:49:01Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=hub-selector-69d6b944b7-msbjl
+2026-12-30T21:49:01.447400639Z time="2026-12-30T21:49:01Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=hub-selector-69d6b944b7-pb8q5
+2026-12-30T21:49:03.447718960Z time="2026-12-30T21:49:03Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:03.451906389Z time="2026-12-30T21:49:03Z" level=info msg="[Status]: The Container status are as follows" Readiness=true container=web Pod=other-5945b46f9d-4zb5t
+2026-12-30T21:49:03.451940946Z time="2026-12-30T21:49:03Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=other-5945b46f9d-v6c74 Readiness=true
+2026-12-30T21:49:05.452296616Z time="2026-12-30T21:49:05Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:05.456818478Z time="2026-12-30T21:49:05Z" level=info msg="[Status]: The status of Pods are as follows" Pod=other-5945b46f9d-4zb5t Status=Running
+2026-12-30T21:49:05.456855651Z time="2026-12-30T21:49:05Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=other-5945b46f9d-v6c74
+2026-12-30T21:49:09.479784442Z time="2026-12-30T21:49:09Z" level=info msg="[Probe]: The http probe information is as follows" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Run Properties="{2s 1s 0 2  0    true}" Mode=SOT Phase=PreChaos Name=pre-answers
+2026-12-30T21:49:09.480801037Z time="2026-12-30T21:49:09Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=pre-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:09.501959615Z time="2026-12-30T21:49:09Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:10.502743445Z time="2026-12-30T21:49:10Z" level=info msg="[Probe]: pre-answers probe has been Passed 😄 " ProbeStatus=Passed ProbeName=pre-answers ProbeType=httpProbe ProbeInstance=PreChaos
+2026-12-30T21:49:10.502818125Z time="2026-12-30T21:49:10Z" level=info msg="[Probe]: The http probe information is as follows" Mode=Continuous Phase=PreChaos Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Run Properties="{2s 1s 0 2 1s 0    true}"
+2026-12-30T21:49:10.503303497Z time="2026-12-30T21:49:10Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:10.511463550Z time="2026-12-30T21:49:10Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:10.513765036Z time="2026-12-30T21:49:10Z" level=info msg="The chaos tunables are:" Sequence=parallel PodsAffectedPerc=100
+2026-12-30T21:49:12.512449885Z time="2026-12-30T21:49:12Z" level=info msg="[Probe]: HTTP get method informations" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health"
+2026-12-30T21:49:12.516044551Z time="2026-12-30T21:49:12Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:12.538152610Z time="2026-12-30T21:49:12Z" level=info msg="[Chaos]:Number of pods targeted: 4"
+2026-12-30T21:49:12.538209314Z time="2026-12-30T21:49:12Z" level=info msg="Target pods list for chaos, [other-5945b46f9d-v6c74 hub-selector-69d6b944b7-msbjl hub-selector-69d6b944b7-pb8q5 other-5945b46f9d-4zb5t]"
+2026-12-30T21:49:12.556605626Z time="2026-12-30T21:49:12Z" level=info msg="Killing the following pods" PodName=other-5945b46f9d-v6c74
+2026-12-30T21:49:12.564303132Z time="2026-12-30T21:49:12Z" level=info msg="Killing the following pods" PodName=hub-selector-69d6b944b7-msbjl
+2026-12-30T21:49:12.573030559Z time="2026-12-30T21:49:12Z" level=info msg="Killing the following pods" PodName=hub-selector-69d6b944b7-pb8q5
+2026-12-30T21:49:12.655510012Z time="2026-12-30T21:49:12Z" level=info msg="Killing the following pods" PodName=other-5945b46f9d-4zb5t
+2026-12-30T21:49:12.743614433Z time="2026-12-30T21:49:12Z" level=info msg="[Wait]: Wait for the chaos interval 10s"
+2026-12-30T21:49:14.516838375Z time="2026-12-30T21:49:14Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:14.531925781Z time="2026-12-30T21:49:14Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:16.533029333Z time="2026-12-30T21:49:16Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:16.538502413Z time="2026-12-30T21:49:16Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:18.547427254Z time="2026-12-30T21:49:18Z" level=info msg="[Probe]: HTTP get method informations" ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200
+2026-12-30T21:49:18.560191925Z time="2026-12-30T21:49:18Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:20.561713562Z time="2026-12-30T21:49:20Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:20.572977058Z time="2026-12-30T21:49:20Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:22.575254624Z time="2026-12-30T21:49:22Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:22.606520029Z time="2026-12-30T21:49:22Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:22.744609046Z time="2026-12-30T21:49:22Z" level=info msg="[Status]: Verification for the recreation of application pod"
+2026-12-30T21:49:24.608831915Z time="2026-12-30T21:49:24Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:24.619914786Z time="2026-12-30T21:49:24Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:24.775895160Z time="2026-12-30T21:49:24Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:24.779684500Z time="2026-12-30T21:49:24Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=other-5945b46f9d-2rfb4 Readiness=true
+2026-12-30T21:49:26.621849275Z time="2026-12-30T21:49:26Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:26.631910968Z time="2026-12-30T21:49:26Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:26.783380243Z time="2026-12-30T21:49:26Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:26.788834364Z time="2026-12-30T21:49:26Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=other-5945b46f9d-2rfb4
+2026-12-30T21:49:28.633234982Z time="2026-12-30T21:49:28Z" level=info msg="[Probe]: HTTP get method informations" Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s
+2026-12-30T21:49:28.642630441Z time="2026-12-30T21:49:28Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:28.789218548Z time="2026-12-30T21:49:28Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:28.792734047Z time="2026-12-30T21:49:28Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=other-5945b46f9d-882hr Readiness=true
+2026-12-30T21:49:30.643785986Z time="2026-12-30T21:49:30Z" level=info msg="[Probe]: HTTP get method informations" ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200
+2026-12-30T21:49:30.647140766Z time="2026-12-30T21:49:30Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:30.793396630Z time="2026-12-30T21:49:30Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:30.797788726Z time="2026-12-30T21:49:30Z" level=info msg="[Status]: The status of Pods are as follows" Pod=other-5945b46f9d-882hr Status=Running
+2026-12-30T21:49:32.648479170Z time="2026-12-30T21:49:32Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:32.652113927Z time="2026-12-30T21:49:32Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:34.654130653Z time="2026-12-30T21:49:34Z" level=info msg="[Probe]: HTTP get method informations" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health"
+2026-12-30T21:49:34.657699301Z time="2026-12-30T21:49:34Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:34.825118250Z time="2026-12-30T21:49:34Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:34.837163803Z time="2026-12-30T21:49:34Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=hub-selector-69d6b944b7-fvsdd Readiness=true
+2026-12-30T21:49:36.659706412Z time="2026-12-30T21:49:36Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:36.666195339Z time="2026-12-30T21:49:36Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:36.837957648Z time="2026-12-30T21:49:36Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:36.844067035Z time="2026-12-30T21:49:36Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=hub-selector-69d6b944b7-fvsdd
+2026-12-30T21:49:38.667983504Z time="2026-12-30T21:49:38Z" level=info msg="[Probe]: HTTP get method informations" ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200
+2026-12-30T21:49:38.672439399Z time="2026-12-30T21:49:38Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:38.844902220Z time="2026-12-30T21:49:38Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:38.850674860Z time="2026-12-30T21:49:38Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=hub-selector-69d6b944b7-lhsj4 Readiness=true
+2026-12-30T21:49:40.674477025Z time="2026-12-30T21:49:40Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:40.679067411Z time="2026-12-30T21:49:40Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:40.853344730Z time="2026-12-30T21:49:40Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:40.862206554Z time="2026-12-30T21:49:40Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-69d6b944b7-lhsj4 Status=Running
+2026-12-30T21:49:42.681027152Z time="2026-12-30T21:49:42Z" level=info msg="[Probe]: HTTP get method informations" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health"
+2026-12-30T21:49:42.688556593Z time="2026-12-30T21:49:42Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:42.878515555Z time="2026-12-30T21:49:42Z" level=info msg="[Completion]: pod-delete chaos is done"
+2026-12-30T21:49:42.878551597Z time="2026-12-30T21:49:42Z" level=info msg="[Confirmation]: pod-delete chaos has been injected successfully"
+2026-12-30T21:49:42.878556126Z time="2026-12-30T21:49:42Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (post-chaos)"
+2026-12-30T21:49:42.878558761Z time="2026-12-30T21:49:42Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:42.893758498Z time="2026-12-30T21:49:42Z" level=info msg="[Status]: The Container status are as follows" Readiness=true container=web Pod=agent-w8jj6
+2026-12-30T21:49:42.894178135Z time="2026-12-30T21:49:42Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=hub-selector-69d6b944b7-fvsdd Readiness=true
+2026-12-30T21:49:42.894377614Z time="2026-12-30T21:49:42Z" level=info msg="[Status]: The Container status are as follows" Pod=hub-selector-69d6b944b7-lhsj4 Readiness=true container=web
+2026-12-30T21:49:44.690248169Z time="2026-12-30T21:49:44Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:44.694122972Z time="2026-12-30T21:49:44Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:44.899948737Z time="2026-12-30T21:49:44Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:44.925614688Z time="2026-12-30T21:49:44Z" level=info msg="[Status]: The status of Pods are as follows" Pod=agent-w8jj6 Status=Running
+2026-12-30T21:49:44.925688654Z time="2026-12-30T21:49:44Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-69d6b944b7-fvsdd Status=Running
+2026-12-30T21:49:44.925692532Z time="2026-12-30T21:49:44Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-69d6b944b7-lhsj4 Status=Running
+2026-12-30T21:49:46.696676381Z time="2026-12-30T21:49:46Z" level=info msg="[Probe]: HTTP get method informations" ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200
+2026-12-30T21:49:46.706919441Z time="2026-12-30T21:49:46Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:46.927419608Z time="2026-12-30T21:49:46Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:49:46.965285482Z time="2026-12-30T21:49:46Z" level=info msg="[Status]: The Container status are as follows" container=web Pod=other-5945b46f9d-2rfb4 Readiness=true
+2026-12-30T21:49:46.965404037Z time="2026-12-30T21:49:46Z" level=info msg="[Status]: The Container status are as follows" Readiness=true container=web Pod=other-5945b46f9d-882hr
+2026-12-30T21:49:48.708106514Z time="2026-12-30T21:49:48Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:48.712801736Z time="2026-12-30T21:49:48Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:48.968193281Z time="2026-12-30T21:49:48Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:49:48.974047369Z time="2026-12-30T21:49:48Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=other-5945b46f9d-2rfb4
+2026-12-30T21:49:48.974144625Z time="2026-12-30T21:49:48Z" level=info msg="[Status]: The status of Pods are as follows" Pod=other-5945b46f9d-882hr Status=Running
+2026-12-30T21:49:50.715407928Z time="2026-12-30T21:49:50Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:49:50.735010022Z time="2026-12-30T21:49:50Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:52.736021645Z time="2026-12-30T21:49:52Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-selector-two.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:49:52.749134866Z time="2026-12-30T21:49:52Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:49:53.016842216Z time="2026-12-30T21:49:53Z" level=info msg="[Probe]: Waiting for hyp-answers probe to finish or timeout (Elapsed time: 4.982e-06 s)"
+2026-12-30T21:49:54.750600847Z time="2026-12-30T21:49:54Z" level=info msg="Stopping hyp-answers continuous Probe"
+2026-12-30T21:49:55.019403380Z time="2026-12-30T21:49:55Z" level=info msg="[Probe]: hyp-answers probe has been Passed 😄 " ProbeStatus=Passed ProbeName=hyp-answers ProbeType=httpProbe ProbeInstance=PostChaos
+2026-12-30T21:49:55.051507890Z time="2026-12-30T21:49:55Z" level=info msg="[The End]: Updating the chaos result of pod-delete experiment (EOT)"

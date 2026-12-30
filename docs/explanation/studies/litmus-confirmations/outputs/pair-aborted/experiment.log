@@ -1,0 +1,33 @@
+2026-12-30T21:45:38.219120688Z time="2026-12-30T21:45:38Z" level=info msg="Experiment Name: pod-delete"
+2026-12-30T21:45:38.219429856Z time="2026-12-30T21:45:38Z" level=info msg="[PreReq]: Getting the ENV for the pod-delete experiment"
+2026-12-30T21:45:40.342191162Z time="2026-12-30T21:45:40Z" level=info msg="[PreReq]: Updating the chaos result of pod-delete experiment (SOT)"
+2026-12-30T21:45:46.393963131Z time="2026-12-30T21:45:46Z" level=info msg="The application information is as follows" Targets="[{namespace: c-pair-aborted, kind: deployment, labels: [app=hub-selector]}]" Chaos Duration=30
+2026-12-30T21:45:46.393995454Z time="2026-12-30T21:45:46Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (pre-chaos)"
+2026-12-30T21:45:46.393998138Z time="2026-12-30T21:45:46Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:45:46.450858301Z time="2026-12-30T21:45:46Z" level=info msg="[Status]: The Container status are as follows" Readiness=true container=web Pod=hub-selector-69d6b944b7-7qrf5
+2026-12-30T21:45:46.450899630Z time="2026-12-30T21:45:46Z" level=info msg="[Status]: The Container status are as follows" Readiness=true container=web Pod=hub-selector-69d6b944b7-jbs4x
+2026-12-30T21:45:48.451868624Z time="2026-12-30T21:45:48Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:45:48.459521157Z time="2026-12-30T21:45:48Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=hub-selector-69d6b944b7-7qrf5
+2026-12-30T21:45:48.459596780Z time="2026-12-30T21:45:48Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=hub-selector-69d6b944b7-jbs4x
+2026-12-30T21:45:52.468983203Z time="2026-12-30T21:45:52Z" level=info msg="[Probe]: The http probe information is as follows" Run Properties="{2s 1s 0 2  0    true}" Mode=SOT Phase=PreChaos Name=pre-answers URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health"
+2026-12-30T21:45:52.469023396Z time="2026-12-30T21:45:52Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=pre-answers URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health" Criteria="=="
+2026-12-30T21:45:52.474230570Z time="2026-12-30T21:45:52Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:45:53.474827236Z time="2026-12-30T21:45:53Z" level=info msg="[Probe]: pre-answers probe has been Passed 😄 " ProbeType=httpProbe ProbeInstance=PreChaos ProbeStatus=Passed ProbeName=pre-answers
+2026-12-30T21:45:53.474864175Z time="2026-12-30T21:45:53Z" level=info msg="[Probe]: The http probe information is as follows" Phase=PreChaos Name=hyp-answers URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health" Run Properties="{2s 1s 0 2 1s 0    true}" Mode=Continuous
+2026-12-30T21:45:53.475357038Z time="2026-12-30T21:45:53Z" level=info msg="[Probe]: HTTP get method informations" Name=hyp-answers URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s
+2026-12-30T21:45:53.479877175Z time="2026-12-30T21:45:53Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:45:53.487459457Z time="2026-12-30T21:45:53Z" level=info msg="The chaos tunables are:" PodsAffectedPerc=0 Sequence=parallel
+2026-12-30T21:45:55.483801182Z time="2026-12-30T21:45:55Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:45:55.488739487Z time="2026-12-30T21:45:55Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:45:55.502678343Z time="2026-12-30T21:45:55Z" level=info msg="[Chaos]:Number of pods targeted: 1"
+2026-12-30T21:45:55.502711726Z time="2026-12-30T21:45:55Z" level=info msg="Target pods list for chaos, [hub-selector-69d6b944b7-jbs4x]"
+2026-12-30T21:45:55.511116739Z time="2026-12-30T21:45:55Z" level=info msg="Killing the following pods" PodName=hub-selector-69d6b944b7-jbs4x
+2026-12-30T21:45:55.518658814Z time="2026-12-30T21:45:55Z" level=info msg="[Wait]: Wait for the chaos interval 10s"
+2026-12-30T21:45:56.014642623Z time="2026-12-30T21:45:56Z" level=info msg="[Chaos]: Chaos Experiment Abortion started because of terminated signal received"
+2026-12-30T21:45:57.490350204Z time="2026-12-30T21:45:57Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:45:57.529403531Z time="2026-12-30T21:45:57Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:45:59.531496846Z time="2026-12-30T21:45:59Z" level=info msg="[Probe]: HTTP get method informations" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health"
+2026-12-30T21:45:59.534027779Z time="2026-12-30T21:45:59Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:46:01.534864477Z time="2026-12-30T21:46:01Z" level=info msg="[Probe]: HTTP get method informations" URL="http://hub-selector.c-pair-aborted.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200 ResponseTimeout=2s Name=hyp-answers
+2026-12-30T21:46:01.537488944Z time="2026-12-30T21:46:01Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:46:02.041373962Z time="2026-12-30T21:46:02Z" level=info msg="[ABORT]: Updated chaosresult post stop"

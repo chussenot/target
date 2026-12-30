@@ -1,0 +1,56 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:47:02Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 7b45139c-5c19-45ed-8241-21c121f2ead4
+    batch.kubernetes.io/job-name: pod-delete-gw1qwm
+    chaosUID: d77039eb-0ab5-4ee8-b809-8618c4a4d767
+    controller-uid: 7b45139c-5c19-45ed-8241-21c121f2ead4
+    job-name: pod-delete-gw1qwm
+    name: pod-delete
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: abcdef012345
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/tool-version: 0.2.0
+  name: c-order-unknown-pod-delete
+  namespace: c-order-unknown
+  resourceVersion: "4766"
+  uid: 190ca268-6d99-4efd-b060-a410cb815a43
+spec:
+  engine: c-order-unknown
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Completed
+    probeSuccessPercentage: "100"
+    verdict: Pass
+  history:
+    failedRuns: 0
+    passedRuns: 1
+    stoppedRuns: 0
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://hub-selector.c-order-unknown.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: 'The URL http://hub-selector.c-order-unknown.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe

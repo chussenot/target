@@ -1,0 +1,34 @@
+# pods before
+agent-w8jj6                     DaemonSet    f3f70286-b7f7-49a2-86b3-e50683d03bcc   2026-12-30T21:48:39Z
+hub-selector-69d6b944b7-msbjl   ReplicaSet   befac516-0f82-4c49-8b07-37d167819e2d   2026-12-30T21:48:38Z
+hub-selector-69d6b944b7-pb8q5   ReplicaSet   5f68415f-35ad-4009-bb4b-210178037aad   2026-12-30T21:48:38Z
+other-5945b46f9d-4zb5t          ReplicaSet   fd66c2a6-77b1-4bc6-91c6-48dc09b042a3   2026-12-30T21:48:39Z
+other-5945b46f9d-v6c74          ReplicaSet   0b5a3631-c2fe-42fd-9d56-8b4a7b5f1d97   2026-12-30T21:48:39Z
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"0e842251-16da-42e9-ba13-1d02142c0252","batch.kubernetes.io/job-name":"pod-delete-dima1v","chaosUID":"2287341f-8ccb-4706-8366-ebd5b4a3a479","controller-uid":"0e842251-16da-42e9-ba13-1d02142c0252","job-name":"pod-delete-dima1v","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: CHAOS_SERVICE_ACCOUNT=litmus-runner TOTAL_CHAOS_DURATION=10 NODE_LABEL= TERMINATION_GRACE_PERIOD_SECONDS=0 SEQUENCE=parallel RANDOMNESS=false POD_TERMINATION_ORDER=random STATUS_CHECK_TIMEOUT=60 PODS_AFFECTED_PERC=100 EXPERIMENT_NAME=pod-delete DEFAULT_HEALTH_CHECK=true CHAOS_INTERVAL=10 TARGET_CONTAINER= CHAOSENGINE=c-selector-two TARGETS=deployment:c-selector-two:[app=hub-selector,tier=web]:union RAMP_TIME=0 FORCE=false TARGET_PODS= STATUS_CHECK_DELAY=2 JOB_CLEANUP_POLICY=retain CHAOS_NAMESPACE=c-selector-two CHAOS_UID=2287341f-8ccb-4706-8366-ebd5b4a3a479 LIB_IMAGE_PULL_POLICY=IfNotPresent POD_NAME= 
+# pods after
+agent-w8jj6                     DaemonSet    f3f70286-b7f7-49a2-86b3-e50683d03bcc   2026-12-30T21:48:39Z
+hub-selector-69d6b944b7-fvsdd   ReplicaSet   bb53253f-5d0a-44cb-8f0d-049fb0b8349b   2026-12-30T21:49:12Z
+hub-selector-69d6b944b7-lhsj4   ReplicaSet   f22a28a0-837f-45ea-b4e3-8cf260ee747f   2026-12-30T21:49:12Z
+other-5945b46f9d-2rfb4          ReplicaSet   61bb8d1c-5d2b-425a-afe8-fb2a2f1ced6a   2026-12-30T21:49:12Z
+other-5945b46f9d-882hr          ReplicaSet   768776bf-b5c9-4421-9a40-62c2a78474c8   2026-12-30T21:49:12Z
+# deletions in the experiment log
+4
+# events of the engine, the result and the budget
+2026-12-30T21:48:47Z   ChaosEngine   ChaosEngineInitialized      Identifying app under test & launching c-selector-two-runner
+2026-12-30T21:48:50Z   ChaosEngine   ExperimentDependencyCheck   Experiment resources validated for Chaos Experiment: pod-delete
+2026-12-30T21:48:50Z   ChaosEngine   ExperimentJobCreate         Experiment Job pod-delete-dima1v for Chaos Experiment: pod-delete
+2026-12-30T21:48:59Z   ChaosResult   Awaited                     experiment: pod-delete, Result: Awaited
+2026-12-30T21:49:10Z   ChaosEngine   PreChaosCheck               AUT: Running, Probes: Successful
+2026-12-30T21:49:12Z   Pod           Killing                     Stopping container web
+2026-12-30T21:49:12Z   Pod           Killing                     Stopping container web
+2026-12-30T21:49:12Z   Pod           Killing                     Stopping container web
+2026-12-30T21:49:12Z   ChaosEngine   ChaosInject                 Injecting pod-delete chaos on application pod
+2026-12-30T21:49:12Z   Pod           Killing                     Stopping container web
+2026-12-30T21:49:55Z   ChaosEngine   PostChaosCheck              AUT: Running, Probes: Successful
+2026-12-30T21:50:03Z   ChaosEngine   Summary                     pod-delete experiment has been Passed
+2026-12-30T21:50:03Z   ChaosResult   Pass                        experiment: pod-delete, Result: Pass
+2026-12-30T21:50:10Z   ChaosEngine   ExperimentJobCleanUp        Experiment Job pod-delete-dima1v will be retained
+2026-12-30T21:50:11Z   ChaosEngine   ChaosEngineCompleted        ChaosEngine completed, will delete or retain the resources according to jobCleanUpPolicy

@@ -1,0 +1,54 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:47:06Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 18d84dd5-da34-40c7-9947-dd3e22db9790
+    batch.kubernetes.io/job-name: pod-delete-jl18r0
+    chaosUID: dda49a9f-14dd-4b30-b10d-7db708b26e18
+    controller-uid: 18d84dd5-da34-40c7-9947-dd3e22db9790
+    job-name: pod-delete-jl18r0
+    name: pod-delete
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: abcdef012345
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/tool-version: 0.2.0
+  name: c-sequence-unknown-pod-delete
+  namespace: c-sequence-unknown
+  resourceVersion: "4447"
+  uid: 75271047-03fc-4e68-9596-a8d58ce3700b
+spec:
+  engine: c-sequence-unknown
+  experiment: pod-delete
+status:
+  experimentStatus:
+    errorOutput:
+      errorCode: GENERIC_ERROR
+      reason: '{"errorCode":"GENERIC_ERROR","phase":"ChaosInject","reason":"''sideways''
+        sequence is not supported"}'
+    phase: Error
+    probeSuccessPercentage: "0"
+    verdict: Error
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 0
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://hub-selector.c-sequence-unknown.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe

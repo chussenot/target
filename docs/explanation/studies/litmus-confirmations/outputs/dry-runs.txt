@@ -1,0 +1,62 @@
+## kubectl apply --dry-run=server --validate=strict, CRDs of litmus-operator-v3.33.0.yaml
+01-valid.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+02-unknown-at-spec.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+03-unknown-nested.yaml: Error from server (BadRequest): error when creating "spikes/litmus-operator-mode/cases/03-unknown-nested.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.appinfo.notAField" 
+04-bad-enginestate.yaml: The ChaosEngine "case" is invalid: spec.engineState: Invalid value: "paused": spec.engineState in body should match '^(active|stop)$' 
+05-bad-appkind-case.yaml: The ChaosEngine "case" is invalid: spec.appinfo.appkind: Invalid value: "Deployment": spec.appinfo.appkind in body should match '^(^$|deployment|statefulset|daemonset|deploymentconfig|rollout)$' 
+06-env-value-integer.yaml: The ChaosEngine "case" is invalid: spec.experiments[0].spec.components.env[0].value: Invalid value: "integer": spec.experiments[0].spec.components.env[0].value in body must be of type string: "integer" 
+07-missing-required-go-fields.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+08-bad-probe-mode.yaml: The ChaosEngine "case" is invalid: spec.experiments[0].spec.probe[0].mode: Invalid value: "Sometimes": spec.experiments[0].spec.probe[0].mode in body should match '^(SOT|EOT|Edge|Continuous|OnChaos)$' 
+09-unknown-in-probe.yaml: Error from server (BadRequest): error when creating "spikes/litmus-operator-mode/cases/09-unknown-in-probe.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.experiments[0].spec.probe[0].notAField", unknown field "spec.experiments[0].spec.probe[0].runProperties.notAField" 
+10-probe-missing-url-int-code.yaml: The ChaosEngine "case" is invalid:  * spec.experiments[0].spec.probe[0].httpProbe/inputs.method.get.responseCode: Invalid value: "integer": spec.experiments[0].spec.probe[0].httpProbe/inputs.method.get.responseCode in body must be of type string: "integer" * spec.experiments[0].spec.probe[0].httpProbe/inputs.url: Required value * spec.experiments[0].spec.probe[0].runProperties: Required value 
+11-unknown-in-components.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+12-chaosresult-garbage.yaml: chaosresult.litmuschaos.io/case created (server dry run) 
+13-engine-no-spec.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+## kubectl apply --dry-run=server --validate=ignore, CRDs of litmus-operator-v3.33.0.yaml
+01-valid.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+02-unknown-at-spec.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+03-unknown-nested.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+04-bad-enginestate.yaml: The ChaosEngine "case" is invalid: spec.engineState: Invalid value: "paused": spec.engineState in body should match '^(active|stop)$' 
+05-bad-appkind-case.yaml: The ChaosEngine "case" is invalid: spec.appinfo.appkind: Invalid value: "Deployment": spec.appinfo.appkind in body should match '^(^$|deployment|statefulset|daemonset|deploymentconfig|rollout)$' 
+06-env-value-integer.yaml: The ChaosEngine "case" is invalid: spec.experiments[0].spec.components.env[0].value: Invalid value: "integer": spec.experiments[0].spec.components.env[0].value in body must be of type string: "integer" 
+07-missing-required-go-fields.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+08-bad-probe-mode.yaml: The ChaosEngine "case" is invalid: spec.experiments[0].spec.probe[0].mode: Invalid value: "Sometimes": spec.experiments[0].spec.probe[0].mode in body should match '^(SOT|EOT|Edge|Continuous|OnChaos)$' 
+09-unknown-in-probe.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+10-probe-missing-url-int-code.yaml: The ChaosEngine "case" is invalid:  * spec.experiments[0].spec.probe[0].httpProbe/inputs.method.get.responseCode: Invalid value: "integer": spec.experiments[0].spec.probe[0].httpProbe/inputs.method.get.responseCode in body must be of type string: "integer" * spec.experiments[0].spec.probe[0].httpProbe/inputs.url: Required value * spec.experiments[0].spec.probe[0].runProperties: Required value 
+11-unknown-in-components.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+12-chaosresult-garbage.yaml: chaosresult.litmuschaos.io/case created (server dry run) 
+13-engine-no-spec.yaml: chaosengine.litmuschaos.io/case created (server dry run) 
+## labelMatchMode: intersection, CRDs of litmus-operator-v3.33.0.yaml, --validate=strict
+Error from server (BadRequest): error when creating "field.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.appinfo.labelMatchMode"
+## labelMatchMode: intersection, CRDs of litmus-operator-v3.33.0.yaml, --validate=ignore
+accepted, and the field is not in the object
+## selectors, labelMatchMode: intersection, CRDs of litmus-operator-v3.33.0.yaml, --validate=strict
+      labelMatchMode: intersection
+## selectors, labelMatchMode: intersection, CRDs of litmus-operator-v3.33.0.yaml, --validate=ignore
+      labelMatchMode: intersection
+## initialDelaySeconds: 1, CRDs of litmus-operator-v3.33.0.yaml, --validate=strict
+          initialDelaySeconds: 1
+          initialDelaySeconds: 1
+## initialDelaySeconds: 1, CRDs of litmus-operator-v3.33.0.yaml, --validate=ignore
+          initialDelaySeconds: 1
+          initialDelaySeconds: 1
+## headers: {x-a: b}, CRDs of litmus-operator-v3.33.0.yaml, --validate=strict
+Error from server (BadRequest): error when creating "field.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.experiments[0].spec.probe[0].httpProbe/inputs.headers", unknown field "spec.experiments[0].spec.probe[1].httpProbe/inputs.headers"
+## headers: {x-a: b}, CRDs of litmus-operator-v3.33.0.yaml, --validate=ignore
+accepted, and the field is not in the object
+## labelMatchMode: intersection, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=strict
+Error from server (BadRequest): error when creating "field.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.appinfo.labelMatchMode"
+## labelMatchMode: intersection, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=ignore
+accepted, and the field is not in the object
+## selectors, labelMatchMode: intersection, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=strict
+Error from server (BadRequest): error when creating "field.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.selectors.workloads[0].labelMatchMode"
+## selectors, labelMatchMode: intersection, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=ignore
+accepted, and the field is not in the object
+## initialDelaySeconds: 1, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=strict
+Error from server (BadRequest): error when creating "field.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.experiments[0].spec.probe[0].runProperties.initialDelaySeconds", unknown field "spec.experiments[0].spec.probe[1].runProperties.initialDelaySeconds"
+## initialDelaySeconds: 1, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=ignore
+accepted, and the field is not in the object
+## headers: {x-a: b}, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=strict
+Error from server (BadRequest): error when creating "field.yaml": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.experiments[0].spec.probe[0].httpProbe/inputs.headers", unknown field "spec.experiments[0].spec.probe[1].httpProbe/inputs.headers"
+## headers: {x-a: b}, CRDs of chaos-operator 3.33.0 deploy/chaos_crds.yaml, --validate=ignore
+accepted, and the field is not in the object

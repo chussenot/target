@@ -1,0 +1,187 @@
+---
+title: Litmus confirmations
+description: What Litmus 3.33.0 does on a kind cluster for every point ADRs 0022 to 0025 and 0027 had only read, the probe pair as exported included, each with its kept output.
+audience: contributors
+status: complete
+updated: 2026-12-30
+---
+
+# Litmus confirmations
+
+## Question
+
+Gate 3 approved ADRs 0022 to 0025 and 0027 subject to a run on the kind cluster
+([packet](../reviews/gate-3.md), decision 14). What does Litmus 3.33.0 do on each point they had
+read in the source, or had run without keeping the output? And can a reader of an exported
+ChaosResult tell a hypothesis probe that failed **before** the first deletion from one that failed
+during the fault?
+
+## Method
+
+The cluster of `mise run litmus -- up` ([harness](../../reference/harness.md#litmus-on-a-cluster-of-its-own)):
+kind 0.33.0, Kubernetes 1.37, the two vendored files of Litmus 3.33.0, on 2026-12-30.
+[`run.sh`](litmus-confirmations/run.sh) runs every case in a namespace of its own, on
+`hub-selector`: two replicas unless the case says otherwise. It applies the engine stopped, sets
+it to `active`, and keeps the files. The engine is the one the export is specified to write
+([ADR 0023](../decisions/0023-inert-export-without-owner-opt-in.md),
+[ADR 0027](../decisions/0027-http-probes-get-only.md)), with 10 s of duration in place of 30 in
+most cases. The adapter does not exist yet: the manifests are written by the script, not by TARGET.
+
+Each case has a directory under `litmus-confirmations/outputs/`: `applied.yaml`, `result.yaml` and
+`engine.yaml` as `kubectl get -o yaml` gives them, `experiment.log`, and `facts.txt` with the pods
+before and after, the labels, the environment of the experiment and the events.
+
+Every statement in the tables is **ran**, with a link to its output. What is only read says so.
+Every case ran at least twice, the first time while the script was being written; the kept files
+are from the last run. The two agree on every reading below, except `pair-before-two`, whose first
+version is described there.
+
+## The probe pair as exported
+
+| Case | ChaosResult | Pods deleted | Output |
+|---|---|---|---|
+| The target answers throughout; 30 s, interval 10 s | `Pass`, both `Passed` | 2, in two rounds | [`pair-pass`](litmus-confirmations/outputs/pair-pass/result.yaml) |
+| The target stops answering because of the deletion: every pod deleted, new ones answer after 15 s | `Stopped`, `pre-` `Passed`, `hyp-` `Failed`, targets present | 2 | [`pair-fault`](litmus-confirmations/outputs/pair-fault/result.yaml) |
+| The hypothesis probe fails for a reason of its own, before the first deletion | `Stopped`, `pre-` `Passed`, `hyp-` `Failed`, targets **present** | 1, one second **after** the failure | [`pair-before`](litmus-confirmations/outputs/pair-before/result.yaml), [log](litmus-confirmations/outputs/pair-before/experiment.log) |
+| The same with two attempts | the same, targets present | 1, 40 ms after the failure | [`pair-before-retry`](litmus-confirmations/outputs/pair-before-retry/result.yaml) |
+| The same, in a proposal of two probes whose second precondition is slow | `Stopped`, `pre-a` `Passed`, `hyp-a` `Failed`, the others `N/A`, **no targets** | 0 | [`pair-before-two`](litmus-confirmations/outputs/pair-before-two/result.yaml) |
+| The same with `RAMP_TIME` 30, which the export never writes | `Stopped`, `pre-` `Passed`, `hyp-` `Failed`, **no targets** | 0 | [`pair-before-ramp`](litmus-confirmations/outputs/pair-before-ramp/result.yaml) |
+| The precondition fails | `Stopped`, `pre-` `Failed`, `hyp-` `N/A`, no targets | 0 | [`pair-precondition`](litmus-confirmations/outputs/pair-precondition/result.yaml) |
+| A person patches `stop` during the fault | `Stopped`, `pre-` `Passed`, `hyp-` **`N/A`**, targets present | 1 | [`pair-aborted`](litmus-confirmations/outputs/pair-aborted/result.yaml) |
+
+### Before or after the first deletion
+
+`pair-fault` and `pair-before` are the two cases a reader would want to tell apart. **From the
+exported ChaosResult and ChaosEngine alone, they cannot be told apart.** Verdict, phase, probe
+verdicts, counters, `targets` and the engine's status have the same values. The description of the
+failed probe differs (a refused connection, a 503) because the two targets failed differently, not
+because of the time: a target that refuses connections before the fault gives the first text. No
+field holds the time of a probe. The experiment log orders the two, and an abort deletes its pod.
+
+**One direction can be decided.** `status.history.targets` is written when the pods of a round are
+selected, just before they are deleted (read). In every case above it is absent exactly when no pod
+was deleted.
+
+- **Absent**: nothing was deleted by this run. The probe failed before the fault. Runs:
+  `pair-before-two`, `pair-before-ramp`, `pair-precondition`,
+  [`sequence-unknown`](litmus-confirmations/outputs/sequence-unknown/result.yaml),
+  [`error-no-pod`](litmus-confirmations/outputs/error-no-pod/result.yaml).
+- **Present**: a deletion was made or about to be made. It says nothing of the order:
+  in `pair-before` the probe failed at 21:44:09.6 and the pod was deleted at 21:44:10.7.
+- The field is not left over from an earlier run. The same engine run twice, first deleting and
+  then stopped by its precondition, has targets in
+  [the first result](litmus-confirmations/outputs/rerun/result-first.yaml) and none in
+  [the second](litmus-confirmations/outputs/rerun/result.yaml).
+
+With one probe, the exported form reached the deletion in every run where the hypothesis probe
+failed early: the two are about a second apart. With two probes the window is as long as the second
+precondition takes, because `hyp-a` starts before `pre-b` is checked. In the first version of
+`pair-before-two`, `pre-b` answered in 6 s, the engine took longer than that to stop, and a pod was
+deleted 8 s after `hyp-a` had failed.
+
+### A failed probe does not stop the run at once
+
+The experiment patches its own engine to `stop`, and goes on until the operator ends its pod. From
+the failure to the signal: 0.1 s in `pair-before`, 7.4 s in `pair-before-ramp`, 8.3 s in
+`pair-fault`, 14.5 s in `pair-before-retry`. In `pair-before` a pod was deleted **after** the signal
+had been received. The times are in each `experiment.log`; several cases ran side by side on one
+operator. `stopOnFailure: true` limits the further deletions. It does not exclude one.
+
+## The fault
+
+| Question | What it does | Output |
+|---|---|---|
+| Strings of `POD_TERMINATION_ORDER` | `alphabetical` and `reverse` sort the pods **already picked at random**, and the log says so. Of six pods with one to delete, `alphabetical` deleted one that is not the first by name. Any other string, `sideways` here, is accepted silently and leaves the order random, so `random` is not a value the code compares: it works as any unknown string does | [serial, alphabetical](litmus-confirmations/outputs/order-alphabetical-serial/experiment.log), [serial, reverse](litmus-confirmations/outputs/order-reverse-serial/experiment.log), [one of six](litmus-confirmations/outputs/order-alphabetical/facts.txt), [unknown](litmus-confirmations/outputs/order-unknown/experiment.log) |
+| `experimentImage` on the engine | the experiment pod runs the image named there, and passes | [`experiment-image`](litmus-confirmations/outputs/experiment-image/facts.txt) |
+| `applabel` with one requirement | `app=hub-selector` at 100 percent deleted the two pods of the Deployment, and neither the pod of a DaemonSet with the same label nor a Deployment with another. The key Backstage writes, `backstage.io/kubernetes-id`, works the same | [`selector-one`](litmus-confirmations/outputs/selector-one/facts.txt), [`selector-kubernetes-id`](litmus-confirmations/outputs/selector-kubernetes-id/facts.txt) |
+| `applabel` with two | **a union**: `app=hub-selector,tier=web` deleted four pods of two Deployments, and no pod carried both labels | [`selector-two`](litmus-confirmations/outputs/selector-two/facts.txt) |
+| `statefulset`, `daemonset` | each passes with the pair. Of a StatefulSet of two, `hub-selector-0` was deleted and came back under the same name | [`kind-statefulset`](litmus-confirmations/outputs/kind-statefulset/facts.txt), [`kind-daemonset`](litmus-confirmations/outputs/kind-daemonset/facts.txt) |
+| A percent on two replicas | rounded **down**, at least one pod: 1, 50 and 99 percent delete one, 100 deletes two | [1](litmus-confirmations/outputs/percent-1/experiment.log), [50](litmus-confirmations/outputs/percent-50/experiment.log), [99](litmus-confirmations/outputs/percent-99/experiment.log), [100](litmus-confirmations/outputs/pair-fault/experiment.log) |
+| `SEQUENCE: serial` | one pod after the other, each waited for. Three pods took 32 s with a duration of 10: **the duration does not bound a round**. `parallel` deletes the pods of a round together | [`order-alphabetical-serial`](litmus-confirmations/outputs/order-alphabetical-serial/experiment.log) |
+| Another `SEQUENCE` | `Error`, nothing deleted | [`sequence-unknown`](litmus-confirmations/outputs/sequence-unknown/result.yaml) |
+| A PodDisruptionBudget | **not consulted**. With `minAvailable: 2` on two replicas, the eviction API refused with 429, and the fault then deleted a pod and passed | [`budget`](litmus-confirmations/outputs/budget/facts.txt) |
+| Eight rules in place of eleven | the pair passes, and it can stop its own engine, without `pods/exec`, `deletecollection` or `create` on pods. On a Deployment only | [`role-reduced`](litmus-confirmations/outputs/role-reduced/result.yaml), [`role-reduced-stop`](litmus-confirmations/outputs/role-reduced-stop/result.yaml), [the Role](litmus-confirmations/manifests/role-reduced.yaml) |
+
+A duration of 30 s with an interval of 10 s gave two rounds, not three
+([`pair-pass`](litmus-confirmations/outputs/pair-pass/experiment.log)): duration over interval is an
+upper bound of the rounds.
+
+## The verdicts
+
+| Verdict | What the ChaosResult holds | Output |
+|---|---|---|
+| `Error`, the deleted pod is not back within the recovery observation | `errorOutput` with a code and a reason, targets present, `pre-` `Passed`, `hyp-` `N/A`, `probeSuccessPercentage` `"0"` | [`error-recovery`](litmus-confirmations/outputs/error-recovery/result.yaml) |
+| `Error`, no pod matches | `errorOutput`, no targets, both probes `N/A` | [`error-no-pod`](litmus-confirmations/outputs/error-no-pod/result.yaml) |
+| `Fail` | obtained with `stopOnFailure: false` only, which the export never writes: phase `Completed_With_Probe_Failure`, `hyp-` `Failed` | [`fail-nostop`](litmus-confirmations/outputs/fail-nostop/result.yaml) |
+| `Fail` with every probe `Passed` | **not obtained**. In the source, a run is marked `Fail` by a probe that is marked `Failed` first (read) | none |
+
+The three counters add up over the runs of one engine
+([`rerun`](litmus-confirmations/outputs/rerun/result.yaml), `stoppedRuns: 2`). A result stopped
+during the run keeps no label but `chaosUID`. A result stopped by its precondition keeps them all
+([`pair-precondition`](litmus-confirmations/outputs/pair-precondition/result.yaml)).
+
+## The engine
+
+| Question | What it does | Output |
+|---|---|---|
+| Is the engine name copied into a label? | Yes, as `app` on the **runner pod**, and nowhere else. A name of 48 characters runs. A name of 64 is accepted by the API server and never starts: the operator retries, and only its log says why | [48](litmus-confirmations/outputs/pair-pass/facts.txt), [64](litmus-confirmations/outputs/name-64/facts.txt) |
+| The labels of the engine | copied to the job, the experiment pod and the ChaosResult, not to the runner pod | [`pair-pass`](litmus-confirmations/outputs/pair-pass/facts.txt) |
+| An engine `active` with no ChaosExperiment | status `initialized`, no pod, the operator logs `not found` and retries. The ChaosExperiment applied and nothing else, the run started by itself and deleted a pod | [`waiting-engine`](litmus-confirmations/outputs/waiting-engine/facts.txt) |
+
+## The API server
+
+[`dry-runs.txt`](litmus-confirmations/outputs/dry-runs.txt) holds the 13 cases of
+[the operator-mode study](litmus-operator-mode.md) under both validation modes. The answers are
+those of its table, case by case.
+
+| Field | CRDs of the installation file | CRDs of the operator repository |
+|---|---|---|
+| `labelMatchMode` on `spec.appinfo` | **refused** | refused |
+| `labelMatchMode` on `spec.selectors.workloads[]` | accepted | refused |
+| `initialDelaySeconds` on a probe | accepted | refused |
+| `headers` on an HTTP probe | refused | refused |
+
+"Refused" is under `--validate=strict`. Under `ignore` the same field is dropped without a word.
+**`labelMatchMode` has no place beside `applabel`**: it belongs to the `selectors` form, which
+replaces `appinfo`. ADRs 0022 and 0023 said one of the files refuses it and did not say where it
+goes.
+
+## Answer
+
+The mechanism of the five ADRs holds. What changed because of these runs:
+
+| Page | Amended |
+|---|---|
+| ADR 0022 | where `labelMatchMode` goes; the waiting engine is confirmed with its output |
+| ADR 0023 | the union, the kinds, the rounding, the budget, the reduced Role and the termination order, from read to ran; a failed probe does not exclude one more deletion |
+| ADR 0024 | nothing contradicted; the `kubernetes-id` selector was run |
+| ADR 0025 | a run aborted from outside shows a precondition `Passed` and a hypothesis probe `N/A`, not every probe `N/A`; the pair is no longer pending; the open point below |
+| ADR 0027 | the pair was run; when a failed hypothesis probe stops the run |
+| Specs | `litmus-export`: the reason given for refusing the two other kinds, and a README sentence on disruption budgets. `execution-results`: the shape of `stopped-outside` |
+
+### For the gate
+
+Settled since, in [the packet](../reviews/gate-3.md): the first as proposed, the second not lifted.
+
+1. **Decision 2, `Stopped` with a failed hypothesis probe reads `contradicts`.** `pair-before-two`
+   satisfies the rule word for word and **nothing was deleted**. Read as the rule stands, a
+   hypothesis about a deletion is contradicted by a run without one. Proposed: the same row with
+   `status.history.targets` absent reads `inconclusive`, "nothing was deleted". With targets
+   present the row and its warning stay as they are, since nothing in the file separates
+   `pair-fault` from `pair-before`. The price: one more field of the ChaosResult to read, whose
+   meaning when absent rests on these runs and on the source of one version.
+2. **Decision 13, `deployment` only until these runs.** Both other kinds passed, once per run of the
+   script. The reason to keep the limit is no longer that nothing was run. It is that "one pod" of
+   a StatefulSet can be its primary, and `hub-selector-0` was the pod deleted. Proposed: lift it
+   for both, with a README sentence for a StatefulSet.
+
+Decision 4, carrying the ChaosExperiment, and the bounds and `FORCE` of decision 13 are not
+contradicted.
+
+## Confidence
+
+High on what is in the outputs: executed, on one single-node cluster, at one version. Medium on the
+delays: they depend on the load of the operator. Medium on "targets absent means nothing deleted":
+five cases and the source. Not run: a budget with `parallel` at 100 percent, the reduced Role on the
+two other kinds, two engines on one selector, `labelMatchMode: intersection` in an experiment, a
+GitOps controller.

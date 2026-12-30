@@ -1,0 +1,129 @@
+# The fixture workload of the Litmus harness (scripts/litmus.sh), test only: two replicas that
+# answer HTTP. The names are those of the proposal fixture `complete`: namespace `c-experiment-image`, label
+# `app=hub-selector`, http://hub-selector.c-experiment-image.svc.cluster.local:8080/health.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: c-experiment-image
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hub-selector
+  namespace: c-experiment-image
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: hub-selector}
+  template:
+    metadata:
+      labels: {app: hub-selector, backstage.io/kubernetes-id: hub-selector}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: web
+          image: registry.k8s.io/e2e-test-images/agnhost:2.47
+          imagePullPolicy: IfNotPresent
+          args: [netexec, --http-port=8080]
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 1
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hub-selector
+  namespace: c-experiment-image
+spec:
+  selector: {app: hub-selector}
+  ports: [{port: 8080}]
+---
+# The service account an engine names, for the Litmus harness (scripts/litmus.sh), test only.
+# The Role is the eleven rules of spec.definition.permissions of the pod-delete fault file of
+# Litmus 3.33.0, in its order; the script fails when the two differ on the cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: litmus-runner
+  namespace: c-experiment-image
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: litmus-runner
+  namespace: c-experiment-image
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [create, delete, get, list, patch, update, deletecollection]}
+  - {apiGroups: [""], resources: [events], verbs: [create, get, list, patch, update]}
+  - {apiGroups: [""], resources: [configmaps], verbs: [get, list]}
+  - {apiGroups: [""], resources: [pods/log], verbs: [get, list, watch]}
+  - {apiGroups: [""], resources: [pods/exec], verbs: [get, list, create]}
+  - {apiGroups: [apps], resources: [deployments, statefulsets, replicasets, daemonsets], verbs: [list, get]}
+  - {apiGroups: [apps.openshift.io], resources: [deploymentconfigs], verbs: [list, get]}
+  - {apiGroups: [""], resources: [replicationcontrollers], verbs: [get, list]}
+  - {apiGroups: [argoproj.io], resources: [rollouts], verbs: [list, get]}
+  - {apiGroups: [batch], resources: [jobs], verbs: [create, list, get, delete, deletecollection]}
+  - {apiGroups: [litmuschaos.io], resources: [chaosengines, chaosexperiments, chaosresults], verbs: [create, list, get, patch, update, delete]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: litmus-runner
+  namespace: c-experiment-image
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: litmus-runner}
+subjects: [{kind: ServiceAccount, name: litmus-runner, namespace: c-experiment-image}]
+---
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: c-experiment-image
+  namespace: c-experiment-image
+  labels:
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/proposal-digest: abcdef012345
+    target.internal/tool-version: 0.2.0
+    target.internal/litmus-version: 3.33.0
+  annotations:
+    target.internal/environment: kind-test
+spec:
+  engineState: stop
+  appinfo: {appns: c-experiment-image, applabel: "app=hub-selector", appkind: deployment}
+  chaosServiceAccount: litmus-runner
+  jobCleanUpPolicy: retain
+  experiments:
+    - name: pod-delete
+      spec:
+        components:
+          experimentImage: docker.io/litmuschaos/go-runner:3.33.0
+          statusCheckTimeouts: {delay: 2, timeout: 60}
+          env:
+            - {name: TOTAL_CHAOS_DURATION, value: "10"}
+            - {name: CHAOS_INTERVAL, value: "10"}
+            - {name: FORCE, value: "false"}
+            - {name: PODS_AFFECTED_PERC, value: "0"}
+            - {name: SEQUENCE, value: "parallel"}
+            - {name: RAMP_TIME, value: "0"}
+            - {name: RANDOMNESS, value: "false"}
+            - {name: POD_TERMINATION_ORDER, value: "random"}
+            - {name: DEFAULT_HEALTH_CHECK, value: "true"}
+        probe:
+          - name: pre-answers
+            type: httpProbe
+            mode: SOT
+            httpProbe/inputs:
+              url: http://hub-selector.c-experiment-image.svc.cluster.local:8080/health
+              insecureSkipVerify: false
+              method: {get: {criteria: "==", responseCode: "200"}}
+            runProperties: {probeTimeout: 2s, interval: 1s, attempt: 2, stopOnFailure: true}
+          - name: hyp-answers
+            type: httpProbe
+            mode: Continuous
+            httpProbe/inputs:
+              url: http://hub-selector.c-experiment-image.svc.cluster.local:8080/health
+              insecureSkipVerify: false
+              method: {get: {criteria: "==", responseCode: "200"}}
+            runProperties: {probeTimeout: 2s, interval: 1s, attempt: 2, probePollingInterval: 1s, stopOnFailure: true}

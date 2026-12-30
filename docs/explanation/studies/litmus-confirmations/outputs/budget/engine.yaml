@@ -1,0 +1,97 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"litmuschaos.io/v1alpha1","kind":"ChaosEngine","metadata":{"annotations":{"target.internal/environment":"kind-test"},"labels":{"target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"},"name":"c-budget","namespace":"c-budget"},"spec":{"appinfo":{"appkind":"deployment","applabel":"app=hub-selector","appns":"c-budget"},"chaosServiceAccount":"litmus-runner","engineState":"stop","experiments":[{"name":"pod-delete","spec":{"components":{"env":[{"name":"TOTAL_CHAOS_DURATION","value":"10"},{"name":"CHAOS_INTERVAL","value":"10"},{"name":"FORCE","value":"false"},{"name":"PODS_AFFECTED_PERC","value":"0"},{"name":"SEQUENCE","value":"parallel"},{"name":"RAMP_TIME","value":"0"},{"name":"RANDOMNESS","value":"false"},{"name":"POD_TERMINATION_ORDER","value":"random"},{"name":"DEFAULT_HEALTH_CHECK","value":"true"}],"statusCheckTimeouts":{"delay":2,"timeout":60}},"probe":[{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://hub-selector.c-budget.svc.cluster.local:8080/health"},"mode":"SOT","name":"pre-answers","runProperties":{"attempt":2,"interval":"1s","probeTimeout":"2s","stopOnFailure":true},"type":"httpProbe"},{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://hub-selector.c-budget.svc.cluster.local:8080/health"},"mode":"Continuous","name":"hyp-answers","runProperties":{"attempt":2,"interval":"1s","probePollingInterval":"1s","probeTimeout":"2s","stopOnFailure":true},"type":"httpProbe"}]}}],"jobCleanUpPolicy":"retain"}}
+    target.internal/environment: kind-test
+  creationTimestamp: "2026-12-30T21:45:31Z"
+  finalizers:
+  - chaosengine.litmuschaos.io/finalizer
+  generation: 15
+  labels:
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: abcdef012345
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/tool-version: 0.2.0
+  name: c-budget
+  namespace: c-budget
+  resourceVersion: "3344"
+  uid: 9180d793-12f7-4860-a06d-f1b853b959fa
+spec:
+  appinfo:
+    appkind: deployment
+    applabel: app=hub-selector
+    appns: c-budget
+  chaosServiceAccount: litmus-runner
+  components:
+    runner:
+      resources: {}
+  engineState: stop
+  experiments:
+  - name: pod-delete
+    spec:
+      components:
+        env:
+        - name: TOTAL_CHAOS_DURATION
+          value: "10"
+        - name: CHAOS_INTERVAL
+          value: "10"
+        - name: FORCE
+          value: "false"
+        - name: PODS_AFFECTED_PERC
+          value: "0"
+        - name: SEQUENCE
+          value: parallel
+        - name: RAMP_TIME
+          value: "0"
+        - name: RANDOMNESS
+          value: "false"
+        - name: POD_TERMINATION_ORDER
+          value: random
+        - name: DEFAULT_HEALTH_CHECK
+          value: "true"
+        resources: {}
+        statusCheckTimeouts:
+          delay: 2
+          timeout: 60
+      probe:
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://hub-selector.c-budget.svc.cluster.local:8080/health
+        mode: SOT
+        name: pre-answers
+        runProperties:
+          attempt: 2
+          interval: 1s
+          probeTimeout: 2s
+          stopOnFailure: true
+        type: httpProbe
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://hub-selector.c-budget.svc.cluster.local:8080/health
+        mode: Continuous
+        name: hyp-answers
+        runProperties:
+          attempt: 2
+          interval: 1s
+          probePollingInterval: 1s
+          probeTimeout: 2s
+          stopOnFailure: true
+        type: httpProbe
+  jobCleanUpPolicy: retain
+status:
+  engineStatus: completed
+  experiments:
+  - experimentPod: pod-delete-y30hzw-tngmb
+    lastUpdateTime: "2026-12-30T21:46:41Z"
+    name: pod-delete
+    runner: c-budget-runner
+    status: Completed
+    verdict: Pass
