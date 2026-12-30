@@ -147,7 +147,7 @@ The `hypothesis` section SHALL hold a kind, a statement, the expected behaviour,
 - **THEN** the document is invalid and the reason names `hypothesis.kind`
 
 ### Requirement: Pod deletion fault parameters
-The `fault` section SHALL have the single kind `pod-delete`, with a scope that is either one pod or a whole percent from 1 to 99 of the selected pods, a duration from 1 to 3600 whole seconds, an interval from 1 second up to the duration, and a termination that is `graceful` or `forced`. A value outside these ranges, or a parameter the section does not define, MUST make the document invalid. A fault kind other than `pod-delete` MUST be reported as a fault that is not supported.
+The `fault` section SHALL have the single kind `pod-delete`, with a scope that is either one pod or a whole percent from 1 to 99 of the selected pods, a duration from 10 to 600 whole seconds, an interval from 10 seconds up to the duration, and a termination that is `graceful` or `forced`. A value outside these ranges, or a parameter the section does not define, MUST make the document invalid. A fault kind other than `pod-delete` MUST be reported as a fault that is not supported.
 
 #### Scenario: Parameters of the complete fixture
 - **WHEN** `complete` is read
@@ -156,6 +156,10 @@ The `fault` section SHALL have the single kind `pod-delete`, with a scope that i
 #### Scenario: Every pod
 - **WHEN** `invalid/share-100`, whose scope is 100 percent, is validated
 - **THEN** the document is invalid and the reason says a share must stay below all pods
+
+#### Scenario: More rounds than the bound allows
+- **WHEN** `invalid/duration-over-bound`, whose duration is 3600 seconds, and `invalid/interval-under-bound`, whose interval is 1 second, are validated
+- **THEN** each is invalid, and the reason names the field and the bound, and says it is a safety bound: the two together allow at most 60 rounds of deletion in one run
 
 #### Scenario: Another fault
 - **WHEN** `fault-unknown`, whose fault kind is `network-latency`, is validated

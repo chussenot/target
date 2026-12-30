@@ -5,9 +5,9 @@
 The service SHALL expose exactly these routes, all by GET: `/healthz`, `/readyz`, and under
 `/api/v1`: `snapshots`, `snapshots/diff`, `coverage`, `targets`, `dossier`, `graph/neighborhood`,
 `graph/path`, `graph/overview`, `whatif`, `proposals`, `proposal`, `proposal/package`, `results`,
-`openapi.json`. Entity refs and edge, snapshot and proposal ids SHALL travel as query
-parameters, never as path segments. Any other method MUST be refused with `405` and MUST change
-no state.
+`openapi.json`. Entity refs, edge ids, snapshot ids and proposal ids SHALL travel as query
+parameters, never as path segments. A request with any other method MUST be refused with `405`
+and MUST change no state.
 
 #### Scenario: Entity ref passed as a query parameter
 
@@ -32,10 +32,9 @@ no state.
 
 A successful JSON response under `/api/v1` SHALL carry `snapshot` with `id`, `firstIngestedAt`,
 `lastSeenAt` and `toolVersion`, `analysis` with `excludedTypes`, `excludedCounts` and
-`thresholds`, and its payload under `data`; the envelope is the same on every such endpoint for
-one snapshot. Exceptions: `openapi.json`; the dossier, whose sections stand beside `snapshot`
-and `analysis`; the diff, which names two snapshots `from` and `to`; the package and the
-results, with `toolVersion` alone.
+`thresholds`, and its payload, an object or a list, under `data`; the envelope is the same on
+every such endpoint for one snapshot. The exceptions are those the requirement "Envelope
+exceptions" lists, and no other.
 
 #### Scenario: Envelope states what was excluded
 
@@ -56,21 +55,28 @@ results, with `toolVersion` alone.
 - **WHEN** a client requests `proposals`, `proposal?id=<id of complete>` and `proposal?ref=component:default/hub-selector`
 - **THEN** each response carries the `snapshot` and `analysis` objects that `targets` carries, and its payload under `data`
 
+## ADDED Requirements
+
+### Requirement: Envelope exceptions
+
+Exceptions to the response envelope: `openapi.json`; the dossier, whose sections
+stand beside `snapshot` and `analysis` without `data`; the diff, which compares two snapshots
+and names them `from` and `to`; and the package and the results, which depend on no snapshot
+and SHALL carry `toolVersion` alone, without `snapshot` and `analysis`.
+
 #### Scenario: Package and results carry no snapshot
 
-- **GIVEN** the same service
+- **GIVEN** the service serves a snapshot of `workload-hints` with the proposals directory `stored` and `kind-test` allowed
 - **WHEN** a client requests `proposal/package?id=<id of complete>` and `results?proposal=<id of complete>`
 - **THEN** neither response holds `snapshot` or `analysis`, both hold `toolVersion`, and both are byte-identical before and after a refresh to another snapshot
-
-## ADDED Requirements
 
 ### Requirement: Stored proposals list endpoint
 
 `GET /api/v1/proposals` SHALL return the stored proposals of the proposals directory, each with
 its file name, id, digest, title, target ref, label id and the three computed facts owned by
 `execution-results`, and apart from them the files that could not be read, with their reasons.
-`ref=<entity ref>` SHALL keep the proposals whose origin names that target. The list is sorted
-by id.
+`ref=<entity ref>` SHALL keep the proposals whose origin names that target; a ref the snapshot
+does not hold MUST return `404`. The list is sorted by id.
 
 #### Scenario: Stored directory
 
@@ -87,7 +93,13 @@ by id.
 #### Scenario: Unknown ref in the filter
 
 - **WHEN** a client requests `GET /api/v1/proposals?ref=component:default/nope`
-- **THEN** the response status is `200` with an empty list: a stored proposal may name a target the snapshot no longer holds
+- **THEN** the response status is `404` with a problem document
+
+#### Scenario: Stored proposal whose target left the snapshot
+
+- **GIVEN** the service serves a snapshot of `workload-hints-changed`, which no longer holds `hub-both`, and a proposals directory that holds a proposal whose target is `hub-both`
+- **WHEN** a client requests `GET /api/v1/proposals` without `ref`
+- **THEN** that proposal is listed, with the origin `gone`
 
 ### Requirement: Stored proposal endpoint
 
@@ -173,7 +185,7 @@ return `400`. Errors stay problem documents whatever the format asked.
 
 - **GIVEN** the service serves a snapshot of `workload-hints`
 - **WHEN** a client requests the draft of `hub-selector` under `potential-spof` with `format=yaml`
-- **THEN** the body is byte-identical to the output of `target proposal draft component:default/hub-selector --label potential-spof` on the same snapshot, and `X-Target-Snapshot` holds the snapshot id
+- **THEN** the body is byte-identical to the output of `target proposal draft component:default/hub-selector --label potential-spof` on the same snapshot, and `X-Target-Snapshot` holds the snapshot id, which is also the snapshot id the origin of the body names
 
 #### Scenario: YAML of a stored proposal
 
@@ -185,11 +197,24 @@ return `400`. Errors stay problem documents whatever the format asked.
 - **WHEN** a client requests a draft with `format=toml`
 - **THEN** the response status is `400` with a problem document naming `format`
 
+### Requirement: Snapshot header is not for the plugin
+
+`X-Target-Snapshot` SHALL be a convenience for a client that calls the service directly. The
+Backstage proxy removes the response headers it does not list, this one included: the plugin
+MUST NOT depend on it, and the snapshot id of a YAML body is the `origin.snapshotId` the
+proposal itself holds.
+
+#### Scenario: YAML body names its own snapshot
+
+- **GIVEN** the service serves a snapshot of `workload-hints`
+- **WHEN** a client requests the draft of `hub-selector` with `format=yaml` and reads the body alone, without any header
+- **THEN** `origin.snapshotId` of the body is the id of the served snapshot
+
 ### Requirement: Package endpoint
 
 `GET /api/v1/proposal/package?id=<id>` SHALL return the Litmus package of a complete stored
 proposal as one JSON document: the proposal id and digest, the tool version, the Litmus version,
-and `files`, each with its name, its SHA-256 and its text. The files SHALL be, byte for byte,
+and `files`, each with its path in the package, its SHA-256 and its text. The files SHALL be, byte for byte,
 those `target proposal export` writes for the same file and allow-list. The service builds no
 archive and writes nothing. An unknown id MUST return `404`.
 
@@ -197,7 +222,7 @@ archive and writes nothing. An unknown id MUST return `404`.
 
 - **GIVEN** the service serves with the proposals directory `stored` and `kind-test` allowed
 - **WHEN** a client requests `GET /api/v1/proposal/package?id=<id of complete>`
-- **THEN** `files` holds `chaosengine.yaml`, `chaosexperiment-pod-delete.yaml`, `README.md` and `package.json`, and the text of each equals the file of the golden package of `complete`
+- **THEN** `files` holds `README.md`, `package.json`, `manifests/chaosengine.yaml` and `manifests/chaosexperiment-pod-delete.yaml`, each named by its path in the package, and the text of each equals the file of the golden package of `complete`
 
 #### Scenario: Hashes in the document
 

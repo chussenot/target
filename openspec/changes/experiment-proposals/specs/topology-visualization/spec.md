@@ -79,6 +79,7 @@ control that changes a proposal.
 - **GIVEN** the draft of `hub-selector`
 - **WHEN** the user asks for the YAML
 - **THEN** the text shown is the body the API gives with `format=yaml`, and a link to the how-to is shown beside it
+- **AND** the snapshot shown beside it is read from the proposal and from the JSON answers, never from a response header: the Backstage proxy forwards none of the service's own
 
 #### Scenario: Nothing to fill in
 
@@ -123,11 +124,11 @@ opt-in of the workload, in the words of the package README.
 
 - **GIVEN** the Experiments section of `hub-selector`, the service reading `stored` with `kind-test` allowed
 - **WHEN** the user opens the package of `complete`
-- **THEN** the four files are shown as text, `chaosengine.yaml` with `engineState: stop`, and the sentence about the absent opt-in is shown beside them
+- **THEN** the four files are shown as text, `manifests/chaosengine.yaml` with `engineState: stop`, and the sentence about the absent opt-in is shown beside them
 
 #### Scenario: Download of a file
 
-- **WHEN** the user downloads `chaosengine.yaml`
+- **WHEN** the user downloads `manifests/chaosengine.yaml`
 - **THEN** the saved file has the bytes of the `text` the API gave, the request went through the proxy by GET, and no link in the page points at the service or the proxy with a token
 
 #### Scenario: Package refused

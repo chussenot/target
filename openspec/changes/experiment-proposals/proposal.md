@@ -48,6 +48,7 @@ its pods is deleted; one platform.
 
 - `http-api`: four routes added (`proposals`, `proposal`, `proposal/package`, `results`); two requirements modified, "Read-only GET endpoint set" and "Response envelope", because their text enumerates the routes and the exceptions.
 - `topology-visualization`: an Experiments section added to the dossier panel; no requirement modified, still two views.
+- `graph-analytics`: one requirement modified, "Naming rules for analysis output", which forbids the word "redundancy" in any output of the tool: the identifier of the hypothesis kind becomes its one exception. Prepared for Gate 3; dropped if the gate renames the kind.
 
 ### The split, challenged
 

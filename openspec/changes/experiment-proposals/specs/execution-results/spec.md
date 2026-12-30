@@ -64,7 +64,7 @@ A result SHALL carry one reading. `supports`: verdict `Pass` and every probe pas
 
 #### Scenario: Hypothesis probe failed, run went on or stopped itself
 - **WHEN** `fail-hypothesis`, with verdict `Fail`, and `stopped-hypothesis`, with verdict `Stopped` and the hypothesis probe `Failed`, are attached
-- **THEN** each reads `contradicts`
+- **THEN** each reads `contradicts`, and each result says that the file does not show whether the probe failed before or after the first deletion
 
 #### Scenario: Precondition failed
 - **WHEN** `stopped-precondition`, whose precondition probe is `Failed`, is attached
@@ -78,6 +78,13 @@ A result SHALL carry one reading. `supports`: verdict `Pass` and every probe pas
 - **WHEN** `fail-probes-passed`, with verdict `Fail` and every probe `Passed`, and `extra-probe`, which holds a probe the package does not have, are attached
 - **THEN** each reads `inconclusive`, with the values as Litmus gave them
 
+### Requirement: A contradicts reading states its limit
+A result that reads `contradicts` SHALL say that the ChaosResult does not show whether the hypothesis probe failed before or after the first deletion: a Continuous probe starts before the fault, and Litmus writes the same verdict in both cases. The passed precondition is the only sign that the target answered before the fault.
+
+#### Scenario: Probe that fails whatever the fault does
+- **WHEN** `stopped-hypothesis`, whose hypothesis probe is `Failed` after a precondition `Passed`, is attached
+- **THEN** the reading is `contradicts`, and the result says the file does not show whether the probe failed before or after the first deletion
+
 ### Requirement: Unfinished and unknown runs
 A ChaosResult whose verdict is `Awaited` SHALL be refused: the run is not finished. A verdict or a probe status that TARGET does not know SHALL be kept as text and read as `inconclusive`. The ChaosResult and the ChaosEngine files are untrusted input: a file that is not a ChaosResult, that is too large or that cannot be read MUST be refused with the reason, and nothing is written.
 
@@ -90,7 +97,7 @@ A ChaosResult whose verdict is `Awaited` SHALL be refused: the run is not finish
 - **THEN** the result holds the verdict `Skipped` as given and the reading `inconclusive`
 
 #### Scenario: Not a ChaosResult
-- **WHEN** `--from` names `chaosengine.yaml` of a package
+- **WHEN** `--from` names `manifests/chaosengine.yaml` of a package
 - **THEN** the command refuses and says the file is not a ChaosResult
 
 ### Requirement: Deterministic attachment

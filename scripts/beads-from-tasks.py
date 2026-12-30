@@ -18,8 +18,9 @@ XP_CONTRACT = "experiment-proposal-contract"
 
 # Per change: the id prefix; where its files are (default openspec/changes/<change>); which
 # capability specs a task implements, by task number, and by slice when the task is not
-# listed; what must be finished before a task can start, real blockers only; and which
-# slices a slice waits for. A blocked epic blocks its tasks.
+# listed; what must be finished before a task can start, real blockers only; and what a
+# slice waits for: slices, by number, or tasks, by number with a dot. A blocked epic blocks
+# its tasks.
 PLANS = {
     # Archived, every bead closed: kept as the record of how its beads were made.
     "target-mvp": {
@@ -61,6 +62,7 @@ PLANS = {
             "1.2": ["litmus-export"],
             "2.1": ["proposal-generation", "execution-results"],
             "3.3": ["litmus-export", "execution-results"],
+            "3.8": ["litmus-export", "graph-analytics"],
             "4.4": [XP_CONTRACT],
             "5.1": ["http-api"], "5.2": ["http-api"], "5.3": ["http-api"],
             "5.4": ["http-api"], "5.5": ["http-api"], "5.10": ["http-api"],
@@ -71,29 +73,47 @@ PLANS = {
                     "http-api", "topology-visualization"],
             "6.5": [XP_CONTRACT, "proposal-generation", "litmus-export", "execution-results",
                     "http-api", "topology-visualization"],
-            "1.1": [], "6.3": [], "6.4": [], "6.6": [],
+            "1.1": [], "1.11": [], "6.3": [], "6.4": [], "6.6": [],
         },
         "default": {"1": [XP_CONTRACT], "2": ["proposal-generation"], "3": ["litmus-export"],
                     "4": ["execution-results"], "5": ["topology-visualization"]},
+        # No slice waits for a whole slice (docs/explanation/reviews/gate-3.md, M7): a task
+        # names the tasks it needs, in its slice or not. The documentation task of a slice
+        # (1.10, 2.7, 3.11, 4.8, 5.11) then blocks the close of its own slice and the
+        # independent review, 6.5, which reads the documentation; no task of a later slice.
         "blockers": {
-            "1.2": ["1.1"], "1.3": ["1.2"], "1.4": ["1.3"], "1.5": ["1.4"], "1.6": ["1.5"],
-            "1.7": ["1.5"], "1.8": ["1.6", "1.7"], "1.9": ["1.6", "1.7"],
-            "1.10": ["1.8", "1.9"],
-            "2.2": ["2.1"], "2.3": ["2.1"], "2.4": ["2.1"], "2.5": ["2.2", "2.3", "2.4"],
-            "2.6": ["2.5"], "2.7": ["2.6"],
-            # 3.3 confirms on kind what the ADRs only read, before a golden file is fixed.
-            "3.3": ["3.2"], "3.4": ["3.1", "3.3"], "3.5": ["3.4"], "3.6": ["3.4"],
+            # 1.1 is Gate 3, the operator's. 1.11 settles the version every artefact copies.
+            "1.11": ["1.1"], "1.2": ["1.1", "1.11"], "1.3": ["1.2"], "1.4": ["1.3"],
+            "1.5": ["1.4"], "1.6": ["1.5"], "1.7": ["1.5"], "1.8": ["1.6", "1.7"],
+            "1.9": ["1.6", "1.7"], "1.10": ["1.8", "1.9"],
+            # 2.1 is catalog fixtures: none of the contract, but their files hold a version.
+            "2.1": ["1.11"], "2.2": ["2.1", "1.6"], "2.3": ["2.1", "1.6"],
+            "2.4": ["2.1", "1.6"], "2.5": ["2.2", "2.3", "2.4", "1.7"], "2.6": ["2.5"],
+            "2.7": ["2.6"],
+            # 3.1 to 3.3 need no line of the contract: they retire the risks of the Litmus
+            # run right after the gate, and 3.3 can still amend an ADR before code reads it.
+            "3.1": ["1.1"], "3.2": ["1.1"], "3.3": ["3.2"],
+            "3.4": ["3.1", "3.3", "1.6", "1.7"], "3.5": ["3.4"], "3.6": ["3.4"],
             "3.7": ["3.5", "3.6"], "3.8": ["3.7"], "3.9": ["3.1", "3.8"],
             "3.10": ["3.2", "3.8"], "3.11": ["3.9", "3.10"],
-            "4.2": ["4.1"], "4.3": ["4.2"], "4.4": ["4.1"], "4.6": ["4.3", "4.4", "4.5"],
+            # 4.2 reads the role of a probe from the name 3.5 gives it; 4.5 needs the origin
+            # of 2.3 on the fixtures of 2.1.
+            "4.1": ["3.3", "1.5"], "4.2": ["4.1", "3.5"], "4.3": ["4.2"],
+            "4.4": ["4.1", "1.6"], "4.5": ["2.1", "2.3"], "4.6": ["4.3", "4.4", "4.5"],
             "4.7": ["4.6"], "4.8": ["4.7"],
-            "5.2": ["5.1"], "5.3": ["5.1"], "5.4": ["5.2"], "5.5": ["5.3", "5.4"],
-            "5.6": ["5.5"], "5.7": ["5.6"], "5.8": ["5.7"], "5.9": ["5.8"], "5.10": ["5.2"],
+            # 5.1, the splice ADR 0019 left unrun, needs the schema file of 1.8 and nothing else.
+            "5.1": ["1.8"], "5.2": ["5.1", "4.6"], "5.3": ["5.1", "2.6"],
+            "5.4": ["5.2", "3.8", "4.3"], "5.5": ["5.3", "5.4"], "5.6": ["5.5"],
+            "5.7": ["5.6"], "5.8": ["5.7"], "5.9": ["5.8"], "5.10": ["5.2"],
             "5.11": ["5.9", "5.10"],
-            "6.2": ["6.1"], "6.4": ["6.2", "6.3"], "6.5": ["6.4"], "6.6": ["6.5"],
+            "6.1": ["3.10", "4.3"], "6.2": ["6.1", "5.9", "4.7"],
+            # 6.3 writes a tutorial on fixtures with the commands of Slices 2 to 4.
+            "6.3": ["2.6", "3.8", "4.6"], "6.4": ["6.2", "6.3"],
+            "6.5": ["6.4", "1.10", "2.7", "3.11", "4.8", "5.11"], "6.6": ["6.5"],
         },
-        # Generation and the export both need the contract and not each other.
-        "epics": {"2": ["1"], "3": ["1"], "4": ["2", "3"], "5": ["4"], "6": ["5"]},
+        # Every slice but the first waits for the gate bead and for nothing else, so that
+        # nothing is ready before Gate 3 is recorded.
+        "epics": {"2": ["1.1"], "3": ["1.1"], "4": ["1.1"], "5": ["1.1"], "6": ["1.1"]},
     },
 }
 
@@ -126,15 +146,19 @@ def main():
         if item[0] == "epic":
             _, number, title = item
             epic = f"{prefix}-{number}"
+            waits_for = {f"{prefix}-{e}" for e in plan["epics"].get(number, [])}
             if epic in existing:
-                continue
-            args = ["create", title, "--id", epic, "-t", "epic", "-p", "1",
-                    "--spec-id", f"{root}/tasks.md",
-                    "-d", f"{title}. Tasks {number}.x of {root}/tasks.md."]
-            waits_for = [f"{prefix}-{e}" for e in plan["epics"].get(number, [])]
-            if waits_for:
-                args += ["--deps", ",".join(waits_for)]
-            bd(*args)
+                current = {d["id"] for d in json.loads(bd("dep", "list", epic, "--json") or "[]")
+                           if d.get("dependency_type") == "blocks"}
+                for gone in sorted(current - waits_for):
+                    bd("dep", "remove", epic, gone)
+            else:
+                bd("create", title, "--id", epic, "-t", "epic", "-p", "1",
+                   "--spec-id", f"{root}/tasks.md",
+                   "-d", f"{title}. Tasks {number}.x of {root}/tasks.md.")
+                current = set()
+            # What a slice waits for may be a task created further down: add these at the end.
+            deferred += [(epic, new) for new in sorted(waits_for - current)]
             continue
         _, number, what, verify = item
         slice_number = number.split(".")[0]
@@ -158,18 +182,16 @@ def main():
             bd("update", bead, "--title", title, "-d", description, "--acceptance", acceptance)
             current = {d["id"] for d in json.loads(
                 bd("dep", "list", bead, "--json") or "[]") if d["id"] != f"{prefix}-{slice_number}"}
-            for gone in current - set(blockers):
+            for gone in sorted(current - set(blockers)):
                 bd("dep", "remove", bead, gone)
             # A blocker may be a task created further down the plan: add these at the end.
-            deferred += [(bead, new) for new in set(blockers) - current]
+            deferred += [(bead, new) for new in sorted(set(blockers) - current)]
         else:
-            args = ["create", title, "--parent", f"{prefix}-{slice_number}", "-t", "task",
-                    "-p", "2", "--silent", "--spec-id", f"{root}/tasks.md", "-d", description,
-                    "--acceptance", acceptance]
-            if blockers:
-                args += ["--deps", ",".join(blockers)]
-            created = bd(*args)
+            created = bd("create", title, "--parent", f"{prefix}-{slice_number}", "-t", "task",
+                         "-p", "2", "--silent", "--spec-id", f"{root}/tasks.md",
+                         "-d", description, "--acceptance", acceptance)
             assert created == bead, created
+            deferred += [(bead, new) for new in blockers]
         print(bead)
     for bead, blocker in deferred:
         bd("dep", "add", bead, blocker)

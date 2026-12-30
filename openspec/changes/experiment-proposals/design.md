@@ -47,7 +47,7 @@ The specs follow the right-hand column. Each row is a decision for Gate 3.
 | §9: an aborted run is `inconclusive`, never `contradicts` | `Stopped` with a failed hypothesis probe reads `contradicts`; a run stopped from outside, a failed precondition and `Error` stay `inconclusive` (0025) |
 | §9: a result holds "the time" | The time comes from the ChaosEngine file when given, else "not known". No clock is read (0025) |
 | §5.5: the package is self-contained | It carries the upstream ChaosExperiment; applying replaces one already in the namespace and starts an engine waiting for it. Prerequisites are listed, not shipped (0022) |
-| §4.3: `declared` selectors are exportable | Only one equality requirement is; several requirements or a set-based form are refused as `unsupported-parameter` (0023) |
+| §4.3: `declared` selectors are exportable | Only one `key=value` with a non-empty key and value is; several requirements, a set-based form, `!=`, `==` and an empty value are refused as `unsupported-parameter` (0023) |
 | §4.3: every field the export needs has one of four sources | Only the six facts about the world have an entry. Fault parameters and probe timings are documented defaults, reviewed with the file (0026) |
 | §4.3: the cluster is never in the catalog | `backstage.io/kubernetes-cluster` can name one; it is kept as evidence and the environment stays `missing` until supplied (0024) |
 | §5.4, §14 point 9: "origin drift" | "origin: changed": drift already means something else in the glossary (0021) |
@@ -77,14 +77,20 @@ lists them.
 | Exit statuses | A refused draft: `0`, on standard output. A refused export or attachment: `1`, nothing written. `validate`: `0` for a valid document, complete or not; `1` for an invalid one. `status`: `0` when the directory was read | A refusal of a draft is the documented answer for most labels. An incomplete proposal is the normal case |
 | Refusals of the export | Six ids: the five of brief §8 and `invalid` | An invalid file must refuse too, and is not "incomplete" |
 | `unsupported-fault` on a closed contract | A document whose fault kind is not `pod-delete` is invalid for `validate`, with a reason that says so, and refused as `unsupported-fault` by the export | The contract has one variant; the typed refusal of brief §8 must still be reachable |
-| Fault ranges | One pod, or 1 to 99 percent; duration 1 to 3600 s; interval from 1 s up to the duration | "Below all" for the redundancy hypothesis. The upper bound of the duration is a guard, not evidence: open to the operator |
+| Fault ranges | One pod, or 1 to 99 percent; duration 10 to 600 s; interval from 10 s up to the duration: at most 60 rounds of deletion a run | "Below all" for the redundancy hypothesis. The two bounds are a safety bound, not evidence: the first values, 3600 s and 1 s, allowed hundreds of rounds (Gate 3 review, m3). Open to the operator |
+| Fixed tunables | `SEQUENCE` `"parallel"`, `RAMP_TIME` `"0"`, `RANDOMNESS` `"false"`, `POD_TERMINATION_ORDER` `"random"`, `DEFAULT_HEALTH_CHECK` `"true"`, `jobCleanUpPolicy: retain`; `statusCheckTimeouts` with `delay` 2 and the recovery observation as `timeout`. None can be set by a proposal | Each is the default of the fault's code, written so that no default of an installed ChaosExperiment applies; `retain` keeps the logs of the run for whoever exports the result. `random` was read in the source and not run: task 3.3. A timeout of the recovery ends as `Error`, read `inconclusive` (point 4 below) |
+| Exported workload kind | `deployment` only; `statefulset` and `daemonset` are valid in a proposal and refused by the export as `unsupported-parameter` | Only `deployment` was run, and "one pod" of a StatefulSet can be its primary. Lifted by a change of the requirement after task 3.3 |
+| Layout of a package | `README.md` and `package.json` at the root, the two manifests under `manifests/` | `package.json` beside the manifests made `kubectl apply -f <dir>` and a GitOps directory source fail or half-apply (Gate 3 review, M2). The README gives one command per file, each with `-n` |
+| The environment in a package | An annotation of the engine, a member of `package.json` and the first lines of the README, with "TARGET cannot tell which cluster this is applied to." | The environment was checked at export and then left no trace; a namespace and a selector are usually the same in staging and in production (Gate 3 review, M3) |
+| Harness and the kube context | Every harness task names the context of the kind cluster it created and refuses to run without it | No script of the repository may start an experiment on the current context (Gate 3 review, m9) |
 | Defaults of a draft | One pod, 30 s, every 10 s, graceful, one probe expecting 200, `approvalRequired` true, no allowed environment | The fault's own code default is 30 s (ADR 0023); the rest is the smallest fault |
 | Path candidates | `GET` operations without `{` of the OpenAPI definitions of APIs the observed entity provides **as their only provider** | ADR 0027 leaves the multi-provider rule to the spec: which provider answers is ambiguous |
 | Proposals directory | The `.yaml` and `.json` files directly in it, not its subdirectories; at most 1,000 files of at most 262,144 bytes | An exported package or a `.git` directory beside the files is then never read. The bounds are a first value: open to the operator |
 | Result file already there | Attaching the same ChaosResult again changes nothing and exits `0` | The file name follows from the content |
 | `output directory` of an export | Must not exist or be empty | "Never a partial package" also means never a mix with older files |
-| Draft over HTTP in YAML | The proposal alone; a refusal is the same refusal as YAML | As the Markdown dossier: the snapshot id travels in `X-Target-Snapshot` |
+| Draft over HTTP in YAML | The proposal alone; a refusal is the same refusal as YAML | As the Markdown dossier: the snapshot id travels in `X-Target-Snapshot`, for a client that calls the service directly. The Backstage proxy removes that header (study of workload hints and downloads), so the plugin does not read it: the proposal names its snapshot in its origin |
 | Unknown label id on the draft route | `400`; unknown ref or edge id `404` | The existing conventions |
+| Unknown ref in `proposals?ref=` | `404`, as the baseline "Problem JSON errors" asks of every route | The first text answered `200` with an empty list. A stored proposal whose target left the snapshot is still listed by the unfiltered route, with origin `gone` (Gate 3 review, m1) |
 | Before the first snapshot | Every proposal route answers `503`, the package and the results included | The baseline rule of "Problem JSON errors" stands for every `/api/v1` route; the command line has no such limit |
 | First-ingest time beside the hints (ADR 0024) | Shown from the response envelope by the plugin and the JSON output; never written into the proposal | The contract holds no time (ADR 0026, brief §6) |
 | The word "redundancy" | Allowed as the hypothesis kind `redundancy` and in the unknown `runtime-redundancy`, nowhere else; "redundant", "alternative path" and "fallback" stay forbidden | ADRs 0021 and 0026 name the kind. See "For the gate" below |
@@ -141,12 +147,15 @@ environments; kind `deployment`; service account `litmus-runner`; one probe at
 | `one-inferred` | it is the draft of `hub-name`, completed but for its selector, still `inferred` |
 | `environment-unlisted` | environment `prd-eu`, not in its own list |
 | `selector-set-based`, `selector-multi` | the completed drafts of `hub-set` and `hub-multi` |
+| `selector-not-equal`, `selector-double-equal`, `selector-empty-value` | its selector, supplied: `app!=hub-selector`, `app==hub-selector`, `app=` |
+| `kind-statefulset`, `kind-daemonset` | its workload kind |
 | `litmus-other-version` | asks for Litmus `3.32.0` |
 | `fault-unknown` | fault kind `network-latency` |
 | `markup-title` | a title and a description holding HTML and a `javascript:` link |
-| `invalid/…` | one file per rule: `unknown-field`, `status-field`, `float-duration`, `wrong-id`, `value-under-inferred`, `value-without-entry`, `entry-without-field`, `declared-not-following`, `probe-userinfo`, `probe-template`, `probe-post`, `probe-ftp`, `probe-header`, `share-100` |
+| `invalid/…` | one file per rule: `unknown-field`, `status-field`, `float-duration`, `wrong-id`, `value-under-inferred`, `value-without-entry`, `entry-without-field`, `declared-not-following`, `probe-userinfo`, `probe-template`, `probe-post`, `probe-ftp`, `probe-header`, `share-100`, `duration-over-bound`, `interval-under-bound` |
 
-**Litmus files**, set `litmus`, shaped on what task 3.3 observes: the ChaosResults `pass`,
+**Litmus files**, set `litmus`, shaped on what task 3.3 observes, the probe pair as the export
+writes it included: the ChaosResults `pass`,
 `fail-hypothesis`, `stopped-hypothesis`, `stopped-precondition`, `stopped-outside`, `error`,
 `awaited`, `verdict-unknown`, `fail-probes-passed`, `extra-probe`, `other-engine`, and the
 ChaosEngine `engine-complete`, which gives a last update time.
@@ -168,8 +177,8 @@ Change brief §14, point by point. Requirement names are those of the specs of t
 | 2 | A refusal with its reason for a resource, a multi-provider API and an edge | `proposal-generation`: "Resource draft only with declared workload hints", "Single-provider API draft on the provider", "Edge refusal", "Refusal is a typed answer" |
 | 3 | An incomplete proposal: the export refuses and writes nothing | `litmus-export`: "Typed export refusals that write nothing"; `experiment-proposal-contract`: "Completeness is a function of the document" |
 | 4 | One `inferred` field blocks the export until it is supplied | `experiment-proposal-contract`: "Completeness is a function of the document", "Resolution consistency"; `litmus-export`: "Typed export refusals that write nothing" (scenario "One inferred field") |
-| 5 | A complete proposal: the package matches its golden files, validates against the pinned CRDs, and is inert | `litmus-export`: "Deterministic export and golden packages", "Offline validation against the pinned CRDs", "Inert engine", "Package files and manifest" |
-| 6 | An environment off the allow-list is refused | `litmus-export`: "Two environment allow-lists"; `http-api`: "Service allow-list cannot be widened by a request" |
+| 5 | A complete proposal: the package matches its golden files, validates against the pinned CRDs, and is inert | `litmus-export`: "Deterministic export and golden packages", "Offline validation against the pinned CRDs", "Inert engine", "Package files and manifest", "Manifests in a directory of their own" |
+| 6 | An environment off the allow-list is refused | `litmus-export`: "Two environment allow-lists", "Environment named in the package, cluster unknown"; `http-api`: "Service allow-list cannot be widened by a request" |
 | 7 | The adapter builds without `target-core` in its dependency tree | `litmus-export`: "Export depends on the contract alone" |
 | 8 | A result attached and shown beside the label; the label and the dossier bytes unchanged | `execution-results`: "Result attach command", "Reading of a result", "Results never change structural output"; `topology-visualization`: "Results beside the labels" |
 | 9 | A stored proposal untouched when the snapshot changes; its status reports the origin as changed | `execution-results`: "Stored proposals are never rewritten", "Origin comparison", "Proposal status command" |
@@ -196,14 +205,23 @@ a row above or a line here.
    `graph-analytics` forbids "redundancy" in "any output generated by the tool", and "Dossier
    wording rules" allows it only in the unknowns entry. The change brief and ADRs 0021 and 0026
    name the hypothesis kind `redundancy`, and the id of a proposal is computed from that word.
-   The specs allow it as that identifier only, and treat a proposal as not being analysis
-   output. The gate either accepts this reading, asks for a one-sentence change of the
-   `graph-analytics` requirement, or renames the kind, which changes ADR 0021's key before any
-   id exists.
+   The specs allow it as that identifier only. A proposal is an output generated by the tool,
+   so the baseline sentence forbids it: the delta `specs/graph-analytics/spec.md` of this
+   change MODIFIES that requirement, with its full text and its three scenarios, and adds the
+   exception for the identifier. The gate either accepts the delta or renames the kind, for
+   example to `replica-tolerance`, which changes ADR 0021's key before any id exists and makes
+   the delta unnecessary.
 2. **"Exactly these routes".** The baseline requirement "Read-only GET endpoint set" lists the
    routes exhaustively, and "Response envelope" lists its exceptions. Both are MODIFIED here,
-   with their full text: the only two existing requirements whose text changes. Their existing
-   scenarios are kept unchanged.
+   and with "Naming rules for analysis output" they are the only three existing requirements
+   whose text changes. Their existing scenarios are kept unchanged. "Read-only GET endpoint
+   set" is the baseline text with the four routes and "proposal ids" added. "Response
+   envelope" keeps its first sentence word for word; its list of exceptions moves, word for
+   word and with one exception added, into the ADDED requirement "Envelope exceptions",
+   because strict validation refuses a requirement text over 500 characters and the baseline
+   text plus one exception is longer. The first version of this delta had instead dropped
+   three phrases of the baseline ("an object or a list", "without `data`", "compares two
+   snapshots"): restored (Gate 3 review, M4).
 3. **A time beside the hints.** ADR 0024 says a draft prints the first-ingest time of the
    snapshot beside the hints; ADR 0026, architecture §12.4 and the brief say a proposal holds
    no time. Settled above: the time is shown around the document, never in it.
@@ -232,38 +250,58 @@ a row above or a line here.
 
 ## Risks / Trade-offs
 
-See `docs/explanation/risks.md`, R35 to R50. Those that shape the task order: R36 (the CRD
-schemas are half open) and R44 (620 MB of images) put the Litmus harness and the confirmation
-on kind at the head of Slice 3, before a golden file exists; R50 (the OpenAPI splice and the
-moved module were not run) makes them the first tasks of Slices 5 and 1; R39 (the prevalence
-of hints is unknown) is why the draft, not the package, is the first thing the plugin shows.
+See `docs/explanation/risks.md`, R35 to R59. Those that shape the task order: R36 (the CRD
+schemas are half open), R44 (620 MB of images) and R53 (the probe pair was never run as a
+pair) put the Litmus harness and the confirmation on kind right after the gate, before a line
+of the contract and before a golden file exists; R50 (the OpenAPI splice and the moved module
+were not run) makes the splice wait for the schema file alone and the move the first code of
+Slice 1; R39 (the prevalence of hints is unknown) is why the draft, not the package, is the
+first thing the plugin shows.
 
 ## Critical path and parallel work
 
-Epics: Slice 2 and Slice 3 each wait for Slice 1; Slice 4 waits for both; Slice 5 for Slice 4;
-Slice 6 for Slice 5. A slice ends when its documentation task is closed.
+No slice waits for a whole slice. Each slice but the first waits for one bead, the gate (task
+1.1), and a task waits for the tasks it needs, in its slice or not, as
+`scripts/beads-from-tasks.py` lists them. A slice is closed when all its tasks are. Its
+documentation task (1.10, 2.7, 3.11, 4.8, 5.11) therefore holds the close of its slice and the
+independent review, 6.5, which reads the documentation, and no task of a later slice.
 
-Critical path: 1.1 → 1.2 → 1.3 → 1.4 → 1.5 → 1.6 → 1.8 → 1.10 → 3.2 → 3.3 → 3.4 → 3.5 →
-3.7 → 3.8 → 3.9 → 3.11 → 4.1 → 4.2 → 4.3 → 4.6 → 4.7 → 4.8 → 5.1 → 5.2 → 5.4 → 5.5 → 5.6 →
-5.7 → 5.8 → 5.9 → 5.11 → 6.1 → 6.2 → 6.4 → 6.5 → 6.6.
+This replaces the first plan, where each slice waited for the whole of the one before: the
+documentation tasks were on the path, the confirmation on kind waited for the whole contract,
+and the OpenAPI splice for Slices 2 to 4 (Gate 3 review, M7).
 
-What blocks what, beyond the order inside a slice:
+Critical path, the longest chain of blockers, 23 tasks: 1.1 → 1.11 → 1.2 → 1.3 → 1.4 → 1.5 →
+1.6 → 3.4 → 3.5 → 4.2 → 4.3 → 4.6 → 5.2 → 5.4 → 5.5 → 5.6 → 5.7 → 5.8 → 5.9 → 6.2 → 6.4 → 6.5 →
+6.6. It is counted in tasks: no task is estimated in time. 1.7 can stand for 1.6 on it.
 
-- 3.3, the confirmation on kind, blocks 3.4 and so every golden package, and 4.1, the
-  ChaosResult fixtures, through the epic.
+What blocks what:
+
+- 1.1, Gate 3, is the operator's and blocks everything: before it, the ready queue holds 1.1
+  and its slice, nothing else.
+- 1.11, the workspace version against the tags, blocks 1.2 and 2.1, so that no artefact copies
+  a version that is about to change. The number is the operator's.
 - 1.2, the moved module and the dependency rule, blocks every line of code of the change.
-- 5.1, the OpenAPI splice, blocks every route.
+- 3.1, 3.2 and 3.3 wait for the gate alone. 3.3, the confirmation on kind, is third in its
+  chain, where 3.4, the first code that reads what it confirms, is eighth: what the run
+  contradicts amends an ADR before any code or golden file depends on it. 3.3 blocks 3.4 and
+  4.1, the ChaosResult fixtures.
+- 5.1, the OpenAPI splice (R50), waits for 1.8, the schema file, alone: ninth in its chain,
+  where 5.2, the first route, is thirteenth.
 - 6.6, the experiment gate, is the operator's and is the last bead: nothing waits for it.
 
-Work that can run beside the path: the whole of Slice 2 (2.1 to 2.7) beside Slice 3; 3.1
-beside 3.2 and 3.3; 3.6 beside 3.5; 3.10 beside 3.9; 1.7 beside 1.6, and 1.9 beside 1.8; 2.2,
-2.3 and 2.4 beside each other; 4.5 beside 4.1 to 4.3, and 4.4 beside 4.2 and 4.3; 5.3 beside 5.2 and 5.4; 5.10
-beside 5.6 to 5.9; 6.3 beside 6.1 and 6.2. Tasks that share the Rust workspace are still done
-one at a time by one agent to keep commits clean.
+Work that can run beside the path: 3.1 and 3.2 then 3.3, from the gate on; 2.1 beside 1.2 to
+1.5; 1.7 beside 1.6, then 1.8 and 1.9; 2.2, 2.3 and 2.4 beside each other once 1.6 is done,
+then 2.5 and 2.6; 5.1 once 1.8 is done; 3.6 beside 3.5; 3.7 to 3.10 beside 4.2 to 4.6; 4.1 once
+3.3 and 1.5 are done, 4.4 and 4.5 beside 4.2 and 4.3; 4.7 beside 5.2; 5.3 beside 5.2 and 5.4;
+5.10 beside 5.4 to 5.9; 6.1 once 3.10 and 4.3 are done; 6.3 once 2.6, 3.8 and 4.6 are done; the
+five documentation tasks, each once its slice's code is done, all before 6.5. Tasks that share
+the Rust workspace are still done one at a time by one agent to keep commits clean.
 
 ## Open Questions
 
 For the operator. None blocks the writing of the plan; the first three change what gets built.
+The gate packet, `docs/explanation/reviews/gate-3.md`, section 1, is the list that counts: it
+holds these and those the independent review added, sixteen in all, each with a recommendation.
 
 1. Accept the residual of ADR 0023 (no opt-in of the workload owner), or require an owner-level
    control before any export?
@@ -281,4 +319,16 @@ For the operator. None blocks the writing of the plan; the first three change wh
 9. The hint count on the real snapshot (`mise run hints-count`) has not been shared. It informs
    R39, the promotion of hints into `content` and how many declared selectors the export can
    express.
-10. The bounds of the proposals directory and of the fault duration are first values.
+10. The bounds of the proposals directory and of the fault (duration 10 to 600 s, interval from
+    10 s) are first values; forced termination and the kinds other than `deployment` belong
+    to the same decision.
+11. Carry the upstream ChaosExperiment in the package, or reference it (ADR 0022, R40).
+12. A refusal answered `200`, and `503` on the package and the results before the first
+    snapshot.
+13. A result whose time is "not known" without `--engine` (ADR 0025).
+14. Run tasks 3.1 to 3.3 on kind before approving ADRs 0022 to 0027, or approve subject to
+    them.
+15. The workspace version against the tags `v0.1.0` and `v0.2.0` (task 1.11).
+16. Scope the brief did not ask for: drafts for an API under a label other than `shared-api`,
+    for a Resource under `shared-resource`, and YAML refusals over HTTP. Left in the specs;
+    the packet recommends removing them from the first iteration.
