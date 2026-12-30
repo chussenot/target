@@ -104,9 +104,22 @@ nav:
       - Write a kustomize overlay: how-to/write-a-kustomize-overlay.md
       - Use the output in scripts: how-to/use-the-output-in-scripts.md
       - Troubleshoot: how-to/troubleshoot.md
+      - Set up a development environment: how-to/set-up-a-development-environment.md
+      - Run the checks: how-to/run-the-checks.md
+      - Commit and open a pull request: how-to/commit-and-open-a-pull-request.md
+      - Work a bead: how-to/work-a-bead.md
+      - Add a task to the plan: how-to/add-a-task-to-the-plan.md
+      - Add a fixture: how-to/add-a-fixture.md
+      - Change the HTTP API: how-to/change-the-http-api.md
       - Run the plugin in a browser: how-to/run-the-plugin-in-a-browser.md
+      - Run the integration tests: how-to/run-the-integration-tests.md
+      - Record a benchmark: how-to/record-a-benchmark.md
+      - Update the dependencies: how-to/update-the-dependencies.md
       - Bump a pinned tool: how-to/bump-a-pinned-tool.md
       - Write documentation: how-to/write-documentation.md
+      - Write an ADR: how-to/write-an-adr.md
+      - Write a study: how-to/write-a-study.md
+      - Prepare a gate review: how-to/prepare-a-gate-review.md
   - Reference:
       - reference/index.md
       - Command line: reference/cli.md

@@ -60,6 +60,19 @@ Each page is the steps for one task, for a reader who has already decided to do 
 
 ## Contribute
 
+- [Set up a development environment](set-up-a-development-environment.md): from a clone to a passing check
+- [Run the checks](run-the-checks.md): which gate failed, how to run it alone, the usual fixes
+- [Commit and open a pull request](commit-and-open-a-pull-request.md): a message the gate accepts, a draft with the template filled
+- [Work a bead](work-a-bead.md): claim, close, tick, commit
+- [Add a task to the plan](add-a-task-to-the-plan.md): the line in `tasks.md`, its blockers, its bead
+- [Add a fixture](add-a-fixture.md): the entities, the expected facts, the oracle, the golden dossier
+- [Change the HTTP API](change-the-http-api.md): the handler, the contract, the plugin's types, the recorded answers
 - [Run the plugin in a browser](run-the-plugin-in-a-browser.md): `target serve` on a fixture behind the proxy of the test Backstage
+- [Run the integration tests](run-the-integration-tests.md): the live test, the browser test, the smoke test
+- [Record a benchmark](record-a-benchmark.md): compare a change, record a new baseline
+- [Update the dependencies](update-the-dependencies.md): a crate or an npm package
 - [Bump a pinned tool](bump-a-pinned-tool.md): the pin, the lockfile, both in one commit
 - [Write documentation](write-documentation.md): pick the section, write the front matter, register the page, run the gates
+- [Write an ADR](write-an-adr.md): a decision with its alternatives priced
+- [Write a study](write-a-study.md): one question, its evidence, its answer
+- [Prepare a gate review](prepare-a-gate-review.md): the independent review and the packet
