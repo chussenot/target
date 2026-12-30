@@ -9,7 +9,9 @@ use target_proposal::{FaultScope, Proposal, WorkloadKind};
 
 mod common;
 
-use common::{EXPORTABLE, at, engine, engine_of, exportable, fixture, read, string};
+use common::{
+    EXPORTABLE, at, engine, engine_of, exportable, fixture, read, string, with_more_probes,
+};
 
 /// The environment of the fault, by name. Each value must be a string.
 fn tunables(engine: &Value) -> BTreeMap<&str, &str> {
@@ -172,15 +174,20 @@ fn strings_stay_strings_for_another_reader() {
                 "deployment",
                 "retain",
                 "pod-delete",
+                "httpProbe",
+                "SOT",
+                "Continuous",
             ];
             let quoted = value.starts_with('"') && value.ends_with('"');
-            let number = ["delay", "timeout"]
+            let number = ["delay", "timeout", "attempt"]
                 .iter()
                 .any(|field| line.trim_start().starts_with(&format!("{field}: ")));
+            let boolean =
+                ["insecureSkipVerify: false", "stopOnFailure: true"].contains(&line.trim_start());
             let tunable = line.trim_start().starts_with("- name: ")
                 && value.chars().all(|c| c.is_ascii_uppercase() || c == '_');
             assert!(
-                quoted || number || tunable || closed.contains(&value),
+                quoted || number || boolean || tunable || closed.contains(&value),
                 "{name}: {line}"
             );
         }
@@ -261,7 +268,7 @@ fn the_longest_name_holds_48_characters() {
 
 #[test]
 fn refs_travel_as_annotations() {
-    let mut proposal = fixture("complete");
+    let proposal = fixture("complete");
     let digest = proposal.digest().expect("a digest");
     let snapshot = proposal.origin.snapshot_id.clone();
     let engine = read(&engine("complete"));
@@ -293,35 +300,16 @@ fn refs_travel_as_annotations() {
     }
 
     // Two probes that observe two entities, one of them twice: each ref once, sorted.
-    let probe = proposal.validation.probes[0].clone();
-    for (name, observes) in [("b", "component:default/a"), ("c", "component:default/a")] {
-        let mut probe = probe.clone();
-        probe.name = name.to_owned();
-        probe.observes = observes.to_owned();
-        proposal.validation.probes.push(probe);
+    let mut proposal = with_more_probes(proposal, &["b", "c"]);
+    for probe in &mut proposal.validation.probes[1..] {
+        probe.observes = "component:default/a".to_owned();
     }
-    supply_probe_urls(&mut proposal);
     let engine = read(&engine_of(proposal));
     let observed = at(&engine, "metadata.annotations").get("target.internal/observed-refs");
     assert_eq!(
         observed.and_then(Value::as_str),
         Some("component:default/a,component:default/hub-selector")
     );
-}
-
-/// Gives every probe the resolution entry a supplied URL needs.
-fn supply_probe_urls(proposal: &mut Proposal) {
-    let entry = proposal
-        .resolution
-        .iter()
-        .find(|entry| entry.field == "validation.probes[0].url")
-        .expect("the entry of the first probe")
-        .clone();
-    for index in 1..proposal.validation.probes.len() {
-        let mut entry = entry.clone();
-        entry.field = format!("validation.probes[{index}].url");
-        proposal.resolution.push(entry);
-    }
 }
 
 #[test]

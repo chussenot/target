@@ -100,6 +100,7 @@ pub(super) enum ExperimentName {
 #[derive(Debug, Serialize)]
 pub(super) struct ExperimentSpec {
     pub components: Components,
+    pub probe: Vec<Probe>,
 }
 
 #[derive(Debug, Serialize)]
@@ -136,4 +137,68 @@ pub(super) enum Tunable {
     Randomness,
     PodTerminationOrder,
     DefaultHealthCheck,
+}
+
+/// An HTTP probe. There is no other type here, and the inline HTTP probe of Litmus 3.33.0 has
+/// no field for a header.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct Probe {
+    pub name: Text,
+    #[serde(rename = "type")]
+    pub kind: ProbeType,
+    pub mode: ProbeMode,
+    #[serde(rename = "httpProbe/inputs")]
+    pub inputs: HttpInputs,
+    pub run_properties: RunProperties,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) enum ProbeType {
+    HttpProbe,
+}
+
+#[derive(Debug, Serialize)]
+pub(super) enum ProbeMode {
+    /// Once, before the fault.
+    #[serde(rename = "SOT")]
+    StartOfTest,
+    /// From before the fault until after the recovery.
+    Continuous,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct HttpInputs {
+    pub url: Text,
+    pub insecure_skip_verify: bool,
+    pub method: HttpMethod,
+}
+
+/// The method of the request: `get` is the only one.
+#[derive(Debug, Serialize)]
+pub(super) struct HttpMethod {
+    pub get: ExpectedResponse,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct ExpectedResponse {
+    pub criteria: Text,
+    pub response_code: Text,
+}
+
+/// The timings are durations as Go writes them, `2s`.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct RunProperties {
+    pub probe_timeout: Text,
+    /// Between two attempts of one check.
+    pub interval: Text,
+    pub attempt: u8,
+    /// Between two checks of a continuous probe.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub probe_polling_interval: Option<Text>,
+    pub stop_on_failure: bool,
 }

@@ -45,6 +45,29 @@ pub fn exportable(proposal: Proposal) -> Exportable {
     Exportable::new(complete).expect("a proposal the export takes")
 }
 
+/// The proposal with probes added: copies of its first one under these names, each with the
+/// resolution entry its URL needs.
+pub fn with_more_probes(mut proposal: Proposal, names: &[&str]) -> Proposal {
+    let entry = proposal
+        .resolution
+        .iter()
+        .find(|entry| entry.field == "validation.probes[0].url")
+        .expect("the entry of the first probe")
+        .clone();
+    for name in names {
+        let mut entry = entry.clone();
+        entry.field = format!(
+            "validation.probes[{}].url",
+            proposal.validation.probes.len()
+        );
+        proposal.resolution.push(entry);
+        let mut probe = proposal.validation.probes[0].clone();
+        (*name).clone_into(&mut probe.name);
+        proposal.validation.probes.push(probe);
+    }
+    proposal
+}
+
 /// The text of the engine of a proposal.
 pub fn engine_of(proposal: Proposal) -> String {
     exportable(proposal).chaos_engine().expect("an engine")

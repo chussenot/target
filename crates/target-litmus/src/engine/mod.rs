@@ -6,16 +6,18 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_saphyr::ser_options;
 use target_proposal::canonical_json::CanonicalJsonError;
-use target_proposal::{Fault, FaultScope};
+use target_proposal::{CompleteProposal, Fault, FaultScope};
 
 use crate::exportable::Exportable;
+use crate::probe_role::ProbeRole;
 use crate::{LITMUS_VERSION, TOOL_VERSION};
 
 mod manifest;
 
 use manifest::{
-    ApiVersion, AppInfo, AppKind, ChaosEngine, Components, EngineState, Experiment, ExperimentName,
-    ExperimentSpec, JobCleanUpPolicy, Kind, Metadata, Spec, StatusCheckTimeouts, Text, Tunable,
+    ApiVersion, AppInfo, AppKind, ChaosEngine, Components, EngineState, ExpectedResponse,
+    Experiment, ExperimentName, ExperimentSpec, HttpInputs, HttpMethod, JobCleanUpPolicy, Kind,
+    Metadata, Probe, ProbeMode, ProbeType, RunProperties, Spec, StatusCheckTimeouts, Text, Tunable,
     Variable,
 };
 
@@ -95,6 +97,7 @@ impl Exportable {
                             },
                             env: tunables(&proposal.fault),
                         },
+                        probe: probes(complete),
                     },
                 }],
             },
@@ -183,6 +186,59 @@ fn tunables(fault: &Fault) -> Vec<Variable> {
         value: text(value),
     })
     .collect()
+}
+
+/// Two Litmus probes for each probe of the proposal, on its URL: the precondition, then the
+/// hypothesis (`docs/explanation/decisions/0027-http-probes-get-only.md`).
+///
+/// Every precondition is before any hypothesis probe. Litmus starts the probes in the order of
+/// the list, so in the order of the proposal the first hypothesis probe would already run, and
+/// could fail, while the precondition of the second is checked
+/// (`docs/explanation/studies/litmus-confirmations.md`, `pair-before-two`).
+fn probes(complete: &CompleteProposal) -> Vec<Probe> {
+    [ProbeRole::Precondition, ProbeRole::Hypothesis]
+        .into_iter()
+        .flat_map(|role| {
+            complete
+                .probes()
+                .map(move |(probe, url)| litmus_probe(role, probe, url))
+        })
+        .collect()
+}
+
+fn litmus_probe(role: ProbeRole, probe: &target_proposal::Probe, url: &str) -> Probe {
+    let interval = seconds(probe.interval_seconds);
+    let (mode, probe_polling_interval) = match role {
+        ProbeRole::Precondition => (ProbeMode::StartOfTest, None),
+        ProbeRole::Hypothesis => (ProbeMode::Continuous, Some(interval.clone())),
+    };
+    Probe {
+        name: text(role.litmus_name(&probe.name)),
+        kind: ProbeType::HttpProbe,
+        mode,
+        inputs: HttpInputs {
+            url: text(url),
+            insecure_skip_verify: false,
+            method: HttpMethod {
+                get: ExpectedResponse {
+                    criteria: text("=="),
+                    response_code: text(probe.expected_status.to_string()),
+                },
+            },
+        },
+        run_properties: RunProperties {
+            probe_timeout: seconds(probe.timeout_seconds),
+            interval,
+            attempt: probe.attempts,
+            probe_polling_interval,
+            stop_on_failure: true,
+        },
+    }
+}
+
+/// A duration as Go writes it.
+fn seconds(seconds: u16) -> Text {
+    text(format!("{seconds}s"))
 }
 
 fn text(value: impl Into<String>) -> Text {
