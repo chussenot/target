@@ -1,7 +1,8 @@
-//! `target proposal status`, run as a user runs it: the scenarios of the spec `execution-results`
-//! for "Three computed facts kept apart", "Results listed by version" and "Proposal status
-//! command", one test per scenario, named after it. The reader of the directory and the
-//! comparison of an origin are tested on their own.
+//! `target proposal status`, run as a user runs it, and what a proposals directory never changes:
+//! the scenarios of the spec `execution-results` for "Three computed facts kept apart", "Results
+//! listed by version", "Proposal status command", "Results never change structural output" and
+//! "Stored proposals are never rewritten", one test per scenario, named after it. The reader of
+//! the directory and the comparison of an origin are tested on their own.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -750,4 +751,116 @@ fn text_of_a_file_is_escaped_in_the_table() {
     // JSON holds the text as it is.
     let report = scratch.json(&scratch.proposals(), &[]);
     assert_eq!(report["data"]["proposals"][0]["file"], name);
+}
+
+// Results never change structural output
+
+/// Every command that reports a structure, with the directory configured and not. None of them
+/// has an option for it.
+#[test]
+fn dossier_bytes_with_and_without_results() {
+    let scratch = Scratch::of("workload-hints");
+    let reports = |variable: Option<&Path>| -> Vec<String> {
+        let mut reports = Vec::new();
+        for command in [
+            &["dossier", HUB][..],
+            &["targets"],
+            &["coverage"],
+            &["whatif", "--remove", HUB],
+            &["diff", "latest", "latest"],
+        ] {
+            for format in ["json", "md", "table"] {
+                let arguments = [command, &["--format", format]].concat();
+                reports.push(scratch.target(&arguments, variable).answer());
+            }
+        }
+        reports
+    };
+    let without = reports(None);
+    let directory = stored("stored");
+    let status = scratch.json(&directory, &[]);
+    assert_eq!(
+        entry(&status, "complete.yaml")["results"][0]["reading"],
+        "supports"
+    );
+    assert_eq!(reports(Some(&directory)), without);
+
+    let targets: Value = serde_json::from_str(&without[3]).expect("JSON");
+    let hub = targets["data"]["targets"]
+        .as_array()
+        .expect("a list")
+        .iter()
+        .find(|row| row["ref"] == HUB)
+        .expect("the hub");
+    let labels = hub["labels"].as_array().expect("a list");
+    assert!(labels.iter().any(|label| label["id"] == "potential-spof"));
+}
+
+#[test]
+fn result_holds_no_label() {
+    let mut files = result_files();
+    for entry in fs::read_dir(stored("stored")).expect("the directory") {
+        let path = entry.expect("an entry").path();
+        if path.to_string_lossy().ends_with(".result.yaml") {
+            files.push(path);
+        }
+    }
+    assert_eq!(files.len(), 14);
+    for file in files {
+        let text = fs::read_to_string(&file).expect("a result");
+        let result: Value = serde_saphyr::from_str(&text).expect("YAML");
+        assert!(result["proposalId"].is_string());
+        assert_eq!(result["proposalDigest"].as_str().map(str::len), Some(64));
+        for name in members_of(&result) {
+            let lower = name.to_lowercase();
+            for never in ["label", "rank", "blast", "evidence", "target"] {
+                assert!(!lower.contains(never), "{name}: {}", file.display());
+            }
+        }
+        assert!(!text.to_lowercase().contains("spof"), "{}", file.display());
+    }
+}
+
+// Stored proposals are never rewritten
+
+/// The half of the scenario the command answers for: the refresh of a service has its own test.
+#[test]
+fn snapshot_changes_under_a_stored_proposal() {
+    let scratch = Scratch::of("workload-hints");
+    let directory = stored("stored");
+    let before = state(&directory);
+    let mut first = scratch.json(&directory, &[]);
+    scratch.ingest("workload-hints-changed");
+    let mut second = scratch.json(&directory, &[]);
+    for format in FORMATS {
+        scratch.status(&directory, &["--format", format]).answer();
+    }
+    assert_eq!(state(&directory), before);
+    assert_ne!(first["snapshot"]["id"], second["snapshot"]["id"]);
+    assert_eq!(
+        entry(&first, "complete.yaml")["digest"],
+        entry(&second, "complete.yaml")["digest"]
+    );
+    for report in [&mut first, &mut second] {
+        for proposal in report["data"]["proposals"].as_array_mut().expect("a list") {
+            proposal["origin"].take();
+        }
+    }
+    assert_eq!(first["data"], second["data"]);
+}
+
+#[test]
+fn draft_beside_a_stored_proposal() {
+    let scratch = Scratch::of("workload-hints");
+    let directory = stored("stored");
+    let before = state(&directory);
+    let draft = |variable| {
+        scratch
+            .target(&["proposal", "draft", HUB], variable)
+            .answer()
+    };
+    let printed = draft(Some(&directory));
+    assert!(printed.contains(&format!("id: {COMPLETE}\n")), "{printed}");
+    assert_eq!(printed, draft(None));
+    assert_eq!(state(&directory), before);
 }
