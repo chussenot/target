@@ -33,7 +33,8 @@ A snapshot: [from Backstage](ingest-from-backstage.md) or [from files](ingest-fr
    Components with no dependency edge                                  1
    ```
 
-   When few components declare an outgoing edge, the analysis shows who fills in the catalog.
+   The fewer components declare an outgoing edge, the more the ranking shows who fills in the
+   catalog, and not the architecture ([brief](../explanation/brief.md#8-catalog-coverage) §8).
 
 3. Read the declared component types. A type that is not a deployed unit, such as
    `documentation`, belongs in the exclusion:
@@ -56,7 +57,8 @@ A snapshot: [from Backstage](ingest-from-backstage.md) or [from files](ingest-fr
 
 ## Decide
 
-The report makes no assessment, and there is no validated threshold. The three outcomes are
+The report makes no assessment, and there is no validated threshold: no share of declared
+dependencies was ever shown to be enough. The three outcomes are
 to continue, to continue with a narrower scope, or to have the catalog completed first. For a
 real catalog this is the data gate, and you record it: [Take the data gate](take-the-data-gate.md).
 
@@ -65,3 +67,6 @@ real catalog this is the data gate, and you record it: [Take the data gate](take
 - **Every count is small.** The backend may hide entities from the token. Compare "Entities"
   with the count your Backstage shows.
 - **The lists stop at 25 items.** Add `--list-limit 0`. The counts are never cut.
+
+The options: [`target coverage`](../reference/cli.md#target-coverage). The kinds of finding:
+[Glossary](../reference/glossary.md#finding-kinds).

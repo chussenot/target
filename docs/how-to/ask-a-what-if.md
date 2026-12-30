@@ -71,3 +71,6 @@ The impact is an upper bound over declared dependencies.
 | `is not a declared edge of the snapshot` | Check the class and the direction: the source is the one that requires |
 | `only a Component, an API or a Resource can be removed` | Groups, Systems and Domains carry no dependency |
 | `at most 50 are accepted` | Split the question |
+
+The options: [`target whatif`](../reference/cli.md#target-whatif). Why the impact is an upper bound:
+[ADR 0011](../explanation/decisions/0011-upper-bound-wording.md).

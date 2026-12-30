@@ -84,7 +84,7 @@ resource:default/db        -       Potential SPOF
 [...]
 ```
 
-Without `o1`, `db` has one dependent fewer. Its blast radius goes below the floor of 5, and it
+Without `o1`, `db` has one declared dependent fewer. Its blast radius, still an upper bound, goes below the floor of 5, and it
 loses its label "Potential SPOF".
 
 ## 3. Check that nothing was modified
@@ -99,7 +99,7 @@ target targets --label potential-spof --format json | jq -c '.data.targets[] | {
 {"ref":"resource:default/db","blastRadius":5}
 ```
 
-`db` still has its blast radius of 5: the snapshot is what it was.
+`db` still has its blast radius of 5, an upper bound: the snapshot is what it was.
 
 ## 4. Change the catalog
 
@@ -198,8 +198,8 @@ target targets --label potential-spof --format json | jq -c '.data.targets[] | {
 {"ref":"resource:default/db","blastRadius":6,"labels":["Fan-in hub","Potential SPOF","Shared resource"]}
 ```
 
-The blast radius of `db` went from 5 to 6, and `db` gained a label, "Fan-in hub": five
-components now require it directly.
+The blast radius of `db`, an upper bound, went from 5 to 6, and `db` gained a label, "Fan-in hub": five
+components are now declared to require it directly.
 
 ## 8. Go back to the first state
 

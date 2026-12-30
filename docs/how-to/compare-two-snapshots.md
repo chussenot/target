@@ -52,3 +52,7 @@ the catalog did not change: `.data.sameSnapshot` is `true` in the JSON.
 - **`no snapshot matches`.** The id is abbreviated, or retention removed the file.
 - **You expected ranks or labels.** The diff compares what the catalog declares and analyses
   neither side. Run `target targets --snapshot <id>` on each.
+
+The command: [`target diff`](../reference/cli.md#target-diff). The fields of the JSON:
+[Output documents](../reference/output-documents.md#diff). Why the id changes with the content
+only: [ADR 0005](../explanation/decisions/0005-snapshot-files.md).

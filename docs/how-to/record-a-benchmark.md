@@ -60,4 +60,5 @@ Do it when a change moves the figures on purpose. Nothing in CI compares with th
 5. Commit the file and the page together.
 
 What each measure is, and how it is taken: the head of
-[`bench.rs`](../../crates/target-cli/examples/bench.rs).
+[`bench.rs`](../../crates/target-cli/examples/bench.rs). The task:
+[Development harness](../reference/harness.md#tasks).

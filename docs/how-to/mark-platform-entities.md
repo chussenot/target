@@ -50,3 +50,6 @@ A misspelt ref marks nothing, with exit status `0`. The header tells you:
 ```text
 Platform entities:         resource:default/nope (0 of the targets marked); not a target of this snapshot: resource:default/nope
 ```
+
+The options: [Command line](../reference/cli.md#analysis-configuration). Why a mark and not a lower
+rank: [ADR 0012](../explanation/decisions/0012-ranking-without-score.md).

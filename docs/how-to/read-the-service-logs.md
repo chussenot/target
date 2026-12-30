@@ -64,3 +64,6 @@ route has.
 
 - **The probes are not in the log.** They are at `debug`: `--log-level debug`.
 - **No refresh record either.** `--log-level warn` hides `promoted` and `unchanged`.
+
+The options: [`target serve`](../reference/cli.md#target-serve). Its limits and defaults:
+[Configuration](../reference/configuration.md#service).

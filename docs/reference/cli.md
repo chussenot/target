@@ -17,7 +17,7 @@ holds, for the installed version; `target --version` prints the version.
 |---|---|
 | `target ingest` | reads a catalog (`--catalog-url`) or files (`--from-file`) and stores one snapshot; an unchanged catalog gives the same snapshot id |
 | `target coverage` | how completely the snapshot declares its entities and their dependencies: the first thing to read on a new catalog |
-| `target targets` | every Component, API and Resource with its blast radius, exposure, fan-in, fan-out, depth and betweenness, its labels and their evidence |
+| `target targets` | every Component, API and Resource with its blast radius (an upper bound over declared dependencies), exposure, fan-in, fan-out, depth and betweenness, its labels and their evidence |
 | `target dossier <entity-ref>` | the dossier of one target |
 | `target whatif --remove <entity-ref>` | what the declared graph loses without some nodes or edges; the snapshot is never changed |
 | `target diff <snapshot-a> <snapshot-b>` | the records added, removed and changed between two snapshots |

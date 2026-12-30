@@ -61,3 +61,6 @@ The line `Filters:` repeats what was applied, and "Targets (N)" counts the rows 
   given by its id, `potential-spof`, not by its text.
 - **A library is missing.** Excluded types are never targets:
   [Exclude component types](exclude-component-types.md).
+
+The options: [`target targets`](../reference/cli.md#target-targets). Why no score combines the
+dimensions: [ADR 0012](../explanation/decisions/0012-ranking-without-score.md).

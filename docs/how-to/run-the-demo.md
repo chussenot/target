@@ -39,7 +39,7 @@ After the same checks it starts `target serve` and the Backstage test applicatio
 proxy between them. It takes about a minute more. It then prints an address and waits:
 
 1. Open <http://localhost:7007/target> and select **Enter** to come in as a guest.
-2. <a id="slice-4-backstage-plugin"></a>Look at the two views:
+2. Look at the two views:
    [See it in Backstage](../tutorials/05-see-it-in-backstage.md#3-open-the-targets-view), steps 3
    to 7, on the same catalog.
 3. Press Ctrl-C once and wait for this line. It stops both processes and removes everything the

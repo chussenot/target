@@ -67,4 +67,5 @@ processes them, and TARGET reads `relations` only: a component whose `spec` hold
 | ``holds no `.yaml` or `.yml` file`` | Point at the directory that holds the files |
 | `cannot be used with '--from-file <PATH>'` | Give one of `--catalog-url` and `--from-file`. With `TARGET_CATALOG_URL` in the environment, `--from-file` wins |
 
-The size limits and the graph format: [The snapshot store](../reference/snapshot-store.md).
+The size limits and the graph format: [The snapshot store](../reference/snapshot-store.md). How
+Backstage makes `relations` from `spec`: [relation semantics](../explanation/studies/relation-semantics.md).

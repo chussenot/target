@@ -19,6 +19,9 @@ The analysis is only as good as what the catalog declares, and the words of ever
 - **Potential SPOF.** A single catalog entity that many things require, across systems or
   owners. Replicas, failover and regions are invisible to the catalog: every dossier lists
   "Runtime redundancy" among its unknowns.
+- **Coverage first.** In a sparsely filled catalog the entities that stand out are those whose
+  teams maintain their descriptors ([brief](brief.md#8-catalog-coverage) §8). The coverage report
+  shows how sparse it is; no validated threshold says how much is enough.
 - **No score.** Each ranking dimension has its own column; the default order is by blast
   radius. No number combines them.
 - `partOf` and `ownedBy` are attributes. They group and they name who to ask; they never

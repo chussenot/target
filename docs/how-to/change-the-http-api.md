@@ -86,3 +86,6 @@ answers are made from them, in that order.
 - **`Generated types are not up-to-date!`**: step 4.
 - **The component tests pass on old answers.** Nothing compares the recordings with the
   service: only step 5 brings them up to date.
+
+The rules every route follows, and why: [Architecture](../explanation/architecture.md#7-api-contract)
+§7.

@@ -87,3 +87,6 @@ use the REST API:
 gh api repos/chussenot/target/pulls -f title='<title>' -f head='<branch>' -f base=main \
   -F draft=true -F body=@<file>
 ```
+
+What the gate and the workflows run:
+[Development harness](../reference/harness.md#commits-and-pull-requests).

@@ -59,4 +59,5 @@ complete the catalog is around the target, not how likely a failure is.
 | `` `library` is an excluded type `` | It is never a target. [Change the exclusion](exclude-component-types.md) if you need it |
 | `is a Group, and a Group is not a target` | Give a Component, an API or a Resource |
 
-What each section holds: [Output documents](../reference/output-documents.md#dossier).
+What each section holds: [Output documents](../reference/output-documents.md#dossier). Why it
+lists unknowns: [How to read what TARGET says](../explanation/reading-the-output.md).

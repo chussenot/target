@@ -67,3 +67,6 @@ Every output repeats the thresholds it used: "Top percent (p)" and the floors in
 - **`--top-percent` does not move "Potential SPOF".** That label has no rank condition; nor
   have the two shared labels or `cycle-member`. Which threshold acts on which label:
   [Labels](../reference/labels.md).
+
+Why a label is one rule with its evidence, and never a score:
+[ADR 0012](../explanation/decisions/0012-ranking-without-score.md).

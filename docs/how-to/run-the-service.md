@@ -88,4 +88,5 @@ Ctrl-C, or `kill <pid>`. It finishes the requests in flight and exits with statu
 | `the catalog token is missing` | A catalog URL is set, perhaps by `TARGET_CATALOG_URL`: set `TARGET_CATALOG_TOKEN` too, or unset the URL |
 
 Every option: [Command line](../reference/cli.md#target-serve). In a cluster:
-[Deploy on Kubernetes](deploy-on-kubernetes.md).
+[Deploy on Kubernetes](deploy-on-kubernetes.md). What protects it, and what does not:
+[Architecture](../explanation/architecture.md#8-security-model) §8.

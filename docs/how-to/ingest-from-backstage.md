@@ -116,3 +116,7 @@ and the exit status is `1`.
 ## Next
 
 [Read a coverage report](read-a-coverage-report.md) before anything else.
+
+The options: [`target ingest`](../reference/cli.md#target-ingest). Retries and time limits:
+[Configuration](../reference/configuration.md#fixed-behaviour-of-the-catalog-client). Why this
+token and its restriction: [ADR 0004](../explanation/decisions/0004-catalog-access.md).

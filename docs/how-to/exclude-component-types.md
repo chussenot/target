@@ -45,13 +45,14 @@ target targets --data-dir ./target-data --format json | jq -c '.analysis | {excl
 A type with a count of `0` matched no component: the match is exact.
 
 An excluded component is still crossed. On the fixture `library-pass-through`,
-`resource:default/db` is required by two services through a library: it keeps a blast radius of
-2 (upper bound), with a direct fan-in of 0. With nothing excluded the blast radius is 3, the
-library included. Why:
-[ADR 0010](../explanation/decisions/0010-excluded-types-pass-through.md).
+two services are declared to require `resource:default/db` through a library: it keeps a blast
+radius of 2 (upper bound), with a direct fan-in of 0. With nothing excluded the upper bound is 3,
+the library included. Why: [ADR 0010](../explanation/decisions/0010-excluded-types-pass-through.md).
 
 ## What commonly goes wrong
 
 - **`library` components came back.** You gave `--exclude-type` without `library`.
 - **A database is still a target.** Only component types can be excluded, not resource types.
 - **The dossier of a library is refused** as `an excluded type`: it is never a target.
+
+The option: [Analysis configuration](../reference/cli.md#analysis-configuration).

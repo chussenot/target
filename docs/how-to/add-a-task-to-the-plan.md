@@ -70,3 +70,6 @@ The plan is written first, and the bead is made from it.
 
 A note that is not yet a task needs no line in the plan:
 `bd create --title="…" --description="…" --type=task --priority=3`.
+
+Where the plan and the queue are kept:
+[Development harness](../reference/harness.md#plan-and-work-items).
