@@ -130,6 +130,10 @@ run = [
 description = "The kind cluster of this machine: mise run kind -- up | load IMAGE... | down"
 run = "scripts/kind.sh"
 
+[tasks.image]
+description = "Build the container image of `target` from the Dockerfile, as target:<version>; arguments: [target|mock-catalog] [NAME:TAG]"
+run = "scripts/image.sh"
+
 [tasks.outdated]
 description = "List the pinned tools that have a newer release"
 run = "scripts/outdated.sh"
