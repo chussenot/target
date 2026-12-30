@@ -14,10 +14,12 @@
 //! | any | none carried, or not the one asked | `no-label`, `label-not-carried` |
 //! | an edge | any | `edge-target` |
 
-use target_proposal::{LabelId as DraftLabel, Origin};
+use target_proposal::canonical_json::CanonicalJsonError;
+use target_proposal::{LabelId as DraftLabel, Origin, ResolutionEntry};
 
 use super::hints::{WorkloadHints, workload_hints};
 use super::origin::{OriginError, origin, own_api, target_label};
+use super::probe::probe_url;
 use crate::analysis::Analysis;
 use crate::dossier::{DossierError, DossierOptions, dossier};
 use crate::dto::dossier::Dossier;
@@ -45,11 +47,16 @@ pub struct DraftBasis {
     /// The other labels of the target that would also give a draft, the first by default
     /// first.
     pub other_labels: Vec<DraftLabel>,
+    /// The declared owner of the target, by ref.
+    pub owner: Option<String>,
     /// The entity whose workload the draft describes and whose answers it observes: the
     /// target, or the single declared provider of an API.
     pub observed_ref: String,
     /// What the catalog declares of the workload of [`Self::observed_ref`].
     pub workload: WorkloadHints,
+    /// The entry of the URL of the one probe, with the path candidates the dossier of
+    /// [`Self::observed_ref`] gives.
+    pub probe_url: ResolutionEntry,
 }
 
 /// The answer to a request for a draft.
@@ -81,6 +88,9 @@ pub enum DecisionError {
     /// The dossier does not state what an origin holds.
     #[error("invalid: no origin can be made from the dossier: {0}")]
     Origin(#[from] OriginError),
+    /// A proposal cannot hold a count, such as a threshold beyond 2^53 - 1.
+    #[error("invalid: no proposal can be made: {0}")]
+    Proposal(#[from] CanonicalJsonError),
 }
 
 impl DecisionError {
@@ -91,7 +101,7 @@ impl DecisionError {
         match self {
             Self::Dossier(error) => error.is_not_found(),
             Self::EdgeNotFound(_) => true,
-            Self::EdgeOutsideProjection { .. } | Self::Origin(_) => false,
+            Self::EdgeOutsideProjection { .. } | Self::Origin(_) | Self::Proposal(_) => false,
         }
     }
 }
@@ -113,12 +123,7 @@ pub fn decide(
     if asked.trim().contains(char::is_whitespace) {
         return edge(analysis, asked, label).map(Decision::Refusal);
     }
-    let options = DossierOptions {
-        // The provision edge of an API is read from the edges the dossier lists.
-        edge_limit: usize::MAX,
-        ..DossierOptions::default()
-    };
-    let dossier = dossier(snapshot, analysis, asked, &options)?;
+    let dossier = whole_dossier(snapshot, analysis, asked)?;
     // A target with a dossier is a node of the projection.
     let kind = analysis
         .projection()
@@ -126,7 +131,20 @@ pub fn decide(
         .map_or(NodeKind::Component, |ix| {
             analysis.projection().node(ix).kind
         });
-    entity(snapshot, &dossier, kind, label)
+    entity(snapshot, analysis, &dossier, kind, label)
+}
+
+/// The dossier with whole lists: the provision edge of an API is read from the edges it lists.
+fn whole_dossier(
+    snapshot: &Snapshot,
+    analysis: &Analysis,
+    entity_ref: &str,
+) -> Result<Dossier, DossierError> {
+    let options = DossierOptions {
+        edge_limit: usize::MAX,
+        ..DossierOptions::default()
+    };
+    dossier(snapshot, analysis, entity_ref, &options)
 }
 
 fn edge(
@@ -161,6 +179,7 @@ fn edge(
 
 fn entity(
     snapshot: &Snapshot,
+    analysis: &Analysis,
     dossier: &Dossier,
     kind: NodeKind,
     asked: Option<LabelId>,
@@ -249,6 +268,7 @@ fn entity(
 
     let mut observed_ref = target.to_owned();
     let mut workload = hints;
+    let mut url = probe_url(&dossier.surfaces, target);
     if kind == NodeKind::Api {
         let providers = own_api(dossier).map_or(&[][..], |api| api.providers.ids.as_slice());
         match providers {
@@ -263,6 +283,15 @@ fn entity(
             [provider] => {
                 observed_ref.clone_from(provider);
                 workload = workload_hints(snapshot, provider);
+                // A provider of an excluded type has no dossier: the API asked is then the only
+                // surface that is read.
+                url = match whole_dossier(snapshot, analysis, provider) {
+                    Ok(observed) => probe_url(&observed.surfaces, provider),
+                    Err(DossierError::ExcludedType { .. }) => {
+                        probe_url(&dossier.surfaces, provider)
+                    }
+                    Err(error) => return Err(error.into()),
+                };
             }
             several => {
                 let named: Vec<String> = several.iter().map(|id| format!("`{id}`")).collect();
@@ -286,8 +315,10 @@ fn entity(
             .into_iter()
             .filter(|&other| other != chosen)
             .collect(),
+        owner: dossier.target.owner.clone(),
         observed_ref,
         workload,
+        probe_url: url,
     })))
 }
 
