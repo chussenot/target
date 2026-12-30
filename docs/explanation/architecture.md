@@ -105,7 +105,7 @@ sequenceDiagram
   I->>N: entities (decoded one by one) + existing refs
   N->>N: normalize, collapse pairs, parse definitions, strip volatile fields
   N->>S: content + meta
-  S->>S: id = sha256(canonical content); write once; move latest pointer
+  S->>S: id = sha256(canonical content), write once, move latest pointer
 ```
 
 `serve` runs the same ingest on an interval, one at a time. On success it computes the analysis

@@ -19,8 +19,8 @@ several properties were not tested.
 ## 1. Build the image and try it
 
 ```sh
-mise run image    # target:0.1.0 from the Dockerfile: one static binary on no base image; needs Docker
-mise run smoke    # the image and deploy/kubernetes on a kind cluster, checked and removed; needs Docker
+mise run image    # builds target:0.1.0
+mise run smoke    # deploys it on a throwaway kind namespace and checks it
 ```
 
 Push the image to a registry your cluster pulls from: nothing here does it.
