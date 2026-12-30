@@ -12,6 +12,7 @@
 //! | `ingestion_is_idempotent` | brief §11: ingestion is idempotent |
 //! | `every_output_is_byte_identical_across_runs_and_thread_counts` | brief §11: output is byte-identical across runs, for `coverage`, `targets`, `dossier`, `whatif` and `diff` |
 //! | `the_snapshot_holds_what_the_generator_planted` | the generator makes the shape it documents, and its YAML and its values are one catalog |
+//! | `the_dense_catalog_is_counted_as_its_traversals_count_it` | `generated-dense`, the harder catalog of the benchmark: every dependency declaration is an edge of D, one large cycle, and what the analysis holds of every blast radius and exposure is what one traversal per node gives, on any number of threads |
 //!
 //! The tests run at 2,000 entities, which keeps `mise run check` fast. The same checks at the
 //! full size (10,000 entities, 40,000 relations) are `full_size`, behind `--ignored`:
@@ -713,6 +714,89 @@ fn the_snapshot_holds_what_the_generator_planted() {
     check_planted(catalog());
 }
 
+/// `generated-dense` (`fixtures/README.md`): the catalog the benchmark measures the analysis
+/// on where it costs the most. The analysis counts every blast radius and every exposure at
+/// once, over the condensation; here each count is held to one traversal of its node, on a
+/// catalog whose largest cycle holds a large share of the nodes.
+fn check_dense(entities: usize) {
+    use target_fixtures::generated_dense;
+
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("generated-dense-{entities}"));
+    let _ = fs::remove_dir_all(&root);
+    let spec = generated_dense::Spec::sized(entities);
+    let generated = generated_dense::generate(&spec).expect("the catalog is generated");
+    fs::create_dir_all(root.join("catalog")).expect("the directory is created");
+    fs::write(root.join("catalog/entities.yaml"), generated.to_yaml())
+        .expect("the file is written");
+    let data_dir = root.join("data");
+    let id = snapshot_id(&ingest(&data_dir, &root.join("catalog")));
+    let snapshot = SnapshotStore::open(&data_dir)
+        .select(&Selector::parse(&id))
+        .expect("the snapshot is stored")
+        .snapshot;
+
+    let analysis = analyse(&snapshot.content);
+    let projection = analysis.projection();
+    // Every Component, API and Resource is a node of D and every dependency declaration an
+    // edge of D; nothing is masked and nothing is dropped.
+    assert_eq!(projection.node_count(), spec.entities);
+    assert_eq!(projection.unmasked_count(), spec.entities);
+    assert_eq!(projection.edges().len(), spec.dependencies);
+    let largest = analysis
+        .structure()
+        .cycles()
+        .iter()
+        .map(|cycle| cycle.members.len())
+        .max()
+        .unwrap_or(0);
+    assert!(
+        largest * 20 >= spec.entities,
+        "the largest cycle holds {largest} of {} nodes",
+        spec.entities
+    );
+
+    let mut reach = analysis.reach();
+    let mut in_a_blast_radius = 0;
+    for ix in projection.node_indices() {
+        let id = &projection.node(ix).id;
+        let held = analysis.node(ix).expect("a target");
+        let blast = reach.blast_radius(ix).expect("an unmasked node");
+        assert_eq!(held.blast_radius, blast.nodes.len(), "{id}");
+        assert_eq!(
+            held.through_multi_provider_api, blast.through_multi_provider_api,
+            "{id}"
+        );
+        let spread = reach.spread(&blast.nodes);
+        assert_eq!(held.transitive.systems, spread.systems.ids.len(), "{id}");
+        assert_eq!(held.transitive.domains, spread.domains.ids.len(), "{id}");
+        assert_eq!(held.transitive.owners, spread.owners.ids.len(), "{id}");
+        let exposure = reach.exposure(ix).expect("an unmasked node");
+        assert_eq!(held.exposure, exposure.nodes.len(), "{id}");
+        in_a_blast_radius += blast.nodes.len();
+    }
+    // Dense: a node is in the blast radius of many.
+    assert!(in_a_blast_radius > 20 * spec.entities);
+
+    // And the same bytes on one thread and on several.
+    let targets = |threads: &str| {
+        stdout(
+            target()
+                .args(["targets", "--format", "json", "--threads", threads])
+                .arg("--data-dir")
+                .arg(&data_dir),
+        )
+    };
+    let one = targets("1");
+    assert!(one == targets("4"), "one thread and four give other bytes");
+    let document: Value = serde_json::from_str(&one).expect("JSON");
+    assert_eq!(document["snapshot"]["id"], id.as_str());
+}
+
+#[test]
+fn the_dense_catalog_is_counted_as_its_traversals_count_it() {
+    check_dense(TEST_ENTITIES);
+}
+
 /// Every check above on `generated-large` itself: 10,000 entities, 40,000 declared
 /// relations. Minutes on a debug build: run it with `--release`.
 #[test]
@@ -727,4 +811,5 @@ fn full_size() {
     check_thread_counts(&catalog);
     check_every_output(&catalog);
     check_idempotent_ingest(&catalog);
+    check_dense(target_fixtures::generated_dense::Spec::large().entities);
 }
