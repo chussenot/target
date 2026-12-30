@@ -11,8 +11,9 @@
 //!
 //! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`,
 //! `TARGET_APP_BASE_URL` for the entity page link of a dossier, for an ingest from a
-//! catalog only, `TARGET_CATALOG_TOKEN` and, for `serve` only, `TARGET_API_TOKEN`. A token
-//! has no flag.
+//! catalog only, `TARGET_CATALOG_TOKEN`, for `proposal export` only,
+//! `TARGET_ALLOWED_ENVIRONMENTS` and, for `serve` only, `TARGET_API_TOKEN`. A token has no
+//! flag.
 
 use std::env;
 use std::io::{self, Write};
@@ -37,8 +38,10 @@ use target_core::dossier::{self, DossierOptions};
 use target_core::dto::targets::{Dimension, LabelId, PlatformFilter, TargetsQuery};
 use target_core::targets;
 use target_core::whatif::{self, WhatIfRequest};
+use target_litmus::ExportConfiguration;
 
-use crate::proposal;
+use crate::draft::{self, ProposalDraftArgs};
+use crate::proposal::{self, export};
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
 use crate::serve::logging::LogLevel;
@@ -55,6 +58,10 @@ pub const CATALOG_URL_ENV: &str = "TARGET_CATALOG_URL";
 /// The environment variable that names the Backstage app when `--app-base-url` is not
 /// given: the base of the entity page link of a dossier.
 pub const APP_BASE_URL_ENV: &str = "TARGET_APP_BASE_URL";
+
+/// The environment variable that lists the environments whoever exports allows, separated by
+/// commas, when `--allow-environment` is not given.
+pub const ALLOWED_ENVIRONMENTS_ENV: &str = "TARGET_ALLOWED_ENVIRONMENTS";
 
 /// The exit status of a command that failed.
 pub const EXIT_FAILURE: u8 = 1;
@@ -246,6 +253,35 @@ pub enum ProposalCommand {
     /// document only declares that one is asked for.
     #[command(after_help = EXIT_STATUS_HELP)]
     Validate(ProposalValidateArgs),
+
+    /// Write the package of a complete proposal: files that somebody else applies and starts.
+    ///
+    /// The package is a directory of four files: a README, `package.json` and, under
+    /// `manifests/`, two Kubernetes manifests for the operator of Litmus 3.33.0. The experiment
+    /// in it is stopped. TARGET applies and starts nothing and talks to no cluster.
+    ///
+    /// The export refuses a proposal that is invalid or incomplete, a fault or a parameter it
+    /// does not take, an environment that is not allowed here, and another version of Litmus.
+    /// The error then starts with a stable reason id, and no file and no directory is written.
+    /// A package is written whole or not at all.
+    ///
+    /// The file alone is read: no snapshot, no data directory, no token, no clock. The same
+    /// file and version of the tool give the same bytes.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Export(ProposalExportArgs),
+
+    /// Draft the experiment proposal of one labelled target, or say why there is none.
+    ///
+    /// The draft is a valid and incomplete proposal, printed and stored nowhere: redirect it to
+    /// a file, then complete it. It is made from the dossier of the target and the Kubernetes
+    /// annotations the snapshot keeps, and it writes what is not declared as `inferred` or
+    /// `missing`, never as a value.
+    ///
+    /// Not every label gives a draft. A refusal says why, with a stable reason id: it is an
+    /// answer, printed on standard output with the status 0. A ref or an edge the snapshot does
+    /// not hold fails as not found.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Draft(ProposalDraftArgs),
 }
 
 /// The arguments of `target proposal validate`.
@@ -259,6 +295,58 @@ pub struct ProposalValidateArgs {
     /// The output format
     #[arg(long, value_enum, value_name = "FORMAT", default_value_t = TextFormat::Text)]
     pub format: TextFormat,
+}
+
+/// The arguments of `target proposal export`.
+#[derive(Debug, Clone, PartialEq, Eq, Args)]
+pub struct ProposalExportArgs {
+    /// The proposal: read as JSON when its extension is `.json`, as YAML otherwise. At most
+    /// 262,144 bytes
+    #[arg(value_name = "FILE")]
+    pub file: PathBuf,
+
+    /// The platform the package is for
+    #[arg(long, value_enum, value_name = "PLATFORM")]
+    pub to: Platform,
+
+    /// The directory of the package. It must not exist, or be empty; the directory that holds
+    /// it must exist
+    #[arg(short, long, value_name = "DIR")]
+    pub output: PathBuf,
+
+    /// An environment you allow a package for, compared with the one of the proposal as text,
+    /// exactly; repeat the flag for several [default: the environment variable
+    /// TARGET_ALLOWED_ENVIRONMENTS, names separated by commas, else none]
+    #[arg(long, value_name = "NAME")]
+    pub allow_environment: Vec<String>,
+}
+
+impl ProposalExportArgs {
+    /// The environments whoever exports allows: the flag, else `environment`, the value of the
+    /// environment variable `TARGET_ALLOWED_ENVIRONMENTS`, else none. No space is taken off a
+    /// name, and an empty name allows nothing.
+    #[must_use]
+    pub fn configuration(&self, environment: Option<&str>) -> ExportConfiguration {
+        let names: Vec<&str> = if self.allow_environment.is_empty() {
+            environment.unwrap_or_default().split(',').collect()
+        } else {
+            self.allow_environment.iter().map(String::as_str).collect()
+        };
+        ExportConfiguration {
+            allowed_environments: names
+                .into_iter()
+                .filter(|name| !name.is_empty())
+                .map(ToOwned::to_owned)
+                .collect(),
+        }
+    }
+}
+
+/// The platforms a package can be for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum Platform {
+    /// Litmus 3.33.0, in operator mode.
+    Litmus,
 }
 
 /// The output formats of a command whose report is a few lines.
@@ -530,7 +618,7 @@ fn parse_dimension(value: &str) -> Result<Dimension, String> {
     })
 }
 
-fn parse_label(value: &str) -> Result<LabelId, String> {
+pub(crate) fn parse_label(value: &str) -> Result<LabelId, String> {
     LabelId::parse(value).ok_or_else(|| {
         let known: Vec<&str> = LabelId::ALL.iter().map(|known| known.id()).collect();
         format!("not a label; one of: {}", known.join(", "))
@@ -1047,6 +1135,8 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Dossier(args) => run_dossier(args, stdout, stderr),
         Command::Proposal(args) => match &args.command {
             ProposalCommand::Validate(args) => run_proposal_validate(args, stdout, stderr),
+            ProposalCommand::Export(args) => run_proposal_export(args, stdout, stderr),
+            ProposalCommand::Draft(args) => draft::run(args, stdout, stderr),
         },
         Command::Serve(args) => run_serve(args, stderr),
         Command::Completions(args) => run_completions(args, stdout, stderr),
@@ -1085,6 +1175,33 @@ fn run_proposal_validate(
         None => ExitCode::SUCCESS,
         // The reasons are on standard output, one line each.
         Some(why) => failed(stderr, &why),
+    }
+}
+
+fn run_proposal_export(
+    args: &ProposalExportArgs,
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+) -> ExitCode {
+    let environment = env::var(ALLOWED_ENVIRONMENTS_ENV).ok();
+    let configuration = args.configuration(environment.as_deref());
+    let exported = match args.to {
+        Platform::Litmus => export::export(&args.file, &args.output, &configuration),
+    };
+    match exported {
+        // The package is whole and in place, whatever becomes of the report.
+        Ok(exported) => match write!(stdout, "{exported}").and_then(|()| stdout.flush()) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(_) => ExitCode::from(EXIT_FAILURE),
+        },
+        Err(error) => {
+            // A stream that cannot be written leaves nothing to report it on.
+            let _ = writeln!(
+                stderr,
+                "error: proposal export failed, no package was written: {error}"
+            );
+            ExitCode::from(EXIT_FAILURE)
+        }
     }
 }
 

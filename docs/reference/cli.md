@@ -21,13 +21,15 @@ holds, for the installed version; `target --version` prints the version.
 | `target dossier <entity-ref>` | the dossier of one target |
 | `target whatif --remove <entity-ref>` | what the declared graph loses without some nodes or edges; the snapshot is never changed |
 | `target diff <snapshot-a> <snapshot-b>` | the records added, removed and changed between two snapshots |
+| `target proposal draft <entity-ref>` | the draft of an [experiment proposal](experiment-proposals.md#drafts) for one labelled target, or why there is none |
 | `target proposal validate <file>` | whether an [experiment proposal](experiment-proposals.md) is valid, and whether it is complete |
 | `target serve` | the read-only HTTP API |
 | `target completions <bash\|zsh\|fish>` | the completion script of every command, option and listed value, for one shell |
 
-`coverage`, `targets`, `dossier` and `whatif` take `--snapshot <id|latest|path>`; they and
-`diff` take `--format table|json|md`; every command takes `--help`, and every command but
-`completions` and `proposal` takes `--data-dir`. The JSON a command prints is the document the
+`coverage`, `targets`, `dossier`, `whatif` and `proposal draft` take
+`--snapshot <id|latest|path>`; the first four and `diff` take `--format table|json|md`; every
+command takes `--help`, and every command but `completions` and `proposal validate` takes
+`--data-dir`. The JSON a command prints is the document the
 [HTTP API](http-api.md) serves: [Output documents](output-documents.md).
 
 ## Exit status
@@ -46,7 +48,7 @@ With every flag and its default in one table: [Configuration](configuration.md).
 
 | Variable | Read by | Holds |
 |---|---|---|
-| `TARGET_DATA_DIR` | every command but `completions` and `proposal` | the default of `--data-dir`; without it, `data` |
+| `TARGET_DATA_DIR` | every command but `completions` and `proposal validate` | the default of `--data-dir`; without it, `data` |
 | `TARGET_CATALOG_URL` | `ingest`, `serve` | the default of `--catalog-url` |
 | `TARGET_CATALOG_TOKEN` | `ingest`, `serve` | the token the catalog is read with. It has no flag and is read from nowhere else; it needs the `catalog.entity.read` permission only |
 | `TARGET_API_TOKEN` | `serve` | the bearer token every path under `/api/` asks for. It has no flag |
@@ -56,16 +58,16 @@ With every flag and its default in one table: [Configuration](configuration.md).
 
 | Option | Default | Commands | Sets |
 |---|---|---|---|
-| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions` and `proposal` | the directory that holds the snapshots; created by `ingest` when missing |
-| `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
+| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions` and `proposal validate` | the directory that holds the snapshots; created by `ingest` when missing |
+| `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif`, `proposal draft` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
 | `--format <table\|json\|md>` | `table` | `coverage`, `targets`, `dossier`, `whatif`, `diff` | aligned text for a terminal, JSON, or Markdown |
 | `--list-limit <N>` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` | the same five | how many items of each list the table and Markdown formats show; `0` shows them all. Counts are never cut |
-| `--threads <N>` | the parallelism available to the process | `targets`, `dossier`, `whatif`, `serve` | the worker threads of the analysis; the output is the same, byte for byte, whatever the number |
+| `--threads <N>` | the parallelism available to the process | `targets`, `dossier`, `whatif`, `proposal draft`, `serve` | the worker threads of the analysis; the output is the same, byte for byte, whatever the number |
 
 ### Analysis configuration
 
-`coverage`, `targets`, `dossier`, `whatif` and `serve` take the same configuration. It changes
-what is computed from a snapshot and never the snapshot.
+`coverage`, `targets`, `dossier`, `whatif`, `proposal draft` and `serve` take the same
+configuration. It changes what is computed from a snapshot and never the snapshot.
 
 | Option | Default | Sets |
 |---|---|---|
@@ -145,6 +147,45 @@ one outside the dependency projection (a Group, a containment edge) fails as inv
 file. A record present only in A is removed, one present only in B is added, and one present
 in both with a different record is changed, with the names of the fields that differ. The
 diff computes no analysis of either snapshot.
+
+## `target proposal draft`
+
+`target proposal draft <ENTITY_REF>`: one ref, read as `target dossier` reads it. There is no form
+for several targets. The command prints one answer, a draft or a refusal, and stores nothing:
+redirect it to a file to keep it. What a draft holds, and which labels give one:
+[Drafts](experiment-proposals.md#drafts).
+
+| Option | Default | Sets |
+|---|---|---|
+| `--label <LABEL>` | the first the target carries of `potential-spof`, `fan-in-hub` and `transit-point`; `shared-api` for an API | the label the draft is for |
+| `--format <yaml\|json>` | `yaml` | YAML is the proposal alone, or the refusal; JSON adds the digest, the snapshot and the configuration |
+
+It takes `--snapshot`, `--data-dir`, `--threads` and the analysis configuration too: a floor that
+was lowered for `target targets` must be given again here.
+
+```bash
+target ingest --from-file fixtures/backstage/workload-hints/entities.yaml
+target proposal draft component:default/hub-selector > draft.yaml
+target proposal validate draft.yaml
+```
+
+A refusal has a stable reason id. It is an answer: the status is `0`.
+
+```bash
+target proposal draft api:default/hub-api
+```
+
+```text
+outcome: refusal
+reason: no-label
+explanation: "`api:default/hub-api` carries no label under the analysis configuration in force."
+targetRef: api:default/hub-api
+ids: []
+```
+
+The id of a dependency edge, `<source> <class> <target>` as one argument in quotes, is refused too,
+as `edge-target`. A ref or an edge the snapshot does not hold fails as not found, with the status
+`1`. The JSON: [Output documents](output-documents.md#proposal-draft).
 
 ## `target proposal validate`
 

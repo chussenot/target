@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the eleven shape fixtures, the island each of them carries, the relation edge cases, the API definitions, the anonymised real catalog, and how generated-large and generated-dense are generated.
+description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the fourteen shape fixtures, the island each of them carries, the relation edge cases, the API definitions, the anonymised real catalog, and how generated-large and generated-dense are generated.
 status: active
 updated: 2026-12-30
 ---
@@ -10,7 +10,9 @@ updated: 2026-12-30
 Small catalogs with known properties (brief §11). The shapes, the island and the default system
 and owner are defined by the conventions block of spec `graph-analytics`
 (`openspec/specs/graph-analytics/spec.md`): that block is the authority, and
-this page only describes how the files hold it.
+this page only describes how the files hold it. Three more shapes, `workload-hints`,
+`workload-hints-changed` and `proposal-rows`, are defined by the
+[design of the change `experiment-proposals`](../openspec/changes/experiment-proposals/design.md).
 
 `mise run fixtures` checks every directory here, then runs the test oracle of the analysis
 expectations (`scripts/oracle.py`). The test (`crates/target-cli/tests/fixtures.rs`) also
@@ -71,6 +73,8 @@ Choices the specs leave open, the same in every shape fixture:
 
 - `metadata` holds `name` and `namespace: default` only. The volatile fields (`uid`, `etag`,
   annotations) are left out. Outside the shape fixtures an entity may also carry a `title`.
+  [`workload-hints`, `workload-hints-changed` and `proposal-rows`](#the-fixtures-of-the-experiment-proposals)
+  alone carry `annotations`: those of Backstage for Kubernetes, and no other.
 - `spec.owner` is written as a full ref (`group:default/team-star`); `spec.system` and
   `spec.domain` as a bare name (`star`), as catalogs commonly do; `providesApis` and
   `consumesApis` as a bare API name; `dependsOn` as `kind:default/name`. One entry differs on
@@ -102,7 +106,7 @@ Choices the specs leave open, the same in every shape fixture:
 declared relation as source (the entity that carries it), type and target, and the targets that are
 not entities. Lists are sorted. A pair counts twice, once on each side.
 
-The eleven shape fixtures hold a second top-level key, `analysis`, described below. The check rejects
+The fourteen shape fixtures hold a second top-level key, `analysis`, described below. The check rejects
 any other key.
 
 ## `analysis`
@@ -220,7 +224,7 @@ articulation point and bridge found by removing it). It recomputes `analysis` fr
 `entities.yaml` and compares it with the committed file.
 
 ```sh
-python3 -I scripts/oracle.py                 # check the eleven shape fixtures
+python3 -I scripts/oracle.py                 # check the fourteen shape fixtures
 python3 -I scripts/oracle.py --print star    # print the analysis of one
 python3 -I scripts/oracle.py --write         # rewrite `analysis`, `catalog` untouched
 ```
@@ -244,7 +248,7 @@ For every fixture directory:
 - every `targetRef` is a full lower-case ref, and relations are sorted without duplicates;
 - every relation has its inverse on the target, unless the target is a dangling target.
 
-For the eleven shape fixtures also:
+For the fourteen shape fixtures also:
 
 - `relations` is what the catalog derives from `spec`;
 - the Components, APIs and Resources, their type, system and owner, and their declared dependency
@@ -253,7 +257,10 @@ For the eleven shape fixtures also:
 - no relation joins an island entity and a shape entity;
 - `danglingTargets` is exactly `component:default/extra-missing`.
 
-For the `analysis` of the eleven shape fixtures (`fixtures/analysis.rs`):
+And for every fixture, the entities that carry annotations, their keys and their texts are those
+of a table written by hand in the test: one that is not in the table fails.
+
+For the `analysis` of the fourteen shape fixtures (`fixtures/analysis.rs`):
 
 - it parses with no unknown field, under the default thresholds;
 - `masked`, `nodes` and `n` are the library components and the other Components, APIs and
@@ -318,6 +325,46 @@ finding m4): until then no fixture carried `fan-out-hub` under the default thres
 label was tested at a lowered floor only. Its `analysis` was emitted by the oracle, as the others
 were; the values of its scenario (fan-out 5, rank 1 of 10, the only label of the fixture) can be
 read off the shape.
+
+### The fixtures of the experiment proposals
+
+They have the island and an `analysis` like the other shapes, and entities that carry the
+Kubernetes annotations of Backstage. The annotations are in `raw` of a snapshot, never in its
+`content`: they change no id and no analysis.
+
+| Fixture | Shape | Entities | Relations |
+|---|---|---|---|
+| `workload-hints` | `u1` to `u5`, in the systems `web` (`u1` to `u3`) and `mobile`, each `→` nine hubs; API `hub-api` provided by `hub-selector` alone | 25 | 163 |
+| `workload-hints-changed` | `workload-hints` where `u5` no longer requires `hub-id`, and without `hub-both` | 24 | 147 |
+| `proposal-rows` | `web` and `mobile`, of two systems, each `→` the APIs `orders-api`, `pay-api` and `orphan-api` and the Resources `cache` and `ledger`; `orders` provides `orders-api`, `pay-a` and `pay-b` provide `pay-api` | 20 | 77 |
+
+The nine hubs differ by their annotations, written here after `backstage.io/kubernetes-`:
+
+| Hub | Annotations |
+|---|---|
+| `hub-selector` | `label-selector: app=hub-selector`, `namespace: shop` |
+| `hub-id` | `id: hub-id-workload` |
+| `hub-both` | `id: hub-both-workload`, `label-selector: app=hub-both` |
+| `hub-name` | none |
+| `hub-empty` | `label-selector` and `namespace`, both the empty text |
+| `hub-set` | `label-selector: app in (hub-set, hub-set-canary)` |
+| `hub-multi` | `label-selector: app=hub-multi,tier=web` |
+| `hub-invalid` | `label-selector: app=hub invalid!`, which is not a label selector |
+| `hub-cluster` | `label-selector: app=hub-cluster`, `namespace: shop`, `cluster: prd-eu` |
+
+In `proposal-rows`, `orders` declares `app=orders` in `shop`, `cache` declares `app=cache` in
+`data`, and `ledger` declares nothing.
+
+Labels under the defaults. A blast radius is an upper bound over declared dependencies.
+
+- In `workload-hints` every hub carries `potential-spof`, with a blast radius of 5.
+  `hub-selector` has 6, since `hub-api` requires its provider, and also carries `fan-in-hub`. The
+  five consumers, which require nine hubs each, carry `fan-out-hub`.
+- In `workload-hints-changed` `hub-id` has a blast radius of 4 and no label. `u5`, which requires
+  one hub less than the others, has none either.
+- In `proposal-rows` the three APIs carry `shared-api` and the two Resources `shared-resource`,
+  and nothing else; `web` and `mobile` carry `fan-out-hub`. With the Potential SPOF floor set to
+  2, the three APIs, the two Resources and the three providers also carry `potential-spof`.
 
 ### Which fixture carries each label under the defaults
 

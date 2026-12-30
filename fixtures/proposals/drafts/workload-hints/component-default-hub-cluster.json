@@ -1,0 +1,224 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "outcome": "draft",
+    "label": "potential-spof",
+    "otherLabels": [],
+    "digest": "05d5437cfd3087b0a72532809f53534096bf893e4c7758ba88000468b1294da6",
+    "proposal": {
+      "apiVersion": "target.internal/v1alpha1",
+      "kind": "ResilienceExperimentProposal",
+      "id": "tgt-hub-cluster-a2c964cdb2",
+      "title": "hub-cluster keeps answering while one of its pods is deleted (Potential SPOF)",
+      "description": "Draft made by TARGET for `component:default/hub-cluster` under the label Potential SPOF (`potential-spof`). A person supplies every fact that `resolution` marks `inferred` or `missing`, and checks those marked `declared`: they are as old as the first ingest of the snapshot.",
+      "owner": "group:default/team-web",
+      "origin": {
+        "snapshotId": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+        "toolVersion": "0.2.0",
+        "analysis": {
+          "excludedTypes": [
+            "library"
+          ],
+          "thresholds": {
+            "topPercent": 5,
+            "fanInFloor": 5,
+            "fanOutFloor": 5,
+            "transitFloor": 5,
+            "potentialSpofFloor": 5,
+            "separatedFloor": 5
+          }
+        },
+        "targetRef": "component:default/hub-cluster",
+        "labelId": "potential-spof",
+        "evidence": {
+          "kind": "blastRadius",
+          "value": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "floor": 5,
+          "systems": {
+            "total": 2,
+            "sample": [
+              "system:default/mobile",
+              "system:default/web"
+            ]
+          },
+          "owners": {
+            "total": 2,
+            "sample": [
+              "group:default/team-mobile",
+              "group:default/team-web"
+            ]
+          },
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "dossier": {
+          "targetRef": "component:default/hub-cluster",
+          "snapshotId": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491"
+        }
+      },
+      "hypothesis": {
+        "kind": "replica-tolerance",
+        "statement": "`component:default/hub-cluster` keeps answering while one of its pods is deleted. `component:default/hub-cluster` carries the label Potential SPOF: its blast radius is 5, an upper bound over declared dependencies, with 2 declared systems and 2 declared owners among the dependents. The catalog does not say whether several pods run it: this is the unknown `runtime-redundancy` of the dossier.",
+        "expectedBehaviour": "The probe on `component:default/hub-cluster` answers 200 from before the first deletion until the pods are running again.",
+        "supportedBy": [
+          "Every check of the probe on `component:default/hub-cluster` passed, from before the first deletion until the pods were running again."
+        ],
+        "contradictedBy": [
+          "The probe on `component:default/hub-cluster` passed before the first deletion and failed after it."
+        ]
+      },
+      "workload": {
+        "namespace": "shop",
+        "selector": "app=hub-cluster"
+      },
+      "fault": {
+        "kind": "pod-delete",
+        "scope": {
+          "kind": "one-pod"
+        },
+        "durationSeconds": 30,
+        "intervalSeconds": 10
+      },
+      "validation": {
+        "probes": [
+          {
+            "name": "hub-cluster",
+            "observes": "component:default/hub-cluster",
+            "method": "GET",
+            "expectedStatus": 200,
+            "timeoutSeconds": 2,
+            "intervalSeconds": 2,
+            "attempts": 3
+          }
+        ],
+        "recovery": {
+          "withinSeconds": 180
+        }
+      },
+      "safety": {
+        "approvalRequired": true,
+        "allowedEnvironments": [],
+        "abortConditions": [
+          "The probe on `component:default/hub-cluster` stops answering 200."
+        ],
+        "constraints": [
+          "The workload runs at least two replicas: the catalog does not say how many."
+        ],
+        "permissions": [
+          "Delete pods in the namespace of the workload."
+        ]
+      },
+      "executionRequirements": {
+        "litmusVersion": "3.33.0",
+        "litmusMode": "operator",
+        "cluster": [
+          "The CRDs and the operator of Litmus 3.33.0.",
+          "The service account named in the workload section."
+        ]
+      },
+      "resolution": [
+        {
+          "field": "workload.environment",
+          "source": "missing",
+          "rule": "backstage-kubernetes/cluster-not-environment",
+          "evidence": {
+            "annotation": {
+              "key": "backstage.io/kubernetes-cluster",
+              "text": "prd-eu"
+            },
+            "reasoning": [
+              "The annotation names a cluster of the configuration of Backstage, which is not an environment."
+            ]
+          }
+        },
+        {
+          "field": "workload.namespace",
+          "source": "declared",
+          "rule": "backstage-kubernetes/namespace",
+          "evidence": {
+            "annotation": {
+              "key": "backstage.io/kubernetes-namespace",
+              "text": "shop"
+            }
+          }
+        },
+        {
+          "field": "workload.kind",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "The catalog does not say which kind of workload runs the entity."
+            ]
+          }
+        },
+        {
+          "field": "workload.selector",
+          "source": "declared",
+          "rule": "backstage-kubernetes/label-selector",
+          "evidence": {
+            "annotation": {
+              "key": "backstage.io/kubernetes-label-selector",
+              "text": "app=hub-cluster"
+            }
+          }
+        },
+        {
+          "field": "workload.serviceAccount",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "A service account is never in the catalog."
+            ]
+          }
+        },
+        {
+          "field": "validation.probes[0].url",
+          "source": "missing",
+          "evidence": {
+            "reasoning": [
+              "An address is never in the catalog, and none is guessed.",
+              "No path candidate is declared: no OpenAPI definition of an API this entity alone is declared to provide gives a `GET` operation that needs no path parameter.",
+              "A probe sends no header: an endpoint that needs a token cannot be probed."
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

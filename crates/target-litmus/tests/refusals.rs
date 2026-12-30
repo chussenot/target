@@ -95,6 +95,52 @@ fn unsupported_parameter() {
     }
 }
 
+/// The namespace is written in the commands of the README: only a name of a namespace gets there.
+#[test]
+fn namespace_that_is_no_name() {
+    let export_to = |namespace: &str| {
+        let mut proposal = fixture("complete");
+        proposal.workload.namespace = Some(namespace.to_owned());
+        for entry in &mut proposal.resolution {
+            if entry.field == "workload.namespace" {
+                entry.source = Source::Supplied;
+                entry.rule = None;
+                entry.evidence = None;
+            }
+        }
+        Exportable::from_document(Ok(proposal), &allowing(&["kind-test"]))
+    };
+    let longest = "a".repeat(63);
+    for namespace in ["shop", "s", "0-shop-1", longest.as_str()] {
+        export_to(namespace).expect(namespace);
+    }
+    let too_long = "a".repeat(64);
+    for namespace in [
+        "",
+        " ",
+        "-n",
+        "-shop",
+        "shop-",
+        "Shop",
+        "shop.web",
+        "shop web",
+        "shop; true",
+        "$(id)",
+        "shop\n```\n",
+        "é",
+        too_long.as_str(),
+    ] {
+        let refusal = export_to(namespace).expect_err(namespace);
+        assert_words(
+            namespace,
+            &refusal,
+            "unsupported-parameter",
+            &["`workload.namespace`"],
+        );
+        assert!(!refusal.to_string().contains('\n'));
+    }
+}
+
 #[test]
 fn version_mismatch() {
     assert_refused(

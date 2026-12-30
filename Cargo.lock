@@ -2373,6 +2373,7 @@ dependencies = [
  "subtle",
  "target-core",
  "target-fixtures",
+ "target-litmus",
  "target-proposal",
  "thiserror",
  "tokio",
@@ -2410,8 +2411,10 @@ dependencies = [
 name = "target-litmus"
 version = "0.2.0"
 dependencies = [
+ "jsonschema",
  "serde",
  "serde-saphyr",
+ "serde_json",
  "serde_yaml_ng",
  "target-proposal",
  "thiserror",

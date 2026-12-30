@@ -1,6 +1,6 @@
 ---
 title: Experiment proposals
-description: The proposal document, its sections, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, and what its JSON Schema cannot say.
+description: The proposal document, its sections, which labels give a draft and what a draft holds, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, and what the validation of an exported package cannot catch.
 audience: users, contributors
 status: active
 updated: 2026-12-30
@@ -9,9 +9,10 @@ updated: 2026-12-30
 # Experiment proposals
 
 An experiment proposal is one file: the hypothesis about one target, the fault that would test
-it, the probes that observe it and its safety conditions. Today `target` checks such a file,
-with [`target proposal validate`](cli.md#target-proposal-validate). It writes none, exports none
-and runs none.
+it, the probes that observe it and its safety conditions. `target` prints the draft of one, with
+[`target proposal draft`](cli.md#target-proposal-draft), checks one, with
+[`target proposal validate`](cli.md#target-proposal-validate), and renders a complete one as files
+for Litmus, with `target proposal export` (`--help` describes it). It runs none.
 
 A complete example: [`complete.yaml`](../../fixtures/proposals/complete.yaml). The JSON Schema:
 [`resilience-experiment-proposal.schema.json`](../../schemas/resilience-experiment-proposal.schema.json),
@@ -71,6 +72,79 @@ The rules that can declare a fact:
 | `backstage-kubernetes/namespace` | `backstage.io/kubernetes-namespace` | `workload.namespace`, the text as written |
 
 The fault and the timings have no entry: they are no facts about the world.
+
+## Drafts
+
+A draft is a valid, incomplete proposal, made on request for one target from its
+[dossier](output-documents.md#dossier) and from the annotations the snapshot keeps. TARGET stores
+none and asks no cluster. The same snapshot, configuration, label and tool version give the same
+bytes. What to make of one:
+[How to read what TARGET says](../explanation/reading-the-output.md#a-draft-of-an-experiment-proposal).
+
+### Which labels give a draft
+
+| Target | Label | Answer |
+|---|---|---|
+| Component | `potential-spof`, `fan-in-hub`, `transit-point` | a draft |
+| Resource that declares a selector | `potential-spof`, `fan-in-hub`, `transit-point` | a draft |
+| Resource that declares a selector | `shared-resource` | refused, `label-not-supported` |
+| Resource that declares none | any of these four | refused, `resource-without-hints`: nothing says it runs as pods |
+| API with one declared provider | `shared-api` | a draft on the provider: its workload, its hints, its answers |
+| API with several declared providers | `shared-api` | refused, `multi-provider-api`: the catalog does not say whether one of them suffices |
+| API with none | `shared-api` | refused, `api-without-provider` |
+| API | `potential-spof`, `fan-in-hub`, `transit-point` | refused, `label-not-supported` |
+| any | `cycle-member` | refused, `cycle-member` |
+| any | `fan-out-hub`, `cluster-coupling` | refused, `label-not-supported` |
+| any | one the target does not carry | refused, `label-not-carried` |
+| a target without a label | | refused, `no-label` |
+| a dependency edge | any | refused, `edge-target`: it needs a network fault, which is not built |
+
+Without a label asked, the draft is for the first the target carries, in the order of the table.
+When the target carries none that gives a draft, the refusal is about a label it does carry. The
+`description` of a draft names the label chosen and the others that give one. A label depends on the
+[thresholds](labels.md), so a target can have a draft under one configuration and none under another.
+
+### What a draft holds
+
+The rest is the origin and the owner, copied from the dossier, the workload facts below, and fixed
+sentences.
+
+| Field | Value |
+|---|---|
+| `hypothesis.kind` | `replica-tolerance`: the entity keeps answering while one of its pods is deleted |
+| `fault` | `pod-delete` on `one-pod`, `durationSeconds` 30, `intervalSeconds` 10 |
+| `validation.probes` | one, a `GET` on the entity: `expectedStatus` 200, `timeoutSeconds` 2, `intervalSeconds` 2, `attempts` 3, no `url` |
+| `validation.recovery.withinSeconds` | 180 |
+| `safety` | `approvalRequired: true`, `allowedEnvironments: []` |
+| `executionRequirements` | Litmus 3.33.0, operator mode |
+
+The numbers are defaults to edit, not measurements.
+
+### Where the workload facts come from
+
+| Fact | Read from | Source | Rule |
+|---|---|---|---|
+| `workload.selector` | `backstage.io/kubernetes-label-selector` | `declared` | `backstage-kubernetes/label-selector` |
+| | else `backstage.io/kubernetes-id` | `declared` | `backstage-kubernetes/id` |
+| | else the name of the entity, as a `suggestion` | `inferred` | `backstage-kubernetes/entity-name` |
+| `workload.namespace` | `backstage.io/kubernetes-namespace`, else nothing | `declared`, else `missing` | `backstage-kubernetes/namespace` |
+| `workload.environment` | nothing. The text of `backstage.io/kubernetes-cluster` is shown as evidence | `missing` | `backstage-kubernetes/cluster-not-environment`, when there is one |
+| `workload.kind`, `workload.serviceAccount` | nothing | `missing` | |
+| `validation.probes[0].url` | nothing. `pathCandidates` lists the declared `GET` paths without a path parameter, of the OpenAPI definitions the entity alone provides | `missing` | |
+
+Their limits:
+
+- An empty annotation counts as absent. A selector Kubernetes cannot read is `missing`, with its
+  text and the reason.
+- A set-based selector, or one with several requirements, is `declared`, and its entry says that the
+  Litmus export refuses it.
+- **A hint is as old as the first ingest of the snapshot.** The annotations are not part of the
+  snapshot id: a catalog where only an annotation changed gives the same snapshot, and the draft
+  keeps the old text. The JSON output has the time, `snapshot.firstIngestedAt`.
+- A snapshot made from a canonical graph file holds no annotation: nothing is `declared`.
+- `declared` says what the catalog holds, not what runs in a cluster. A person checks it.
+- A path candidate has no host, and nothing says it is a health check. A probe sends no header, so
+  an endpoint that needs a token cannot be probed.
 
 ## Bounds
 
@@ -140,3 +214,26 @@ A document the schema refuses is invalid. The reverse does not hold. The schema 
   and the limits on the file.
 
 Whether a proposal is complete is not in the schema either.
+
+## What the validation of a package cannot catch
+
+`mise run check` validates the two manifests of every golden package
+([`fixtures/proposals/`](../../fixtures/proposals/README.md)) against the schemas of the CRDs
+published for Litmus 3.33.0, offline, and refuses an unknown field wherever a schema is closed. That
+finds a wrong type, a number written without quotes, a value outside an enumeration and a malformed
+probe.
+
+The schemas are open in places. There, Litmus and this validation accept any field:
+
+- directly under `spec` of a ChaosEngine: a misspelt `engineState`, or a field Litmus no longer has;
+- directly under `spec.experiments[].spec.components` of a ChaosEngine;
+- directly under `spec.definition` of a ChaosExperiment.
+
+A schema says nothing either of:
+
+- the names and the values of the tunables of the fault: `value` takes any text;
+- `metadata`, which the API server judges: the test holds it to the fields a package writes;
+- what the cluster has: the namespace, the service account, the operator, the images.
+
+What keeps an unknown field out of an engine is the adapter, whose types have no place for one. That
+a package works is shown by a run and by nothing else.

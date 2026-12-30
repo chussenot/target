@@ -10,6 +10,8 @@ use std::path::Path;
 use serde::Serialize;
 use target_proposal::{Completeness, MAX_DOCUMENT_BYTES, Proposal, ReadError, Reason};
 
+pub mod export;
+
 /// Said of every valid proposal: the document only declares that an approval is asked for.
 const NO_APPROVAL: &str = "TARGET records no approval: `safety.approvalRequired` is a \
                            declaration for whoever runs the experiment.";
@@ -81,22 +83,11 @@ impl From<Reason> for ReportReason {
 /// Validates one file: JSON when its extension is `json`, YAML otherwise.
 #[must_use]
 pub fn validate(path: &Path) -> ValidationReport {
-    let text = match read(path) {
-        Ok(text) => text,
+    let proposal = match read(path) {
+        Ok(Ok(proposal)) => proposal,
+        Ok(Err(ReadError::Invalid(reasons))) => return invalid(reasons),
+        Ok(Err(error)) => return unreadable(error.to_string()),
         Err(message) => return unreadable(message),
-    };
-    let is_json = path
-        .extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("json"));
-    let read = if is_json {
-        Proposal::from_json(&text)
-    } else {
-        Proposal::from_yaml(&text)
-    };
-    let proposal = match read {
-        Ok(proposal) => proposal,
-        Err(ReadError::Invalid(reasons)) => return invalid(reasons),
-        Err(error) => return unreadable(error.to_string()),
     };
     let (completeness, reasons) = match proposal.validate() {
         Ok(Completeness::Complete) => (CompletenessName::Complete, Vec::new()),
@@ -132,9 +123,26 @@ fn unreadable(message: String) -> ValidationReport {
     }
 }
 
-/// The text of a file, or why there is none. Of a file beyond the bound of the contract, one
-/// byte more than the bound is read.
-fn read(path: &Path) -> Result<String, String> {
+/// The proposal of a file, or what the contract says of its text: JSON when its extension is
+/// `json`, YAML otherwise. The outer error is of a file that gives no text.
+fn read(path: &Path) -> Result<Result<Proposal, ReadError>, String> {
+    let text = match read_text(path)? {
+        Ok(text) => text,
+        Err(error) => return Ok(Err(error)),
+    };
+    let is_json = path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("json"));
+    Ok(if is_json {
+        Proposal::from_json(&text)
+    } else {
+        Proposal::from_yaml(&text)
+    })
+}
+
+/// The text of a file. Of a file beyond the bound of the contract, one byte more than the bound
+/// is read.
+fn read_text(path: &Path) -> Result<Result<String, ReadError>, String> {
     let failed = |error: io::Error| format!("the file cannot be read: {error}");
     let file = File::open(path).map_err(failed)?;
     let size = file.metadata().map_err(failed)?.len();
@@ -144,9 +152,11 @@ fn read(path: &Path) -> Result<String, String> {
         .map_err(failed)?;
     if bytes.len() > MAX_DOCUMENT_BYTES {
         let bytes = usize::try_from(size).unwrap_or(usize::MAX).max(bytes.len());
-        return Err(ReadError::TooLarge { bytes }.to_string());
+        return Ok(Err(ReadError::TooLarge { bytes }));
     }
-    String::from_utf8(bytes).map_err(|_| "the file is not UTF-8 text".to_owned())
+    String::from_utf8(bytes)
+        .map(Ok)
+        .map_err(|_| "the file is not UTF-8 text".to_owned())
 }
 
 impl ValidationReport {

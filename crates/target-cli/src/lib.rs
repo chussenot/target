@@ -5,6 +5,7 @@
 
 pub mod catalog;
 pub mod cli;
+pub mod draft;
 pub mod ingest;
 pub mod proposal;
 pub mod render;

@@ -5,10 +5,10 @@
 #![allow(dead_code)]
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_yaml_ng::Value;
-use target_litmus::{ExportConfiguration, Exportable};
+use target_litmus::{ExportConfiguration, Exportable, Package};
 use target_proposal::{Proposal, ReadError};
 
 /// The fixtures the export takes.
@@ -18,6 +18,44 @@ pub const EXPORTABLE: [&str; 4] = [
     "complete-retitled",
     "markup-title",
 ];
+
+/// The fixtures that have a golden package of their own. `complete-json` is `complete` in
+/// another form, and is held to its package.
+pub const GOLDEN: [&str; 3] = ["complete", "complete-retitled", "markup-title"];
+
+pub const ENGINE: &str = "manifests/chaosengine.yaml";
+pub const EXPERIMENT: &str = "manifests/chaosexperiment-pod-delete.yaml";
+/// The paths of a package, sorted.
+pub const PATHS: [&str; 4] = ["README.md", ENGINE, EXPERIMENT, "package.json"];
+
+/// The directory of the golden package of a fixture.
+pub fn golden_directory(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/proposals")
+        .join(name)
+        .join("golden")
+}
+
+/// A file of the golden package of a fixture.
+pub fn golden(name: &str, path: &str) -> String {
+    let path = golden_directory(name).join(path);
+    fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+}
+
+/// The package of a fixture.
+pub fn package(name: &str) -> Package {
+    package_of(fixture(name))
+}
+
+pub fn package_of(proposal: Proposal) -> Package {
+    exportable(proposal).package().expect("a package")
+}
+
+/// A file of a package.
+pub fn file<'a>(package: &'a Package, path: &str) -> &'a str {
+    let file = package.files().iter().find(|file| file.path == path);
+    &file.unwrap_or_else(|| panic!("no {path}")).text
+}
 
 pub fn read_fixture(name: &str) -> Result<Proposal, ReadError> {
     let extension = if name == "complete-json" {

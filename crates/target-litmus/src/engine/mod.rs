@@ -27,7 +27,7 @@ const DIGEST_PREFIX: usize = 12;
 /// The seconds between two looks at the pods while Litmus waits for them.
 const STATUS_CHECK_DELAY_SECONDS: u16 = 2;
 
-/// A manifest could not be written. No proposal that was read is known to cause it.
+/// A file of the package could not be written. No proposal that was read is known to cause it.
 #[derive(Debug, thiserror::Error)]
 pub enum RenderError {
     /// The proposal has no digest.
@@ -36,6 +36,9 @@ pub enum RenderError {
     /// The YAML writer refused the manifest.
     #[error("the ChaosEngine cannot be written as YAML: {0}")]
     Yaml(String),
+    /// The JSON writer refused the manifest of the package.
+    #[error("package.json cannot be written: {0}")]
+    Json(String),
 }
 
 impl Exportable {

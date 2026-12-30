@@ -1,0 +1,25 @@
+{
+  "apiVersion": "target.internal/v1alpha1",
+  "kind": "LitmusPackage",
+  "proposalId": "tgt-hub-selector-97126965a5",
+  "proposalDigest": "5dbba65157f52ed60d5da209688cb974f0ce1473f879f5033b7332594750651d",
+  "toolVersion": "0.2.0",
+  "litmusVersion": "3.33.0",
+  "litmusMode": "operator",
+  "environment": "kind-test",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "a2787dad2c8db621aef1af4464ac4b8b420acff6be4484ea408caa9e3cba94fc"
+    },
+    {
+      "path": "manifests/chaosengine.yaml",
+      "sha256": "637df4bf87440199b789a7cbc188b280be260c6e4c4d34d351eb1481843b0590"
+    },
+    {
+      "path": "manifests/chaosexperiment-pod-delete.yaml",
+      "sha256": "f9c236981d17c1ad90a15031e9021b0748fa2b8f97697074eaed4e725f0a54f0",
+      "source": "https://raw.githubusercontent.com/litmuschaos/chaos-charts/3.33.0/faults/kubernetes/pod-delete/fault.yaml"
+    }
+  ]
+}

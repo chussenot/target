@@ -41,18 +41,18 @@ refuses() {
   fi
 }
 
-for command in install kubeconfig down; do
+for command in install dry-run kubeconfig down; do
   refuses "the cluster does not exist" "$command"
   refuses "only another cluster exists" "$command" CLUSTER=target
 done
-for command in up install kubeconfig down; do
+for command in up install dry-run kubeconfig down; do
   rm -f "$state/kubeconfig" "$state/node"
   refuses "the harness did not create the cluster" "$command" CLUSTER=target-litmus NODE=a LIVE=https://127.0.0.1:1
   echo '    server: https://127.0.0.1:1' >"$state/kubeconfig"
   echo a >"$state/node"
   refuses "the cluster was replaced by another of its name" "$command" CLUSTER=target-litmus NODE=b LIVE=https://127.0.0.1:1
 done
-for command in install kubeconfig; do
+for command in install dry-run kubeconfig; do
   refuses "the cluster is stopped" "$command" CLUSTER=target-litmus NODE=a
   refuses "the kubeconfig leads elsewhere" "$command" CLUSTER=target-litmus NODE=a LIVE=https://127.0.0.1:2
 done

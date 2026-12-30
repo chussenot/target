@@ -60,7 +60,9 @@ endpoint that needs a token says the endpoint cannot be probed in this iteration
 **What the adapter writes.** For each probe of the proposal, two Litmus probes on
 the same URL. With several probes, every precondition is written before any hypothesis probe, to
 keep a hypothesis probe from starting while a precondition is still checked, as the case
-`pair-before-two` showed. This order itself was not run with several probes:
+`pair-before-two` showed. Run since with two probes on the harness
+cluster: with every endpoint answering, `Pass`; with the second precondition failing, no pod was
+deleted and no hypothesis probe ran:
 
 | Litmus probe | Mode | `stopOnFailure` | Role |
 |---|---|---|---|
