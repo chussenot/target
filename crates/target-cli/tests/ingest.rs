@@ -1328,6 +1328,8 @@ fn stored_raw_entity_carries_no_definition_text() {
     assert!(apis > 0);
     assert_eq!(snapshot.content.definitions.len(), apis);
     for (id, entity) in &snapshot.raw {
+        let entity = entity.to_value().expect("a raw entity is JSON");
+        assert!(entity["spec"].is_object(), "{id}");
         assert!(entity["spec"].get("definition").is_none(), "{id}");
     }
     // Nor does the file hold the text of one anywhere else.

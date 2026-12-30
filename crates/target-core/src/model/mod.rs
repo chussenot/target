@@ -70,6 +70,14 @@ pub enum ModelError {
     /// The content has no canonical serialization.
     #[error(transparent)]
     CanonicalJson(#[from] CanonicalJsonError),
+    /// A raw entity is not a JSON document.
+    #[error("the raw entity of `{id}` is not JSON: {reason}")]
+    RawEntity {
+        /// The node the entity belongs to.
+        id: String,
+        /// What the JSON reader said.
+        reason: String,
+    },
 }
 
 /// One catalog entity.
@@ -408,8 +416,46 @@ impl Content {
     ///
     /// As [`Content::into_canonical`], and when a count is beyond 2^53 - 1.
     pub fn canonical_json(&self) -> Result<Vec<u8>, ModelError> {
+        // A content read from a snapshot is in canonical form already: no copy is made of it.
+        if self.is_canonical() {
+            return Ok(to_canonical_json(self)?);
+        }
         let canonical = self.clone().into_canonical()?;
         Ok(to_canonical_json(&canonical)?)
+    }
+
+    /// Whether [`Content::into_canonical`] would give this content back as it is. `false`
+    /// also for a content it refuses.
+    fn is_canonical(&self) -> bool {
+        fn a_set<T: Ord>(items: &[T]) -> bool {
+            items.windows(2).all(|pair| pair[0] < pair[1])
+        }
+        let edge_is = |edge: &Edge| {
+            // The id of `edge_id`, compared without building it.
+            let class = edge.class.as_str();
+            let id = edge.id.as_bytes();
+            let (source, target) = (edge.source.as_bytes(), edge.target.as_bytes());
+            id.len() == source.len() + class.len() + target.len() + 2
+                && id.starts_with(source)
+                && id.ends_with(target)
+                && id
+                    .get(source.len()..id.len() - target.len())
+                    .is_some_and(|middle| {
+                        middle.first() == Some(&b' ')
+                            && middle.last() == Some(&b' ')
+                            && middle.get(1..middle.len() - 1) == Some(class.as_bytes())
+                    })
+                && a_set(&edge.declared)
+        };
+        self.nodes.windows(2).all(|pair| pair[0].id < pair[1].id)
+            && self.nodes.iter().all(|node| a_set(&node.tags))
+            && self.edges.windows(2).all(|pair| pair[0].id < pair[1].id)
+            && self.edges.iter().all(edge_is)
+            && self
+                .definitions
+                .values()
+                .all(|definition| a_set(&definition.operations))
+            && a_set(&self.findings)
     }
 
     /// The snapshot id of this content.
@@ -520,6 +566,54 @@ pub struct Meta {
     pub drift: bool,
 }
 
+/// The original catalog entity of one node, kept as the JSON text it is stored as. No
+/// analysis reads it, so a snapshot that is loaded does not build it: the text is checked to
+/// be JSON, kept, and written back as it is. [`RawEntity::to_value`] reads it.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct RawEntity(Box<serde_json::value::RawValue>);
+
+impl RawEntity {
+    /// The raw entity of `value`: its compact JSON text, the keys of every object sorted.
+    ///
+    /// # Errors
+    ///
+    /// When the value has no JSON text, which a value read from JSON always has.
+    pub fn from_value(value: &serde_json::Value) -> Result<Self, serde_json::Error> {
+        serde_json::value::to_raw_value(value).map(Self)
+    }
+
+    /// The JSON text of the entity.
+    #[must_use]
+    pub fn json(&self) -> &str {
+        self.0.get()
+    }
+
+    /// The entity, read.
+    ///
+    /// # Errors
+    ///
+    /// Never for an entity made by [`RawEntity::from_value`] or read from a snapshot: the
+    /// text was checked to be JSON then.
+    pub fn to_value(&self) -> Result<serde_json::Value, serde_json::Error> {
+        serde_json::from_str(self.json())
+    }
+}
+
+impl PartialEq for RawEntity {
+    fn eq(&self, other: &Self) -> bool {
+        self.json() == other.json()
+    }
+}
+
+impl Eq for RawEntity {}
+
+impl fmt::Debug for RawEntity {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.json())
+    }
+}
+
 /// One catalog snapshot: the content, the id it gives, and the two parts outside the id.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -530,7 +624,7 @@ pub struct Snapshot {
     pub content: Content,
     /// The original catalog entity of each node, minus `spec.definition`, by node id. Read by
     /// no analysis.
-    pub raw: BTreeMap<String, serde_json::Value>,
+    pub raw: BTreeMap<String, RawEntity>,
     /// When, from where and how the snapshot was made.
     pub meta: Meta,
 }
@@ -548,6 +642,16 @@ impl Snapshot {
     ) -> Result<Self, ModelError> {
         let content = content.into_canonical()?;
         let id = SnapshotId::of_bytes(&to_canonical_json(&content)?);
+        let raw = raw
+            .into_iter()
+            .map(|(id, entity)| match RawEntity::from_value(&entity) {
+                Ok(entity) => Ok((id, entity)),
+                Err(error) => Err(ModelError::RawEntity {
+                    id,
+                    reason: error.to_string(),
+                }),
+            })
+            .collect::<Result<_, _>>()?;
         Ok(Self {
             id,
             content,

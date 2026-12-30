@@ -9,6 +9,8 @@
 use serde::Serialize;
 use serde_json::Value;
 
+mod direct;
+
 /// The largest integer magnitude RFC 8785 serializes exactly: 2^53 - 1.
 pub const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
@@ -28,15 +30,42 @@ pub enum CanonicalJsonError {
 
 /// The canonical JSON bytes of any serializable value.
 ///
+/// The value is written as it is serialized, one buffer per object and no tree of the whole
+/// document. A value this cannot write so (a float, an integer out of range, a map whose
+/// keys are not strings, two members of one name) goes through [`serde_json::Value`] and
+/// [`write_value`] instead, which give the answer or the error: both ways write the same
+/// bytes for every value the first one accepts.
+///
 /// # Errors
 ///
 /// Fails when the value is not JSON, or holds a float or an integer beyond 2^53 - 1.
 pub fn to_canonical_json<T: Serialize + ?Sized>(value: &T) -> Result<Vec<u8>, CanonicalJsonError> {
+    let mut out = Vec::new();
+    if value.serialize(direct::Writer::new(&mut out)).is_ok() {
+        return Ok(out);
+    }
+    out.clear();
+    through_value(value, &mut out)?;
+    Ok(out)
+}
+
+/// The canonical JSON of `value`, by way of the tree of the whole document.
+fn through_value<T: Serialize + ?Sized>(
+    value: &T,
+    out: &mut Vec<u8>,
+) -> Result<(), CanonicalJsonError> {
     let value =
         serde_json::to_value(value).map_err(|e| CanonicalJsonError::NotJson(e.to_string()))?;
-    let mut out = Vec::new();
-    write_value(&value, &mut out)?;
-    Ok(out)
+    write_value(&value, out)
+}
+
+/// The order of two object keys: by their UTF-16 code units (RFC 8785 §3.2.3).
+fn key_order(a: &str, b: &str) -> std::cmp::Ordering {
+    if a.is_ascii() && b.is_ascii() {
+        a.as_bytes().cmp(b.as_bytes())
+    } else {
+        a.encode_utf16().cmp(b.encode_utf16())
+    }
 }
 
 /// Appends the canonical JSON of `value` to `out`.
@@ -63,7 +92,7 @@ pub fn write_value(value: &Value, out: &mut Vec<u8>) -> Result<(), CanonicalJson
         }
         Value::Object(members) => {
             let mut members: Vec<(&String, &Value)> = members.iter().collect();
-            members.sort_by(|(a, _), (b, _)| a.encode_utf16().cmp(b.encode_utf16()));
+            members.sort_by(|(a, _), (b, _)| key_order(a, b));
             out.push(b'{');
             for (index, (key, member)) in members.into_iter().enumerate() {
                 if index > 0 {
@@ -257,6 +286,184 @@ mod tests {
         assert_eq!(
             to_canonical_json(&-9_007_199_254_740_991_i64),
             Ok(b"-9007199254740991".to_vec())
+        );
+    }
+
+    /// Both ways of writing `value`: as it is serialized, and through the tree.
+    fn both_ways<T: Serialize + ?Sized>(value: &T) -> (Option<String>, String) {
+        let mut out = Vec::new();
+        let direct = value
+            .serialize(direct::Writer::new(&mut out))
+            .ok()
+            .map(|()| String::from_utf8(out).expect("canonical JSON is UTF-8"));
+        let mut out = Vec::new();
+        through_value(value, &mut out).expect("the value is canonicalizable");
+        (
+            direct,
+            String::from_utf8(out).expect("canonical JSON is UTF-8"),
+        )
+    }
+
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Record {
+        zebra_count: u32,
+        name: String,
+        #[serde(rename = "type")]
+        kind: Option<String>,
+        absent: Option<String>,
+        tags: Vec<String>,
+        shape: Shape,
+        shapes: Vec<Shape>,
+        by_name: std::collections::BTreeMap<String, Untagged>,
+        pair: (i64, bool),
+        unit: (),
+        letter: char,
+        wrapped: Wrapped,
+    }
+
+    #[derive(Serialize)]
+    #[serde(rename_all = "kebab-case")]
+    enum Shape {
+        NoOperations,
+        Radius(u8),
+        Corner(i8, i8),
+        Named { width: u16, height: u16 },
+    }
+
+    #[derive(Serialize)]
+    #[serde(untagged)]
+    enum Untagged {
+        Http { path: String, method: String },
+        Text(String),
+    }
+
+    #[derive(Serialize)]
+    struct Wrapped(Vec<Option<u64>>);
+
+    fn record() -> Record {
+        Record {
+            zebra_count: 7,
+            name: "caf\u{e9} \"quoted\" \\ \n \u{1} \u{1f600}".to_owned(),
+            kind: Some("service".to_owned()),
+            absent: None,
+            tags: vec!["b".to_owned(), "a".to_owned()],
+            shape: Shape::NoOperations,
+            shapes: vec![
+                Shape::Radius(3),
+                Shape::Corner(-1, 2),
+                Shape::Named {
+                    width: 4,
+                    height: 5,
+                },
+            ],
+            by_name: [
+                (
+                    "\u{fb33}".to_owned(),
+                    Untagged::Http {
+                        path: "/items".to_owned(),
+                        method: "get".to_owned(),
+                    },
+                ),
+                ("\u{1f600}".to_owned(), Untagged::Text("grin".to_owned())),
+                ("a".to_owned(), Untagged::Text(String::new())),
+            ]
+            .into(),
+            pair: (-9_007_199_254_740_991, true),
+            unit: (),
+            letter: '\u{20ac}',
+            wrapped: Wrapped(vec![Some(MAX_SAFE_INTEGER), None]),
+        }
+    }
+
+    #[test]
+    fn a_value_written_as_it_is_serialized_has_the_bytes_the_tree_gives() {
+        let (direct, through) = both_ways(&record());
+        assert_eq!(direct.as_deref(), Some(through.as_str()));
+        // The keys of a map are sorted by UTF-16 code units, not by code points: the
+        // surrogate pair of the emoji sorts before U+FB33.
+        assert!(through.contains("\"byName\":{\"a\":\"\",\"\u{1f600}\":\"grin\",\"\u{fb33}\":{"));
+        assert!(through.starts_with("{\"absent\":null,\"byName\":"));
+        assert!(through.ends_with("\"zebraCount\":7}"));
+
+        // The vector of RFC 8785 §3.2.3, and nested documents, written directly.
+        for value in [
+            json!({"\u{20ac}": 1, "\r": 2, "\u{fb33}": 3, "1": 4, "\u{1f600}": 5, "\u{80}": 6, "\u{f6}": 7}),
+            json!([{"b": {"z": [], "a": {}}, "ab": null, "a": [true, false, -3]}]),
+            json!("plain"),
+            json!(null),
+        ] {
+            let (direct, through) = both_ways(&value);
+            assert_eq!(direct.as_deref(), Some(through.as_str()), "{value}");
+        }
+    }
+
+    #[test]
+    fn what_cannot_be_written_directly_is_written_through_the_tree() {
+        // A map whose keys are numbers: the tree writes them as strings.
+        let by_number = std::collections::BTreeMap::from([(10_u32, "ten"), (9, "nine")]);
+        assert!(
+            by_number
+                .serialize(direct::Writer::new(&mut Vec::new()))
+                .is_err()
+        );
+        assert_eq!(
+            to_canonical_json(&by_number),
+            Ok(br#"{"10":"ten","9":"nine"}"#.to_vec())
+        );
+
+        // Two members of one name: the tree keeps the last one.
+        #[derive(Serialize)]
+        struct Twice {
+            name: u8,
+            #[serde(flatten)]
+            more: std::collections::BTreeMap<String, u8>,
+        }
+        let twice = Twice {
+            name: 1,
+            more: [("name".to_owned(), 2)].into(),
+        };
+        assert!(
+            twice
+                .serialize(direct::Writer::new(&mut Vec::new()))
+                .is_err()
+        );
+        assert_eq!(to_canonical_json(&twice), Ok(br#"{"name":2}"#.to_vec()));
+
+        // A float that is not finite is `null` in a tree; a finite one is the error.
+        assert_eq!(to_canonical_json(&f64::NAN), Ok(b"null".to_vec()));
+        assert!(
+            1.5_f64
+                .serialize(direct::Writer::new(&mut Vec::new()))
+                .is_err()
+        );
+
+        // Bytes are an array of numbers in a tree.
+        struct Bytes;
+        impl Serialize for Bytes {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_bytes(&[1, 2])
+            }
+        }
+        assert_eq!(to_canonical_json(&Bytes), Ok(b"[1,2]".to_vec()));
+    }
+
+    #[test]
+    fn an_error_is_the_same_whichever_way_was_tried_first() {
+        #[derive(Serialize)]
+        struct Late {
+            b: f64,
+            a: u64,
+        }
+        // The tree is written in key order: the integer of `a` is met before the float.
+        assert_eq!(
+            to_canonical_json(&Late {
+                b: 1.5,
+                a: MAX_SAFE_INTEGER + 1
+            }),
+            Err(CanonicalJsonError::IntegerOutOfRange(
+                "9007199254740992".to_owned()
+            ))
         );
     }
 }

@@ -798,3 +798,101 @@ fn a_snapshot_id_is_64_lower_case_hexadecimal_characters() {
         assert!(serde_json::from_value::<SnapshotId>(json!(bad)).is_err());
     }
 }
+
+/// The canonical bytes are the ones the tree of the whole document gives, whether the
+/// content was in canonical form already (no copy is made of it then) or not.
+#[test]
+fn canonical_bytes_do_not_depend_on_how_they_are_written() {
+    let through_the_tree = |content: &Content| {
+        let value = serde_json::to_value(content).expect("JSON");
+        let mut out = Vec::new();
+        crate::canonical_json::write_value(&value, &mut out).expect("canonical");
+        out
+    };
+    let canonical = sample().into_canonical().expect("canonical");
+    assert!(canonical.is_canonical());
+    assert!(!sample().is_canonical(), "the sample is not sorted");
+    let expected = through_the_tree(&canonical);
+    assert_eq!(canonical.canonical_json().expect("canonical"), expected);
+    assert_eq!(sample().canonical_json().expect("canonical"), expected);
+}
+
+/// A content that is sorted and still not canonical is refused as before: the check that
+/// spares the copy accepts nothing `into_canonical` refuses or changes.
+#[test]
+fn a_sorted_content_that_is_not_canonical_is_not_taken_for_one() {
+    let canonical = sample().into_canonical().expect("canonical");
+
+    let mut twice = canonical.clone();
+    twice.nodes.insert(1, twice.nodes[0].clone());
+    assert!(!twice.is_canonical());
+    assert!(matches!(
+        twice.canonical_json(),
+        Err(ModelError::DuplicateNode(_))
+    ));
+
+    let mut renamed = canonical.clone();
+    renamed.edges[0].target.push('x');
+    assert!(!renamed.is_canonical());
+    assert!(matches!(
+        renamed.canonical_json(),
+        Err(ModelError::EdgeIdMismatch { .. })
+    ));
+
+    // An id that has the length and the ends of the right one, and another class.
+    let mut other_class = canonical.clone();
+    let edge = other_class
+        .edges
+        .iter_mut()
+        .find(|edge| edge.class == EdgeClass::ApiConsumption)
+        .expect("the sample has an edge of this class");
+    edge.id = edge.id.replace(" api-consumption ", " api-provisionxx ");
+    assert_ne!(edge.id, edge_id(&edge.source, edge.class, &edge.target));
+    assert_eq!(
+        edge.id.len(),
+        edge_id(&edge.source, edge.class, &edge.target).len()
+    );
+    assert!(!other_class.is_canonical());
+
+    for change in [
+        (|content: &mut Content| content.nodes[1].tags.reverse()) as fn(&mut Content),
+        |content| content.edges[1].declared.reverse(),
+        |content| content.edges.reverse(),
+        |content| content.findings.push(content.findings[0].clone()),
+        |content| {
+            for definition in content.definitions.values_mut() {
+                definition.operations.reverse();
+            }
+        },
+    ] {
+        let mut changed = canonical.clone();
+        change(&mut changed);
+        assert!(!changed.is_canonical());
+        assert_eq!(changed.id(), canonical.id());
+    }
+}
+
+/// A raw entity is kept as its JSON text. The file of a snapshot is what it was when the
+/// entities were kept as trees: compact, keys sorted.
+#[test]
+fn a_raw_entity_is_stored_as_the_compact_json_of_its_value() {
+    let snapshot = Snapshot::new(sample(), raw(), meta()).expect("a snapshot");
+    let entity = &snapshot.raw["component:default/web"];
+    assert_eq!(
+        entity.json(),
+        r#"{"kind":"Component","metadata":{"etag":"e-1","name":"web","uid":"u-1"}}"#
+    );
+    assert_eq!(
+        entity.to_value().expect("JSON"),
+        raw()["component:default/web"]
+    );
+
+    let text = serde_json::to_string(&snapshot).expect("JSON");
+    assert!(text.contains(&format!(
+        r#""raw":{}"#,
+        serde_json::to_string(&raw()).expect("JSON")
+    )));
+    let read: Snapshot = serde_json::from_str(&text).expect("a snapshot");
+    assert_eq!(read.raw, snapshot.raw);
+    assert_eq!(serde_json::to_string(&read).expect("JSON"), text);
+}
