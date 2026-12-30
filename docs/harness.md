@@ -2,7 +2,7 @@
 title: Development harness
 description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster and the Backstage test application.
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Development harness
@@ -52,6 +52,8 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
 | `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
+| `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
+| `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, through `rust`, for the test; nothing runs the oracle |
 | `openapi` | writes `openapi/target.openapi.json`, the committed copy of the OpenAPI document, from the handlers of `target serve`; `rust` only compares the two and fails when they differ (`crates/target-cli/tests/serve_openapi.rs`); not part of `check` | |
@@ -69,6 +71,9 @@ appears in the tree.
 | `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `demo -- --no-serve`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
+
+`mise run smoke` is in no workflow: it was run in a cloud session only, and nothing here shows
+that `scripts/kind.sh` and the image build behave the same on a GitHub runner.
 
 Actions are pinned by commit SHA. There is no automatic merge: the review gates of the brief
 (§12.2) are on.
@@ -105,7 +110,119 @@ scripts/kind.sh down
 - Give containers `--memory`. The machine has 4 cores and 16 GB without swap.
 - `KIND_CLUSTER=name` selects another cluster.
 
-The cluster is for the deployment smoke test of Slice 5. Nothing else needs it.
+The cluster is for the deployment smoke test. Nothing else needs it.
+
+### The image
+
+```bash
+mise run image                       # target:<version of the workspace>
+scripts/image.sh target NAME:TAG     # the same, under another name
+docker run --rm --read-only --volume "$PWD/fixtures/star:/fixture:ro" target:0.1.0 ingest --from-file /fixture
+```
+
+The `Dockerfile` has two stages. The first builds the binary with the official Rust image of
+the version of `rust-toolchain.toml`, on Alpine, pinned by digest (`scripts/pins_test.sh`
+fails when the two versions differ): the target there is musl, so the binary is linked
+statically. The second starts from nothing and holds three things: the binary, the CA bundle
+of the first stage, with which the certificate of the catalog is verified, and an empty
+`/data` owned by the user the image runs as, `65532`. The image is 19.9 MB, 5.8 MB
+compressed.
+
+The binary is built inside the build and not copied from this machine, so that the image
+depends on the `Dockerfile` and the sources only: the binary `cargo build` makes here is linked
+against the C library of this machine and would not run on an empty image, and a musl build on
+the host would need one more toolchain target installed everywhere. The price is a build of
+about four minutes when no layer is cached.
+
+- Behind the proxy of a cloud session, cargo inside the build needs the proxy, the network of
+  the host and the CA of the proxy. `scripts/image.sh` passes them when `HTTPS_PROXY` is set:
+  the proxy as a build argument Docker keeps out of the image, the CA (`CARGO_HTTP_CAINFO`, or
+  `IMAGE_CA_BUNDLE`) as a build secret. Neither is in a layer. Elsewhere it is a plain
+  `docker build`.
+- A catalog behind a private CA: mount its bundle and name it in `SSL_CERT_FILE`.
+- The musl binary is slower than the one `mise run bench` measures, which is linked against
+  glibc: the allocator. On `generated-large` (10,000 entities), same machine, three runs,
+  shortest time and largest peak resident set:
+
+  | Command | glibc, as benchmarked | musl, as in the image |
+  |---|---|---|
+  | `ingest --from-file` | 1,105.8 ms, 287,784 kB | 1,538.7 ms, 256,048 kB |
+  | `targets --threads 1` | 410.0 ms, 138,476 kB | 759.8 ms, 107,568 kB |
+  | `targets --threads 4` | 364.2 ms, 148,100 kB | 819.4 ms, 107,524 kB |
+  | `whatif --recompute-betweenness` | 416.5 ms, 141,992 kB | 904.8 ms, 110,136 kB |
+
+  The service in the image was not benchmarked. Another allocator, or a glibc binary on a
+  small base image, would close the gap; neither was tried.
+- `docker build --target mock-catalog` gives a second image that is test only: the mock
+  catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
+
+### The manifests
+
+`deploy/kubernetes` is what [architecture](architecture.md) §9 draws, as a kustomize base
+(`kubectl apply --kustomize`, no other tool):
+
+| File | Holds |
+|---|---|
+| `deployment.yaml` | one replica, `Recreate`; user and group `65532`, never root; read-only root filesystem, no privilege escalation, every capability dropped, the default seccomp profile, no service account token; `/data` the only volume; liveness on `/healthz`, readiness on `/readyz`; the two tokens from the Secret `target` |
+| `service.yaml` | `target:8080`, where the Backstage proxy sends what it forwards |
+| `persistentvolumeclaim.yaml` | 2 Gi for the snapshot files; replace it by an `emptyDir` for a service without history |
+| `networkpolicy.yaml` | ingress from the pods labelled `app.kubernetes.io/name: backstage` only; the label is a placeholder for the operator's |
+
+The Secret is in no file: create it from your secret store, with the keys
+`TARGET_CATALOG_TOKEN` and `TARGET_API_TOKEN`. An overlay of your own sets the namespace, the
+image and `TARGET_CATALOG_URL`; `deploy/smoke` is an example of one, for the test.
+
+Requests are 250m of CPU and 384 Mi, limits 2 CPUs and 1 Gi, with `--threads 2`. They are
+sized for 10,000 entities from the [performance baseline](studies/performance-baseline.md):
+the service holds 100 to 220 MB there, and one ingest peaks at 290 MB as a command. The memory
+of a refresh inside the service, which keeps two analyses while it reads a third snapshot, was
+not measured: the limit leaves room for it and is not a measured bound.
+
+### Deployment smoke test
+
+```bash
+mise run smoke                 # about a minute once the image is built
+SMOKE_KEEP=1 mise run smoke    # keeps the namespace, the cluster and the logs
+```
+
+`scripts/smoke.sh` is the only test that runs the image, and the only one that runs the
+service in Kubernetes. It is not part of `mise run check`: it needs the Docker daemon. It
+builds the two images, starts the cluster when there is none, copies the images into the node
+and applies `deploy/smoke` to the namespace `target-smoke`: the manifests of
+`deploy/kubernetes` unchanged, plus a stand-in catalog, the image tags, the stand-in as
+`TARGET_CATALOG_URL` and a refresh every two seconds. The Secret is made by the script, with
+two tokens generated for the run, given to `kubectl` on its standard input and never printed.
+
+The service gets its snapshot as it does in production, by reading a catalog: the stand-in is
+the mock catalog of the integration tests, serving `fixtures/star` from a ConfigMap. The volume
+is not seeded.
+
+One line per check. The scenarios are those of spec `http-api`, "Single read-only container":
+
+| Check | Shows |
+|---|---|
+| The image holds one binary and the CA bundle, runs as `65532`, and ingests `fixtures/star` under `docker run --read-only` | the image, before any cluster; the snapshot id the next checks expect |
+| One process, not root, no capability, no new privilege, `/` mounted read-only and `/data` read-write | what the manifests promise, read on the node from `/proc/<pid>` of the service |
+| Empty volume, no catalog yet: `/healthz` 200, `/readyz` 503, the API 401 without the token and 503 with it | "Empty volume, then restart", before the first ingest |
+| The stand-in catalog starts: `/readyz` 200, the readiness probe passes, `/api/v1/targets` answers the `star` snapshot | the same scenario: `/readyz` goes from `503` to `200` |
+| The catalog stopped and the pod deleted: the new pod, on the same volume, answers `/readyz` 200 and the same `snapshot.id`, read from the volume | the same scenario: the restart |
+| Every file the container sees outside `/data`, `/proc` and `/sys`, listed from the node with size, time and digest before the first ingest and after an ingest, a refresh and one request to every route of the OpenAPI document: the two listings are equal, and `/data` holds files | "Nothing written outside the data directory": every file created or changed lies under the data directory |
+| The same listings, equal too, on a second pod of the same image and arguments whose root filesystem is writable; no refusal in the log | the same scenario: no write to the root filesystem was attempted and refused. A refused write leaves nothing to list; on a writable root it would have left a file or changed a directory |
+| The tokens occur in no pod log, no output of the run and no file of the data directory; no manifest declares a Secret | the tokens are neither logged nor stored nor committed |
+
+Requests go through `kubectl port-forward` to the pod, on a local port kubectl chooses.
+
+It removes what it made on every exit, failure and interrupt included: the port-forwards by
+their process ids, the namespace, its two images from the node, and the cluster when it
+created it; a node it found stopped is stopped again. The two images stay in Docker on the
+machine, as build products. `SMOKE_KEEP=1` keeps the namespace, the cluster and the temporary
+directory with the logs; the test refuses to run while the namespace of a kept run exists.
+`SMOKE_TIMEOUT` (seconds, default 180) bounds each wait.
+
+It does not cover: whether the NetworkPolicy is enforced (the cluster has no pod to connect
+from, and requests through a port-forward are not subject to it), a catalog over HTTPS, a
+volume other than the local-path volume of kind, a node of another architecture, and a write
+the service would attempt and undo without changing the time of a directory.
 
 ## Backstage test application
 

@@ -2,7 +2,7 @@
 title: TARGET architecture
 description: Context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model and deployment. Proposed for Gate 1.
 status: proposed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # TARGET architecture
@@ -277,7 +277,16 @@ flowchart TB
 ```
 
 - One static binary in a minimal image, running as a non-root user with a read-only root
-  filesystem; the data directory is the only writable path.
+  filesystem; the data directory is the only writable path. The image is the `Dockerfile` of
+  the repository and the manifests are `deploy/kubernetes`; `mise run smoke` deploys them on
+  a kind cluster ([harness](harness.md)). As built: the image has no base image and holds,
+  beside the binary, the CA bundle the catalog's certificate is verified with; the binary is
+  linked against musl, and is slower than the one the
+  [performance baseline](studies/performance-baseline.md) measured, about twice on `targets`
+  at 10,000 entities.
+- The PersistentVolumeClaim is in the manifests; a deployment without history replaces it by an
+  `emptyDir`. The Secret is not: no token is written in a manifest. The NetworkPolicy selects
+  the Backstage pods by a label the operator sets.
 - Single replica: the refresh loop and the snapshot store assume one writer. `Recreate` avoids
   two pods on one volume.
 - Without a volume, history is lost on restart and the current snapshot is rebuilt from the

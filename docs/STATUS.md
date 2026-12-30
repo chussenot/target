@@ -2,7 +2,7 @@
 title: TARGET status
 description: Where the work stands. Updated at the end of every session.
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Status
@@ -51,9 +51,10 @@ Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allo
   `mise run check` fails when the two differ, when a route is served and not described or the
   reverse, or when a real response of a fixture does not validate against its schema;
   `mise run openapi` writes the copy. Slice 4 generates the plugin's types from that file.
-- Not held yet, of spec `http-api`, "Single read-only container": the scenario "Nothing written
-  outside the data directory", and the container itself in "Empty volume, then restart", which
-  is held on a plain process. Both need the image of `tgt-5.3`.
+- Of spec `http-api`, "Single read-only container": both scenarios are held on the image, in
+  the kind cluster, by `mise run smoke` ([harness.md](harness.md), "Deployment smoke test"),
+  which is not part of `check` and not in CI. "Empty volume, then restart" is also held on a
+  plain process by `mise run check`.
 
 ## Slice 4, as it stands
 

@@ -2,7 +2,7 @@
 title: Demo commands
 description: One command that shows the MVP end to end on fixtures, then the commands that show each slice working, on fixtures, on the generated catalog and against the Backstage test application, and where to click in the plugin.
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Demo commands
@@ -417,6 +417,45 @@ the Chromium of the pinned Playwright ([harness](harness.md), "End-to-end browse
 
 ```sh
 mise run e2e
+```
+
+## Slice 5: the image and Kubernetes
+
+The image of `target`, built from the `Dockerfile`: one static binary, on no base image,
+running as a user that is not root. It needs Docker. Ingest a fixture with it on a read-only
+root filesystem:
+
+```sh
+mise run image
+docker run --rm --read-only --volume "$PWD/fixtures/shared-database:/fixture:ro" target:0.1.0 ingest --from-file /fixture
+```
+
+The same image on the kind cluster of this machine, deployed by the manifests of
+`deploy/kubernetes` beside a stand-in catalog that serves `fixtures/star`. One command builds,
+deploys, checks and removes everything, cluster included when it created it, and prints one
+line per check ([harness](harness.md), "Deployment smoke test"):
+
+```sh
+mise run smoke
+```
+
+`/readyz` is `503` on the empty volume and `200` after the first ingest; the pod, restarted on
+the same volume with the catalog gone, serves the same snapshot id; and no file outside the
+data directory was created or changed. To look at the deployment yourself, keep it, forward a
+port and read the token from the Secret the test made:
+
+```sh
+SMOKE_KEEP=1 mise run smoke
+kubectl --context kind-target --namespace target-smoke get pods,service,persistentvolumeclaim,networkpolicy
+kubectl --context kind-target --namespace target-smoke port-forward service/target 8080:8080 &
+forward_pid=$!
+until curl -fsS http://127.0.0.1:8080/readyz > /dev/null 2>&1; do sleep 0.2; done
+curl -s http://127.0.0.1:8080/readyz
+token="$(kubectl --context kind-target --namespace target-smoke get secret target -o jsonpath='{.data.TARGET_API_TOKEN}' | base64 -d)"
+curl -s -H "Authorization: Bearer $token" http://127.0.0.1:8080/api/v1/targets | jq -c '.data.targets[0] | {ref, blastRadius: .blastRadius.count}'
+kill "$forward_pid"
+kubectl --context kind-target delete namespace target-smoke
+mise run kind -- down
 ```
 
 ## The data gate, for the operator
