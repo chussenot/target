@@ -8,11 +8,17 @@ updated: 2026-12-30
 
 # Status
 
-**Stage:** Gate 3 of the change brief: awaiting the operator. The change
-[experiment proposals](../explanation/brief-experiment-proposals.md) went through its Phases 0
-to 3, preparation, research, architecture, specification and plan. Nothing of it is built and
-nothing starts before the gate: [reviews/gate-3.md](../explanation/reviews/gate-3.md) holds
-sixteen decisions for the operator. See "Experiment proposals, Phases 0 to 3" below.
+**Stage:** Phase 4 of the change brief, implementation, is starting, in the order of the plan.
+Gate 3 of the change [experiment proposals](../explanation/brief-experiment-proposals.md) was
+approved on 2026-12-30 by one instruction of the operator: make a recommendation for every
+decision and follow them. The sixteen recommendations of
+[reviews/gate-3.md](../explanation/reviews/gate-3.md) are followed as its "Outcome" says; the
+operator did not answer them one by one and can reopen any of them. Nothing of the change is
+built. See "Experiment proposals, Phases 0 to 3" below.
+
+**Still asked of the operator:** the count of workload hints on the real catalog
+(`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
+of the plan.
 
 **The MVP is finished:** Stage F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
 (`tgt-5.2`), the image, the manifests and their smoke test (`tgt-5.3`) and the documentation
@@ -41,11 +47,14 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | Gate 2 | passed by instruction, review findings resolved |
 | E Implementation | Slice 1 done, the data gate included: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 proposed ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs and a seventh prepared for the gate, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
-| Gate 3 | awaiting the operator: [reviews/gate-3.md](../explanation/reviews/gate-3.md). The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
+| Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
+| Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
+| Change "experiment proposals", Phase 4 | starting. Task 1.1, the record of Gate 3, is done. Next in the order of the plan: 1.11, the workspace version. No production code yet |
 
-Every bead of the MVP is closed. The 60 beads of the change are open and all but one wait for
-the gate: `bd ready` holds `tgt-xp-1.1`, Gate 3, for the operator, and its slice.
+Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1`, the record of
+Gate 3, is closed and 59 are open. `bd ready` holds the six slices and three tasks:
+`tgt-xp-1.11`, the workspace version, next in the order of the plan, and `tgt-xp-3.1` and
+`tgt-xp-3.2`, which waited for the gate alone.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
@@ -90,8 +99,8 @@ Not verified, by anyone, anywhere in this repository:
 ## Experiment proposals, Phases 0 to 3
 
 The change of [the change brief](../explanation/brief-experiment-proposals.md), as it stands on
-2026-12-30, before Gate 3. **Nothing of the design is built**: no crate, no command, no route,
-no fixture of the change exists.
+2026-12-30, after Gate 3 approved it. **Nothing of the design is built**: no crate, no command,
+no route, no fixture of the change exists.
 
 Done:
 
@@ -105,14 +114,21 @@ Done:
   the count of workload hints, `mise run hints-count`
   ([Count the workload hints](../how-to/count-workload-hints.md)), which since the review also
   counts the declared label selectors by shape.
-- Phase 2: [architecture](../explanation/architecture.md) §12, ADRs 0017 to 0028, all
-  **proposed**, and risks R35 to R50.
-- Phase 3: the change `experiment-proposals`: four new capabilities, `http-api`,
-  `topology-visualization` and, prepared for the gate, `graph-analytics` modified; 54 tasks,
-  each one bead (`tgt-xp-…`).
+- Phase 2: [architecture](../explanation/architecture.md) §12, ADRs 0017 to 0028,
+  **approved** at Gate 3, 0022 to 0025 and 0027 subject to task 3.3, and risks R35 to R50.
+- Phase 3: the change `experiment-proposals`: four new capabilities, `http-api` and
+  `topology-visualization` modified; 54 tasks, each one bead (`tgt-xp-…`). The delta prepared
+  on `graph-analytics` was removed at the gate.
 - The independent review of Gate 3 and its resolutions: risks R51 to R59, the specs, ADRs
   0022 to 0025, 0027 and 0028, the plan and the beads amended
   ([reviews/gate-3.md](../explanation/reviews/gate-3.md), section 4).
+- Gate 3, answered on 2026-12-30, and its record, task 1.1: [build brief](../explanation/brief.md)
+  §2 amended as ADR 0017 states; the hypothesis kind renamed `replica-tolerance`; a forced
+  termination left out of the fault; a draft for an API under a label other than `shared-api`,
+  a draft for a Resource under `shared-resource` and a refusal as YAML over HTTP removed from
+  the first iteration ([reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome"). The
+  README, `CLAUDE.md` and the boundaries of the architecture are unchanged: they state what is
+  built.
 
 Run, in the spikes, on throwaway kind clusters and outside the repository's workspace:
 
@@ -130,7 +146,10 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 Not run, by anyone:
 
 - **Anything of the design**: it does not exist yet.
-- **The count of hints on the real catalog.** The operator has not shared it (R39).
+- **The count of hints on the real catalog.** The operator has not shared it (R39). It is
+  still asked, before Slice 2.
+- **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
+  plan, the ADRs and the build brief were reviewed by nobody.
 - **Ran, output not kept**, to run again in task 3.3: the 13 server-side dry runs of the CRD
   strictness table; the engine that waits for a ChaosExperiment and starts by itself; the
   refusal of `labelMatchMode` and of `initialDelaySeconds`; the experiment log of the run with
@@ -151,8 +170,9 @@ Not run, by anyone:
 tags `v0.1.0` and `v0.2.0` both exist and `CHANGELOG.md` has a section for v0.2.0; the commit
 tagged `v0.2.0` changed `CHANGELOG.md` and nothing else, and eight commits follow it. An
 artefact of the change would copy 0.1.0 into `origin.toolVersion`, the `tool-version` label
-and `package.json`. Settling it is the operator's decision: task 1.11 of the plan, second
-after the gate (R59).
+and `package.json`. Gate 3 settled the number (decision 15): task 1.11 of the plan, next
+after the gate, sets the workspace to 0.2.0, the latest tag (R59). It is not done: the
+workspace still says 0.1.0.
 
 ## Slice 2, as it stands
 
@@ -284,8 +304,8 @@ Each is a row of [risks.md](../explanation/risks.md), checked in the code on 202
   is room left, not a measured bound (R33).
 - The version and the tags disagree: the workspace and `target --version` say 0.1.0, while
   the tags `v0.1.0` and `v0.2.0` exist and `CHANGELOG.md` records v0.2.0. The commit tagged
-  `v0.2.0` changed the changelog only: the version was not bumped with it. Not settled here:
-  the operator decides the number (R59; task 1.11 of the change).
+  `v0.2.0` changed the changelog only: the version was not bumped with it. Settled at Gate 3
+  and not applied yet: task 1.11 of the change sets the workspace to 0.2.0 (R59).
 
 ## Documentation
 

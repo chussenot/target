@@ -29,12 +29,19 @@ never the `bd init` it suggests
 
    ```text
    ○ tgt-xp-1 P1 [epic] Slice 1: contract
-   ○ tgt-xp-1.1 P2 1.1 Record the decisions of Gate 3: rewrite build brief §2 as ADR 0017 states, set ADRs 0017 t ← Slice 1: contract
+   ○ tgt-xp-2 P1 [epic] Slice 2: generation
+   ○ tgt-xp-3 P1 [epic] Slice 3: Litmus export
+   ○ tgt-xp-4 P1 [epic] Slice 4: results and status
+   ○ tgt-xp-5 P1 [epic] Slice 5: API and plugin
+   ○ tgt-xp-6 P1 [epic] Slice 6: verification
+   ○ tgt-xp-3.1 P2 3.1 Vendor the CRD file and the pod-delete fault file of Litmus 3.33.0 with a list of their so ← Slice 3: Litmus export
+   ○ tgt-xp-3.2 P2 3.2 Add the harness task that installs the pinned Litmus on the kind cluster, outside `check`: ← Slice 3: Litmus export
+   ○ tgt-xp-1.11 P2 1.11 Settle the workspace version against the tags before any artefact carries it: `Cargo.toml` ← Slice 1: contract
    ```
 
-   Take the first task in the order of the plan. An epic is not work: it holds the tasks of
-   a slice. `tgt-xp-6.6`, the experiment gate, is the operator's. Nothing starts before Gate 3
-   approves the change.
+   Take the first task in the order of the plan, here 1.11: the queue is not sorted by it. An
+   epic is not work: it holds the tasks of a slice. `tgt-xp-6.6`, the experiment gate, is the
+   operator's. Gate 3 approved the change on 2026-12-30: `tgt-xp-1.1`, its record, is closed.
 
 2. Read it, its acceptance criteria above all, and the specs it names:
 

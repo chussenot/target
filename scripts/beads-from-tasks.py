@@ -62,7 +62,6 @@ PLANS = {
             "1.2": ["litmus-export"],
             "2.1": ["proposal-generation", "execution-results"],
             "3.3": ["litmus-export", "execution-results"],
-            "3.8": ["litmus-export", "graph-analytics"],
             "4.4": [XP_CONTRACT],
             "5.1": ["http-api"], "5.2": ["http-api"], "5.3": ["http-api"],
             "5.4": ["http-api"], "5.5": ["http-api"], "5.10": ["http-api"],

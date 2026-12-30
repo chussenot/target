@@ -139,11 +139,15 @@ The engine SHALL write every tunable that decides what is deleted, how and for h
 - **THEN** `TARGET_PODS`, `NODE_LABEL`, `annotationCheck`, `labelMatchMode`, `initialDelaySeconds`, `sloProbe` and `evaluationTimeout` do not occur
 
 ### Requirement: Fixed tunables and the recovery observation
-The engine SHALL write `FORCE` `"true"` for a `forced` termination and `"false"` otherwise, and `PODS_AFFECTED_PERC` `"0"` for one pod and the percent otherwise. It SHALL always write `SEQUENCE` `"parallel"`, `RAMP_TIME` `"0"`, `RANDOMNESS` `"false"`, `POD_TERMINATION_ORDER` `"random"`, `DEFAULT_HEALTH_CHECK` `"true"` and `jobCleanUpPolicy: retain`; no proposal field or option changes them. `statusCheckTimeouts` SHALL hold `delay` 2 and, as `timeout`, the recovery observation in seconds.
+The engine SHALL write `PODS_AFFECTED_PERC` `"0"` for one pod and the percent otherwise. It SHALL always write `FORCE` `"false"`, `SEQUENCE` `"parallel"`, `RAMP_TIME` `"0"`, `RANDOMNESS` `"false"`, `POD_TERMINATION_ORDER` `"random"`, `DEFAULT_HEALTH_CHECK` `"true"` and `jobCleanUpPolicy: retain`; no proposal field or option changes them. `statusCheckTimeouts` SHALL hold `delay` 2 and, as `timeout`, the recovery observation in seconds.
 
 #### Scenario: Fixed tunables cannot be set
 - **WHEN** the fields of the contract and the options of `target proposal export` are listed
-- **THEN** none sets the sequence, the ramp time, the randomness, the termination order or the clean-up policy
+- **THEN** none sets a forced termination, the sequence, the ramp time, the randomness, the termination order or the clean-up policy
+
+#### Scenario: Never a forced deletion
+- **WHEN** the golden engine of every exportable fixture is searched
+- **THEN** `FORCE` is the quoted string `"false"` in each, and `"true"` is the value of no `FORCE`
 
 ### Requirement: Probe pair per proposal probe
 For each probe of the proposal the engine SHALL hold two HTTP probes on the same URL, in this order: `pre-<name>`, checked once before the fault, and `hyp-<name>`, checked continuously through the fault and the recovery, both stopping the experiment on failure. Each uses `GET`, compares the response code for equality with the expected status, and verifies TLS certificates. No probe carries a header, a secret reference or a command.

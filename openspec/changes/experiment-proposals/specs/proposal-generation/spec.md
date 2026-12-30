@@ -22,7 +22,7 @@ Conventions used by the scenarios: fixture entities are named by `metadata.name`
 - **THEN** none takes more than one ref, a label alone or a filter
 
 ### Requirement: Labels that give a draft
-A draft SHALL be given for a Component that carries `potential-spof`, `fan-in-hub` or `transit-point`, with the redundancy hypothesis on that component. For any other label on an entity the answer MUST be a refusal: `cycle-member` with reason `cycle-member`; `fan-out-hub` and `cluster-coupling` with reason `label-not-supported`. A target that carries no label is refused with `no-label`, and a label the target does not carry with `label-not-carried`.
+A draft SHALL be given for a Component that carries `potential-spof`, `fan-in-hub` or `transit-point`, with the `replica-tolerance` hypothesis on that component. For any other label on an entity the answer MUST be a refusal: `cycle-member` with reason `cycle-member`; `fan-out-hub` and `cluster-coupling` with reason `label-not-supported`. A target that carries no label is refused with `no-label`, and a label the target does not carry with `label-not-carried`.
 
 #### Scenario: Potential SPOF and fan-in hub
 - **WHEN** drafts are asked for `hub-selector` on `workload-hints` with `--label potential-spof` and with `--label fan-in-hub`
@@ -46,7 +46,7 @@ A draft SHALL be given for a Component that carries `potential-spof`, `fan-in-hu
 - **THEN** the first answer is a refusal with reason `no-label` and the second with reason `label-not-carried`
 
 ### Requirement: Default label
-Without `--label`, the draft SHALL be for the first label the target carries in this order: `potential-spof`, `fan-in-hub`, `transit-point`, `shared-api`, `shared-resource`. The answer MUST name the label chosen and the other labels of the target that would also give a draft. When the target carries labels and none is in that list, the refusal is the one of its first label in the order of `graph-analytics`.
+Without `--label`, the draft SHALL be for the first label the target carries among those that can give a draft for its kind: `potential-spof`, `fan-in-hub`, `transit-point`, in this order, for a Component or a Resource; `shared-api` for an API. The answer MUST name the label chosen and the other labels of the target that would also give a draft. When the target carries labels and none of these, the refusal is the one of its first label in the order of `graph-analytics`.
 
 #### Scenario: Two labels on one hub
 - **GIVEN** `workload-hints`, where `hub-selector` carries `potential-spof` and `fan-in-hub`
@@ -59,7 +59,7 @@ Without `--label`, the draft SHALL be for the first label the target carries in 
 - **THEN** the answer is a refusal with reason `label-not-supported`
 
 ### Requirement: Single-provider API draft on the provider
-For an API that carries `shared-api`, `potential-spof`, `fan-in-hub` or `transit-point` and has exactly one declared provider, the draft SHALL keep the API as the target of its origin, describe the workload of the provider, observe the provider in its probes, and cite the `api-provision` edge by its id in the evidence. The annotations read are those of the provider. With several providers the answer MUST be the refusal `multi-provider-api`, naming them; with none, `api-without-provider`.
+Under `shared-api`, an API with exactly one declared provider SHALL give a draft that keeps the API as the target of its origin, describes the provider's workload from the provider's annotations, observes the provider in its probes, and cites the `api-provision` edge by its id. With several providers the answer MUST be `multi-provider-api`, naming them; with none, `api-without-provider`. Under `potential-spof`, `fan-in-hub` or `transit-point` an API MUST be refused with `label-not-supported`.
 
 #### Scenario: Shared API with one provider
 - **GIVEN** `proposal-rows`, where `orders` is the only provider of `orders-api`, consumed by `web` and `mobile`
@@ -76,13 +76,23 @@ For an API that carries `shared-api`, `potential-spof`, `fan-in-hub` or `transit
 - **WHEN** a draft is asked for `api:default/orphan-api` on `proposal-rows`
 - **THEN** the answer is a refusal with reason `api-without-provider`
 
+#### Scenario: API that also carries a label about being required
+- **GIVEN** `proposal-rows` with the potential-SPOF floor set to 2, where `orders-api`, consumed by `web` and `mobile` of two systems, carries `potential-spof` and `shared-api`
+- **WHEN** a draft is asked for `api:default/orders-api` without `--label`, then with `--label potential-spof`
+- **THEN** the first answer is a draft for `shared-api` on `orders`, and the second is a refusal with reason `label-not-supported` that names `potential-spof`
+
 ### Requirement: Resource draft only with declared workload hints
-For a Resource that carries `potential-spof`, `fan-in-hub`, `transit-point` or `shared-resource`, a draft SHALL be given only when its selector is `declared` by an annotation. Otherwise the answer MUST be the refusal `resource-without-hints`, whose text says that deleting a pod says nothing of a resource that is not declared to run as pods. The entity name is never used to guess a selector for a Resource.
+A Resource SHALL give a draft only when its selector is `declared` by an annotation, and then under `potential-spof`, `fan-in-hub` or `transit-point` alone: under `shared-resource` it MUST be refused with `label-not-supported`. Without a declared selector the answer under any of the four MUST be the refusal `resource-without-hints`, which says that deleting a pod says nothing of a resource not declared to run as pods. The entity name is never used to guess a selector for a Resource.
 
 #### Scenario: Resource that declares a selector
-- **GIVEN** `proposal-rows`, where `cache` declares a label selector and a namespace and is required by `web` and `mobile`
-- **WHEN** a draft is asked for `resource:default/cache`
-- **THEN** the answer is a draft for `shared-resource` whose selector and namespace are `declared`
+- **GIVEN** `proposal-rows` with the potential-SPOF floor set to 2, where `cache`, which declares a label selector and a namespace and is required by `web` and `mobile` of two systems, carries `potential-spof` and `shared-resource`
+- **WHEN** a draft is asked for `resource:default/cache` without `--label`
+- **THEN** the answer is a draft for `potential-spof` whose selector and namespace are `declared`, and it lists no other label that gives a draft
+
+#### Scenario: Shared resource gives no draft
+- **GIVEN** `proposal-rows`, where `cache` carries `shared-resource` alone under the default configuration
+- **WHEN** a draft is asked for `resource:default/cache` under the default configuration, and with `--label shared-resource` with the potential-SPOF floor set to 2
+- **THEN** each answer is a refusal with reason `label-not-supported` that names `shared-resource`
 
 #### Scenario: Resource without annotation
 - **WHEN** a draft is asked for `resource:default/ledger` on `proposal-rows`, and for `resource:default/db` on `shared-database`
@@ -168,7 +178,7 @@ The origin of a draft SHALL hold the snapshot id, the tool version, the analysis
 - **THEN** the two drafts have the same `id`, different origins and different digests
 
 ### Requirement: Hypothesis and defaults of a draft
-The hypothesis of a draft SHALL be built from fixed templates filled with the label's evidence and the dossier's unknown `runtime-redundancy`, never from free text. A draft SHALL write the documented defaults: one pod, 30 seconds, an interval of 10 seconds, `graceful`; one probe on the entity observed, expecting status 200; `approvalRequired` true. The unknown `dependency-criticality` and the dependents MUST NOT give a probe.
+The hypothesis of a draft SHALL be built from fixed templates filled with the label's evidence and the dossier's unknown `runtime-redundancy`, never from free text. A draft SHALL write the documented defaults: one pod, 30 seconds, an interval of 10 seconds; one probe on the entity observed, expecting status 200; `approvalRequired` true. The unknown `dependency-criticality` and the dependents MUST NOT give a probe.
 
 #### Scenario: Statement of a potential SPOF draft
 - **WHEN** a draft is asked for `hub-selector` on `workload-hints`
@@ -176,7 +186,7 @@ The hypothesis of a draft SHALL be built from fixed templates filled with the la
 
 #### Scenario: Defaults
 - **WHEN** any draft is produced
-- **THEN** the fault is `pod-delete` on one pod for 30 seconds every 10 seconds, `graceful`, there is exactly one probe, it observes the entity whose workload is described, and no probe observes a dependent
+- **THEN** the hypothesis kind is `replica-tolerance`, the fault is `pod-delete` on one pod for 30 seconds every 10 seconds, there is exactly one probe, it observes the entity whose workload is described, and no probe observes a dependent
 
 ### Requirement: Probe path candidates from the dossier surfaces
 The entry of a probe URL SHALL list path candidates: the `GET` operations whose path holds no `{`, of the OpenAPI definitions of the APIs the observed entity is declared to provide as their only provider, read from the surfaces of the dossier and from nothing else. With no candidate the entry MUST say so. A draft SHALL never assemble an address, a host or a port, and SHALL say that no header can be sent, so an endpoint that needs a token cannot be probed.
@@ -202,7 +212,7 @@ The same snapshot file, tool version and analysis configuration SHALL give a byt
 - **THEN** the two outputs of each format are byte-identical
 
 #### Scenario: Golden drafts
-- **WHEN** the drafts of `hub-selector`, `hub-id`, `hub-both`, `hub-name`, `hub-empty`, `hub-set`, `hub-multi`, `hub-invalid`, `hub-cluster`, `orders-api`, `cache` and `l1` are produced with the default configuration
+- **WHEN** the drafts of `hub-selector`, `hub-id`, `hub-both`, `hub-name`, `hub-empty`, `hub-set`, `hub-multi`, `hub-invalid`, `hub-cluster`, `orders-api` and `l1` are produced with the default configuration, and the draft of `cache` on `proposal-rows` with the potential-SPOF floor set to 2
 - **THEN** each equals its golden file
 
 #### Scenario: Whole lists
@@ -221,8 +231,8 @@ Asking for a draft or a refusal SHALL change no snapshot file and no output of `
 - **THEN** every golden dossier and every `expected.json` of the fixtures that existed before it is unchanged and still passes
 
 ### Requirement: Wording of generated text
-Every text a draft or a refusal holds SHALL write "Potential SPOF" and never a bare "SPOF", "declared" for what is read from the catalog, and "upper bound over declared dependencies" beside a blast radius. It MUST NOT contain "redundant", "alternative path" or "fallback", nor say that an experiment proves anything; "redundancy" appears only as the hypothesis kind and in the unknown `runtime-redundancy`.
+Every text a draft or a refusal holds SHALL write "Potential SPOF" and never a bare "SPOF", "declared" for what is read from the catalog, and "upper bound over declared dependencies" beside a blast radius. It MUST NOT contain "redundant", "alternative path" or "fallback", nor say that an experiment proves anything; "redundancy" appears only inside `runtime-redundancy`, the identifier of the dossier's unknown, cited as the dossier prints it.
 
 #### Scenario: Forbidden words on every golden draft
 - **WHEN** the golden drafts and the refusals of every fixture are searched
-- **THEN** "redundant", "alternative path", "fallback", "proves" and "proof" do not occur, "SPOF" is always preceded by "Potential", and "redundancy" occurs only in `hypothesis.kind` and in `runtime-redundancy`
+- **THEN** "redundant", "alternative path", "fallback", "proves" and "proof" do not occur, "SPOF" is always preceded by "Potential", and "redundancy" occurs only inside the identifier `runtime-redundancy`

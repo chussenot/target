@@ -2,7 +2,7 @@
 title: "ADR 0018: Two new crates carry the boundary, and the contract crate owns canonical JSON"
 description: "Confirms change brief §5.1 and decides its open point: canonical JSON moves to the contract crate and the core re-exports it."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 

@@ -1,21 +1,114 @@
 ---
 title: Gate 3
-description: Decisions for the operator, departures from the change brief, open risks, the independent review, the critical path and what will not be built, for the change "experiment proposals" after its Phases 0 to 3.
+description: The outcome of the gate, the decisions for the operator, departures from the change brief, open risks, the independent review, the critical path and what will not be built, for the change "experiment proposals" after its Phases 0 to 3.
 audience: maintainers
-status: awaiting-operator
+status: approved
 updated: 2026-12-30
 ---
 
 # Gate 3
+
+## Outcome
+
+**Outcome (2026-12-30): approved, by one instruction.** The operator did not answer the
+sixteen decisions of section 1 one by one. The answer was one instruction: make a
+recommendation for every decision and follow them, with the operator's agreement. The
+recommendations of section 1 are therefore followed, as below. Where a recommendation was
+conditional, its firm form is followed, and the table says who made it firm.
+
+| # | Followed as |
+|---|---|
+| 1 | Accepted: an export with no opt-in of the workload owner, for the environments of decision 6 only |
+| 2 | Accepted, **subject to task 3.3**: `Stopped` with a failed hypothesis probe reads `contradicts`, and the row stays marked pending until the pair has run |
+| 3 | Renamed: the hypothesis kind is `replica-tolerance` wherever it is an identifier or the name of the kind. The delta prepared on `graph-analytics` is removed. The change brief keeps its own word |
+| 4 | Accepted: the package carries the upstream ChaosExperiment, unmodified, under `manifests/` |
+| 5 | `target.internal` is kept. **Made firm by the author**, not by the operator: the recommendation was a domain the operator owns if there is one, and none is known to the author. Until task 1.2 lands it can change at no cost |
+| 6 | The allow-list of whoever exports holds `kind-test` only until the experiment gate; the operator's non-production names come then. An environment that is a name bound to no cluster is accepted |
+| 7 | Accepted: one stored proposal per id and directory |
+| 8 | Accepted: every signed-in Backstage user sees the namespaces, selectors, in-cluster addresses and service account names of stored proposals. **Made firm by the author**, on an assumption the operator did not state: that the audience of the operator's Backstage is its engineers |
+| 9 | The proposals directory reaches the pod by a volume filled by hand or by a ConfigMap. The git-sync sidecar is not built now |
+| 10 | The hints stay in `raw`. The count on the real catalog was not shared: it is **still asked of the operator**, before Slice 2 |
+| 11 | Accepted: a refusal is answered `200` with a typed body, and the package and results routes answer `503` before the first snapshot |
+| 12 | Accepted: the time of a result is "not known" without `--engine` |
+| 13 | The bounds are accepted: duration 10 to 600 s, interval from 10 s, at most 60 rounds. A forced termination is left out of the first iteration: the fault holds no termination parameter and the export always writes `FORCE` as `"false"`. `deployment` is the only exported kind until task 3.3 |
+| 14 | ADRs 0017, 0018, 0019, 0020, 0021, 0026 and 0028 are approved. ADRs 0022, 0023, 0024, 0025 and 0027 are approved **subject to task 3.3**: each says so in its first line |
+| 15 | The workspace version is set to 0.2.0, the latest tag, by task 1.11, before task 1.2. Not done with this outcome: the workspace still says 0.1.0 |
+| 16 | The three extensions are removed. A draft for an API under a label other than `shared-api`, and for a Resource under `shared-resource`, is refused with `label-not-supported`. A refusal over HTTP is JSON whatever the format asked |
+
+**The operator can reopen any of the sixteen.** The last column of section 1 says what the
+other choice costs, where the packet priced it. Three of those costs depend on when: the kind
+of decision 3 is part of the id, so a rename after the first stored proposal renames every
+stored proposal, engine and result file; the group of decision 5, after the first stored
+proposal or exported package, changes every `apiVersion`, label key and annotation key, and
+stored files are rewritten by hand; adding the `forced` of decision 13 later is an addition to
+the schema and changes no id.
+
+**Still asked of the operator.** The count of workload hints on the real catalog (decision
+10), before Slice 2. And the experiment gate, task 6.6, at the end of the plan: one package
+run on a non-production cluster by whoever owns the namespace, with the environment names of
+decision 6.
+
+**Recorded with this outcome**, which is task 1.1:
+
+- [Build brief](../brief.md) §2 is amended as
+  [ADR 0017](../decisions/0017-litmus-resources-as-files.md) states. The README, `CLAUDE.md`
+  and the boundaries of the architecture are not: they state what is built, and nothing of
+  this change is.
+- ADRs 0017 to 0028 carry `status: approved`. The plan said "accepted"; `approved` is the
+  word the documentation uses for it.
+- Decisions 3, 13 and 16 changed the texts: four delta specs, `design.md`, `proposal.md`, the
+  plan, ADRs 0021, 0023 and 0028, architecture §12 and the risks. The change now holds six
+  delta specs and modifies two baseline requirements, both of `http-api`.
+- Task 1.11 names the number of decision 15 and how it is verified.
+
+**Settled by the author while recording, not by the operator.** Each can be reopened:
+
+- Decision 13: the fault has no termination parameter at all, where a parameter with one
+  value was the other way of leaving `forced` out.
+- Decision 16, Resources: the hints are judged before the label, so a Resource that declares
+  no workload is refused with `resource-without-hints` under any label, and
+  `label-not-supported` answers `shared-resource` on a Resource that declares one. Without
+  `--label`, the default label is chosen by kind.
+- Decision 16, fixtures: no fixture changed its shape. `cache` of `proposal-rows` is the
+  refusal row under the default configuration, and gives its draft, as `orders-api` gives its
+  refusal under `potential-spof`, with the potential-SPOF floor set to 2.
+- Decision 16, refusals: the packet said to decide the HTTP route and the command line
+  together, and the answer names HTTP. The command line keeps a refusal in the format asked.
+
+**Found while recording.** The identifier `runtime-redundancy`, which the built dossier prints
+and a draft cites, is not renamed: it is not new. The baseline requirement "Naming rules for
+analysis output" of `graph-analytics` has no exception for it; the exception is in "Dossier
+wording rules" of `target-dossier`. The two baseline texts disagree to the letter, and this
+change does not settle it (`design.md`, "For the gate", point 1).
+
+**Verified after recording**, on 2026-12-30 in a cloud session, on the tree of this outcome,
+which is not committed:
+
+| Command | Last line |
+|---|---|
+| `openspec validate --all --strict` | `Totals: 9 passed, 0 failed (9 items)` |
+| `mise run check-docs` | `check-docs: 118 pages, front matter, sections and nav all consistent` |
+| `mise run docs-build` | built, strict, no warning of a link or an anchor |
+| `mise run lint-scripts` | `pins_test: ok` |
+| `mise run check` | exit 0. The record touches no production code |
+| `scripts/beads-from-tasks.py experiment-proposals` | `tgt-xp-6.6`: four beads took the new text of their task, 1.11, 2.4, 2.6 and 3.8; run again after the close, it left `tgt-xp-1.1` closed |
+| `bd stats` | 109 issues: 59 open, 50 blocked, 50 closed, 9 ready |
+| `bd ready` | the six slices, and tasks 1.11, 3.1 and 3.2 |
+| `bd dep cycles` | `✓ No dependency cycles detected` |
+
+Not verified: see "Not verified" at the end of this page, which still holds.
+
+## The packet, as the operator read it
+
+Everything from here on is the packet as it stood when the operator answered, kept as a
+record of its day: "all proposed", "seven delta specs" and "the only one ready" were true
+then.
 
 **Summary.** The change [experiment proposals](../brief-experiment-proposals.md) is researched,
 designed, specified and planned, and nothing of it is built. The research overturned one
 safety item of the brief, the opt-in of the workload owner, which Litmus 3 does not have, and
 the independent review found no boundary violation and no blocker, nine major findings and
 twelve minor ones.
-
-**Work is stopped here.** Nothing starts before the operator has answered section 1: the
-answer is bead `tgt-xp-1.1`, the only one ready.
 
 Covers Phase 0 (preparation), Phase 1 (four [studies](../studies/index.md) and the count of
 workload hints), Phase 2 ([architecture](../architecture.md) §12, ADRs
@@ -25,6 +118,8 @@ Phase 3 (the change
 delta specs, 54 tasks, 60 beads).
 
 ## 1. Decisions for the operator
+
+*Answered on 2026-12-30: the outcome is in "Outcome", at the top of this page.*
 
 Sixteen. The first fourteen are those the independent reviewer listed; 15 and 16 come from
 its findings M8 and m12. **Every recommendation is a proposal of the author of this packet,
@@ -238,7 +333,10 @@ Run on 2026-12-30 in a cloud session, on the tree of this packet, which is not c
   no scenario was ever run.
 - **The count of hints on the real catalog**: not shared. The script ran on catalogs written
   for its test only.
-- **The resolutions of this review**, by anyone but their author.
+- **The resolutions of this review**, by anyone but their author. Still so after the outcome:
+  the gate was answered without a second independent pass.
+- **The recording of the outcome**, on 2026-12-30: the edits to the specs, the design, the
+  plan, the ADRs and the build brief are the work of one author and were reviewed by nobody.
 - Read, not run: `statefulset` and `daemonset`; the selection rules and the union of a
   selector's parts; how a percent rounds; `SEQUENCE: serial`; the verdict `Error`; a `Fail`
   with every probe passed; `experimentImage`; `POD_TERMINATION_ORDER: "random"`; the pod

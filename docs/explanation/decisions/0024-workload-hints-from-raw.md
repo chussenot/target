@@ -2,11 +2,15 @@
 title: "ADR 0024: Workload hints are read from raw by a fixed rule table, and the proposal copies what it used"
 description: "Confirms change brief §5.7 with the limits the study found, and settles two points where §4.3 and Backstage disagree."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
 # ADR 0024: Workload hints are read from raw by a fixed rule table, and the proposal copies what it used
+
+**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
+cluster: what that run contradicts amends this ADR before any code or golden file depends on
+it ([Gate 3](../reviews/gate-3.md), decision 14).
 
 ## Context
 
@@ -100,4 +104,6 @@ without.
   ([ADR 0023](0023-inert-export-without-owner-opt-in.md), [R51](../risks.md)).
 - `scripts/anonymise.py` drops annotations: a real catalog shared through it cannot test
   hints.
-- Promotion into `content` stays open and is listed at the gate with the count beside it.
+- Promotion into `content` stays open. Gate 3 kept the hints in `raw` (decision 10); the
+  count on the real catalog, still asked of the operator before Slice 2, is what would reopen
+  it.

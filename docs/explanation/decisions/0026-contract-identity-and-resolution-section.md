@@ -2,7 +2,7 @@
 title: "ADR 0026: The contract is target.internal/v1alpha1, and the source of a field sits in a separate resolution section"
 description: "Decides the two points change brief §0 and §6 leave to an ADR, and renames the Target section of §6, since target already has a meaning."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
@@ -64,7 +64,7 @@ account, and each probe URL.
 - **The fault and the probe timings have no entry.** They are not facts about the world: a
   draft writes the defaults of the hypothesis kind, stated in the reference, and they are
   reviewed with the file. This narrows "every field the export needs has one of four
-  sources" (§4.3) to the fields above, and is listed at the gate.
+  sources" (§4.3) to the fields above, and was listed at Gate 3.
 
 ## Alternatives
 
@@ -92,7 +92,10 @@ Resolution:
   is acceptance point 1.
 - Acceptance point 4, "one `inferred` field blocks the export", is a property of the type:
   no `CompleteProposal` exists for such a document.
-- If the operator names a domain before Gate 3 approves, only the three strings and the
-  label prefix change. After a package has been exported, the group is costly to change.
+- Gate 3 kept `target.internal` (decision 5). The recommendation was a domain the operator
+  owns, if there is one: none is known to the author, so the choice was made firm by the
+  author of the packet, not by the operator. Until task 1.2 lands, a domain the operator
+  names changes only the three strings and the label prefix, at no cost. After a package has
+  been exported, the group is costly to change.
 - The reference pages of the contract use "workload" for the section and keep "target" for
   the entity.

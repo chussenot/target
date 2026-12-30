@@ -2,11 +2,15 @@
 title: "ADR 0023: The export is inert and explicit, and claims no opt-in of the workload owner, because Litmus 3 has none"
 description: "Overturns one item of change brief §5.6: annotationCheck does not exist in Litmus 3.x. Confirms the rest, and says what protection is left."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
 # ADR 0023: The export is inert and explicit, and claims no opt-in of the workload owner, because Litmus 3 has none
+
+**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
+cluster: what that run contradicts amends this ADR before any code or golden file depends on
+it ([Gate 3](../reviews/gate-3.md), decision 14).
 
 ## Context
 
@@ -60,8 +64,8 @@ What an export is made of:
 | Inert when applied | `engineState: stop`, always written. The README gives the patch that starts it and the patch that stops it |
 | One namespace, three coordinates | `appns`, `applabel` and `appkind` are all written; the adapter's type has no optional one. `appkind` is `deployment`: only that kind was run. A proposal may say `statefulset` or `daemonset`, and the export refuses it as an unsupported parameter until task 3.3 has run them: "one pod" of a StatefulSet can be its primary |
 | The selector is not widened by Litmus | exactly one requirement `key=value`, with a non-empty key and a non-empty value. Several requirements, a set-based form, `key!=value`, `key==value`, a key alone and an empty value are each refused as an unsupported parameter. `labelMatchMode` is never written |
-| Every tunable written, as quoted strings | From the proposal: `TOTAL_CHAOS_DURATION`, `CHAOS_INTERVAL`, `FORCE`, `PODS_AFFECTED_PERC`. Fixed: `SEQUENCE: "parallel"`, `RAMP_TIME: "0"`, `RANDOMNESS: "false"`, `POD_TERMINATION_ORDER: "random"`, `DEFAULT_HEALTH_CHECK: "true"`, and on the engine `jobCleanUpPolicy: retain` and `statusCheckTimeouts` with `delay` 2 and the recovery observation of the proposal as `timeout`. The contract has no field for a range, for the sequence or for the order, so none can be asked for |
-| Bounded rounds | duration 10 to 600 s, interval from 10 s: at most 60 rounds of deletion a run. A safety bound, for the operator to confirm |
+| Every tunable written, as quoted strings | From the proposal: `TOTAL_CHAOS_DURATION`, `CHAOS_INTERVAL`, `PODS_AFFECTED_PERC`. Fixed: `FORCE: "false"`, `SEQUENCE: "parallel"`, `RAMP_TIME: "0"`, `RANDOMNESS: "false"`, `POD_TERMINATION_ORDER: "random"`, `DEFAULT_HEALTH_CHECK: "true"`, and on the engine `jobCleanUpPolicy: retain` and `statusCheckTimeouts` with `delay` 2 and the recovery observation of the proposal as `timeout`. The contract has no field for a forced termination, for a range, for the sequence or for the order, so none can be asked for. A forced termination was left out of the first iteration at Gate 3 (decision 13): adding it later is an addition to the schema and changes no id |
+| Bounded rounds | duration 10 to 600 s, interval from 10 s: at most 60 rounds of deletion a run. A safety bound, accepted at Gate 3 (decision 13) |
 | Never written | `TARGET_PODS`, `NODE_LABEL`, `annotationCheck`, any header, secret or token |
 | Precondition | the first probe is `SOT` with `stopOnFailure: true` on the hypothesis URL ([ADR 0027](0027-http-probes-get-only.md)): a target that does not answer before the fault is not touched |
 | Environment | the environment of the proposal must be in the proposal's own allowed list **and** in the allow-list of whoever exports (`--allow-environment`, `TARGET_ALLOWED_ENVIRONMENTS`), empty by default. It is then written where the executor reads: the annotation `target.internal/environment` of the engine, `package.json`, and the first lines of the README with "TARGET cannot tell which cluster this is applied to." |
@@ -93,8 +97,10 @@ What an export is made of:
    there, and the engine names it. It is consent for a namespace, not for a workload.
 
 This is weaker than the brief assumed. No control here belongs to the owner of the targeted
-workload unless that owner also owns the namespace. **It is a decision for the gate**: accept
-this residual, or require more before anything is exported.
+workload unless that owner also owns the namespace. **It was a decision for the gate**, which
+accepted this residual for the environments on the allow-list of whoever exports, and for no
+other: until the experiment gate that list holds `kind-test` only, and the operator's
+non-production names come then (Gate 3, decisions 1 and 6).
 
 **Not known to TARGET, and said in the README:** how many replicas the workload has. With
 one, "one pod" is every pod. A proposal may carry "at least two replicas" as a constraint;

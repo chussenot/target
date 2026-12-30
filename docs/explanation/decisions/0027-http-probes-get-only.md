@@ -2,11 +2,15 @@
 title: "ADR 0027: Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis"
 description: "Confirms change brief §4.6 and corrects its reason: an operator-mode HTTP probe has no headers field at all. Decides the probe modes."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
 # ADR 0027: Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis
+
+**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
+cluster: what that run contradicts amends this ADR before any code or golden file depends on
+it ([Gate 3](../reviews/gate-3.md), decision 14).
 
 ## Context
 

@@ -2,7 +2,7 @@
 title: "ADR 0021: No lifecycle state is stored; a proposal has an id derived from its question and a digest of its content"
 description: "Confirms change brief §5.4, defines the id, the digest and the comparison of origins, and renames 'origin drift', since drift already has a meaning."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
@@ -49,12 +49,17 @@ anyone can call.
 **The id** names the question, not the answer:
 
 ```text
-key  = canonical JSON of {"fault": "pod-delete", "hypothesis": "redundancy",
+key  = canonical JSON of {"fault": "pod-delete", "hypothesis": "replica-tolerance",
                           "label": <label id>, "target": <target ref of the origin>}
 id   = "tgt-" + slug + "-" + the first 10 hexadecimal characters of SHA-256(key)
 slug = the name of the target ref, every character outside [a-z0-9] replaced by "-",
        runs of "-" merged, cut to 20 characters, "-" trimmed at both ends
 ```
+
+The hypothesis kind in the key is `replica-tolerance`. The change brief names the hypothesis
+"redundancy", a word the wording rule forbids in any output of the tool: Gate 3 renamed the
+kind before any id existed (decision 3). Renaming it later would rename every stored proposal,
+engine and result file.
 
 With an empty slug the id is `tgt-<hash>`. An id has at most 35 characters, starts with a
 letter and is a DNS-1123 label. It holds no snapshot id, threshold, evidence or environment,
@@ -102,8 +107,8 @@ compares.
 
 ## Consequences
 
-- Decision for the gate: one stored proposal per id and directory. A second environment is a
-  later version of the same file, or another directory.
+- One stored proposal per id and directory, accepted at Gate 3 (decision 7). A second
+  environment is a later version of the same file, or another directory.
 - The brief's "origin drift" becomes "origin: changed" everywhere, acceptance point 9
   included.
 - A result binds to the engine name, so to the id and to twelve characters of the digest;

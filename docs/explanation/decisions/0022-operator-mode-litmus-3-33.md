@@ -2,11 +2,15 @@
 title: "ADR 0022: Operator mode on Litmus 3.33.0, and the package carries the upstream pod-delete ChaosExperiment unmodified"
 description: "Confirms change brief §5.5 with one correction: an engine alone is not self-contained. Pins the version, the fault file and the CRD file by sha256."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-30
 ---
 
 # ADR 0022: Operator mode on Litmus 3.33.0, and the package carries the upstream pod-delete ChaosExperiment unmodified
+
+**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
+cluster: what that run contradicts amends this ADR before any code or golden file depends on
+it ([Gate 3](../reviews/gate-3.md), decision 14).
 
 ## Context
 
