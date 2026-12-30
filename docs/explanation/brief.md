@@ -3,7 +3,7 @@ title: TARGET build brief
 description: Source of intent for building TARGET with a coding agent. Covers product, semantics, decisions, process and gates.
 audience: contributors, maintainers
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # TARGET build brief
@@ -61,10 +61,16 @@ Questions the MVP must answer:
 
 **Excluded permanently.**
 
-- Datadog in every form: no integration, compatibility layer, model, dependency or roadmap item.
-- Failure injection, experiment orchestration, infrastructure modification, and any integration with Toxiproxy, Chaos Mesh or LitmusChaos.
+- Datadog in every form: no integration, compatibility layer, model, dependency or roadmap item, and no Datadog probe in an export.
+- Failure injection.
+- Experiment orchestration: start, schedule, stop, approve.
+- Infrastructure modification, including any Kubernetes permission.
+- Any integration with Toxiproxy or Chaos Mesh.
+- Any integration with LitmusChaos but one: TARGET may generate Litmus resources as files. No other form of integration: no client of a Litmus or Kubernetes API, no ChaosCenter call, no dependency on a Litmus library.
 
-TARGET may describe what could be probed and may compute hypothetical removals mathematically. That is the whole of its relationship with chaos engineering.
+TARGET may describe what could be probed, may compute hypothetical removals mathematically, may draft and validate an experiment proposal, may render Litmus resources from it as files, and may attach a result produced elsewhere. That is the whole of its relationship with chaos engineering.
+
+(Amended on 2026-12-30, when [Gate 3](reviews/gate-3.md) approved [ADR 0017](decisions/0017-litmus-resources-as-files.md): until then this list excluded any integration with LitmusChaos and the sentence stopped at hypothetical removals; it states intent, and nothing of what the amendment allows was built on that date.)
 
 **Out of scope for the MVP. Do not create specs or beads for these.** Runtime sources, a database, per-user permissions, write endpoints, notifications, trend dashboards, multi-tenancy.
 
