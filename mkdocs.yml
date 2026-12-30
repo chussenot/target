@@ -102,6 +102,8 @@ nav:
           - Ask a what-if: how-to/ask-a-what-if.md
           - Compare two snapshots: how-to/compare-two-snapshots.md
           - Use the output in scripts: how-to/use-the-output-in-scripts.md
+      - Propose an experiment:
+          - Export a proposal and hand over the package: how-to/export-a-proposal.md
       - Serve and integrate:
           - Run the service: how-to/run-the-service.md
           - Query the API with curl: how-to/query-the-api.md

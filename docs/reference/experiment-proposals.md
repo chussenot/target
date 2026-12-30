@@ -1,6 +1,6 @@
 ---
 title: Experiment proposals
-description: The proposal document, its sections, which labels give a draft and what a draft holds, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, and what the validation of an exported package cannot catch.
+description: The proposal document, its sections, which labels give a draft and what a draft holds, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, what an exported package holds, and what its validation cannot catch.
 audience: users, contributors
 status: active
 updated: 2026-12-30
@@ -12,7 +12,9 @@ An experiment proposal is one file: the hypothesis about one target, the fault t
 it, the probes that observe it and its safety conditions. `target` prints the draft of one, with
 [`target proposal draft`](cli.md#target-proposal-draft), checks one, with
 [`target proposal validate`](cli.md#target-proposal-validate), and renders a complete one as files
-for Litmus, with `target proposal export` (`--help` describes it). It runs none.
+for Litmus, with [`target proposal export`](cli.md#target-proposal-export). It runs none. The path
+from a target to a package:
+[Export a proposal and hand over the package](../how-to/export-a-proposal.md).
 
 A complete example: [`complete.yaml`](../../fixtures/proposals/complete.yaml). The JSON Schema:
 [`resilience-experiment-proposal.schema.json`](../../schemas/resilience-experiment-proposal.schema.json),
@@ -214,6 +216,47 @@ A document the schema refuses is invalid. The reverse does not hold. The schema 
   and the limits on the file.
 
 Whether a proposal is complete is not in the schema either.
+
+## The package
+
+What [`target proposal export`](cli.md#target-proposal-export) writes for a complete proposal: a
+directory of four files, for Litmus 3.33.0 in operator mode.
+
+| File | Is |
+|---|---|
+| `README.md` | for the person who runs it: the environment, what a run can delete, what the cluster must already have, and the commands that apply, start, stop and export the result |
+| `package.json` | the [manifest](output-documents.md#package-manifest): what the package was made from, and the hash of the three other files |
+| `manifests/chaosengine.yaml` | the experiment, generated, always with `engineState: stop` |
+| `manifests/chaosexperiment-pod-delete.yaml` | the fault file Litmus publishes, byte for byte, the same in every package. It names no namespace |
+
+The engine is named `<id>-<first 12 characters of the digest>`. Another version of the proposal gives
+another engine. For each probe of the proposal it holds two: one checked once before the fault, one
+checked until the deleted pods run again. Both stop the experiment when they fail.
+
+A golden package: [`fixtures/proposals/complete/golden/`](../../fixtures/proposals/complete/golden/README.md).
+
+### What the cluster must already have
+
+The package holds none of it, and TARGET checks none of it:
+
+- the CRDs of Litmus 3.33.0, and its operator watching the namespace of the workload;
+- the service account the proposal names, in that namespace, with the permissions Litmus documents
+  for pod deletion. The README lists them; TARGET creates none;
+- a registry the nodes can pull the images of Litmus from;
+- a network path from the pods of the namespace to each probe URL.
+
+### What a package does not say
+
+- **Which cluster it is for.** The environment is a name compared with two lists, that of the
+  proposal and that of whoever exports. TARGET cannot tell where the package is applied.
+- **That anybody agreed.** TARGET records no approval, and Litmus 3.33.0 has no opt-in of the
+  workload: any pod the selector matches, in a namespace where the service account may delete pods,
+  can be deleted.
+- **How many replicas run.** With one, "one pod" is every pod.
+
+Why the engine is stopped and what it does not protect from:
+[ADR 0023](../explanation/decisions/0023-inert-export-without-owner-opt-in.md). Why operator mode:
+[ADR 0022](../explanation/decisions/0022-operator-mode-litmus-3-33.md).
 
 ## What the validation of a package cannot catch
 

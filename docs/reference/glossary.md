@@ -45,7 +45,7 @@ updated: 2026-12-30
 
 Draft, experiment proposal, origin, package and result are the words of
 [the change brief](../explanation/brief-experiment-proposals.md), built in part: today the tool
-only checks an [experiment proposal](experiment-proposals.md) that someone wrote.
+drafts, checks and exports an [experiment proposal](experiment-proposals.md), and reads no result.
 
 ## Edge classes
 

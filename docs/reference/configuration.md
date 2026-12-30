@@ -24,7 +24,7 @@ They have no flag, are never printed and are never stored.
 
 | Flag | Variable | Default | Read by |
 |---|---|---|---|
-| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions` and `proposal validate` |
+| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions`, `proposal validate` and `proposal export` |
 | `--catalog-url` | `TARGET_CATALOG_URL` | none | `ingest`, `serve` |
 | `--app-base-url` | `TARGET_APP_BASE_URL` | none | `dossier`, `serve` |
 | `--retention` | | 30 | `ingest`, `serve` |
@@ -46,6 +46,16 @@ Read by `coverage`, `targets`, `dossier`, `whatif`, `proposal draft` and `serve`
 | `--separated-floor` | 5 |
 
 `dossier` also has `--edge-limit`, 10, and `--neighbor-share`, 0.5.
+
+## Export of a proposal
+
+Read by `proposal export`.
+
+| Flag | Variable | Default |
+|---|---|---|
+| `--allow-environment` | `TARGET_ALLOWED_ENVIRONMENTS`, names separated by commas | none: no environment is allowed, and every export is refused |
+
+`--to` and `--output` have no default and must be given.
 
 ## Output
 
