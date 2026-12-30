@@ -3,6 +3,28 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## [v0.2.0](https://github.com/chussenot/target/releases/tag/v0.2.0) - 2026-12-30
+
+#### Documentation
+- (**reviews**) record the data gate, taken on a real catalog: continue - ([48b66ba](https://github.com/chussenot/target/commit/48b66baa4288de77acfb2c242544371f3453f266))
+- (**how-to**) show an ingested snapshot in the local Backstage - ([a2dde04](https://github.com/chussenot/target/commit/a2dde0465c9c0bd6647f630142b03a908d6656ad))
+
+#### Features
+- (**plugin**) show more targets to a screen, group equal piece sizes, and put the canvas above its legend - ([3fbfe60](https://github.com/chussenot/target/commit/3fbfe60d66812db425ee5c93d21a6571685d0923))
+
+#### Miscellaneous Chores
+- (**mise**) stop tracking .mise/locks - ([59980f2](https://github.com/chussenot/target/commit/59980f21c39f6ca4b8aec371525711fe90d53525))
+- stop tracking target-data, the local snapshot directory - ([c1ef91c](https://github.com/chussenot/target/commit/c1ef91c2afb780a2122262bf48f93ffb59e1eeb9))
+- add .env.example, the settings mise loads from .env - ([ded05dd](https://github.com/chussenot/target/commit/ded05ddce32453a7327cbb9a3f06e0bdfdb299a0))
+
+#### Tests
+- (**serve**) leave real-catalog out of the schema test - ([9c2b7f1](https://github.com/chussenot/target/commit/9c2b7f18c3896f9a28f85faaa2227db28a9fd938))
+- (**plugin**) drop the warnings the Backstage application shell prints in jsdom - ([cc2bd16](https://github.com/chussenot/target/commit/cc2bd1689f32b8862091a5ad3e67e1d90f06ac9f))
+
+
+- - -
+
+
 ## [v0.1.0](https://github.com/chussenot/target/releases/tag/v0.1.0) - 2026-12-30
 
 #### Bug Fixes
