@@ -1,8 +1,8 @@
 ---
 title: "ADR 0010: Excluded types pass through, they are not deleted"
 description: "Conflict with brief §3.2: removing library nodes hides real dependency chains."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0010: Excluded types pass through, they are not deleted

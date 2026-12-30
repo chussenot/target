@@ -1,8 +1,8 @@
 ---
 title: "ADR 0003: Frontend plugin through the proxy backend"
 description: "Confirms brief §4.3."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0003: Frontend plugin through the proxy backend

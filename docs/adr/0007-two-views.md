@@ -1,8 +1,8 @@
 ---
 title: "ADR 0007: Two views"
 description: "Confirms brief §4.7."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0007: Two views

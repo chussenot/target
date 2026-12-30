@@ -1,8 +1,8 @@
 ---
 title: "ADR 0014: A provider consuming its own API is not a cycle"
 description: "Gap in brief §3.2."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0014: A provider consuming its own API is not a cycle

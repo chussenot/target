@@ -1,8 +1,8 @@
 ---
 title: "ADR 0008: Every signed-in user sees the whole graph"
 description: "Records the known limitation of brief §4.3."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0008: Every signed-in user sees the whole graph

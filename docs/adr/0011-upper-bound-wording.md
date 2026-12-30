@@ -1,8 +1,8 @@
 ---
 title: "ADR 0011: Blast radius is an upper bound over declared dependencies only"
 description: "Tightens brief §3.3 and §6 wording."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0011: Blast radius is an upper bound over declared dependencies only

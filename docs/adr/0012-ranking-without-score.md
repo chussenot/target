@@ -1,8 +1,8 @@
 ---
 title: "ADR 0012: No composite score"
 description: "Decides brief §7.2."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0012: No composite score
