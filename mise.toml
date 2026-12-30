@@ -66,6 +66,7 @@ description = "shellcheck the scripts and hooks at warning severity, then their 
 run = [
   "shellcheck --severity=warning scripts/*.sh .claude/hooks/*.sh",
   "scripts/pins_test.sh",
+  "scripts/vendor_test.sh",
 ]
 
 [tasks."commits-check"]
