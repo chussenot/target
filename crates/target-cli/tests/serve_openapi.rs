@@ -745,6 +745,9 @@ fn fixture_names() -> Vec<String> {
         .expect("the fixtures directory")
         .map(|entry| entry.expect("an entry").path())
         .filter(|path| path.join("entities.yaml").is_file())
+        // Not `real-catalog`: its analysis and its hundreds of dossiers take minutes in a test
+        // build, and a schema is held as well by the small fixtures.
+        .filter(|path| !path.ends_with("real-catalog"))
         .map(|path| {
             path.file_name()
                 .expect("a name")
