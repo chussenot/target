@@ -143,6 +143,7 @@ nav:
           - Metrics: reference/metrics.md
           - Labels: reference/labels.md
           - Output documents: reference/output-documents.md
+          - Experiment proposals: reference/experiment-proposals.md
           - Snapshot store: reference/snapshot-store.md
           - Glossary: reference/glossary.md
       - The project:

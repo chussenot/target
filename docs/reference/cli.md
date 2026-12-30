@@ -21,12 +21,13 @@ holds, for the installed version; `target --version` prints the version.
 | `target dossier <entity-ref>` | the dossier of one target |
 | `target whatif --remove <entity-ref>` | what the declared graph loses without some nodes or edges; the snapshot is never changed |
 | `target diff <snapshot-a> <snapshot-b>` | the records added, removed and changed between two snapshots |
+| `target proposal validate <file>` | whether an [experiment proposal](experiment-proposals.md) is valid, and whether it is complete |
 | `target serve` | the read-only HTTP API |
 | `target completions <bash\|zsh\|fish>` | the completion script of every command, option and listed value, for one shell |
 
 `coverage`, `targets`, `dossier` and `whatif` take `--snapshot <id|latest|path>`; they and
 `diff` take `--format table|json|md`; every command takes `--help`, and every command but
-`completions` takes `--data-dir`. The JSON a command prints is the document the
+`completions` and `proposal` takes `--data-dir`. The JSON a command prints is the document the
 [HTTP API](http-api.md) serves: [Output documents](output-documents.md).
 
 ## Exit status
@@ -45,7 +46,7 @@ With every flag and its default in one table: [Configuration](configuration.md).
 
 | Variable | Read by | Holds |
 |---|---|---|
-| `TARGET_DATA_DIR` | every command but `completions` | the default of `--data-dir`; without it, `data` |
+| `TARGET_DATA_DIR` | every command but `completions` and `proposal` | the default of `--data-dir`; without it, `data` |
 | `TARGET_CATALOG_URL` | `ingest`, `serve` | the default of `--catalog-url` |
 | `TARGET_CATALOG_TOKEN` | `ingest`, `serve` | the token the catalog is read with. It has no flag and is read from nowhere else; it needs the `catalog.entity.read` permission only |
 | `TARGET_API_TOKEN` | `serve` | the bearer token every path under `/api/` asks for. It has no flag |
@@ -55,7 +56,7 @@ With every flag and its default in one table: [Configuration](configuration.md).
 
 | Option | Default | Commands | Sets |
 |---|---|---|---|
-| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions` | the directory that holds the snapshots; created by `ingest` when missing |
+| `--data-dir <DIR>` | `TARGET_DATA_DIR`, else `data` | all but `completions` and `proposal` | the directory that holds the snapshots; created by `ingest` when missing |
 | `--snapshot <ID\|latest\|PATH>` | `latest` | `coverage`, `targets`, `dossier`, `whatif` | the snapshot to read: a full id, `latest`, or the path of a snapshot file |
 | `--format <table\|json\|md>` | `table` | `coverage`, `targets`, `dossier`, `whatif`, `diff` | aligned text for a terminal, JSON, or Markdown |
 | `--list-limit <N>` | 25 for `coverage`, 20 for `dossier`, 50 for `targets`, `whatif` and `diff` | the same five | how many items of each list the table and Markdown formats show; `0` shows them all. Counts are never cut |
@@ -144,6 +145,38 @@ one outside the dependency projection (a Group, a containment edge) fails as inv
 file. A record present only in A is removed, one present only in B is added, and one present
 in both with a different record is changed, with the names of the fields that differ. The
 diff computes no analysis of either snapshot.
+
+## `target proposal validate`
+
+`target proposal validate <FILE>`: read as JSON when the extension is `.json`, as YAML otherwise.
+The document and its rules: [Experiment proposals](experiment-proposals.md). The command reads
+that file and nothing else, no snapshot, no data directory and no clock, and writes nothing.
+
+| Option | Default | Sets |
+|---|---|---|
+| `--format <text\|json>` | `text` | text for a terminal, or JSON |
+
+```bash
+target proposal validate fixtures/proposals/draft-as-generated.yaml
+```
+
+```text
+valid, incomplete
+id:     tgt-hub-selector-97126965a5
+digest: f8c6eab257fe88262d06a8f4d355d49ccae71a85087736e5e7538ed727caf1f6
+
+To complete it, 4 reasons:
+  - `workload.environment` is `missing`: a person must supply it
+  - `workload.kind` is `missing`: a person must supply it
+  - `workload.serviceAccount` is `missing`: a person must supply it
+  - `validation.probes[0].url` is `missing`: a person must supply it
+
+TARGET records no approval: `safety.approvalRequired` is a declaration for whoever runs the experiment.
+```
+
+The status is `0` for a valid proposal, complete or not, and `1` for a file that is unreadable or
+invalid: every reason is then on standard output, and their number on standard error. The JSON:
+[Output documents](output-documents.md#proposal-validation).
 
 ## `target serve`
 

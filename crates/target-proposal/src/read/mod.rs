@@ -2,14 +2,14 @@
 //! YAML aliases are bounded, its types are closed, and a refusal names a field and never
 //! quotes a value that a name of the contract does not explain.
 
+use std::cell::RefCell;
 use std::fmt;
 
 use serde::Deserialize;
+use serde_json::Value;
 
-use crate::contract::{
-    BlastRadiusEvidence, FaultKind, Proposal, RankEvidence, SharingEvidence, Source,
-    TransitEvidence,
-};
+use crate::contract::{FaultScope, LabelEvidence, Proposal, Source};
+use crate::validation;
 
 mod tree;
 
@@ -44,9 +44,10 @@ pub enum ReadError {
     /// The text is not one YAML or JSON document within the limits.
     #[error("the document cannot be read: {0}")]
     Unreadable(String),
-    /// The document is not a proposal.
-    #[error("the document is not a valid proposal: {0}")]
-    Invalid(Reason),
+    /// The document is not a proposal: every defect of its shape in the order of the text, then
+    /// every rule it breaks among those whose values could be read. Never empty.
+    #[error("the document is not a valid proposal: {}", joined(.0))]
+    Invalid(Vec<Reason>),
 }
 
 /// Why a document is not valid: a field, and what is wrong with it.
@@ -130,6 +131,12 @@ pub enum Problem {
     /// A URL holds a user name or a password. It is never quoted.
     #[error("holds user information before its host: a proposal holds no credential")]
     UserInformation,
+    /// A URL holds a query. It is never quoted.
+    #[error("holds a query: a token can sit in one, and a proposal holds no credential")]
+    Query,
+    /// A URL holds a fragment. It is never quoted.
+    #[error("holds a fragment: no request sends one")]
+    Fragment,
     /// A URL names no host.
     #[error("names no host")]
     NoHost,
@@ -186,6 +193,12 @@ pub enum Problem {
     },
 }
 
+/// The reasons on one line.
+pub(crate) fn joined(reasons: &[Reason]) -> String {
+    let reasons: Vec<String> = reasons.iter().map(Reason::to_string).collect();
+    reasons.join("; ")
+}
+
 /// A source as a document writes it.
 const fn source_name(source: Source) -> &'static str {
     match source {
@@ -206,8 +219,8 @@ fn list(names: &[impl fmt::Display]) -> String {
 }
 
 impl Proposal {
-    /// Reads a proposal from YAML: the shape of the document only. Its rules are
-    /// [`Proposal::validate`]'s.
+    /// Reads a proposal from YAML: the shape of the document. The rules of a document that has
+    /// the shape of a proposal are [`Proposal::validate`]'s.
     ///
     /// The types are read as the text writes them: an unquoted `30` is a number, and is
     /// refused where the contract asks for text, as it is in JSON.
@@ -288,81 +301,43 @@ fn yaml_refusal(error: &serde_saphyr::Error) -> String {
     )
 }
 
+/// Reads the whole document whatever is wrong with it, to give every reason: a value that
+/// cannot be read is replaced, and what replaces it is never judged.
 fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
-    match Proposal::deserialize(Reader(tree)) {
-        Ok(proposal) => match tagged_refusal(tree, |_| true) {
-            Some(reason) => Err(ReadError::Invalid(reason)),
-            None => Ok(proposal),
-        },
-        Err(reason) => Err(ReadError::Invalid(
-            unsupported_fault(tree, &reason)
-                .or_else(|| tagged_refusal(tree, |path| reason.field.starts_with(path)))
-                .unwrap_or(reason),
-        )),
-    }
-}
-
-/// The refusal of the kind of a fault, when `reason` is about the fault. Another fault has
-/// other parameters, and may name them first: what is wrong is the fault.
-fn unsupported_fault(document: &Tree, reason: &Reason) -> Option<Reason> {
-    let kind = document.get("fault")?.get("kind")?;
-    if !reason.field.starts_with("fault.") {
-        return None;
-    }
-    FaultKind::deserialize(Reader(kind))
-        .err()
-        .map(|reason| reason.at("fault.kind"))
-}
-
-/// The refusal of a tagged enum of the document, among those whose path is `asked`.
-///
-/// serde reads the fields of a tagged enum from a copy of its own: a refusal inside names no
-/// more than the enum, and a mapping written as the list of its values passes. So each variant
-/// is read again here, alone and from the tree. A tagged enum added to the contract, or a
-/// variant added to one, is added here.
-fn tagged_refusal(document: &Tree, asked: impl Fn(&str) -> bool) -> Option<Reason> {
-    type Variant = fn(&str, &Tree) -> Option<Reason>;
-    let tagged: [(&str, &str, Variant); 2] = [
-        ("origin", "evidence", evidence_refusal),
-        ("fault", "scope", scope_refusal),
-    ];
-    tagged.into_iter().find_map(|(section, field, variant)| {
-        let path = format!("{section}.{field}");
-        if !asked(&path) {
-            return None;
+    let refused = RefCell::new(Vec::new());
+    let proposal = Proposal::deserialize(Reader::new(tree, &refused));
+    let mut reasons = refused.into_inner();
+    match proposal {
+        Ok(proposal) if reasons.is_empty() => Ok(proposal),
+        Ok(proposal) => {
+            let broken = validation::judged_beside(&proposal, &reasons);
+            // Another fault has other parameters: what is wrong is the fault.
+            if reasons.iter().any(is_another_fault) {
+                reasons.retain(|reason| {
+                    is_another_fault(reason) || !reason.field.starts_with("fault.")
+                });
+            }
+            reasons.extend(broken);
+            Err(ReadError::Invalid(reasons))
         }
-        let value = document.get(section)?.get(field)?;
-        let refusal = match (value, value.get("kind")) {
-            (Tree::List(_), _) => Some(Reason::not_a_mapping()),
-            (_, Some(Tree::Text(kind))) => variant(kind, &value.without("kind")),
-            _ => None,
-        };
-        refusal.map(|reason| reason.at(&path))
-    })
-}
-
-fn refusal_of<'a, T: Deserialize<'a>>(fields: &'a Tree) -> Option<Reason> {
-    T::deserialize(Reader(fields)).err()
-}
-
-fn unknown_kind(kind: &str, expected: &'static [&'static str]) -> Reason {
-    <Reason as serde::de::Error>::unknown_variant(kind, expected).at("kind")
-}
-
-fn evidence_refusal(kind: &str, fields: &Tree) -> Option<Reason> {
-    match kind {
-        "rank" => refusal_of::<RankEvidence>(fields),
-        "transit" => refusal_of::<TransitEvidence>(fields),
-        "sharing" => refusal_of::<SharingEvidence>(fields),
-        "blastRadius" => refusal_of::<BlastRadiusEvidence>(fields),
-        _ => Some(unknown_kind(
-            kind,
-            &["rank", "transit", "sharing", "blastRadius"],
-        )),
+        // Not reached: the reader gives every type a value.
+        Err(reason) => {
+            reasons.push(reason);
+            Err(ReadError::Invalid(reasons))
+        }
     }
 }
 
-fn scope_refusal(kind: &str, fields: &Tree) -> Option<Reason> {
+fn is_another_fault(reason: &Reason) -> bool {
+    reason.field == "fault.kind" && reason.problem != Problem::MissingField
+}
+
+/// A tagged enum of the contract, by its path, as a value its type reads.
+///
+/// serde reads the fields of a tagged enum from a copy of its own, where a refusal has no path
+/// and a mapping written as a list passes. So the variant is read here, as a type of its own. A
+/// tagged enum added to the contract, or a variant added to one, is added here.
+fn tagged(reader: Reader<'_, '_>) -> Result<Value, Reason> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct OnePod {}
@@ -370,13 +345,30 @@ fn scope_refusal(kind: &str, fields: &Tree) -> Option<Reason> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct Percent {
-        #[serde(rename = "percent")]
-        _percent: u8,
+        percent: u8,
     }
 
-    match kind {
-        "one-pod" => refusal_of::<OnePod>(fields),
-        "percent" => refusal_of::<Percent>(fields),
-        _ => Some(unknown_kind(kind, &["one-pod", "percent"])),
-    }
+    let value = match reader.path() {
+        "origin.evidence" => {
+            let (kind, fields) = reader.variant(&["rank", "transit", "sharing", "blastRadius"]);
+            serde_json::to_value(match kind {
+                "transit" => LabelEvidence::Transit(Deserialize::deserialize(fields)?),
+                "sharing" => LabelEvidence::Sharing(Deserialize::deserialize(fields)?),
+                "blastRadius" => LabelEvidence::BlastRadius(Deserialize::deserialize(fields)?),
+                _ => LabelEvidence::Rank(Deserialize::deserialize(fields)?),
+            })
+        }
+        "fault.scope" => {
+            let (kind, fields) = reader.variant(&["one-pod", "percent"]);
+            serde_json::to_value(if kind == "percent" {
+                let Percent { percent } = Percent::deserialize(fields)?;
+                FaultScope::Percent { percent }
+            } else {
+                let OnePod {} = OnePod::deserialize(fields)?;
+                FaultScope::OnePod {}
+            })
+        }
+        _ => return Err(<Reason as serde::de::Error>::custom("")),
+    };
+    value.map_err(<Reason as serde::de::Error>::custom)
 }

@@ -9,87 +9,27 @@ use target_proposal::{MAX_DOCUMENT_BYTES, Problem, Proposal, ReadError, Reason};
 
 mod common;
 
-use common::{COMPLETE, commented_and_reordered, complete, complete_value, with};
+use common::{
+    COMPLETE, commented_and_reordered, complete, complete_value, every_shape, paths_of, with,
+};
 
-/// The documents that together hold every field and every variant of the contract.
-fn every_shape() -> Vec<Value> {
-    let sample = json!({"total": 1, "sample": ["component:default/a"]});
-    let mut full = with("/fault/scope", json!({"kind": "percent", "percent": 50}));
-    full["team"] = json!("shop");
-    full["origin"]["evidence"] = json!({
-        "kind": "rank", "metric": "direct fan-in", "value": 6, "floor": 5, "topPercent": 5,
-        "topRank": 1, "rank": 1, "population": 20, "ids": sample,
-    });
-    full["resolution"][3] = json!({
-        "field": "workload.selector", "source": "inferred", "rule": "backstage-kubernetes/entity-name",
-        "evidence": {
-            "annotation": {"key": "k", "text": "t"},
-            "reasoning": ["The entity declares no selector."],
-            "pathCandidates": ["/health"],
-        },
-        "suggestion": "backstage.io/kubernetes-id=hub-selector",
-    });
-    let transit = with(
-        "/origin/evidence",
-        json!({
-            "kind": "transit", "betweenness": "0.0123", "beforeNormalization": "16.0",
-            "floor": 5, "topPercent": 5, "topRank": 1, "rank": 1, "population": 20,
-            "fanIn": 4, "fanOut": 4,
-        }),
-    );
-    let sharing = with(
-        "/origin/evidence",
-        json!({
-            "kind": "sharing", "systems": sample, "owners": sample, "ids": sample,
-            "provisionEdgeId": "e1",
-        }),
-    );
-    vec![complete_value(), full, transit, sharing]
-}
-
-/// Every path of a document, as the reader writes it, with the JSON pointer to it.
-fn paths(value: &Value, path: &str, pointer: &str, out: &mut Vec<(String, String)>) {
-    out.push((path.to_owned(), pointer.to_owned()));
-    match value {
-        Value::Object(members) => {
-            for (key, member) in members {
-                let path = if path.is_empty() {
-                    key.clone()
-                } else {
-                    format!("{path}.{key}")
-                };
-                paths(member, &path, &format!("{pointer}/{key}"), out);
-            }
-        }
-        Value::Array(items) => {
-            for (index, item) in items.iter().enumerate() {
-                paths(
-                    item,
-                    &format!("{path}[{index}]"),
-                    &format!("{pointer}/{index}"),
-                    out,
-                );
-            }
-        }
-        _ => {}
-    }
-}
-
-fn paths_of(document: &Value) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    paths(document, "", "", &mut out);
-    out
-}
-
-/// Why a document is not a proposal: the same reason in JSON and in YAML.
-fn reason(document: &Value) -> Reason {
+/// Why a document is not a proposal: the same reasons in JSON and in YAML.
+fn reasons(document: &Value) -> Vec<Reason> {
     let json = Proposal::from_json(&document.to_string());
     let yaml = Proposal::from_yaml(&serde_saphyr::to_string(document).expect("YAML"));
     assert_eq!(json, yaml, "{document}");
     match json {
-        Err(ReadError::Invalid(reason)) => reason,
+        Err(ReadError::Invalid(reasons)) => reasons,
         other => panic!("expected an invalid document, got {other:?}"),
     }
+}
+
+/// The one reason of a document with one defect: what a value that could not be read stands
+/// for is never judged.
+fn reason(document: &Value) -> Reason {
+    let mut reasons = reasons(document);
+    assert_eq!(reasons.len(), 1, "{reasons:?}");
+    reasons.remove(0)
 }
 
 // ---------------------------------------------------------------------------------------
@@ -289,6 +229,95 @@ fn a_name_of_a_closed_list_is_named_with_the_list() {
     );
 }
 
+/// "It SHALL exit `1` for a file that is unreadable or invalid, with every reason": every
+/// defect of the shape, in the order of the file, a field that is not there at the end of its
+/// mapping.
+#[test]
+fn every_defect_of_the_shape_is_a_reason() {
+    let text = COMPLETE
+        .replacen("id: tgt", "status: approved\nid: tgt", 1)
+        .replacen("    value: 6", "    value: six\n    surprise: 1", 1)
+        .replacen(
+            "    qualifier: upper bound over declared dependencies\n",
+            "",
+            1,
+        )
+        .replacen("  kind: deployment", "  kind: cronjob\n  replicas: 3", 1)
+        .replacen("durationSeconds: 30", "durationSeconds: 30.5", 1)
+        .replacen("    attempts: 3\n", "", 1)
+        .replacen("  source: supplied\n", "  source: guessed\n", 1);
+    let Err(ReadError::Invalid(reasons)) = Proposal::from_yaml(&text) else {
+        panic!("invalid");
+    };
+    let fields: Vec<&str> = reasons.iter().map(|reason| reason.field.as_str()).collect();
+    assert_eq!(
+        fields,
+        [
+            "status",
+            "origin.evidence.value",
+            "origin.evidence.surprise",
+            "origin.evidence.qualifier",
+            "workload.kind",
+            "workload.replicas",
+            "fault.durationSeconds",
+            "validation.probes[0].attempts",
+            "resolution[0].source",
+        ]
+    );
+}
+
+/// A rule is judged when every value it reads could be read.
+#[test]
+fn the_rules_are_judged_beside_the_shape() {
+    let fields = |document: &Value| -> Vec<String> {
+        reasons(document)
+            .into_iter()
+            .map(|reason| reason.field)
+            .collect()
+    };
+    let mut document = with("/workload/replicas", json!(3));
+    document["id"] = json!("tgt-other");
+    document["fault"]["scope"] = json!({"kind": "percent", "percent": 100});
+    document["fault"]["intervalSeconds"] = json!(1);
+    document["validation"]["probes"][0]["url"] = json!("http://host/?a");
+    document["workload"]["environment"] = Value::Null;
+    assert_eq!(
+        fields(&document),
+        [
+            "workload.environment",
+            "workload.replicas",
+            "id",
+            "fault.scope.percent",
+            "fault.intervalSeconds",
+            "validation.probes[0].url",
+        ]
+    );
+    // The interval is held to the duration, the id to the label, a fact to its entry.
+    document["fault"]["durationSeconds"] = json!("30s");
+    document["origin"]["labelId"] = json!("cycle-member");
+    document["resolution"][0]["source"] = json!("guessed");
+    document["workload"]["selector"] = json!("app=other");
+    assert_eq!(
+        fields(&document),
+        [
+            "fault.durationSeconds",
+            "origin.labelId",
+            "resolution[0].source",
+            "workload.environment",
+            "workload.replicas",
+            "fault.scope.percent",
+            "validation.probes[0].url",
+        ]
+    );
+}
+
+#[test]
+fn a_resolution_evidence_asks_for_none_of_its_fields() {
+    let mut document = complete_value();
+    document["resolution"][0]["evidence"] = json!({});
+    assert!(Proposal::from_json(&document.to_string()).is_ok());
+}
+
 // ---------------------------------------------------------------------------------------
 // YAML and JSON are one document
 // ---------------------------------------------------------------------------------------
@@ -396,10 +425,10 @@ fn a_repeated_key_is_refused_in_both_forms() {
     ] {
         assert_eq!(
             Proposal::from_json(&json.replacen(once, twice, 1)),
-            Err(ReadError::Invalid(Reason {
+            Err(ReadError::Invalid(vec![Reason {
                 field: path.to_owned(),
                 problem: Problem::RepeatedField,
-            }))
+            }]))
         );
     }
 }
@@ -410,10 +439,10 @@ fn an_empty_document_or_field_has_no_value() {
         let error = Proposal::from_yaml(text).expect_err("refused");
         assert_eq!(
             error,
-            ReadError::Invalid(Reason {
+            ReadError::Invalid(vec![Reason {
                 field: String::new(),
                 problem: Problem::Null,
-            }),
+            }]),
             "{text:?}"
         );
     }
@@ -451,10 +480,10 @@ fn float_duration() {
             &format!("\"durationSeconds\":{text}"),
             1,
         );
-        let expected = Err(ReadError::Invalid(Reason {
+        let expected = Err(ReadError::Invalid(vec![Reason {
             field: "fault.durationSeconds".to_owned(),
             problem: Problem::Number,
-        }));
+        }]));
         assert_eq!(Proposal::from_yaml(&yaml), expected, "{text}");
         assert_eq!(Proposal::from_json(&json), expected, "{text}");
     }

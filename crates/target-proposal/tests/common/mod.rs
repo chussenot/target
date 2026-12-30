@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use target_proposal::{Proposal, ReadError};
 
 /// The fixture `complete` of the set `proposals`, in the form the YAML writer gives
@@ -83,6 +83,80 @@ pub fn with(pointer: &str, value: Value) -> Value {
         .expect("a mapping of the document")
         .insert(key.to_owned(), value);
     document
+}
+
+/// The documents that together hold every field and every variant of the contract.
+pub fn every_shape() -> Vec<Value> {
+    let sample = json!({"total": 1, "sample": ["component:default/a"]});
+    let mut full = with("/fault/scope", json!({"kind": "percent", "percent": 50}));
+    full["team"] = json!("shop");
+    full["origin"]["evidence"] = json!({
+        "kind": "rank", "metric": "direct fan-in", "value": 6, "floor": 5, "topPercent": 5,
+        "topRank": 1, "rank": 1, "population": 20, "ids": sample,
+    });
+    full["resolution"][3] = json!({
+        "field": "workload.selector", "source": "inferred", "rule": "backstage-kubernetes/entity-name",
+        "evidence": {
+            "annotation": {"key": "k", "text": "t"},
+            "reasoning": ["The entity declares no selector."],
+            "pathCandidates": ["/health"],
+        },
+        "suggestion": "backstage.io/kubernetes-id=hub-selector",
+    });
+    full["workload"]
+        .as_object_mut()
+        .expect("a mapping")
+        .remove("selector");
+    let transit = with(
+        "/origin/evidence",
+        json!({
+            "kind": "transit", "betweenness": "0.0123", "beforeNormalization": "16.0",
+            "floor": 5, "topPercent": 5, "topRank": 1, "rank": 1, "population": 20,
+            "fanIn": 4, "fanOut": 4,
+        }),
+    );
+    let sharing = with(
+        "/origin/evidence",
+        json!({
+            "kind": "sharing", "systems": sample, "owners": sample, "ids": sample,
+            "provisionEdgeId": "e1",
+        }),
+    );
+    vec![complete_value(), full, transit, sharing]
+}
+
+/// Every path of a document, as the reader writes it, with the JSON pointer to it.
+fn paths(value: &Value, path: &str, pointer: &str, out: &mut Vec<(String, String)>) {
+    out.push((path.to_owned(), pointer.to_owned()));
+    match value {
+        Value::Object(members) => {
+            for (key, member) in members {
+                let path = if path.is_empty() {
+                    key.clone()
+                } else {
+                    format!("{path}.{key}")
+                };
+                paths(member, &path, &format!("{pointer}/{key}"), out);
+            }
+        }
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                paths(
+                    item,
+                    &format!("{path}[{index}]"),
+                    &format!("{pointer}/{index}"),
+                    out,
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
+pub fn paths_of(document: &Value) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    paths(document, "", "", &mut out);
+    out
 }
 
 /// `COMPLETE` with its sections in the reverse order, a comment on every line and a value in

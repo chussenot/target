@@ -178,6 +178,11 @@ description = "Write openapi/target.openapi.json, the committed copy of the Open
 env = { TARGET_UPDATE_OPENAPI = "1" }
 run = "cargo test --locked -p target-cli --test serve_openapi served_document_equals_the_committed_copy"
 
+[tasks.schema]
+description = "Write schemas/resilience-experiment-proposal.schema.json, the committed JSON Schema of an experiment proposal, from the types of the contract; never run by check, which only compares"
+env = { TARGET_UPDATE_SCHEMA = "1" }
+run = "cargo test --locked -p target-proposal --test schema committed_file_is_current"
+
 [tasks.install]
 description = "Build `target` in release and install it into Cargo's bin directory (~/.cargo/bin), replacing an installed copy"
 run = "cargo install --locked --path crates/target-cli"

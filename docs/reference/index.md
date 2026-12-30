@@ -22,6 +22,7 @@ updated: 2026-12-30
 - [Metrics](metrics.md): the dimensions of a target and their fields
 - [Labels](labels.md): the rule, threshold and evidence of each
 - [Output documents](output-documents.md): the JSON of each command and route
+- [Experiment proposals](experiment-proposals.md): the proposal document, the sources of its facts, and what makes it invalid or incomplete
 - [Snapshot store](snapshot-store.md): the data directory, the snapshot file and its id
 - [Glossary](glossary.md): the words of the output, the edge classes, the finding kinds
 
@@ -36,4 +37,5 @@ Reference that stays beside what it describes: the format and the rules of the f
 [`fixtures/README.md`](../../fixtures/README.md); the requirements, one spec per capability, in
 [`openspec/specs/`](../../openspec/specs/), and what the active change adds to them, in
 [`openspec/changes/experiment-proposals/`](../../openspec/changes/experiment-proposals/); the OpenAPI document,
-[`openapi/target.openapi.json`](../../openapi/target.openapi.json).
+[`openapi/target.openapi.json`](../../openapi/target.openapi.json); the JSON Schema of an experiment proposal,
+[`schemas/resilience-experiment-proposal.schema.json`](../../schemas/resilience-experiment-proposal.schema.json).
