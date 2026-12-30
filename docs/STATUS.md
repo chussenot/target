@@ -9,10 +9,16 @@ updated: 2026-12-30
 
 **Stage:** F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
 (`tgt-5.2`) and the image, the manifests and their smoke test (`tgt-5.3`) are closed. `tgt-5.4`
-is in progress: the README and the documentation are brought up to date, and the independent
-review against brief §15 comes next; its findings are not in this page yet. Gates 1 and 2 are
-passed: [reviews/gate-1.md](reviews/gate-1.md) and [reviews/gate-2.md](reviews/gate-2.md).
+is done and not closed yet: the README and the documentation are up to date, and the
+independent review against brief §15 has run. Gates 1 and 2 are passed:
+[reviews/gate-1.md](reviews/gate-1.md) and [reviews/gate-2.md](reviews/gate-2.md).
 Work queue: `bd ready`.
+
+**The independent review ([reviews/mvp.md](reviews/mvp.md), 2026-12-30): no blocker.** Points
+2 to 9 and 11 of brief §15 met, points 1 and 10 partly met; one major and seven minor
+findings. Seven are resolved, one is recorded and not fixed: under the default thresholds a
+third of the generated catalog is a "Potential SPOF" (R9). **The resolutions were not
+re-reviewed by the independent reviewer.**
 
 **Open for the operator:** the data gate (`tgt-1.12`). Nothing was ever run against a real
 catalog, so the epic of Slice 1 (`tgt-1`) stays open, and so does every question that needs
@@ -28,28 +34,32 @@ operator".
 | C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
 | Gate 2 | passed by instruction, review findings resolved |
 | E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Every command, request and click is in the [demo](demo.md) |
-| F MVP verification | Slice 5: 5.1, 5.2 and 5.3 done; 5.4 in progress |
+| F MVP verification | Slice 5: 5.1, 5.2 and 5.3 done; 5.4 done, its bead still open: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 
-Open beads: `tgt-1` (epic) and `tgt-1.12`, `tgt-5` (epic) and `tgt-5.4`. Every other bead is
-closed.
+Open beads: `tgt-1` (epic) and `tgt-1.12`, the data gate, which only the operator can take;
+`tgt-5` (epic) and `tgt-5.4`, whose work is done and which is left to close. Every other bead
+is closed.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
 ## Verified, and not
 
-Run on 2026-12-30 on the tree of this page, in a cloud session (4 logical CPUs, shared):
+Run on 2026-12-30 in a cloud session (4 logical CPUs, shared). Every row but the benchmark
+was run again after the resolutions of the review, on the tree of this page; the smoke test
+one commit before its documents. The benchmark was not: its row is that of the tree the
+review read:
 
 | Command | Result |
 |---|---|
 | `mise run check` | passes: commits, front matter, shellcheck, OpenSpec, format, clippy with `-D warnings`, tests, `cargo deny`, the plugin and the test application |
-| `mise run demo -- --no-serve` | 10 points of brief §15 `ok`, point 10 `not run`, exit 0 |
-| `mise run demo` | 11 points `ok`: point 10 through the proxy of the test application, `401` without a credential, `404` to a `POST`, the service saw `GET` only, and the page of the plugin answers. The two views were not looked at by a person in that run |
+| `mise run demo -- --no-serve` | 10 points of brief §15 `ok`, point 10 `not run`, exit 0. Point 1 reads a fixture from the mock catalog three entities to a page: 16 requests a run, every one but the first of each pass with a cursor |
+| `mise run demo` | 10 points `ok` and point 10 `proxy`, not `ok`: through the proxy of the test application, `401` without a credential, `404` to a `POST`, the service saw `GET` only, and the page of the plugin answers. The demo draws no view, and the two views were not looked at by a person in that run |
 | `mise run e2e` | 13 tests pass in Chromium, through the proxy, against a real `target serve` |
 | `mise run live-test` | 21 checks pass against the catalog backend of the test application (Backstage 1.58.0, SQLite) |
-| `mise run fixtures` | passes, the oracle in Python included |
-| the full-size test, `cargo test --release -p target-cli --test generated_large -- --ignored` | passes in 43 s: the invariants of brief §11 at 10,000 entities. `mise run check` runs the same checks at 2,000 entities; the full size is in no task and not in CI |
+| `mise run fixtures` | passes, the oracle in Python included, on eleven shape fixtures |
+| the full-size test, `cargo test --release -p target-cli --test generated_large -- --ignored` | passes in 41 s: the invariants of brief §11 at 10,000 entities. `mise run check` runs the same checks at 2,000 entities; the full size is in no task and not in CI |
 | `mise run bench` | runs; its numbers agree with the committed baseline within the noise of the machine |
-| `mise run image`, `mise run smoke` | the image builds; 13 checks pass on the kind cluster |
+| `mise run image`, `mise run smoke` | the image builds; 13 checks pass on the kind cluster, with the store creating its directories `0700` and its files `0600` |
 
 Not verified, by anyone, anywhere in this repository:
 
@@ -57,8 +67,9 @@ Not verified, by anyone, anywhere in this repository:
   ever computed on one. Fixtures, two generated catalogs and the 18 entities of the test
   application are all the data there is.
 - A PostgreSQL-backed catalog; a catalog over HTTPS or behind a gateway; a catalog that needs
-  more than one page from a real backend (the mock catalog paginates; the test application
-  holds 18 entities).
+  more than one page from a real backend (the mock catalog paginates, in the tests and in the
+  demo; the test application holds 18 entities).
+- The resolutions of the review findings, by anyone independent of their author.
 - A Backstage other than 1.58.0 on the new frontend system; a sign-in other than the guest's;
   a browser other than Chromium; a neighbourhood of 500 elements drawn in a browser.
 - Anything at 50,000 entities. Concurrent requests. An unloaded machine.
@@ -74,7 +85,7 @@ Not verified, by anyone, anywhere in this repository:
 - The analysis of one snapshot: projections D and U, every metric of brief §6, the labels with
   their evidence, what-if removal, snapshot diff and the dossier, each in `table`, `json` and
   `md`, byte-identical on any number of threads.
-- Held by the ten shape fixtures and their oracle, by golden dossiers, and by the invariants of
+- Held by the eleven shape fixtures and their oracle, by golden dossiers, and by the invariants of
   brief §11 on the generator of `generated-large`
   ([fixtures/README.md](../fixtures/README.md)): at 2,000 entities in `mise run check`, at the
   full 10,000 entities and 40,000 declared relations in a test that `check` leaves out.
@@ -142,6 +153,11 @@ Not verified, by anyone, anywhere in this repository:
 - `mise run demo` (`tgt-5.1`): the eleven acceptance points of brief §15 on fixtures, one line
   per point, then the service and the test application until Ctrl-C. `--no-serve` stops before
   the service and is what CI runs: there, point 10 is "not run".
+- What the demo does not show, said by its own lines since the review. Point 1: the pages are
+  those of the mock catalog, three entities to a page; no real catalog API of more than one
+  page was ever read. Point 10: the demo checks the proxy and says `proxy`, not `ok`; the two
+  views are driven by `mise run e2e`, which the demo does not run. Counted honestly, the demo
+  alone shows ten points and half of the eleventh; `mise run e2e` shows the other half.
 - The performance baseline (`tgt-5.2`): [studies/performance-baseline.md](studies/performance-baseline.md),
   with the output of `mise run bench` committed beside it, before and after the two
   optimisations made while it was recorded.
@@ -154,10 +170,29 @@ Not verified, by anyone, anywhere in this repository:
   allocator (a new dependency), or ship a glibc binary on a small base image (no longer
   static): nothing is implemented and nothing is recommended
   ([the study](studies/performance-baseline.md), "The image"; R26).
-- The documentation (`tgt-5.4`, in progress): the [README](../README.md), this page,
+- The documentation (`tgt-5.4`): the [README](../README.md), this page,
   [architecture.md](architecture.md) corrected to what is built, [risks.md](risks.md) with the
-  open notes of the implementation (R26 to R33). The independent review against brief §15 is
-  still to run, and `docs/reviews/` has no packet for it yet.
+  open notes of the implementation (R26 to R33).
+- The independent review (`tgt-5.4`): [reviews/mvp.md](reviews/mvp.md) has the verdict per
+  point, each finding with its resolution and its commit, and what the reviewer did not check.
+  What changed with the resolutions:
+  - the demo ingests a fixture from the mock catalog three entities to a page, twice, in both
+    modes (M1); it asserts that two components of one owner and one system are joined by no
+    declared dependency path and are two islands once what they share is removed (m2); it says
+    `proxy` for point 10 (m1);
+  - a what-if marks the members of an island or of a cycle that have an excluded type, in the
+    JSON, the table, the Markdown and the plugin, and says that sizes count them; the what-if
+    response type changed, and the OpenAPI document with it (m3);
+  - `fan-out`, an eleventh shape fixture, carries "Fan-out hub" under the default thresholds,
+    with a scenario added to spec `graph-analytics` (m4);
+  - the coverage report says "Snapshot first read from": a snapshot names the source and the
+    tool version of its first ingest only (m6, R34);
+  - the store creates its directories `0700` and its files `0600` on Unix (m7).
+- **Recorded, not fixed (m5, R9).** Under the default thresholds, 3,001 of the 9,066 targets
+  of `generated-large` carry "Potential SPOF", 832 "Fan-out hub" and 561 "Fan-in hub". The
+  floor of "Potential SPOF" is an absolute 5 with no rank condition. A rank condition would
+  change the rule of a label: a decision for an ADR, not taken. The data gate asks the
+  operator to read the label counts first.
 
 ## Open notes
 
@@ -167,6 +202,8 @@ Each is a row of [risks.md](risks.md), checked in the code on 2026-12-30:
   excluded (R27). Files left in `tmp/` by an interrupted write are never removed (R28).
 - The NetworkPolicy is applied by the smoke test and its enforcement is not tested (R29). The
   smoke test is in no CI workflow (R30).
+- A snapshot names the source and the tool version of its first ingest only (R34). The default
+  label thresholds over-flag the generated catalog (R9).
 - Betweenness on one thread is more than twice the figure of the graph engine study (R31). The
   service recomputes what-if betweenness on one thread (R32).
 - The memory of the service during a refresh is not measured: the 1 Gi limit of the manifests
