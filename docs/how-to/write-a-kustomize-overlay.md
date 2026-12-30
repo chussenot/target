@@ -8,7 +8,8 @@ updated: 2026-12-30
 
 # Write a kustomize overlay
 
-Adapt [`deploy/kubernetes`](../../deploy/kubernetes) to your cluster without editing it.
+Adapt [`deploy/kubernetes`](../../deploy/kubernetes) to your cluster without editing it. This is
+step 2 of [Deploy on Kubernetes](deploy-on-kubernetes.md).
 
 Every overlay on this page was rendered with `kubectl kustomize`. None was applied to a cluster.
 
@@ -92,9 +93,6 @@ mine/kustomization.yaml
    kubectl kustomize mine
    ```
 
-4. Create the Secret out of band, from your secret store. It is named `target`, has the keys
-   `TARGET_CATALOG_TOKEN` and `TARGET_API_TOKEN`, and is never in the overlay.
-
 ## Without a persistent volume
 
 The history is lost at each restart, and the pod is not ready until the catalog is read again. Add
@@ -162,13 +160,14 @@ And under `patches`:
 ## Check it worked
 
 In the rendered output, the image is yours, `TARGET_CATALOG_URL` is no longer
-`https://backstage.example.com`, and no `Secret` appears. Then
-[apply it](deploy-on-kubernetes.md#4-apply).
+`https://backstage.example.com`, and no `Secret` appears: no token goes in an overlay. Then
+[create the Secret](deploy-on-kubernetes.md#3-create-the-secret) and
+[apply](deploy-on-kubernetes.md#4-apply).
 
 ## What commonly goes wrong
 
 - **The proxy of Backstage times out.** The NetworkPolicy does not match its pods: compare the two
   labels of step 1 with theirs.
-- **The pod does not start and the Secret is missing.** Create it in the namespace of the overlay.
 
-What the base sets: [Kubernetes manifests](../reference/kubernetes-manifests.md).
+What the base sets: [Kubernetes manifests](../reference/kubernetes-manifests.md). Why there is one
+replica and one volume: [Architecture](../explanation/architecture.md#9-deployment) §9.

@@ -1,7 +1,7 @@
 ---
 title: Kubernetes manifests
-description: Every setting of the kustomize base in deploy/kubernetes, and which ones an overlay has to replace.
-audience: maintainers
+description: Every setting of the kustomize base in deploy/kubernetes, which ones an overlay has to replace, and what the sizes are based on.
+audience: users, maintainers
 status: active
 updated: 2026-12-30
 ---
@@ -48,10 +48,18 @@ claim, and is labelled `app.kubernetes.io/name: target` and `app.kubernetes.io/p
 
 | Object | Holds |
 |---|---|
-| Service `target` | port 8080 to the port `http` |
-| PersistentVolumeClaim `target-data` | 2Gi, `ReadWriteOnce` |
+| Service `target` | port 8080 to the port `http`: where the Backstage proxy sends what it forwards |
+| PersistentVolumeClaim `target-data` | 2Gi, `ReadWriteOnce`, for the snapshot files. An `emptyDir` in its place serves without history |
 | NetworkPolicy `target` | ingress on the port `http`, from the pods above; egress is not restricted |
 
-What the values are based on, the image and the smoke test:
-[Development harness](harness.md#the-manifests). To adapt them:
-[Write a kustomize overlay](../how-to/write-a-kustomize-overlay.md).
+## What the sizes are based on
+
+The requests and limits are sized for 10,000 entities, from the
+[performance baseline](../explanation/studies/performance-baseline.md): the service holds 100 to
+220 MB there, and one ingest peaks at 290 MB as a command. The memory of a refresh inside the
+service, which keeps two analyses while it reads a third snapshot, was not measured: the limit
+leaves room for it and is not a measured bound.
+
+The image and the smoke test: [Development harness](harness.md#the-image). To adapt the base:
+[Write a kustomize overlay](../how-to/write-a-kustomize-overlay.md). Why it is drawn this way:
+[Architecture](../explanation/architecture.md#9-deployment) §9.

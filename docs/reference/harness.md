@@ -1,6 +1,6 @@
 ---
 title: Development harness
-description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster, the image, the manifests, the Backstage test application and every test that is not in check.
+description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster, the image, the Backstage test application and every test that is not in check.
 audience: contributors
 status: active
 updated: 2026-12-30
@@ -15,19 +15,20 @@ taken, adapted and left is listed at the end.
 
 `mise install` installs everything from `mise.lock`; `mise run check` is the whole local CI.
 
-| Tool | Version | For |
-|---|---|---|
-| Rust | 1.100.1 (`rust-toolchain.toml`, through rustup) | the product |
-| Node | 26.15.1 | OpenSpec, `backstage/`, `plugins/` |
-| Yarn | 4.19.0 | the workspace of `backstage/` and `plugins/` |
-| OpenSpec | 2.5.0 | specifications (Stage C) |
-| Beads (`bd`) | 1.4.2 | work queue (Stage D) |
-| cargo-deny | 0.22.3 | advisories, licences, banned crates and sources (`deny.toml`) |
-| Cocogitto | 7.0.0 | commit gate, releases |
-| shellcheck | 0.12.0 | `lint-scripts` |
-| kind, kubectl | 0.33.0, 1.37.4 | deployment smoke test |
-| jq | 1.8.2 | scripts |
-| uv | 0.13.17 | runs MkDocs with the pinned theme, `mkdocs-material` 9.8.3 (`MKDOCS_MATERIAL` in `mise.toml`), for `docs-build` and `docs-serve` |
+The versions are in [`mise.toml`](../../mise.toml), and nowhere else on this page.
+
+| Tool | For |
+|---|---|
+| Rust, through rustup, pinned in [`rust-toolchain.toml`](../../rust-toolchain.toml) | the product |
+| Node, Yarn | OpenSpec; the workspace of `backstage/` and `plugins/` |
+| OpenSpec | the specifications |
+| Beads (`bd`) | the work queue |
+| cargo-deny | advisories, licences, banned crates and sources (`deny.toml`) |
+| Cocogitto (`cog`) | the commit gate, releases |
+| shellcheck | `lint-scripts` |
+| kind, kubectl | the deployment smoke test |
+| jq | the scripts |
+| uv | MkDocs with the theme pinned as `MKDOCS_MATERIAL`, for `docs-build` and `docs-serve`; and the YAML parser of `check-docs` |
 
 Pinned, never `latest`. `[settings] locked = true` makes mise install from `mise.lock` and
 nothing else: each download is a recorded URL with its checksum.
@@ -42,7 +43,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 |---|---|---|
 | `check` | every gate below, serially | |
 | `commits-check` | every commit since `main` is a conventional commit | `ci` (pull requests) |
-| `check-docs` | `scripts/check-docs.sh`: every Markdown file has front matter with `title` and `description`, and every page of `docs/` and the README an `audience`; every page of `docs/` is in one of the four Diátaxis sections; `nav` in `mkdocs.yml` and the files agree, both ways | `ci`, `docs` |
+| `check-docs` | `scripts/check-docs.sh`: every Markdown file has front matter that is valid YAML, with `title` and `description` as plain strings, and every page of `docs/` and the README an `audience`; the parser comes through uv, from PyPI the first time; every page of `docs/` is in one of the four Diátaxis sections; `nav` in `mkdocs.yml` and the files agree, both ways | `ci`, `docs` |
 | `docs-build` | the strict MkDocs build into `site/`: a dead link, a stale anchor or a `nav` entry without a page fails; needs PyPI the first time, for the theme; not part of `check` | `docs` |
 | `docs-serve` | the site on `127.0.0.1:8000`, with live reload | |
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
@@ -103,11 +104,11 @@ starts the kind cluster.
 
 ## Containers and the kind cluster
 
-```bash
-scripts/kind.sh up                 # cluster `target`, context kind-target, about 40 s
-scripts/kind.sh load IMAGE...      # pull on the host, copy into the node
-scripts/kind.sh down
-```
+| Command | Does |
+|---|---|
+| `mise run kind -- up` | starts the cluster `target`, context `kind-target`, in about 40 s |
+| `mise run kind -- load IMAGE...` | pulls on the host when the image is not there, and copies it into the node |
+| `mise run kind -- down` | removes the cluster |
 
 - `scripts/kind.yaml` has two settings without which no cluster starts on a cloud machine
   (cgroup v1, and `oom_score_adj`).
@@ -121,11 +122,11 @@ The cluster is for the deployment smoke test. Nothing else needs it.
 
 ### The image
 
-```bash
-mise run image                       # target:<version of the workspace>
-scripts/image.sh target NAME:TAG     # the same, under another name
-docker run --rm --read-only --volume "$PWD/fixtures/star:/fixture:ro" target:0.1.0 ingest --from-file /fixture
-```
+| Command | Builds |
+|---|---|
+| `mise run image` | `target:<version of the workspace>` |
+| `mise run image -- target NAME:TAG` | the same, under another name |
+| `mise run image -- mock-catalog NAME:TAG` | the stand-in catalog, for tests only |
 
 The `Dockerfile` has two stages. The first builds the binary with the official Rust image of
 the version of `rust-toolchain.toml`, on Alpine, pinned by digest (`scripts/pins_test.sh`
@@ -135,11 +136,8 @@ of the first stage, with which the certificate of the catalog is verified, and a
 `/data` owned by the user the image runs as, `65532`. The image is 19.9 MB, 5.8 MB
 compressed.
 
-The binary is built inside the build and not copied from this machine, so that the image
-depends on the `Dockerfile` and the sources only: the binary `cargo build` makes here is linked
-against the C library of this machine and would not run on an empty image, and a musl build on
-the host would need one more toolchain target installed everywhere. The price is a build of
-about four minutes when no layer is cached.
+A build takes about four minutes when no layer is cached. Why the binary is built inside it:
+[Architecture](../explanation/architecture.md#9-deployment) §9.
 
 - Behind the proxy of a cloud session, cargo inside the build needs the proxy, the network of
   the host and the CA of the proxy. `scripts/image.sh` passes them when `HTTPS_PROXY` is set:
@@ -147,54 +145,21 @@ about four minutes when no layer is cached.
   `IMAGE_CA_BUNDLE`) as a build secret. Neither is in a layer. Elsewhere it is a plain
   `docker build`.
 - A catalog behind a private CA: mount its bundle and name it in `SSL_CERT_FILE`.
-- The musl binary is slower than the one `mise run bench` measures, which is linked against
-  glibc. The allocator of musl is the likely cause; it was not profiled. On `generated-large`
-  (10,000 entities), same machine, three runs, shortest time and largest peak resident set:
-
-  | Command | glibc, as benchmarked | musl, as in the image |
-  |---|---|---|
-  | `ingest --from-file` | 1,105.8 ms, 287,784 kB | 1,538.7 ms, 256,048 kB |
-  | `targets --threads 1` | 410.0 ms, 138,476 kB | 759.8 ms, 107,568 kB |
-  | `targets --threads 4` | 364.2 ms, 148,100 kB | 819.4 ms, 107,524 kB |
-  | `whatif --recompute-betweenness` | 416.5 ms, 141,992 kB | 904.8 ms, 110,136 kB |
-
-  The service in the image was not benchmarked. Another allocator, or a glibc binary on a
-  small base image, are the two ways to look for the gap; neither was tried. It is an open
-  decision: [performance baseline](../explanation/studies/performance-baseline.md), "The image", and
+- The binary is linked against musl and is slower than the one `mise run bench` measures:
+  [performance baseline](../explanation/studies/performance-baseline.md#the-image), and
   [R26](../explanation/risks.md).
-- `docker build --target mock-catalog` gives a second image that is test only: the mock
+- The stand-in catalog is the mock
   catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
   The same program, with `--page-size 3`, is the paginated catalog of point 1 of
   `mise run demo`.
 
 ### The manifests
 
-`deploy/kubernetes` is what [architecture](../explanation/architecture.md) §9 draws, as a kustomize base
-(`kubectl apply --kustomize`, no other tool):
-
-| File | Holds |
-|---|---|
-| `deployment.yaml` | one replica, `Recreate`; user and group `65532`, never root; read-only root filesystem, no privilege escalation, every capability dropped, the default seccomp profile, no service account token; `/data` the only volume; liveness on `/healthz`, readiness on `/readyz`; the two tokens from the Secret `target` |
-| `service.yaml` | `target:8080`, where the Backstage proxy sends what it forwards |
-| `persistentvolumeclaim.yaml` | 2 Gi for the snapshot files; replace it by an `emptyDir` for a service without history |
-| `networkpolicy.yaml` | ingress from the pods labelled `app.kubernetes.io/name: backstage` only; the label is a placeholder for the operator's |
-
-The Secret is in no file: create it from your secret store, with the keys
-`TARGET_CATALOG_TOKEN` and `TARGET_API_TOKEN`. An overlay of your own sets the namespace, the
-image and `TARGET_CATALOG_URL`; `deploy/smoke` is an example of one, for the test.
-
-Requests are 250m of CPU and 384 Mi, limits 2 CPUs and 1 Gi, with `--threads 2`. They are
-sized for 10,000 entities from the [performance baseline](../explanation/studies/performance-baseline.md):
-the service holds 100 to 220 MB there, and one ingest peaks at 290 MB as a command. The memory
-of a refresh inside the service, which keeps two analyses while it reads a third snapshot, was
-not measured: the limit leaves room for it and is not a measured bound.
+`deploy/kubernetes`, setting by setting: [Kubernetes manifests](kubernetes-manifests.md).
 
 ### Deployment smoke test
 
-```bash
-mise run smoke                 # about a minute once the image is built
-SMOKE_KEEP=1 mise run smoke    # keeps the namespace, the cluster and the logs
-```
+To run it: [Run the integration tests](../how-to/run-the-integration-tests.md#smoke-test).
 
 `scripts/smoke.sh` is the only test that runs the image, and the only one that runs the
 service in Kubernetes. It is not part of `mise run check`: it needs the Docker daemon. It
@@ -237,7 +202,8 @@ the service would attempt and undo without changing the time of a directory.
 
 ## Backstage test application
 
-`backstage/` is a Backstage 1.58.0 app for developing TARGET. It is not a Backstage to
+`backstage/` is a Backstage app for developing TARGET, on the release of
+[`backstage/backstage.json`](../../backstage/backstage.json). It is not a Backstage to
 deploy. It installs the plugin of `plugins/backstage-plugin-target`: `packages/app` names it
 in its dependencies and `app.packages: all` finds it there.
 
@@ -253,8 +219,7 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 ```
 
 - Backend plugins: app, auth with the guest provider, catalog, proxy. SQLite in memory.
-- Frontend plugins: the catalog, Catalog Graph (`@backstage/plugin-catalog-graph` 0.7.0, the
-  version of Backstage 1.58.0), which the links of a dossier and of the explorer lead to, and
+- Frontend plugins: the catalog, Catalog Graph (`@backstage/plugin-catalog-graph`), which the links of a dossier and of the explorer lead to, and
   the plugin of this repository.
 - `backstage/catalog/` is a 15-entity example catalog: two systems in one domain, a
   `library` component, a database shared by both systems, one dangling `dependsOn`, one API
@@ -265,19 +230,14 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
   (default `http://127.0.0.1:8080`). The token it adds is `TARGET_API_TOKEN` of the
   backend's environment: it is in no file, and the browser never receives it.
 
-### The plugin in a browser
-
-The steps to see the plugin against `target serve` on a fixture:
+To see the plugin in it, against `target serve` on a fixture:
 [Run the plugin in a browser](../how-to/run-the-plugin-in-a-browser.md).
 `scripts/record_plugin_responses.sh` records the answers the component tests of the plugin
 replay.
 
 ### Live test
 
-```bash
-mise run backstage    # once: the dependencies and the build of backstage/
-mise run live-test    # about 30 s after that
-```
+To run it: [Run the integration tests](../how-to/run-the-integration-tests.md#live-test).
 
 `scripts/live_test.sh` is the only test that runs `target` against a real catalog backend;
 every other test uses a mock catalog or files. It is not part of `mise run check`: it needs
@@ -309,10 +269,7 @@ than one page was ever read.
 
 ### End-to-end browser test
 
-```bash
-mise run backstage    # once: the dependencies of the workspace
-mise run e2e          # about 40 s after that
-```
+To run it: [Run the integration tests](../how-to/run-the-integration-tests.md#browser-test).
 
 `scripts/e2e.sh` is the only test that runs the plugin in a browser, and the only one in which
 the browser, the Backstage proxy and `target serve` are all real: the component tests of the
@@ -322,11 +279,7 @@ Node dependencies installed, and `127.0.0.1:7007` and `127.0.0.1:8792` free
 live test.
 
 The browser is Chromium, driven by Playwright (`@playwright/test`, pinned exactly in the root
-`package.json`; the tests are in `e2e/`). Where the Chromium of that version is not installed:
-
-```bash
-yarn playwright install --with-deps chromium
-```
+`package.json`; the tests are in `e2e/`).
 
 The script type-checks the tests, builds the `target` binary and the application (so the
 browser never runs an older plugin than the one in the tree), ingests four catalogs into a

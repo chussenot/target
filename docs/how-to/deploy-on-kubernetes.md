@@ -27,15 +27,10 @@ Push the image to a registry your cluster pulls from: nothing here does it.
 
 ## 2. Write an overlay
 
-[`deploy/kubernetes`](../../deploy/kubernetes) is a kustomize base: a Deployment (not root,
-read-only root filesystem, `/data` the only writable path), a Service, a
-PersistentVolumeClaim for the snapshot history and a NetworkPolicy. An overlay of yours sets
-the namespace, the image, the catalog URL and the label of your Backstage pods:
+[`deploy/kubernetes`](../../deploy/kubernetes) is a kustomize base. An overlay of yours sets the
+namespace, the image, the catalog URL and the label of your Backstage pods:
 [Write a kustomize overlay](write-a-kustomize-overlay.md).
 [`deploy/smoke`](../../deploy/smoke) is an example of one, for the test.
-
-Without a volume the history is lost at a restart and the current snapshot is read again from
-the catalog.
 
 ## 3. Create the Secret
 
@@ -57,6 +52,12 @@ real cluster was applied here: the smoke test applies its own, on kind.
 Then configure the proxy of your Backstage towards the Service:
 [Install the plugin in your Backstage](install-the-plugin.md).
 
+## What commonly goes wrong
+
+- **The pod does not start and the Secret is missing.** Create it in the namespace of the overlay.
+- **The pod runs and is never ready.** It has no snapshot yet:
+  [Troubleshoot](troubleshoot.md#the-service-is-not-ready).
+
 ## Known before you deploy
 
 [Risks](../explanation/risks.md), R22 and R26 to R33:
@@ -71,8 +72,11 @@ Then configure the proxy of your Backstage towards the Service:
 
 ## Details
 
-Every setting of the manifests: [Kubernetes manifests](../reference/kubernetes-manifests.md).
-What the image holds, the sizing and what the smoke test checks:
-[Development harness](../reference/harness.md#the-image), "The image", "The manifests" and
-"Deployment smoke test". Why it is deployed this way:
+Every setting of the manifests, and what the sizes are based on:
+[Kubernetes manifests](../reference/kubernetes-manifests.md). What the image holds and what the
+smoke test checks: Development harness, [the image](../reference/harness.md#the-image) and
+[the smoke test](../reference/harness.md#deployment-smoke-test). Why it is deployed this way:
 [Architecture](../explanation/architecture.md#9-deployment) §9.
+
+To try the whole path on your own machine first:
+[Deploy it on a local Kubernetes cluster](../tutorials/06-deploy-on-a-local-cluster.md).

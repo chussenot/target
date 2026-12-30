@@ -179,8 +179,8 @@ flowchart LR
   provider to its own API are left out ([ADR 0014](decisions/0014-self-consumption-and-cycles.md));
   (3) self-relations are dropped; (4) the type mask is applied.
 - An API with several providers keeps every provision edge, each read as required (§3.3). It is
-  a coverage finding, and any blast radius, potential-SPOF evidence or what-if result that
-  crosses one carries `throughMultiProviderApi` with the API ids.
+  a coverage finding, and any blast radius (an upper bound), "Potential SPOF" evidence or
+  what-if result that crosses one carries `throughMultiProviderApi` with the API ids.
 - Containment and ownership never enter D or U. A property test asserts that adding or removing
   them changes no D or U result.
 - **D-simple** feeds degrees, reach, depth, betweenness and paths; **U** feeds connectivity
@@ -236,7 +236,7 @@ are configuration, by flag.
 | `shared API` | API whose consumers span ≥ 2 systems or ≥ 2 owners |
 | `cluster coupling` | articulation point or bridge with `separated ≥ s` ([ADR 0015](decisions/0015-coupling-labels.md)). The only other label an edge can carry |
 | `cycle member` | member of a reported cycle (ADR 0014 excludes a component with only its own APIs) |
-| `potential SPOF` | transitive dependents ≥ floor **and** they span ≥ 2 systems or ≥ 2 owners |
+| `Potential SPOF` | transitive dependents ≥ floor **and** they span ≥ 2 systems or ≥ 2 owners |
 
 Every label prints its rule, thresholds, value, rank and population. Wording rules of brief §6
 apply, with "upper bound over declared dependencies"
@@ -247,7 +247,7 @@ apply, with "upper bound over declared dependencies"
 Mask the requested nodes and edges out of the projection (a second projection, in memory; the
 first is not mutated), analyse the reduced graph, and report: entities that lost a required
 dependency (directly and transitively), impact by system, domain and owner, change in U's
-components, change in cycles, the blast radius counts and labels that change. Betweenness is
+components, change in cycles, the blast radius counts (upper bounds) and labels that change. Betweenness is
 recomputed only on request; the service recomputes it on one thread. The snapshot is never
 modified. A masked node can be removed like any other; the
 result says it is an excluded type. A ref or edge id absent from the snapshot is `404`; one
@@ -317,6 +317,11 @@ flowchart TB
   [performance baseline](studies/performance-baseline.md) measured, about twice on `targets`
   at 10,000 entities. Keeping musl, another allocator or a glibc binary on a small base image
   is an open decision ([R26](risks.md)); the service in the image was not benchmarked.
+- The binary is built inside the image build and not copied from the machine, so that the image
+  depends on the `Dockerfile` and the sources only: the binary `cargo build` makes is linked
+  against the C library of the machine and would not run on an empty image, and a musl build on
+  the host would need one more toolchain target installed everywhere. The price is a build of
+  about four minutes when no layer is cached.
 - The PersistentVolumeClaim is in the manifests; a deployment without history replaces it by an
   `emptyDir`. The Secret is not: no token is written in a manifest. The NetworkPolicy selects
   the Backstage pods by a label the operator sets; whether a cluster enforces it was not
