@@ -1,0 +1,33 @@
+# pods before
+hub-selector-69d6b944b7-9p9n6   ReplicaSet   6f735e1c-1179-4872-992c-1491b7d44e37   2026-12-30T21:46:46Z
+hub-selector-69d6b944b7-c8qj6   ReplicaSet   a2e58dd3-16b9-4d96-bcec-bec284a53e8e   2026-12-30T21:46:47Z
+hub-selector-69d6b944b7-p2qrl   ReplicaSet   9ee7d5f7-421a-4f2f-b986-15acbb7ed5f7   2026-12-30T21:46:46Z
+hub-selector-69d6b944b7-sdhs8   ReplicaSet   701bad75-6af3-4fef-ba82-5b8c6c637467   2026-12-30T21:46:47Z
+hub-selector-69d6b944b7-thqbz   ReplicaSet   09c88976-00f4-47db-9eda-c38b09fa0fcc   2026-12-30T21:46:47Z
+hub-selector-69d6b944b7-xt9tb   ReplicaSet   470cff46-3ec1-43e4-8422-92732a4257bd   2026-12-30T21:46:47Z
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"e478286d-2991-45e8-9598-66e5059030ff","batch.kubernetes.io/job-name":"pod-delete-z54ob6","chaosUID":"e8fed735-fb7e-4426-9680-d66a46c412c3","controller-uid":"e478286d-2991-45e8-9598-66e5059030ff","job-name":"pod-delete-z54ob6","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: NODE_LABEL= POD_TERMINATION_ORDER=alphabetical STATUS_CHECK_DELAY=2 JOB_CLEANUP_POLICY=retain CHAOS_NAMESPACE=c-order-alphabetical DEFAULT_HEALTH_CHECK=true CHAOS_SERVICE_ACCOUNT=litmus-runner CHAOS_INTERVAL=10 SEQUENCE=parallel RANDOMNESS=false CHAOSENGINE=c-order-alphabetical CHAOS_UID=e8fed735-fb7e-4426-9680-d66a46c412c3 EXPERIMENT_NAME=pod-delete LIB_IMAGE_PULL_POLICY=IfNotPresent TOTAL_CHAOS_DURATION=30 PODS_AFFECTED_PERC=0 TARGET_PODS= STATUS_CHECK_TIMEOUT=60 TERMINATION_GRACE_PERIOD_SECONDS=0 RAMP_TIME=0 TARGETS=deployment:c-order-alphabetical:[app=hub-selector]:union FORCE=false TARGET_CONTAINER= POD_NAME= 
+# pods after
+hub-selector-69d6b944b7-9p9n6   ReplicaSet   6f735e1c-1179-4872-992c-1491b7d44e37   2026-12-30T21:46:46Z
+hub-selector-69d6b944b7-c8qj6   ReplicaSet   a2e58dd3-16b9-4d96-bcec-bec284a53e8e   2026-12-30T21:46:47Z
+hub-selector-69d6b944b7-nz489   ReplicaSet   ca9473b7-4cf8-4dbb-b5d9-ee4775beccaf   2026-12-30T21:47:17Z
+hub-selector-69d6b944b7-p2qrl   ReplicaSet   9ee7d5f7-421a-4f2f-b986-15acbb7ed5f7   2026-12-30T21:46:46Z
+hub-selector-69d6b944b7-sdhs8   ReplicaSet   701bad75-6af3-4fef-ba82-5b8c6c637467   2026-12-30T21:46:47Z
+hub-selector-69d6b944b7-xt9tb   ReplicaSet   470cff46-3ec1-43e4-8422-92732a4257bd   2026-12-30T21:46:47Z
+# deletions in the experiment log
+1
+# events of the engine, the result and the budget
+2026-12-30T21:46:53Z   ChaosEngine   ChaosEngineInitialized      Identifying app under test & launching c-order-alphabetical-runner
+2026-12-30T21:46:58Z   ChaosEngine   ExperimentDependencyCheck   Experiment resources validated for Chaos Experiment: pod-delete
+2026-12-30T21:46:59Z   ChaosEngine   ExperimentJobCreate         Experiment Job pod-delete-z54ob6 for Chaos Experiment: pod-delete
+2026-12-30T21:47:08Z   ChaosResult   Awaited                     experiment: pod-delete, Result: Awaited
+2026-12-30T21:47:15Z   ChaosEngine   PreChaosCheck               AUT: Running, Probes: Successful
+2026-12-30T21:47:17Z   Pod           Killing                     Stopping container web
+2026-12-30T21:47:17Z   ChaosEngine   ChaosInject                 Injecting pod-delete chaos on application pod
+2026-12-30T21:48:01Z   ChaosEngine   PostChaosCheck              AUT: Running, Probes: Successful
+2026-12-30T21:48:09Z   ChaosResult   Pass                        experiment: pod-delete, Result: Pass
+2026-12-30T21:48:09Z   ChaosEngine   Summary                     pod-delete experiment has been Passed
+2026-12-30T21:48:19Z   ChaosEngine   ExperimentJobCleanUp        Experiment Job pod-delete-z54ob6 will be retained
+2026-12-30T21:48:20Z   ChaosEngine   ChaosEngineCompleted        ChaosEngine completed, will delete or retain the resources according to jobCleanUpPolicy

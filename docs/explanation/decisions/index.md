@@ -13,8 +13,9 @@ One record per decision, each pricing its alternatives and not only naming the w
 0017 to 0028 belong to [the change brief](../brief-experiment-proposals.md). Gate 3 approved
 them on 2026-12-30, by the operator's instruction to follow the recommendations of the
 [packet](../reviews/gate-3.md): 0017 to 0021, 0026 and 0028 outright, and 0022 to 0025 and 0027
-subject to task 3.3, the confirmation on the kind cluster, which amends them where the run
-contradicts them. Nothing they describe is built.
+subject to task 3.3, the confirmation on the kind cluster. That run is done
+([Litmus confirmations](../studies/litmus-confirmations.md)): each of the five says in its first
+lines what it confirmed and what it amended.
 
 | ADR | Decision | About the brief | Status |
 |---|---|---|---|
@@ -39,10 +40,10 @@ contradicts them. Nothing they describe is built.
 | [0019](0019-rust-types-are-the-schema.md) | The Rust types are the schema, rendered by schemars, and the contract holds no float | Confirms change brief §5.2, with a new dependency and rules on the types. | Approved |
 | [0020](0020-proposals-are-files.md) | Proposals are files in a directory the service only reads, and TARGET records no approval | Confirms change brief §5.3 and prices the directory. | Approved |
 | [0021](0021-lifecycle-computed-id-and-digest.md) | No lifecycle state is stored; a proposal has an id derived from its question and a digest of its content | Confirms change brief §5.4, defines the id and the digest, renames "origin drift". | Approved |
-| [0022](0022-operator-mode-litmus-3-33.md) | Operator mode on Litmus 3.33.0, and the package carries the upstream pod-delete ChaosExperiment unmodified | Confirms change brief §5.5 with one correction: an engine alone is not self-contained. | Approved, subject to task 3.3 |
-| [0023](0023-inert-export-without-owner-opt-in.md) | The export is inert and explicit, and claims no opt-in of the workload owner, because Litmus 3 has none | **Overturns** one item of change brief §5.6 (`annotationCheck`); confirms the rest. | Approved, subject to task 3.3 |
-| [0024](0024-workload-hints-from-raw.md) | Workload hints are read from `raw` by a fixed rule table, and the proposal copies what it used | Confirms change brief §5.7 with its limits; settles two points of §4.3. | Approved, subject to task 3.3 |
-| [0025](0025-results-come-in-by-file.md) | A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts | Confirms change brief §5.8; refines §9 on the time and on stopped runs. | Approved, subject to task 3.3 |
+| [0022](0022-operator-mode-litmus-3-33.md) | Operator mode on Litmus 3.33.0, and the package carries the upstream pod-delete ChaosExperiment unmodified | Confirms change brief §5.5 with one correction: an engine alone is not self-contained. | Approved. Confirmed by task 3.3, one point amended: where `labelMatchMode` goes |
+| [0023](0023-inert-export-without-owner-opt-in.md) | The export is inert and explicit, and claims no opt-in of the workload owner, because Litmus 3 has none | **Overturns** one item of change brief §5.6 (`annotationCheck`); confirms the rest. | Approved. Confirmed by task 3.3 and amended with what it observed; the two other kinds are a question for the gate |
+| [0024](0024-workload-hints-from-raw.md) | Workload hints are read from `raw` by a fixed rule table, and the proposal copies what it used | Confirms change brief §5.7 with its limits; settles two points of §4.3. | Approved. Task 3.3 contradicts nothing in it |
+| [0025](0025-results-come-in-by-file.md) | A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts | Confirms change brief §5.8; refines §9 on the time and on stopped runs. | Approved. The pair was run by task 3.3; two shapes amended, and one row open for the gate |
 | [0026](0026-contract-identity-and-resolution-section.md) | The contract is `target.internal/v1alpha1`, and the source of a field sits in a separate resolution section | Decides change brief §0 and §6; renames the Target section of §6; narrows §4.3. | Approved |
-| [0027](0027-http-probes-get-only.md) | Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis | Confirms change brief §4.6 and corrects its reason. | Approved, subject to task 3.3 |
+| [0027](0027-http-probes-get-only.md) | Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis | Confirms change brief §4.6 and corrects its reason. | Approved. The pair is confirmed by task 3.3; amended on how soon a failed probe stops the run |
 | [0028](0028-package-as-one-json-document.md) | A package travels over GET as one JSON document of files and hashes, and the plugin gets a section, not a third view | Decides the routes of change brief §10; keeps ADR 0007. | Approved |

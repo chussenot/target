@@ -35,6 +35,20 @@ conditional, its firm form is followed, and the table says who made it firm.
 | 15 | The workspace version is set to 0.2.0, the latest tag, by task 1.11, before task 1.2. Not done with this outcome: the workspace still says 0.1.0 |
 | 16 | The three extensions are removed. A draft for an API under a label other than `shared-api`, and for a Resource under `shared-resource`, is refused with `label-not-supported`. A refusal over HTTP is JSON whatever the format asked |
 
+**After task 3.3 (2026-12-30).** The run on kind left two questions and the code a third. They
+are settled by the same instruction of the operator, follow the recommendation, and can be
+reopened like the others:
+
+- **Decision 2 is narrowed.** A run whose ChaosResult holds no `status.history.targets` deleted
+  nothing and reads `inconclusive`, even when its hypothesis probe failed. The rest stands
+  ([confirmations](../studies/litmus-confirmations.md), case `pair-before-two`).
+- **Decision 13, the kinds.** Both others passed. The export still takes `deployment` only: "one
+  pod" of a StatefulSet can be its primary, and the first iteration needs one kind. Here the
+  recommendation differs from the study's, which proposed to lift the limit.
+- **A probe URL with a query or a fragment is refused** ([ADR 0027](../decisions/0027-http-probes-get-only.md)).
+  A token there would reach the package. The price: a health endpoint that needs a query cannot
+  be probed.
+
 **The operator can reopen any of the sixteen.** The last column of section 1 says what the
 other choice costs, where the packet priced it. Three of those costs depend on when: the kind
 of decision 3 is part of the id, so a rename after the first stored proposal renames every

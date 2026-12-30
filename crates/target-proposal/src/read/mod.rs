@@ -2,14 +2,18 @@
 //! YAML aliases are bounded, its types are closed, and a refusal names a field and never
 //! quotes a value that a name of the contract does not explain.
 
+use std::fmt;
+
 use serde::Deserialize;
 
 use crate::contract::{
-    BlastRadiusEvidence, Proposal, RankEvidence, SharingEvidence, TransitEvidence,
+    BlastRadiusEvidence, FaultKind, Proposal, RankEvidence, SharingEvidence, Source,
+    TransitEvidence,
 };
 
 mod tree;
 
+pub(crate) use tree::shown;
 use tree::{Reader, Tree};
 
 /// The largest proposal read, in bytes: the bound of a file of the proposals directory.
@@ -93,10 +97,107 @@ pub enum Problem {
     /// The field holds a floating-point number, or an integer beyond 2^53 - 1.
     #[error("must be a whole number, of at most 9007199254740991")]
     Number,
+    /// The id is not the one of the question the proposal asks.
+    #[error(
+        "must be `{expected}`, the id that follows from its origin, its hypothesis and its fault"
+    )]
+    WrongId {
+        /// The id that follows.
+        expected: String,
+    },
+    /// A number the type takes and a rule does not.
+    #[error("must be from {least} to {most}: {why}")]
+    OutOfBounds {
+        /// The smallest number.
+        least: u16,
+        /// The largest number.
+        most: u16,
+        /// What the number is, and what the bound is for.
+        why: &'static str,
+    },
+    /// Two probes have one name.
+    #[error("is already the name of another probe")]
+    RepeatedName,
+    /// The text of a URL does not start with a scheme.
+    #[error("must start with `http://` or `https://`")]
+    NoScheme,
+    /// The scheme of a URL is not one a probe can use.
+    #[error("has the scheme `{found}`, which is not supported: expected `http`, `https`")]
+    Scheme {
+        /// The scheme found.
+        found: String,
+    },
+    /// A URL holds a user name or a password. It is never quoted.
+    #[error("holds user information before its host: a proposal holds no credential")]
+    UserInformation,
+    /// A URL names no host.
+    #[error("names no host")]
+    NoHost,
+    /// A URL holds the opening of a template, which Litmus would expand.
+    #[error("contains `{{{{`: a URL is never a template")]
+    Template,
+    /// The field states a fact about the world, and no entry says where it comes from.
+    #[error("has no entry in `resolution`")]
+    NoEntry,
+    /// Several entries are for the field.
+    #[error("has more than one entry in `resolution`")]
+    SeveralEntries,
+    /// An entry is for something that is not a fact of the document.
+    #[error("is `{found}`, which is not a fact this document resolves")]
+    NotAFact {
+        /// The path found, on one line and cut when long.
+        found: String,
+    },
+    /// The field has a value under `inferred` or `missing`.
+    #[error(
+        "has a value while its entry in `resolution` is `{}`: a value a person writes is \
+         `supplied`",
+        source_name(*.0)
+    )]
+    ValueUnder(Source),
+    /// The field has no value under `declared` or `supplied`.
+    #[error("has no value while its entry in `resolution` is `{}`", source_name(*.0))]
+    NoValueUnder(Source),
+    /// The value is not the one its rule gives for its evidence.
+    #[error("is `declared` and does not follow from its evidence: {why}")]
+    NotFollowing {
+        /// Which of the two does not hold.
+        why: &'static str,
+    },
+    /// The field is `inferred` or `missing`: the document is valid and incomplete.
+    #[error("is `{}`: a person must supply it", source_name(*.0))]
+    Unresolved(Source),
+    /// A list that needs one thing at least is empty.
+    #[error("holds no {what}")]
+    Nothing {
+        /// What it holds none of.
+        what: &'static str,
+    },
+    /// The environment is not one the proposal itself allows.
+    #[error(
+        "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}",
+        list(allowed)
+    )]
+    EnvironmentNotAllowed {
+        /// The environment, on one line and cut when long.
+        environment: String,
+        /// The list, each name on one line and cut when long.
+        allowed: Vec<String>,
+    },
 }
 
-/// `a`, `b`, `c`: the names of the contract, in its order.
-fn list(names: &[&str]) -> String {
+/// A source as a document writes it.
+const fn source_name(source: Source) -> &'static str {
+    match source {
+        Source::Declared => "declared",
+        Source::Supplied => "supplied",
+        Source::Inferred => "inferred",
+        Source::Missing => "missing",
+    }
+}
+
+/// `a`, `b`, `c`, in the order given.
+fn list(names: &[impl fmt::Display]) -> String {
     if names.is_empty() {
         return "nothing".to_owned();
     }
@@ -105,7 +206,8 @@ fn list(names: &[&str]) -> String {
 }
 
 impl Proposal {
-    /// Reads a proposal from YAML.
+    /// Reads a proposal from YAML: the shape of the document only. Its rules are
+    /// [`Proposal::validate`]'s.
     ///
     /// The types are read as the text writes them: an unquoted `30` is a number, and is
     /// refused where the contract asks for text, as it is in JSON.
@@ -121,7 +223,7 @@ impl Proposal {
         from_tree(&tree)
     }
 
-    /// Reads a proposal from JSON.
+    /// Reads a proposal from JSON, as [`Proposal::from_yaml`] does from YAML.
     ///
     /// # Errors
     ///
@@ -193,9 +295,23 @@ fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
             None => Ok(proposal),
         },
         Err(reason) => Err(ReadError::Invalid(
-            tagged_refusal(tree, |path| reason.field.starts_with(path)).unwrap_or(reason),
+            unsupported_fault(tree, &reason)
+                .or_else(|| tagged_refusal(tree, |path| reason.field.starts_with(path)))
+                .unwrap_or(reason),
         )),
     }
+}
+
+/// The refusal of the kind of a fault, when `reason` is about the fault. Another fault has
+/// other parameters, and may name them first: what is wrong is the fault.
+fn unsupported_fault(document: &Tree, reason: &Reason) -> Option<Reason> {
+    let kind = document.get("fault")?.get("kind")?;
+    if !reason.field.starts_with("fault.") {
+        return None;
+    }
+    FaultKind::deserialize(Reader(kind))
+        .err()
+        .map(|reason| reason.at("fault.kind"))
 }
 
 /// The refusal of a tagged enum of the document, among those whose path is `asked`.

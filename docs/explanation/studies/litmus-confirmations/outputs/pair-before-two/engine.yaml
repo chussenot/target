@@ -1,0 +1,124 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"litmuschaos.io/v1alpha1","kind":"ChaosEngine","metadata":{"annotations":{"target.internal/environment":"kind-test"},"labels":{"target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"},"name":"c-pair-before-two","namespace":"c-pair-before-two"},"spec":{"appinfo":{"appkind":"deployment","applabel":"app=hub-selector","appns":"c-pair-before-two"},"chaosServiceAccount":"litmus-runner","engineState":"stop","experiments":[{"name":"pod-delete","spec":{"components":{"env":[{"name":"TOTAL_CHAOS_DURATION","value":"10"},{"name":"CHAOS_INTERVAL","value":"10"},{"name":"FORCE","value":"false"},{"name":"PODS_AFFECTED_PERC","value":"0"},{"name":"SEQUENCE","value":"parallel"},{"name":"RAMP_TIME","value":"0"},{"name":"RANDOMNESS","value":"false"},{"name":"POD_TERMINATION_ORDER","value":"random"},{"name":"DEFAULT_HEALTH_CHECK","value":"true"}],"statusCheckTimeouts":{"delay":2,"timeout":60}},"probe":[{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://answers.c-pair-before-two.svc.cluster.local:8080/once/a"},"mode":"SOT","name":"pre-a","runProperties":{"attempt":1,"interval":"1s","probeTimeout":"2s","stopOnFailure":true},"type":"httpProbe"},{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://answers.c-pair-before-two.svc.cluster.local:8080/once/a"},"mode":"Continuous","name":"hyp-a","runProperties":{"attempt":1,"interval":"1s","probePollingInterval":"1s","probeTimeout":"2s","stopOnFailure":true},"type":"httpProbe"},{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://answers.c-pair-before-two.svc.cluster.local:8080/slow"},"mode":"SOT","name":"pre-b","runProperties":{"attempt":1,"interval":"1s","probeTimeout":"20s","stopOnFailure":true},"type":"httpProbe"},{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://answers.c-pair-before-two.svc.cluster.local:8080/slow"},"mode":"Continuous","name":"hyp-b","runProperties":{"attempt":1,"interval":"1s","probePollingInterval":"1s","probeTimeout":"20s","stopOnFailure":true},"type":"httpProbe"}]}}],"jobCleanUpPolicy":"retain"}}
+    target.internal/environment: kind-test
+  creationTimestamp: "2026-12-30T21:45:44Z"
+  generation: 8
+  labels:
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: abcdef012345
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/tool-version: 0.2.0
+  name: c-pair-before-two
+  namespace: c-pair-before-two
+  resourceVersion: "2996"
+  uid: 6d7a8f76-6a06-4458-b627-d2968a2989d8
+spec:
+  appinfo:
+    appkind: deployment
+    applabel: app=hub-selector
+    appns: c-pair-before-two
+  chaosServiceAccount: litmus-runner
+  components:
+    runner:
+      resources: {}
+  engineState: stop
+  experiments:
+  - name: pod-delete
+    spec:
+      components:
+        env:
+        - name: TOTAL_CHAOS_DURATION
+          value: "10"
+        - name: CHAOS_INTERVAL
+          value: "10"
+        - name: FORCE
+          value: "false"
+        - name: PODS_AFFECTED_PERC
+          value: "0"
+        - name: SEQUENCE
+          value: parallel
+        - name: RAMP_TIME
+          value: "0"
+        - name: RANDOMNESS
+          value: "false"
+        - name: POD_TERMINATION_ORDER
+          value: random
+        - name: DEFAULT_HEALTH_CHECK
+          value: "true"
+        resources: {}
+        statusCheckTimeouts:
+          delay: 2
+          timeout: 60
+      probe:
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://answers.c-pair-before-two.svc.cluster.local:8080/once/a
+        mode: SOT
+        name: pre-a
+        runProperties:
+          attempt: 1
+          interval: 1s
+          probeTimeout: 2s
+          stopOnFailure: true
+        type: httpProbe
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://answers.c-pair-before-two.svc.cluster.local:8080/once/a
+        mode: Continuous
+        name: hyp-a
+        runProperties:
+          attempt: 1
+          interval: 1s
+          probePollingInterval: 1s
+          probeTimeout: 2s
+          stopOnFailure: true
+        type: httpProbe
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://answers.c-pair-before-two.svc.cluster.local:8080/slow
+        mode: SOT
+        name: pre-b
+        runProperties:
+          attempt: 1
+          interval: 1s
+          probeTimeout: 20s
+          stopOnFailure: true
+        type: httpProbe
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://answers.c-pair-before-two.svc.cluster.local:8080/slow
+        mode: Continuous
+        name: hyp-b
+        runProperties:
+          attempt: 1
+          interval: 1s
+          probePollingInterval: 1s
+          probeTimeout: 20s
+          stopOnFailure: true
+        type: httpProbe
+  jobCleanUpPolicy: retain
+status:
+  engineStatus: stopped
+  experiments:
+  - experimentPod: pod-delete-96dxee-njkq2
+    lastUpdateTime: "2026-12-30T21:46:12Z"
+    name: pod-delete
+    runner: c-pair-before-two-runner
+    status: Forcefully Aborted
+    verdict: Stopped

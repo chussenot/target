@@ -1,0 +1,27 @@
+# pods before
+answers                         <none>       3cda3dc6-684a-485c-bb53-449b4ac0124f   2026-12-30T21:43:46Z
+hub-selector-69d6b944b7-6g6w2   ReplicaSet   d79f25be-15d5-4cdb-b4fa-3cb196c231af   2026-12-30T21:43:46Z
+hub-selector-69d6b944b7-s6nxv   ReplicaSet   6dc81f41-94ce-48e6-a18d-ebb01eee7323   2026-12-30T21:43:46Z
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"85d30aef-513c-47a0-9cd6-1c99d4e80089","batch.kubernetes.io/job-name":"pod-delete-hkvrlr","chaosUID":"dbb75b76-9e37-427e-9946-742e6933fd1a","controller-uid":"85d30aef-513c-47a0-9cd6-1c99d4e80089","job-name":"pod-delete-hkvrlr","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: TOTAL_CHAOS_DURATION=10 TARGET_PODS= NODE_LABEL= SEQUENCE=parallel RANDOMNESS=false JOB_CLEANUP_POLICY=retain RAMP_TIME=0 CHAOS_INTERVAL=10 TARGETS=deployment:c-pair-before-retry:[app=hub-selector]:union TERMINATION_GRACE_PERIOD_SECONDS=0 DEFAULT_HEALTH_CHECK=true STATUS_CHECK_TIMEOUT=60 POD_TERMINATION_ORDER=random STATUS_CHECK_DELAY=2 FORCE=false PODS_AFFECTED_PERC=0 CHAOSENGINE=c-pair-before-retry CHAOS_NAMESPACE=c-pair-before-retry CHAOS_UID=dbb75b76-9e37-427e-9946-742e6933fd1a EXPERIMENT_NAME=pod-delete CHAOS_SERVICE_ACCOUNT=litmus-runner TARGET_CONTAINER= LIB_IMAGE_PULL_POLICY=IfNotPresent POD_NAME= 
+# pods after
+answers                         <none>       3cda3dc6-684a-485c-bb53-449b4ac0124f   2026-12-30T21:43:46Z
+hub-selector-69d6b944b7-6g6w2   ReplicaSet   d79f25be-15d5-4cdb-b4fa-3cb196c231af   2026-12-30T21:43:46Z
+hub-selector-69d6b944b7-nqmmv   ReplicaSet   781584b6-2c31-432c-9e56-4b21bfe66627   2026-12-30T21:44:11Z
+# deletions in the experiment log
+1
+# events of the engine, the result and the budget
+2026-12-30T21:43:50Z   ChaosEngine   ChaosEngineInitialized      Identifying app under test & launching c-pair-before-retry-runner
+2026-12-30T21:43:52Z   ChaosEngine   ExperimentDependencyCheck   Experiment resources validated for Chaos Experiment: pod-delete
+2026-12-30T21:43:52Z   ChaosEngine   ExperimentJobCreate         Experiment Job pod-delete-hkvrlr for Chaos Experiment: pod-delete
+2026-12-30T21:44:02Z   ChaosResult   Awaited                     experiment: pod-delete, Result: Awaited
+2026-12-30T21:44:09Z   ChaosEngine   PreChaosCheck               AUT: Running, Probes: Successful
+2026-12-30T21:44:11Z   Pod           Killing                     Stopping container web
+2026-12-30T21:44:11Z   ChaosEngine   ChaosInject                 Injecting pod-delete chaos on application pod
+2026-12-30T21:44:26Z   Pod           Killing                     Stopping container chaos-runner
+2026-12-30T21:44:26Z   Pod           Killing                     Stopping container pod-delete-hkvrlr
+2026-12-30T21:44:32Z   ChaosEngine   Summary                     pod-delete experiment has been aborted
+2026-12-30T21:44:32Z   ChaosResult   Abort                       pod-delete experiment has been aborted
+2026-12-30T21:44:35Z   ChaosEngine   ChaosEngineStopped          Chaos resources deleted successfully

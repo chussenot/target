@@ -51,7 +51,7 @@ The first file is not in the `litmus` tree at tag `3.33.0` (the tree stops at `l
 
 The three CRD sources disagree on ChaosEngine. The Pages file has `runProperties.initialDelaySeconds` and `labelMatchMode` and no `sloProbe`. The other two have `sloProbe` and `evaluationTimeout` and lack those. ChaosCenter's copy also allows `appkind: job`. ChaosExperiment and ChaosResult are identical in all three.
 
-### CRD strictness (ran, output not kept)
+### CRD strictness (ran again with [its output](litmus-confirmations.md#the-api-server))
 
 All three kinds: `litmuschaos.io/v1alpha1`, one version, `Namespaced`, CRD API `apiextensions.k8s.io/v1`, no status subresource.
 
@@ -61,7 +61,7 @@ All three kinds: `litmuschaos.io/v1alpha1`, one version, `Namespaced`, CRD API `
 | ChaosExperiment | `.spec.definition`, `.status` | `scope` `^(Namespaced\|Cluster)$` |
 | ChaosResult | `.spec`, `.status` | none: any content is valid |
 
-Server-side dry run of the cases, with `--validate=strict` then `--validate=ignore`. The 13 manifests are in `spikes/litmus-operator-mode/cases/`; what the API server answered was not kept:
+Server-side dry run of the cases, with `--validate=strict` then `--validate=ignore`. The 13 manifests are in `spikes/litmus-operator-mode/cases/`; the answers were not kept then, and are the same in the run of [Litmus confirmations](litmus-confirmations.md#the-api-server):
 
 | Case | Strict | Ignore |
 |---|---|---|
@@ -78,7 +78,7 @@ Server-side dry run of the cases, with `--validate=strict` then `--validate=igno
 Everything in one namespace, no ClusterRole or ClusterRoleBinding in the cluster: the CRDs, `chaos-operator` with `WATCH_NAMESPACE` set to its namespace and a Role (`operator-namespaced.yaml`, the shape of ChaosCenter's own `manifests/namespace/2b_litmus_deployment.yaml`), a two-replica workload, the chaos service account.
 
 - Engine created with `engineState: stop`: no pod, empty status.
-- Patched to `active` without a ChaosExperiment: no runner; the operator logs `ChaosExperiment.litmuschaos.io "pod-delete" not found` and retries. When the ChaosExperiment was applied, the waiting engine started by itself (ran, output not kept).
+- Patched to `active` without a ChaosExperiment: no runner; the operator logs `ChaosExperiment.litmuschaos.io "pod-delete" not found` and retries. When the ChaosExperiment was applied, the waiting engine started by itself (output not kept; [ran again](litmus-confirmations.md#the-engine)).
 - Run 1, Role copied from the fault's `spec.definition.permissions`: one of two pods deleted, verdict `Pass` (`samples/run1-experiment.log`, `run1-chaosresult.yaml`). Runner pod and experiment job both ran as `chaosServiceAccount` (`run1-runner.log`).
 - Run 2, reduced Role below and `annotationCheck: "true"` on a workload without the annotation (`samples/run2-engine-applied.yaml`; the committed `engine.yaml` is that of run 1 and has no such field): `Pass`, the second passed run of the same ChaosResult (`run2-chaosresult.yaml`). A pod deleted, and the field stored and without effect: ran, output not kept; the other study kept the same observation in `spikes/litmus-semantics/samples/run.log`. `grep -ri annotationcheck` finds no code in `chaos-operator`, `chaos-runner` or `litmus-go` at the tag, only one comment and the documentation.
 

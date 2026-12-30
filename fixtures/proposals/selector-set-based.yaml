@@ -1,8 +1,8 @@
 apiVersion: target.internal/v1alpha1
 kind: ResilienceExperimentProposal
-id: tgt-hub-selector-97126965a5
-title: hub-selector keeps answering while one of its pods is deleted
-description: "Potential SPOF: hub-selector is declared as required by five components."
+id: tgt-hub-set-417dcbe198
+title: hub-set keeps answering while one of its pods is deleted
+description: "Potential SPOF: hub-set is declared as required by five components."
 owner: group:default/team-web
 origin:
   snapshotId: 5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778
@@ -17,7 +17,7 @@ origin:
       transitFloor: 5
       potentialSpofFloor: 5
       separatedFloor: 5
-  targetRef: component:default/hub-selector
+  targetRef: component:default/hub-set
   labelId: potential-spof
   evidence:
     kind: blastRadius
@@ -38,11 +38,11 @@ origin:
       total: 0
       sample: []
   dossier:
-    targetRef: component:default/hub-selector
+    targetRef: component:default/hub-set
     snapshotId: 5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778
 hypothesis:
   kind: replica-tolerance
-  statement: component:default/hub-selector keeps answering while one of its pods is deleted.
+  statement: component:default/hub-set keeps answering while one of its pods is deleted.
   expectedBehaviour: The probe answers 200 before, during and after the deletions.
   supportedBy:
   - Every probe passed from before the first deletion until the pods were running again.
@@ -52,7 +52,7 @@ workload:
   environment: kind-test
   namespace: shop
   kind: deployment
-  selector: app=hub-selector
+  selector: app in (hub-set, hub-set-canary)
   serviceAccount: litmus-runner
 fault:
   kind: pod-delete
@@ -62,10 +62,10 @@ fault:
   intervalSeconds: 10
 validation:
   probes:
-  - name: hub-selector
-    observes: component:default/hub-selector
+  - name: hub-set
+    observes: component:default/hub-set
     method: GET
-    url: http://hub-selector.shop.svc.cluster.local:8080/health
+    url: http://hub-set.shop.svc.cluster.local:8080/health
     expectedStatus: 200
     timeoutSeconds: 2
     intervalSeconds: 2
@@ -92,12 +92,7 @@ resolution:
 - field: workload.environment
   source: supplied
 - field: workload.namespace
-  source: declared
-  rule: backstage-kubernetes/namespace
-  evidence:
-    annotation:
-      key: backstage.io/kubernetes-namespace
-      text: shop
+  source: supplied
 - field: workload.kind
   source: supplied
 - field: workload.selector
@@ -106,7 +101,7 @@ resolution:
   evidence:
     annotation:
       key: backstage.io/kubernetes-label-selector
-      text: app=hub-selector
+      text: app in (hub-set, hub-set-canary)
 - field: workload.serviceAccount
   source: supplied
 - field: validation.probes[0].url

@@ -178,7 +178,7 @@ fn joined(parent: &str, child: &str) -> String {
 }
 
 /// Text of the document as a message shows it: on one line, and cut when long.
-pub(super) fn shown(text: &str) -> String {
+pub(crate) fn shown(text: &str) -> String {
     const LONGEST: usize = 64;
     let mut shown: String = text
         .chars()

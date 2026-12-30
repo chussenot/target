@@ -1,0 +1,113 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentProposal
+id: tgt-hub-selector-97126965a5
+title: hub-selector keeps answering while one of its pods is deleted
+description: "Potential SPOF: hub-selector is declared as required by five components and by the API it provides."
+owner: group:default/team-web
+origin:
+  snapshotId: 5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778
+  toolVersion: "0.2.0"
+  analysis:
+    excludedTypes:
+    - library
+    thresholds:
+      topPercent: 5
+      fanInFloor: 5
+      fanOutFloor: 5
+      transitFloor: 5
+      potentialSpofFloor: 5
+      separatedFloor: 5
+  targetRef: component:default/hub-selector
+  labelId: potential-spof
+  evidence:
+    kind: blastRadius
+    value: 6
+    qualifier: upper bound over declared dependencies
+    floor: 5
+    systems:
+      total: 2
+      sample:
+      - system:default/mobile
+      - system:default/web
+    owners:
+      total: 2
+      sample:
+      - group:default/team-mobile
+      - group:default/team-web
+    throughMultiProviderApi:
+      total: 0
+      sample: []
+  dossier:
+    targetRef: component:default/hub-selector
+    snapshotId: 5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778
+hypothesis:
+  kind: replica-tolerance
+  statement: component:default/hub-selector keeps answering while one of its pods is deleted.
+  expectedBehaviour: The probe answers 200 before, during and after the deletions.
+  supportedBy:
+  - Every probe passed from before the first deletion until the pods were running again.
+  contradictedBy:
+  - The probe stopped answering 200 after it had passed before the first deletion.
+workload:
+  environment: prd-eu
+  namespace: shop
+  kind: deployment
+  selector: app=hub-selector
+  serviceAccount: litmus-runner
+fault:
+  kind: pod-delete
+  scope:
+    kind: one-pod
+  durationSeconds: 30
+  intervalSeconds: 10
+validation:
+  probes:
+  - name: hub-selector
+    observes: component:default/hub-selector
+    method: GET
+    url: http://hub-selector.shop.svc.cluster.local:8080/health
+    expectedStatus: 200
+    timeoutSeconds: 2
+    intervalSeconds: 2
+    attempts: 3
+  recovery:
+    withinSeconds: 180
+safety:
+  approvalRequired: true
+  allowedEnvironments:
+  - kind-test
+  abortConditions:
+  - The probe stops answering 200.
+  constraints:
+  - The workload runs at least two replicas.
+  permissions:
+  - Delete pods in the namespace of the workload.
+executionRequirements:
+  litmusVersion: "3.33.0"
+  litmusMode: operator
+  cluster:
+  - The CRDs and the operator of Litmus 3.33.0.
+  - The service account named in the workload section.
+resolution:
+- field: workload.environment
+  source: supplied
+- field: workload.namespace
+  source: declared
+  rule: backstage-kubernetes/namespace
+  evidence:
+    annotation:
+      key: backstage.io/kubernetes-namespace
+      text: shop
+- field: workload.kind
+  source: supplied
+- field: workload.selector
+  source: declared
+  rule: backstage-kubernetes/label-selector
+  evidence:
+    annotation:
+      key: backstage.io/kubernetes-label-selector
+      text: app=hub-selector
+- field: workload.serviceAccount
+  source: supplied
+- field: validation.probes[0].url
+  source: supplied

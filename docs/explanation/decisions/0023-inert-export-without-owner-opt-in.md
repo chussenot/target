@@ -8,9 +8,12 @@ updated: 2026-12-30
 
 # ADR 0023: The export is inert and explicit, and claims no opt-in of the workload owner, because Litmus 3 has none
 
-**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
-cluster: what that run contradicts amends this ADR before any code or golden file depends on
-it ([Gate 3](../reviews/gate-3.md), decision 14).
+**Approved at Gate 3 on 2026-12-30**, subject to task 3.3 ([Gate 3](../reviews/gate-3.md),
+decision 14). That run is done ([Litmus confirmations](../studies/litmus-confirmations.md)) and
+contradicts no rule of the table below. Amended with what it observed: the union, the rounding,
+the disruption budget, the other kinds, the reduced Role, and a failed probe that does not
+exclude one more deletion. `statefulset` and `daemonset` were run
+and stay out of the first iteration (decision 13).
 
 ## Context
 
@@ -29,9 +32,11 @@ Evidence, from two studies that each ran it on Litmus 3.33.0:
 - **`engineState: stop` is inert** (ran). An engine created stopped gets no status, no
   finalizer, no pod and no event. A merge patch to `active` starts it; a patch to `stop`
   aborts it. Omitted, the field means `active`.
-- **`appinfo.applabel` unites its parts** (read): each comma-separated part is a selector of
-  its own. `labelMatchMode: intersection` is in the Go types and refused by one of the three
-  CRD files ([ADR 0022](0022-operator-mode-litmus-3-33.md)). An `appinfo` with only `appns`
+- **`appinfo.applabel` unites its parts** (ran): each comma-separated part is a selector of
+  its own, and `app=hub-selector,tier=web` deleted the pods of two Deployments.
+  `labelMatchMode: intersection` does not apply to it: the two CRD files run refuse the field on
+  `appinfo`. It belongs to the `selectors` form, and one of the two refuses it there
+  ([ADR 0022](0022-operator-mode-litmus-3-33.md)). An `appinfo` with only `appns`
   targets any pod of the namespace; `applabel` without `appkind` makes the operator stop the
   engine.
 - **Defaults differ** between the installed ChaosExperiment and the code: `FORCE` is `"true"`
@@ -42,12 +47,16 @@ Evidence, from two studies that each ran it on Litmus 3.33.0:
   anything is deleted (ran).
 - A probe URL goes through Go `text/template`.
 - The fault's published permissions are eleven rules, all namespaced. A narrower set passed
-  one run on a Deployment; that is one run.
+  one run on a Deployment, then the probe pair, passing and stopping its own engine, without
+  `pods/exec` and `deletecollection`. Still a Deployment only.
+- **A percent rounds down, to one pod at least** (ran): 99 percent of two replicas is one pod.
+- **A PodDisruptionBudget does not hold back a deletion** (ran): the eviction API refused, and
+  the fault deleted the pod.
+- **A failed hypothesis probe does not stop the run at once** (ran): the signal came 0.1 to 14.5 s
+  after the failure, and a pod was deleted in between, once even after the signal.
 
-Unknown: the behaviour under a GitOps controller; whether a deletion by the fault is held
-back by a PodDisruptionBudget. Read, not run: selection rules, ranges, `serial`, the `Error`
-verdict, `statefulset` and `daemonset`. Ran, output not kept: the refusal of `labelMatchMode`
-by one CRD file ([studies](../studies/litmus-pod-delete-semantics.md)).
+Unknown: the behaviour under a GitOps controller. Read, not run: ranges. What was read when this
+ADR was written and has run since is in [Litmus confirmations](../studies/litmus-confirmations.md).
 
 ## Decision
 
@@ -62,8 +71,8 @@ What an export is made of:
 | Rule | How |
 |---|---|
 | Inert when applied | `engineState: stop`, always written. The README gives the patch that starts it and the patch that stops it |
-| One namespace, three coordinates | `appns`, `applabel` and `appkind` are all written; the adapter's type has no optional one. `appkind` is `deployment`: only that kind was run. A proposal may say `statefulset` or `daemonset`, and the export refuses it as an unsupported parameter until task 3.3 has run them: "one pod" of a StatefulSet can be its primary |
-| The selector is not widened by Litmus | exactly one requirement `key=value`, with a non-empty key and a non-empty value. Several requirements, a set-based form, `key!=value`, `key==value`, a key alone and an empty value are each refused as an unsupported parameter. `labelMatchMode` is never written |
+| One namespace, three coordinates | `appns`, `applabel` and `appkind` are all written; the adapter's type has no optional one. `appkind` is `deployment`. A proposal may say `statefulset` or `daemonset`, and the export refuses it as an unsupported parameter. Task 3.3 ran both and both passed; the limit stays in the first iteration, because "one pod" of a StatefulSet can be its primary: `hub-selector-0` was the pod deleted |
+| The selector is not widened by Litmus | exactly one requirement `key=value`, with a non-empty key and a non-empty value. Several requirements, a set-based form, `key!=value`, `key==value`, a key alone and an empty value are each refused as an unsupported parameter. `labelMatchMode` is never written. One requirement was run, with the key `backstage.io/kubernetes-id` too, and selected the pods of the kind that carry it |
 | Every tunable written, as quoted strings | From the proposal: `TOTAL_CHAOS_DURATION`, `CHAOS_INTERVAL`, `PODS_AFFECTED_PERC`. Fixed: `FORCE: "false"`, `SEQUENCE: "parallel"`, `RAMP_TIME: "0"`, `RANDOMNESS: "false"`, `POD_TERMINATION_ORDER: "random"`, `DEFAULT_HEALTH_CHECK: "true"`, and on the engine `jobCleanUpPolicy: retain` and `statusCheckTimeouts` with `delay` 2 and the recovery observation of the proposal as `timeout`. The contract has no field for a forced termination, for a range, for the sequence or for the order, so none can be asked for. A forced termination was left out of the first iteration at Gate 3 (decision 13): adding it later is an addition to the schema and changes no id |
 | Bounded rounds | duration 10 to 600 s, interval from 10 s: at most 60 rounds of deletion a run. A safety bound, accepted at Gate 3 (decision 13) |
 | Never written | `TARGET_PODS`, `NODE_LABEL`, `annotationCheck`, any header, secret or token |
@@ -118,7 +127,7 @@ the start is a commit.
 | Emit `annotationCheck: "true"` as the brief says | One line. The manifest would claim a control that 3.33.0 does not have, and a reviewer who knows Litmus 2 would believe it |
 | TARGET's own annotation on the workload, checked by a second precondition | An owner-level opt-in again. Checking it needs a Kubernetes probe that reads the workload, so more permissions for the account and a second probe type; TARGET never annotates a workload, so the owner would follow a convention only TARGET knows. Not run |
 | Ship a Role and a RoleBinding narrowed to the selector | Kubernetes RBAC cannot restrict `delete pods` by label, and TARGET would create a permission, which ADR 0017 excludes |
-| Write `labelMatchMode: intersection` for multi-requirement selectors | More declared selectors exportable. Where the installed CRD lacks the field it is refused under strict validation and pruned silently otherwise, and the selector then becomes a union: more pods than declared. Never run |
+| Write `labelMatchMode: intersection` for multi-requirement selectors | More declared selectors exportable. The engine then uses `selectors` in place of `appinfo`. Where the installed CRD lacks the field it is refused under strict validation and pruned silently otherwise, and the selector then becomes a union: more pods than declared. Never run |
 | `engineState: active`, "applying is starting" | One step less for the executor. The package is no longer inert |
 | No export until Litmus has an owner opt-in | No residual. The feature stops at the proposal |
 
@@ -130,8 +139,11 @@ the start is a commit.
   the README.
 - The adapter's manifest types are closed: a field outside them cannot be emitted, which is
   the only guard where the CRD accepts anything.
-- The exact strings of `POD_TERMINATION_ORDER`, and `experimentImage` on the engine, were
-  read and not run: the export slice confirms them on kind before the golden files are fixed.
+- `POD_TERMINATION_ORDER: "random"` is not a value Litmus compares: it knows `alphabetical` and
+  `reverse`, and takes any other string as random, silently. `experimentImage` on the engine
+  works and is not written: the image is the one of the carried ChaosExperiment.
+- The README says that a PodDisruptionBudget does not hold back a deletion
+  ([R54](../risks.md)).
 - The contract's "duration" and "interval" bound rounds, not a number of deletions: a round
   selects again and waits for the pods to come back.
 - New risks: [R35, R37, R47, R48](../risks.md), and from the review of Gate 3: R51 (the

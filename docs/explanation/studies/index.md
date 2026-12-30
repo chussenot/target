@@ -23,6 +23,7 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [Visualization](visualization.md) | Cytoscape.js, Sigma.js and Backstage's DependencyGraph measured on a seeded 10k-node, 40k-edge graph. |
 | [Litmus operator mode](litmus-operator-mode.md) | Research for the experiment-proposals change, questions 1, 2, 8 and 9. The Litmus version to pin, how strict its CRDs are, what a ChaosEngine needs without ChaosCenter, the permissions of pod deletion, and what ChaosCenter would change. |
 | [Spike: Litmus pod deletion semantics](litmus-pod-delete-semantics.md) | What a ChaosEngine, the pod-delete fault, an inline HTTP probe and a ChaosResult do on Litmus 3.33.0, read from source and run on kind. |
+| [Litmus confirmations](litmus-confirmations.md) | Task 3.3 of the experiment-proposals change: the probe pair as exported, a failure before the first deletion, tunables, verdicts, the disruption budget and the reduced permissions, run on Litmus 3.33.0 with every output kept. |
 | [Proposal contract mechanics](proposal-contract-mechanics.md) | Questions 10 to 12 of the change brief §13 and the sharing of canonical JSON (§5.1): writing YAML with serde-saphyr 3.2.0, generating the JSON Schema, enforcing the crate dependency rule in check. |
 | [Workload hints and downloads](workload-hints-and-downloads.md) | What the Kubernetes annotations mean on Backstage 1.58.0 and the rule that reads them, what a snapshot keeps of them in `raw`, and how a package is downloaded through the proxy over GET. |
 

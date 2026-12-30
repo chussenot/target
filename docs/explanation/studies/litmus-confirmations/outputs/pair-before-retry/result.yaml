@@ -1,0 +1,42 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:44:00Z"
+  generation: 2
+  labels:
+    chaosUID: dbb75b76-9e37-427e-9946-742e6933fd1a
+  name: c-pair-before-retry-pod-delete
+  namespace: c-pair-before-retry
+  resourceVersion: "1619"
+  uid: bc3de52a-f277-457c-9cba-ecb543c5386a
+spec:
+  engine: c-pair-before-retry
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "50"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://answers.c-pair-before-retry.svc.cluster.local:8080/once/a
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: 'Actual value: 503. Expected value: should be equal to 200'
+      verdict: Failed
+    type: httpProbe

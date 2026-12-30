@@ -1,0 +1,56 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:47:06Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 7d2ac3eb-e4c2-4bbf-90b5-e96a5bfa0d56
+    batch.kubernetes.io/job-name: pod-delete-kgtl39
+    chaosUID: 53bae57e-9d98-43fb-ab63-d41e1027a6c8
+    controller-uid: 7d2ac3eb-e4c2-4bbf-90b5-e96a5bfa0d56
+    job-name: pod-delete-kgtl39
+    name: pod-delete
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: abcdef012345
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/tool-version: 0.2.0
+  name: c-order-reverse-serial-pod-delete
+  namespace: c-order-reverse-serial
+  resourceVersion: "5079"
+  uid: dad558ea-04bb-4af6-b583-1dedcf21aa3b
+spec:
+  engine: c-order-reverse-serial
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Completed
+    probeSuccessPercentage: "100"
+    verdict: Pass
+  history:
+    failedRuns: 0
+    passedRuns: 1
+    stoppedRuns: 0
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://hub-selector.c-order-reverse-serial.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: 'The URL http://hub-selector.c-order-reverse-serial.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe

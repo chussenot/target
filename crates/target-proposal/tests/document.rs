@@ -1,34 +1,15 @@
 //! The scenarios of `experiment-proposal-contract` on the shape of the document: "Proposal
 //! document sections", "YAML and JSON are one document" and "No status, time, credential or
-//! float". What the command prints, the id and the digest are not here: they are not built.
+//! float". The id and the digest are in `identity.rs`; the command that prints them is not
+//! built.
 
 use serde_json::{Value, json};
 use target_proposal::canonical_json::to_canonical_json;
 use target_proposal::{MAX_DOCUMENT_BYTES, Problem, Proposal, ReadError, Reason};
 
-/// The proposal the design of the change calls `complete`, in the form the YAML writer gives
-/// it. The fixture files of the set `proposals` are task 1.5.
-const COMPLETE: &str = include_str!("documents/complete.yaml");
+mod common;
 
-fn complete() -> Proposal {
-    Proposal::from_yaml(COMPLETE).expect("the document is a proposal")
-}
-
-fn complete_value() -> Value {
-    serde_json::to_value(complete()).expect("a proposal is JSON")
-}
-
-/// `complete` with the value at `pointer` set, or added.
-fn with(pointer: &str, value: Value) -> Value {
-    let mut document = complete_value();
-    let (parent, key) = pointer.rsplit_once('/').expect("a pointer");
-    document
-        .pointer_mut(parent)
-        .and_then(Value::as_object_mut)
-        .expect("a mapping of the document")
-        .insert(key.to_owned(), value);
-    document
-}
+use common::{COMPLETE, commented_and_reordered, complete, complete_value, with};
 
 /// The documents that together hold every field and every variant of the contract.
 fn every_shape() -> Vec<Value> {
@@ -327,20 +308,7 @@ fn same_proposal_in_two_forms() {
 
 #[test]
 fn comment_and_key_order() {
-    let mut sections: Vec<String> = Vec::new();
-    for line in COMPLETE.lines() {
-        if !line.starts_with([' ', '-']) {
-            sections.push(String::new());
-        }
-        let section = sections
-            .last_mut()
-            .expect("the first line starts a section");
-        section.push_str(line);
-        section.push_str(" # a comment\n");
-    }
-    sections.reverse();
-    let shuffled = sections.concat().replace("kind-test #", "'kind-test' #");
-    assert_ne!(shuffled, COMPLETE);
+    let shuffled = commented_and_reordered();
     let shuffled = Proposal::from_yaml(&shuffled).expect("a proposal");
     assert_eq!(to_canonical_json(&shuffled), to_canonical_json(&complete()));
 }

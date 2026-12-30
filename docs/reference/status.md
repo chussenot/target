@@ -49,11 +49,11 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | E Implementation | Slice 1 done, the data gate included: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
-| Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | starting. Tasks 1.1, the record of Gate 3, 1.11, the workspace version, 1.2, the two crates, and 1.3, the contract types with their readers and writer, are done. In progress: 3.1 to 3.3, Litmus on the kind cluster, before any code that reads what they confirm |
+| Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3, since run. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
+| Change "experiment proposals", Phase 4 | starting. Done: 1.1 to 1.7 and 1.11, the crates, the contract, its fixtures and its validation rules; 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md). Next: 1.8 to 1.10 |
 
-Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1`,
-`tgt-xp-1.2`, `tgt-xp-1.3` and `tgt-xp-1.11` are closed and 56 are open. `bd ready` gives
+Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1` to
+`tgt-xp-1.7`, `tgt-xp-1.11` and `tgt-xp-3.1` to `tgt-xp-3.3` are closed and 49 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -99,8 +99,8 @@ Not verified, by anyone, anywhere in this repository:
 ## Experiment proposals, Phases 0 to 3
 
 The change of [the change brief](../explanation/brief-experiment-proposals.md), as it stands on
-2026-12-30, after Gate 3 approved it. Of the design, the contract types with their
-readers and writer are built, in `crates/target-proposal`; `crates/target-litmus` is empty. **No
+2026-12-30, after Gate 3 approved it. Of the design, the contract is built: types,
+readers, writer, id, digest and validation, in `crates/target-proposal`; `crates/target-litmus` is empty. **No
 command, no route and no catalog fixture of the change exists.**
 
 Done:
@@ -116,7 +116,7 @@ Done:
   ([Count the workload hints](../how-to/count-workload-hints.md)), which since the review also
   counts the declared label selectors by shape.
 - Phase 2: [architecture](../explanation/architecture.md) §12, ADRs 0017 to 0028,
-  **approved** at Gate 3, 0022 to 0025 and 0027 subject to task 3.3, and risks R35 to R50.
+  **approved** at Gate 3, 0022 to 0025 and 0027 subject to task 3.3, since run, and risks R35 to R50.
 - Phase 3: the change `experiment-proposals`: four new capabilities, `http-api` and
   `topology-visualization` modified; 54 tasks, each one bead (`tgt-xp-…`). The delta prepared
   on `graph-analytics` was removed at the gate.
@@ -151,16 +151,11 @@ Not run, by anyone:
   still asked, before Slice 2.
 - **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
   plan, the ADRs and the build brief were reviewed by nobody.
-- **Ran, output not kept**, to run again in task 3.3: the 13 server-side dry runs of the CRD
-  strictness table; the engine that waits for a ChaosExperiment and starts by itself; the
-  refusal of `labelMatchMode` and of `initialDelaySeconds`; the experiment log of the run with
+- **Ran, output not kept**, and not run again: the experiment log of the run with
   `annotationCheck`.
-- **The probe pair the export writes**, an `SOT` precondition and a `Continuous` hypothesis
-  probe on one URL, as a pair; a hypothesis probe that fails before the first deletion (R53).
-- Read, not run: `statefulset` and `daemonset`; the selection rules and the union of a
-  selector's parts; how a percent rounds; `SEQUENCE: serial`; the verdict `Error`; a `Fail`
-  with every probe passed; `experimentImage`; the string of `POD_TERMINATION_ORDER`; whether
-  the fault is held back by a PodDisruptionBudget (the source calls the pod delete API).
+- A `Fail` with every probe passed: not obtained by task 3.3, and unreachable as the source is
+  read. Not run either: the reduced Role on a StatefulSet or a DaemonSet, two engines on one
+  selector, `labelMatchMode: intersection` in an experiment.
 - The splice of the schema into the OpenAPI document and the plugin types made from it; the
   move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
   crate; a download in a browser; any GitOps controller (R50, R48).
@@ -173,6 +168,28 @@ answers of the plugin were written again by their own commands: only the tool ve
 the recordings, the ingestion times differ. The binary built at the tags `v0.1.0` and `v0.2.0`
 says 0.1.0 in both cases: the tags changed no version. `cog bump` still does not write
 `Cargo.toml`, so the next tag needs the same edit.
+
+### What the runs of task 3.3 changed
+
+[Litmus confirmations](../explanation/studies/litmus-confirmations.md) holds every item of the
+task with its manifest and its output, on Litmus 3.33.0 and a kind cluster, 2026-12-30.
+
+| Page | Change |
+|---|---|
+| ADR 0022 | `labelMatchMode` goes on `spec.selectors.workloads[]`, not on `appinfo` |
+| ADR 0023 | from read to ran: the union, the rounding down, the budget not consulted, the two other kinds, eight rules; a failed probe does not exclude one more deletion |
+| ADR 0024 | nothing contradicted |
+| ADR 0025 | a run aborted from outside has its precondition `Passed`; a result stopped by its precondition keeps its labels; the pair is no longer pending |
+| ADR 0027 | a failed hypothesis probe stops the run 0.1 to 14.5 s later, not at once |
+| `litmus-export` | the refusal of the two other kinds no longer says that no run covered them; a new requirement, the README on disruption budgets |
+| `execution-results` | the shape of `stopped-outside`, and "no probe failed" in place of "no probe evaluated" |
+
+**Two questions for the gate, not decided** (the evidence is in the study):
+
+- Decision 2: a run stopped by a failed hypothesis probe can have deleted nothing, and the row
+  still reads `contradicts`. Proposed: `inconclusive` when `status.history.targets` is absent.
+- Decision 13: `statefulset` and `daemonset` were run and passed. Proposed: export them, with a
+  README sentence saying "one pod" of a StatefulSet can be its primary.
 
 ## Slice 2, as it stands
 

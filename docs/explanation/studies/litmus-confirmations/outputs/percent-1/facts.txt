@@ -1,0 +1,25 @@
+# pods before
+hub-selector-69d6b944b7-gwz5z   ReplicaSet   88b7dcc2-020e-4868-97a8-631d491de567   2026-12-30T21:50:15Z
+hub-selector-69d6b944b7-tvwkl   ReplicaSet   d52b732b-ee82-46b6-a170-400045a82717   2026-12-30T21:50:15Z
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"71c00f09-d73f-4cf8-94ba-3d9d3a22a2a0","batch.kubernetes.io/job-name":"pod-delete-1kwv9c","chaosUID":"6cc969a0-affb-43b8-bc3d-9ba3b40a3be9","controller-uid":"71c00f09-d73f-4cf8-94ba-3d9d3a22a2a0","job-name":"pod-delete-1kwv9c","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: CHAOS_NAMESPACE=c-percent-1 CHAOS_UID=6cc969a0-affb-43b8-bc3d-9ba3b40a3be9 TERMINATION_GRACE_PERIOD_SECONDS=0 DEFAULT_HEALTH_CHECK=true CHAOS_INTERVAL=10 NODE_LABEL= SEQUENCE=parallel STATUS_CHECK_TIMEOUT=60 TARGETS=deployment:c-percent-1:[app=hub-selector]:union EXPERIMENT_NAME=pod-delete TOTAL_CHAOS_DURATION=10 RAMP_TIME=0 FORCE=false TARGET_CONTAINER= TARGET_PODS= RANDOMNESS=false CHAOSENGINE=c-percent-1 LIB_IMAGE_PULL_POLICY=IfNotPresent CHAOS_SERVICE_ACCOUNT=litmus-runner PODS_AFFECTED_PERC=1 STATUS_CHECK_DELAY=2 POD_TERMINATION_ORDER=random JOB_CLEANUP_POLICY=retain POD_NAME= 
+# pods after
+hub-selector-69d6b944b7-fw54z   ReplicaSet   eb19c8b6-deb2-437b-b635-5d5fd6686b7b   2026-12-30T21:50:40Z
+hub-selector-69d6b944b7-gwz5z   ReplicaSet   88b7dcc2-020e-4868-97a8-631d491de567   2026-12-30T21:50:15Z
+# deletions in the experiment log
+1
+# events of the engine, the result and the budget
+2026-12-30T21:50:19Z   ChaosEngine   ChaosEngineInitialized      Identifying app under test & launching c-percent-1-runner
+2026-12-30T21:50:21Z   ChaosEngine   ExperimentDependencyCheck   Experiment resources validated for Chaos Experiment: pod-delete
+2026-12-30T21:50:21Z   ChaosEngine   ExperimentJobCreate         Experiment Job pod-delete-1kwv9c for Chaos Experiment: pod-delete
+2026-12-30T21:50:31Z   ChaosResult   Awaited                     experiment: pod-delete, Result: Awaited
+2026-12-30T21:50:38Z   ChaosEngine   PreChaosCheck               AUT: Running, Probes: Successful
+2026-12-30T21:50:40Z   Pod           Killing                     Stopping container web
+2026-12-30T21:50:40Z   ChaosEngine   ChaosInject                 Injecting pod-delete chaos on application pod
+2026-12-30T21:51:08Z   ChaosEngine   PostChaosCheck              AUT: Running, Probes: Successful
+2026-12-30T21:51:17Z   ChaosEngine   Summary                     pod-delete experiment has been Passed
+2026-12-30T21:51:17Z   ChaosResult   Pass                        experiment: pod-delete, Result: Pass
+2026-12-30T21:51:24Z   ChaosEngine   ExperimentJobCleanUp        Experiment Job pod-delete-1kwv9c will be retained
+2026-12-30T21:51:24Z   ChaosEngine   ChaosEngineCompleted        ChaosEngine completed, will delete or retain the resources according to jobCleanUpPolicy

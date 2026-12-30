@@ -4,7 +4,9 @@
 
 use target_proposal::Proposal;
 
-const COMPLETE: &str = include_str!("documents/complete.yaml");
+mod common;
+
+use common::{COMPLETE, complete};
 
 /// Texts a YAML reader of some version takes for something else than text when they are
 /// written without quotes.
@@ -47,10 +49,6 @@ const NOT_PLAIN: [&str; 37] = [
     "{a}",
     "[a]",
 ];
-
-fn complete() -> Proposal {
-    Proposal::from_yaml(COMPLETE).expect("the document is a proposal")
-}
 
 fn written(title: &str) -> String {
     let mut proposal = complete();
