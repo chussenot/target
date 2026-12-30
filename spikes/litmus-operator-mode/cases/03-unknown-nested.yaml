@@ -1,0 +1,11 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: case
+  namespace: demo
+spec:
+  engineState: stop
+  appinfo: {appns: demo, applabel: app=demo, appkind: deployment, notAField: x}
+  chaosServiceAccount: pod-delete-sa
+  experiments:
+    - name: pod-delete

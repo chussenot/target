@@ -1,0 +1,45 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T18:52:43Z"
+  generation: 4
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 628646c6-4586-4935-a795-6246e63a3ff8
+    batch.kubernetes.io/job-name: pod-delete-oz9blz
+    chaosUID: 0425d13e-f1ec-4152-afd2-8e9f98603b82
+    controller-uid: 628646c6-4586-4935-a795-6246e63a3ff8
+    job-name: pod-delete-oz9blz
+    name: pod-delete
+    spike.example/digest: abcdef012345
+    spike.example/proposal-id: p-123
+  name: spike-pod-delete
+  namespace: tgt-spike
+  resourceVersion: "1260"
+  uid: 42517c62-8846-4858-9bc5-ccbdde27f6a1
+spec:
+  engine: spike
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Completed
+    probeSuccessPercentage: "100"
+    verdict: Pass
+  history:
+    failedRuns: 0
+    passedRuns: 1
+    stoppedRuns: 1
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: web
+  probeStatuses:
+  - mode: Continuous
+    name: web-answers
+    status:
+      description: 'The URL http://web.tgt-spike.svc.cluster.local:8080/hostname did
+        respond with correct status code. Actual code: ''200''. Expected code: ''200'''
+      verdict: Passed
+    type: httpProbe

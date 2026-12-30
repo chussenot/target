@@ -7,8 +7,9 @@ updated: 2026-12-29
 
 # TARGET
 
-Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md). Read it and [docs/reference/status.md](docs/reference/status.md)
-at the start of every session. When evidence contradicts the brief, follow §12.4.
+Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extended by the change brief
+[docs/explanation/brief-experiment-proposals.md](docs/explanation/brief-experiment-proposals.md). Read both and
+[docs/reference/status.md](docs/reference/status.md) at the start of every session. When evidence contradicts the brief, follow §12.4.
 
 ## Invariants (brief §3)
 
@@ -61,7 +62,12 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 
 ## Work items
 
-- The plan is `openspec/changes/target-mvp/tasks.md`. Every task is one bead: `bd ready`,
+- The active change is `experiment-proposals`; its plan is
+  `openspec/changes/experiment-proposals/tasks.md`, and nothing of it starts before Gate 3
+  approves. The MVP plan is archived under `openspec/changes/archive/2026-12-30-target-mvp/`, and its
+  specs are the baseline in `openspec/specs/`: a behaviour change goes in a delta under
+  `openspec/changes/experiment-proposals/specs/`. Every task is one bead, `tgt-xp-<task>`
+  (`tgt-xp-3.4` is task 3.4; `tgt-<task>` are the closed beads of the MVP): `bd ready`,
   `bd show <id>`, `bd update <id> --claim`, `bd close <id>`. `bd prime` prints the workflow.
 - Work on beads in the order of the plan. Close a bead only when its acceptance criteria are
   met and `mise run check` passes, then tick its task in `tasks.md`.

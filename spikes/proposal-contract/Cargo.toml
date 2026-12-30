@@ -1,0 +1,22 @@
+# Disposable spike: docs/explanation/studies/proposal-contract-mechanics.md.
+# Its own workspace, outside the members of the root Cargo.toml. Build with
+# CARGO_TARGET_DIR pointing outside the repository (see run.sh).
+[workspace]
+resolver = "3"
+members = ["canonical-extract", "yaml-emit", "schema-gen"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "=1.0.157"
+thiserror = "2.0"
+sha2 = "0.10"
+# The pin of the root workspace, with `serialize` added: the root enables `deserialize` only.
+serde-saphyr = { version = "=3.2.0", default-features = false, features = ["deserialize", "serialize"] }
+schemars = "=1.2.3"
+utoipa = { version = "=6.0.0", default-features = false, features = ["macros"] }

@@ -64,6 +64,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `install` | `cargo install --locked --path crates/target-cli`: builds `target` in release and copies it into Cargo's bin directory (`~/.cargo/bin`, or `$CARGO_INSTALL_ROOT/bin`), over an installed copy; not part of `check` | |
 | `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`; the steps of the snapshot load and the parts of the analysis; the time to ready, the request latencies (median, 95th percentile) and the resident memory of `target serve`; then all of it but `diff` again on `generated-dense`, one large cycle; one line per measure (`crates/target-cli/examples/bench.rs`). The recorded run is `docs/explanation/studies/performance-baseline.md`; not part of `check`, and no threshold | |
 | `demo` | `scripts/demo.sh`: builds `target`, runs ingest, coverage, targets, dossier, what-if and diff on fixtures read from their files, checks each exit status and output, and prints one line per acceptance point of brief §15; then starts `target serve` and the test Backstage with tokens made for the run, checks the proxy, prints the URL and waits for Ctrl-C. `mise run demo -- --no-serve` (or `DEMO_NO_SERVE=1`) stops before the service: under a second after the build, no Node, no port. It stops what it started on every exit and writes in a temporary directory only, build directories apart. The service part needs `mise run backstage` done once; not part of `check` | `ci.yml`, with `--no-serve` |
+| `hints-count` | `scripts/count-workload-hints.py`, a research script of the change brief ([experiment proposals](../explanation/brief-experiment-proposals.md), §12 Phase 1): on one snapshot of a data directory, counts the labelled targets whose catalog entity declares the Kubernetes annotations, per label and kind, and prints counts only; it runs the installed `target targets` for the labels, reads `raw` of the snapshot file for the annotations and writes nothing; needs `target` on the path and the `python3` of the machine; arguments after `--` go to the script: [Count the workload hints](../how-to/count-workload-hints.md); not part of `check` | |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
 commands run through mise: worktrees share one build directory, and no `target/` directory
@@ -346,12 +347,17 @@ refresh while a view is open. The component tests of the plugin cover all but th
 
 ## Plan and work items
 
-- `openspec/changes/target-mvp/` holds the proposal, the design, one spec per capability and
-  `tasks.md`. `mise run openspec-check` validates it strictly and is part of `mise run check`.
+- `openspec/specs/` holds one spec per capability, the baseline. `openspec/changes/experiment-proposals/`
+  is the active change: its proposal, its design, `tasks.md`, which is the plan, and under
+  `specs/` one delta spec per capability it adds or modifies. `openspec/changes/archive/2026-12-30-target-mvp/`
+  holds the same for the MVP, archived. `mise run openspec-check` validates the baseline and the
+  active change strictly and is part of `mise run check`.
 - `.beads/` holds the work queue: one epic per slice, one bead per task, numbered like the
-  plan (`tgt-2.5` is task 2.5). `scripts/beads-from-tasks.py <change>` built them, with the
-  blockers listed in that script. `.beads/issues.jsonl` is the committed export; the database
-  itself is not committed, and the session hook rebuilds it with `bd bootstrap`.
+  plan with a prefix per change: `tgt-xp-2.5` is task 2.5 of `experiment-proposals`, `tgt-2.5`
+  task 2.5 of the MVP, closed like its 48 siblings. `scripts/beads-from-tasks.py <change>` built
+  them, with the prefix, the blockers and the order of the slices listed per change in that
+  script. `.beads/issues.jsonl` is the committed export; the database itself is not committed,
+  and the session hook rebuilds it with `bd bootstrap`.
 - `bd init` also writes instruction files for other coding tools (`AGENTS.md`, `.codex/`,
   `.cursor/`, `.agents/`). They were removed: this repository keeps one instruction file,
   `CLAUDE.md`.

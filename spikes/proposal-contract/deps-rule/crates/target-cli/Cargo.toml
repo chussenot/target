@@ -1,0 +1,11 @@
+[package]
+name = "target-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+target-core.workspace = true
+target-proposal.workspace = true
+target-litmus.workspace = true

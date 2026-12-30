@@ -1,0 +1,7 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: case
+  namespace: demo
+spec:
+  appinfo: {appns: demo, applabel: app=demo, appkind: deployment}

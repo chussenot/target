@@ -1,0 +1,57 @@
+deployment "litmus" successfully rolled out
+deployment "web" successfully rolled out
+=== 0. server-side dry runs: what the API server refuses
+-- unchanged (carries spec.annotationCheck, unknown to the 3.33.0 types)
+chaosengine.litmuschaos.io/spike created (server dry run)
+-- probeTimeout as an integer
+The ChaosEngine "spike" is invalid: spec.experiments[0].spec.probe[0].runProperties.probeTimeout: Invalid value: "integer": spec.experiments[0].spec.probe[0].runProperties.probeTimeout in body must be of type string: "integer"
+-- responseCode as an integer
+The ChaosEngine "spike" is invalid: spec.experiments[0].spec.probe[0].httpProbe/inputs.method.get.responseCode: Invalid value: "integer": spec.experiments[0].spec.probe[0].httpProbe/inputs.method.get.responseCode in body must be of type string: "integer"
+-- env value as an integer
+The ChaosEngine "spike" is invalid: spec.experiments[0].spec.components.env[0].value: Invalid value: "integer": spec.experiments[0].spec.components.env[0].value in body must be of type string: "integer"
+-- headers under httpProbe/inputs
+Error from server (BadRequest): error when creating "STDIN": ChaosEngine in version "v1alpha1" cannot be handled as a ChaosEngine: strict decoding error: unknown field "spec.experiments[0].spec.probe[0].httpProbe/inputs.headers"
+-- engineState: paused
+The ChaosEngine "spike" is invalid: spec.engineState: Invalid value: "paused": spec.engineState in body should match '^(active|stop)$'
+-- mode: Sometimes
+The ChaosEngine "spike" is invalid: spec.experiments[0].spec.probe[0].mode: Invalid value: "Sometimes": spec.experiments[0].spec.probe[0].mode in body should match '^(SOT|EOT|Edge|Continuous|OnChaos)$'
+=== 1. create with engineState: stop, wait 30 s
+chaosengine.litmuschaos.io/spike created
+--- after create (stop)
+engineState=stop engineStatus= finalizers= annotationCheck=true experiments=
+stored httpProbe/inputs: {"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://web.tgt-spike.svc.cluster.local:8080/hostname"}
+=== 2. patch to active, abort after the first deletion
+chaosengine.litmuschaos.io/spike patched
+--- 5 s after active
+engineState=active engineStatus=initialized finalizers=["chaosengine.litmuschaos.io/finalizer"] annotationCheck= experiments=[{"experimentPod":"Yet to be launched","lastUpdateTime":"2026-12-30T18:52:34Z","name":"pod-delete","runner":"spike-runner","status":"Waiting for Job Creation","verdict":"N/A"}]
+chaos pod: pod-delete-xqfyxm-x7bsg ContainerCreating
+chaos pod: spike-runner Running
+--- running
+engineState=active engineStatus=initialized finalizers=["chaosengine.litmuschaos.io/finalizer"] annotationCheck= experiments=[{"experimentPod":"pod-delete-xqfyxm-x7bsg","lastUpdateTime":"2026-12-30T18:52:47Z","name":"pod-delete","runner":"spike-runner","status":"Running","verdict":"Awaited"}]
+chaos pod: pod-delete-xqfyxm-x7bsg Running
+chaos pod: spike-runner Running
+result spike-pod-delete phase=Running verdict=Awaited history=0/0/0 probes=[{"mode":"Continuous","name":"web-answers","status":{"verdict":"Awaited"},"type":"httpProbe"}]
+chaosengine.litmuschaos.io/spike patched
+--- 45 s after stop while running
+engineState=stop engineStatus=stopped finalizers= annotationCheck= experiments=[{"experimentPod":"pod-delete-xqfyxm-x7bsg","lastUpdateTime":"2026-12-30T18:53:00Z","name":"pod-delete","runner":"spike-runner","status":"Forcefully Aborted","verdict":"Stopped"}]
+result spike-pod-delete phase=Stopped verdict=Stopped history=0/0/1 probes=[{"mode":"Continuous","name":"web-answers","status":{"description":"Either probe is not executed or not evaluated","verdict":"N/A"},"type":"httpProbe"}]
+=== 3. patch to active again, let it complete
+chaosengine.litmuschaos.io/spike patched
+--- after completion
+engineState=stop engineStatus=completed finalizers=["chaosengine.litmuschaos.io/finalizer"] annotationCheck= experiments=[{"experimentPod":"pod-delete-oz9blz-pdq7c","lastUpdateTime":"2026-12-30T18:54:41Z","name":"pod-delete","runner":"spike-runner","status":"Completed","verdict":"Pass"}]
+chaos pod: pod-delete-oz9blz-pdq7c Completed
+chaos pod: spike-runner Completed
+result spike-pod-delete phase=Completed verdict=Pass history=1/0/1 probes=[{"mode":"Continuous","name":"web-answers","status":{"description":"The URL http://web.tgt-spike.svc.cluster.local:8080/hostname did respond with correct status code. Actual code: '200'. Expected code: '200'","verdict":"Passed"},"type":"httpProbe"}]
+web pod uids before: 09c7546b-702c-46f3-a363-a9fbcb8e6d12 00ed13d4-c7ff-4a0f-8afa-e4755327947a c658b209-8cc1-44b1-bddb-89d6fd39e702 
+web pod uids after:  0f8ef156-3de0-4dab-a061-70ce6f0d01f0 8e98f73e-4795-4b4d-b3c9-0cbd641d3ddb 00ed13d4-c7ff-4a0f-8afa-e4755327947a 
+      1 event: 107s ChaosEngineStopped
+      1 event: 16s Summary
+      1 event: 24s PostChaosCheck
+      1 event: 52s ChaosInject
+      1 event: 54s PreChaosCheck
+      1 event: 69s ExperimentDependencyCheck
+      1 event: 69s ExperimentJobCreate
+      1 event: 6s ChaosEngineCompleted
+      1 event: 6s ExperimentJobCleanUp
+      1 event: 71s ChaosEngineInitialized
+      1 event: 71s RestartInProgress

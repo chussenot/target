@@ -1,0 +1,22 @@
+# Question 12, the cargo-deny variant: who may depend directly on each TARGET crate.
+# A stand-in for what would be added to the root deny.toml.
+[graph]
+all-features = true
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+  # Everything but the contract is closed to the contract and to the adapter. One line per
+  # crate of the workspace, and a new crate is not covered until it has its line.
+  { crate = "target-core", wrappers = ["target-cli"], reason = "the contract and the adapter never reach the graph (brief-experiment-proposals §5.1)" },
+  { crate = "target-litmus", wrappers = ["target-cli"], reason = "only the binary uses the adapter" },
+  # Not expressible: `{ crate = "target-cli", wrappers = [] }` bans target-cli itself, a
+  # member of the workspace ("crate 'target-cli = 0.0.0' is explicitly banned"), so "nothing
+  # depends on the binary" and "target-proposal depends on nothing of ours" have no form here
+  # short of one line per other crate.
+]

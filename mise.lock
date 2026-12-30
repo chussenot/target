@@ -332,7 +332,7 @@ url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip"
 
 [[tools."npm:@fission-ai/openspec"]]
 version = "2.5.0"
-aube = { path = ".mise/locks/npm-fission-ai-openspec/2.5.0", digest = "sha256:024784d589832d5f858a54a344ed944fab688926257eef17f50943f4e05ce0ea" }
+aube = { path = ".mise/locks/npm-fission-ai-openspec/2.5.0", digest = "sha256:ff7955ef0fafa232bfca51a42c961d2873441491a7b4d296e53df0a06a360be9" }
 backend = "npm:@fission-ai/openspec"
 specifiers = ["2.5.0"]
 

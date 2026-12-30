@@ -1,0 +1,21 @@
+# Spike engine: every pod-delete tunable written out, created stopped.
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata: {name: demo-pod-delete, namespace: demo}
+spec:
+  engineState: stop
+  appinfo: {appns: demo, applabel: app=demo, appkind: deployment}
+  chaosServiceAccount: pod-delete-sa
+  jobCleanUpPolicy: retain
+  experiments:
+    - name: pod-delete
+      spec:
+        components:
+          env:
+            - {name: TOTAL_CHAOS_DURATION, value: "20"}
+            - {name: CHAOS_INTERVAL, value: "10"}
+            - {name: FORCE, value: "false"}
+            - {name: PODS_AFFECTED_PERC, value: "50"}
+            - {name: SEQUENCE, value: serial}
+            - {name: RAMP_TIME, value: "0"}
+            - {name: DEFAULT_HEALTH_CHECK, value: "true"}

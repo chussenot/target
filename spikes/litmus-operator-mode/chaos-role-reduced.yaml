@@ -1,0 +1,14 @@
+# Spike: a reduced Role derived from reading the 3.33.0 sources, to see whether one
+# pod-delete run passes with it. One observation, not a guarantee.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pod-delete-sa, namespace: demo}
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [get, list, delete]}
+  - {apiGroups: [""], resources: [pods/log], verbs: [get]}
+  - {apiGroups: [""], resources: [events], verbs: [create, get, patch, update]}
+  - {apiGroups: [apps], resources: [deployments, replicasets], verbs: [get, list]}
+  - {apiGroups: [batch], resources: [jobs], verbs: [create, get, list, delete]}
+  - {apiGroups: [litmuschaos.io], resources: [chaosengines], verbs: [get, patch, update]}
+  - {apiGroups: [litmuschaos.io], resources: [chaosexperiments], verbs: [get]}
+  - {apiGroups: [litmuschaos.io], resources: [chaosresults], verbs: [create, get, list, patch, update]}

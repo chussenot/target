@@ -9,7 +9,7 @@ updated: 2026-12-30
 
 Small catalogs with known properties (brief §11). The shapes, the island and the default system
 and owner are defined by the conventions block of spec `graph-analytics`
-(`openspec/changes/target-mvp/specs/graph-analytics/spec.md`): that block is the authority, and
+(`openspec/specs/graph-analytics/spec.md`): that block is the authority, and
 this page only describes how the files hold it.
 
 `mise run fixtures` checks every directory here, then runs the test oracle of the analysis

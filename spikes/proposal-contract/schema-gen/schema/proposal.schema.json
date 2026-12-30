@@ -1,0 +1,216 @@
+{
+  "$defs": {
+    "ApiVersion": {
+      "enum": [
+        "target.example/v1alpha1"
+      ],
+      "type": "string"
+    },
+    "Fault": {
+      "description": "A tagged union with one variant today: the fault model.\n\nThe field names are renamed variant by variant: utoipa 6.0.0 ignores\n`rename_all_fields` (see [`traps::FaultRenamedAtOnce`]).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "durationSeconds": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "force": {
+              "type": "boolean"
+            },
+            "intervalSeconds": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "pod-delete",
+              "type": "string"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            }
+          },
+          "required": [
+            "kind",
+            "scope",
+            "durationSeconds",
+            "intervalSeconds",
+            "force"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HypothesisKind": {
+      "description": "A plain enum.",
+      "oneOf": [
+        {
+          "const": "redundancy",
+          "description": "The target keeps answering while one of its pods is deleted.",
+          "type": "string"
+        },
+        {
+          "const": "dependent-tolerance",
+          "description": "Documented, not built.",
+          "type": "string"
+        }
+      ]
+    },
+    "Kind": {
+      "enum": [
+        "ResilienceExperimentProposal"
+      ],
+      "type": "string"
+    },
+    "Probe": {
+      "additionalProperties": false,
+      "properties": {
+        "expectedStatus": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "observes": {
+          "description": "The entity the probe observes.",
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "observes",
+        "url",
+        "expectedStatus"
+      ],
+      "type": "object"
+    },
+    "Resolution": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "description": "A tagged union with a variant that holds nothing and one that holds a field.\n\n`OnePod {}` and not `OnePod`: serde lets unknown fields through a unit variant of an\ninternally tagged enum, `deny_unknown_fields` or not (see [`traps::ScopeWithUnit`]).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "one-pod",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "percent",
+              "type": "string"
+            },
+            "percent": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "percent"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Source": {
+      "enum": [
+        "declared",
+        "supplied",
+        "inferred",
+        "missing"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://target.example/schemas/proposal.v1alpha1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A proposal, in miniature.",
+  "properties": {
+    "apiVersion": {
+      "$ref": "#/$defs/ApiVersion"
+    },
+    "fault": {
+      "$ref": "#/$defs/Fault"
+    },
+    "hypothesis": {
+      "$ref": "#/$defs/HypothesisKind"
+    },
+    "id": {
+      "description": "Stable across snapshots, usable in a Kubernetes resource name.",
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind"
+    },
+    "owner": {
+      "description": "Optional: absent, never null, when written.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "probes": {
+      "items": {
+        "$ref": "#/$defs/Probe"
+      },
+      "type": "array"
+    },
+    "resolution": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Resolution"
+      },
+      "description": "For each field the export needs: its source.",
+      "type": "object"
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "id",
+    "title",
+    "hypothesis",
+    "fault",
+    "probes",
+    "resolution"
+  ],
+  "title": "Proposal",
+  "type": "object"
+}

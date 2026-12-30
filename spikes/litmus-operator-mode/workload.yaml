@@ -1,0 +1,12 @@
+# Spike workload: two replicas of the pause image (already on the machine).
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: demo, namespace: demo, labels: {app: demo}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: demo}}
+  template:
+    metadata: {labels: {app: demo}}
+    spec:
+      containers:
+        - {name: pause, image: "registry.k8s.io/pause:3.10", imagePullPolicy: IfNotPresent}

@@ -22,7 +22,6 @@ __pycache__/
 
 # mise's per-machine state
 .mise/cache/
-.mise/locks/
 
 # Beads / Dolt files (added by bd init)
 .dolt/

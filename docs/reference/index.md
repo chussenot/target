@@ -34,5 +34,6 @@ updated: 2026-12-30
 
 Reference that stays beside what it describes: the format and the rules of the fixtures, in
 [`fixtures/README.md`](../../fixtures/README.md); the requirements, one spec per capability, in
-[`openspec/changes/target-mvp/`](../../openspec/changes/target-mvp/); the OpenAPI document,
+[`openspec/specs/`](../../openspec/specs/), and what the active change adds to them, in
+[`openspec/changes/experiment-proposals/`](../../openspec/changes/experiment-proposals/); the OpenAPI document,
 [`openapi/target.openapi.json`](../../openapi/target.openapi.json).
