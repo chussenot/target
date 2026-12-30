@@ -33,7 +33,7 @@ real data ([risks.md](../explanation/risks.md)). How to run it:
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
 | Gate 2 | passed by instruction, review findings resolved |
-| E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Every command, request and click is in the [demo](../how-to/run-the-demo.md) |
+| E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 
 Open beads: `tgt-1` (epic) and `tgt-1.12`, the data gate, which only the operator can take.
@@ -88,7 +88,7 @@ Not verified, by anyone, anywhere in this repository:
   brief §11 on the generator of `generated-large`
   ([fixtures/README.md](../../fixtures/README.md)): at 2,000 entities in `mise run check`, at the
   full 10,000 entities and 40,000 declared relations in a test that `check` leaves out.
-- Every blast radius and exposure is counted at once over the condensation, as rows of bits;
+- Every blast radius, an upper bound, and every exposure is counted at once over the condensation, as rows of bits;
   one traversal per node stays the definition, and every count is tested against it
   ([architecture.md](../explanation/architecture.md) §6).
 - The [performance baseline](../explanation/studies/performance-baseline.md), on a shared 4-core machine, at
@@ -211,33 +211,30 @@ Each is a row of [risks.md](../explanation/risks.md), checked in the code on 202
 
 ## Documentation
 
-Sorted on the four Diátaxis sections on 2026-12-30, after the a2p model: every page of `docs/`
-is a tutorial, a how-to, a reference or an explanation page, `mise run check-docs` holds the
-layout and `mise run docs-build` builds the site, strictly
+On 2026-12-30, after the a2p model: every page of `docs/` is in one of the four Diátaxis sections.
+Six tutorials on fixtures, how-to guides for users, operators and contributors, a reference page
+per interface, and the explanation pages that existed before. `mise run check-docs` holds the
+layout and the front matter, and `mise run docs-build` builds the site, strictly
 ([Write documentation](../how-to/write-documentation.md)). Not done and not verified:
 
-- No tutorial is written yet.
+- Nobody but its author is recorded as having followed a tutorial or a guide.
+- The guides for a real catalog, a real Backstage and a real cluster were run on the stand-ins of
+  this repository only; each says so.
 - The workflow `docs.yml` never ran on a runner, and GitHub Pages is not enabled: the site was
   built in a cloud session only and is published nowhere.
 - `mise run docs-build` is not part of `mise run check`.
 
 ## Toolchain (checked 2026-12-30)
 
+The pins are in [`mise.toml`](../../mise.toml). Two are repeated here, and `mise run lint-scripts`
+fails when they disagree:
+
 | Tool | Version |
 |---|---|
 | rustc / cargo | 1.100.1 (pinned) |
-| Node | 26.15.1 (pinned in mise; Backstage 1.58 needs ^24.15 or ^26.13) |
 | Backstage (test application and plugin) | 1.58.0 |
-| petgraph / rustworkx-core (test oracle only) | 0.8.3 / 0.18.1 |
-| Cocogitto | 7.0.0 |
-| Go (spike comparison only) | 1.27.5 |
-| OpenSpec | 2.5.0 |
-| Beads | 1.4.2 |
-| mise | 2026.12.10 or newer; tools install from `mise.lock` |
-| kind / kubectl | 0.33.0 / 1.37.4 |
 
-OpenSpec and Beads are in the repository since Stages C and D: `openspec/` and `.beads/`
-([harness.md](harness.md), "Plan and work items").
+Backstage 1.58 needs Node ^24.15 or ^26.13.
 
 The harness (pinned tools, CI, session hook, kind, Backstage test application) was adapted
 from a2p on 2026-12-29: [harness.md](harness.md).

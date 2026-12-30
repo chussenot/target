@@ -67,7 +67,8 @@ hooks:
   - scripts/mkdocs_hooks.py
 
 # Every page under docs/ appears here exactly once; scripts/check-docs.sh
-# fails otherwise. Each section opens with its index.md.
+# fails otherwise. Each section opens with its index.md, and the groups and their order
+# are those of that page.
 nav:
   - Home: index.md
   - Tutorials:
@@ -80,61 +81,72 @@ nav:
       - 6. Deploy it on a local Kubernetes cluster: tutorials/06-deploy-on-a-local-cluster.md
   - How-to guides:
       - how-to/index.md
-      - Install and build: how-to/install-and-build.md
-      - Install shell completion: how-to/install-shell-completion.md
-      - Run the demo: how-to/run-the-demo.md
-      - Ingest a catalog from Backstage: how-to/ingest-from-backstage.md
-      - Ingest from files: how-to/ingest-from-files.md
-      - Read a coverage report: how-to/read-a-coverage-report.md
-      - Take the data gate: how-to/take-the-data-gate.md
-      - Choose a snapshot and keep fewer of them: how-to/choose-a-snapshot.md
-      - Find the Potential SPOFs: how-to/find-potential-spofs.md
-      - Sort and filter the targets: how-to/sort-and-filter-targets.md
-      - Tune the label thresholds: how-to/tune-label-thresholds.md
-      - Exclude component types: how-to/exclude-component-types.md
-      - Mark platform entities: how-to/mark-platform-entities.md
-      - Write the dossier of a target: how-to/write-a-dossier.md
-      - Ask a what-if: how-to/ask-a-what-if.md
-      - Compare two snapshots: how-to/compare-two-snapshots.md
-      - Run the service: how-to/run-the-service.md
-      - Query the API with curl: how-to/query-the-api.md
-      - Read the service logs: how-to/read-the-service-logs.md
-      - Install the plugin in your Backstage: how-to/install-the-plugin.md
-      - Deploy on Kubernetes: how-to/deploy-on-kubernetes.md
-      - Write a kustomize overlay: how-to/write-a-kustomize-overlay.md
-      - Use the output in scripts: how-to/use-the-output-in-scripts.md
-      - Troubleshoot: how-to/troubleshoot.md
-      - Set up a development environment: how-to/set-up-a-development-environment.md
-      - Run the checks: how-to/run-the-checks.md
-      - Commit and open a pull request: how-to/commit-and-open-a-pull-request.md
-      - Work a bead: how-to/work-a-bead.md
-      - Add a task to the plan: how-to/add-a-task-to-the-plan.md
-      - Add a fixture: how-to/add-a-fixture.md
-      - Change the HTTP API: how-to/change-the-http-api.md
-      - Run the plugin in a browser: how-to/run-the-plugin-in-a-browser.md
-      - Run the integration tests: how-to/run-the-integration-tests.md
-      - Record a benchmark: how-to/record-a-benchmark.md
-      - Update the dependencies: how-to/update-the-dependencies.md
-      - Bump a pinned tool: how-to/bump-a-pinned-tool.md
-      - Write documentation: how-to/write-documentation.md
-      - Write an ADR: how-to/write-an-adr.md
-      - Write a study: how-to/write-a-study.md
-      - Prepare a gate review: how-to/prepare-a-gate-review.md
+      - Install and try:
+          - Install and build: how-to/install-and-build.md
+          - Install shell completion: how-to/install-shell-completion.md
+          - Run the demo: how-to/run-the-demo.md
+      - Get data in:
+          - Ingest a catalog from Backstage: how-to/ingest-from-backstage.md
+          - Ingest from files: how-to/ingest-from-files.md
+          - Read a coverage report: how-to/read-a-coverage-report.md
+          - Take the data gate: how-to/take-the-data-gate.md
+          - Choose a snapshot and keep fewer of them: how-to/choose-a-snapshot.md
+      - Analyse:
+          - Find the Potential SPOFs: how-to/find-potential-spofs.md
+          - Sort and filter the targets: how-to/sort-and-filter-targets.md
+          - Tune the label thresholds: how-to/tune-label-thresholds.md
+          - Exclude component types: how-to/exclude-component-types.md
+          - Mark platform entities: how-to/mark-platform-entities.md
+          - Write the dossier of a target: how-to/write-a-dossier.md
+          - Ask a what-if: how-to/ask-a-what-if.md
+          - Compare two snapshots: how-to/compare-two-snapshots.md
+          - Use the output in scripts: how-to/use-the-output-in-scripts.md
+      - Serve and integrate:
+          - Run the service: how-to/run-the-service.md
+          - Query the API with curl: how-to/query-the-api.md
+          - Install the plugin in your Backstage: how-to/install-the-plugin.md
+      - Deploy and operate:
+          - Deploy on Kubernetes: how-to/deploy-on-kubernetes.md
+          - Write a kustomize overlay: how-to/write-a-kustomize-overlay.md
+          - Read the service logs: how-to/read-the-service-logs.md
+          - Troubleshoot: how-to/troubleshoot.md
+      - Contribute:
+          - Set up a development environment: how-to/set-up-a-development-environment.md
+          - Run the checks: how-to/run-the-checks.md
+          - Commit and open a pull request: how-to/commit-and-open-a-pull-request.md
+          - Work a bead: how-to/work-a-bead.md
+          - Add a task to the plan: how-to/add-a-task-to-the-plan.md
+      - Change the code:
+          - Add a fixture: how-to/add-a-fixture.md
+          - Change the HTTP API: how-to/change-the-http-api.md
+          - Run the plugin in a browser: how-to/run-the-plugin-in-a-browser.md
+          - Run the integration tests: how-to/run-the-integration-tests.md
+          - Record a benchmark: how-to/record-a-benchmark.md
+          - Update the dependencies: how-to/update-the-dependencies.md
+          - Bump a pinned tool: how-to/bump-a-pinned-tool.md
+      - Document and decide:
+          - Write documentation: how-to/write-documentation.md
+          - Write an ADR: how-to/write-an-adr.md
+          - Write a study: how-to/write-a-study.md
+          - Prepare a gate review: how-to/prepare-a-gate-review.md
   - Reference:
       - reference/index.md
-      - Command line: reference/cli.md
-      - HTTP API: reference/http-api.md
-      - Configuration: reference/configuration.md
-      - Exit status: reference/exit-status.md
-      - Output documents: reference/output-documents.md
-      - Labels: reference/labels.md
-      - Metrics: reference/metrics.md
-      - Snapshot store: reference/snapshot-store.md
-      - The Backstage plugin: reference/plugin.md
-      - Kubernetes manifests: reference/kubernetes-manifests.md
-      - Glossary: reference/glossary.md
-      - Development harness: reference/harness.md
-      - Status: reference/status.md
+      - Interfaces:
+          - Command line: reference/cli.md
+          - Exit status: reference/exit-status.md
+          - Configuration: reference/configuration.md
+          - HTTP API: reference/http-api.md
+          - The Backstage plugin: reference/plugin.md
+          - Kubernetes manifests: reference/kubernetes-manifests.md
+      - What it computes and stores:
+          - Metrics: reference/metrics.md
+          - Labels: reference/labels.md
+          - Output documents: reference/output-documents.md
+          - Snapshot store: reference/snapshot-store.md
+          - Glossary: reference/glossary.md
+      - The project:
+          - Development harness: reference/harness.md
+          - Status: reference/status.md
   - Explanation:
       - explanation/index.md
       - How to read what TARGET says: explanation/reading-the-output.md

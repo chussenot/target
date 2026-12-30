@@ -66,13 +66,13 @@ run on a real catalog, is open. What is done, what was verified and how, and wha
 ## Documentation
 
 The documentation is in [`docs/`](docs/index.md), sorted on the four
-[Diátaxis](https://diataxis.fr/) sections, and is built as a site by `mise run docs-build`
+[Diátaxis](https://diataxis.fr/) sections, and is built as a site
 (<https://chussenot.github.io/target/> once GitHub Pages is enabled for the repository).
 
 | To | Read |
 |---|---|
-| learn it, step by step | [Tutorials](docs/tutorials/index.md), being written; until then [Run the demo](docs/how-to/run-the-demo.md) |
-| do one task | [How-to guides](docs/how-to/index.md): [install and build](docs/how-to/install-and-build.md), [run the demo](docs/how-to/run-the-demo.md), [take the data gate](docs/how-to/take-the-data-gate.md), [deploy on Kubernetes](docs/how-to/deploy-on-kubernetes.md), [install shell completion](docs/how-to/install-shell-completion.md) |
+| learn it, step by step | [Tutorials](docs/tutorials/index.md): six lessons, from [a first analysis](docs/tutorials/01-your-first-analysis.md) to a local cluster |
+| do one task | [How-to guides](docs/how-to/index.md): [install and build](docs/how-to/install-and-build.md), [ingest a catalog](docs/how-to/ingest-from-backstage.md), [take the data gate](docs/how-to/take-the-data-gate.md), [deploy on Kubernetes](docs/how-to/deploy-on-kubernetes.md), [set up to contribute](docs/how-to/set-up-a-development-environment.md) |
 | look a fact up | [Reference](docs/reference/index.md): the [command line](docs/reference/cli.md), the [HTTP API](docs/reference/http-api.md), the [harness](docs/reference/harness.md), the [status](docs/reference/status.md) |
 | understand why | [Explanation](docs/explanation/index.md): the [brief](docs/explanation/brief.md), the source of intent; the [architecture](docs/explanation/architecture.md); the [decisions](docs/explanation/decisions/index.md); the [risks](docs/explanation/risks.md); the [studies](docs/explanation/studies/index.md); the [gate reviews](docs/explanation/reviews/index.md) |
 

@@ -1,14 +1,17 @@
 ---
 title: Explanation
 description: "Why TARGET is built the way it is: the intent, the architecture, the decisions, the evidence and the open risks."
-audience: contributors, maintainers
+audience: everyone
 status: active
 updated: 2026-12-30
 ---
 
 # Explanation
 
-- [How to read what TARGET says](reading-the-output.md): declared, upper bound, Potential SPOF, no score
+Why TARGET says what it says and is built the way it is. Users need the first page; the others are
+for those who decide on the project or change it.
+
+- [How to read what TARGET says](reading-the-output.md): what "declared", "upper bound" and "Potential SPOF" promise, and why there is no score
 - [The brief](brief.md): the source of intent: product, semantics, decisions, process, acceptance
 - [Architecture](architecture.md): components, schema, projections, metric catalogue, API contract, security, deployment
 - [Risk register](risks.md): the open risks
