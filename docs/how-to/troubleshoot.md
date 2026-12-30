@@ -101,4 +101,12 @@ The `type` is `urn:target:problem:` followed by:
 
 ## The plugin shows an error
 
-[Install the plugin](install-the-plugin.md#what-commonly-goes-wrong).
+What each message of the views means: [Install the plugin](install-the-plugin.md#what-commonly-goes-wrong).
+In the browser's network panel, a `504` on `/api/proxy/target/…` comes from the Backstage proxy:
+nothing answers at the address of its `target` key. Start the service, or correct the address; in
+a cluster, check the NetworkPolicy too.
+
+## See also
+
+The statuses: [Exit status](../reference/exit-status.md). What the output does and does not say:
+[How to read what TARGET says](../explanation/reading-the-output.md).

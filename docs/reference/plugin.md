@@ -55,5 +55,14 @@ The plugin has no configuration of its own. It calls the proxy endpoint `/target
 The answers of the API, and nothing of the token: the proxy adds it on the server. The requests
 carry the user's Backstage credentials and are `GET` only.
 
+Three statuses come from the proxy, not from TARGET, and have no problem document:
+
+| Status | When |
+|---|---|
+| `401` | the request carries no Backstage credential |
+| `404` | the method is not `GET` |
+| `504` | nothing answers at the address of `target serve` |
+
 To install it: [Install the plugin in your Backstage](../how-to/install-the-plugin.md). Its source
-and how to work on it: [its README](../../plugins/backstage-plugin-target/README.md).
+and how to work on it: [its README](../../plugins/backstage-plugin-target/README.md). Why a
+frontend plugin and the proxy: [ADR 0003](../explanation/decisions/0003-plugin-and-proxy.md).

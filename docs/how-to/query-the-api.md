@@ -83,6 +83,18 @@ curl -s -G -H "$auth" "$api/api/v1/whatif" \
 
 Here the parts of an edge are separated by spaces, not by commas as on the command line.
 
+Over HTTP the lists of a dossier are cut at 20 items; the count beside each stays exact. Ask for
+more, up to 500, with `listLimit`, or for fewer:
+
+```sh
+curl -s -G -H "$auth" "$api/api/v1/dossier" -d ref=resource:default/db -d listLimit=3 \
+  | jq -c .impact.direct
+```
+
+```text
+{"count":4,"ids":["component:default/o1","component:default/o2","component:default/p1"]}
+```
+
 ## Handle a refusal
 
 A refusal is `application/problem+json`. Test its `type`:
@@ -101,5 +113,6 @@ On `503` with a `Retry-After` header, wait that many seconds and send the reques
 - **`latest` is refused** as a snapshot. Leave `snapshot` out instead. A diff needs two full ids,
   from `/api/v1/snapshots`.
 
-The problem types: [Troubleshoot](troubleshoot.md#the-api-answers-a-problem). The routes:
-[HTTP API](../reference/http-api.md).
+The problem types: [Troubleshoot](troubleshoot.md#the-api-answers-a-problem). The routes and their
+parameters: [HTTP API](../reference/http-api.md). Why the API is shaped this way:
+[Architecture](../explanation/architecture.md#7-api-contract) §7.
