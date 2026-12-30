@@ -170,6 +170,10 @@ description = "Write openapi/target.openapi.json, the committed copy of the Open
 env = { TARGET_UPDATE_OPENAPI = "1" }
 run = "cargo test --locked -p target-cli --test serve_openapi served_document_equals_the_committed_copy"
 
+[tasks.install]
+description = "Build `target` in release and install it into Cargo's bin directory (~/.cargo/bin), replacing an installed copy"
+run = "cargo install --locked --path crates/target-cli"
+
 [tasks.bench]
 description = "Wall time and peak memory of every command, of the snapshot load and of the analysis, and the latency and memory of the service, on generated-large and generated-dense (10,000 entities), one line per measure; arguments after -- go to the benchmark (--entities, --relations, --seed, --runs, --requests, --whatif-requests)"
 run = "cargo run --release --locked --quiet -p target-cli --example bench --"

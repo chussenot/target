@@ -30,21 +30,22 @@ From the root of the repository:
    mise install
    ```
 
-2. Build the binary. The first build takes some minutes:
+2. Build the binary and install it. The first build takes some minutes:
 
    ```sh
-   cargo build --release -p target-cli
+   mise run install
    ```
 
-3. Put it on the path of this shell:
+   It copies `target` into Cargo's bin directory, `~/.cargo/bin`, which rustup puts on your
+   path. Run it again after a `git pull` to replace the installed copy.
 
-   ```sh
-   export PATH="$(cargo metadata --format-version 1 | jq -r .target_directory)/release:$PATH"
-   ```
+To build without installing, run `cargo build --release -p target-cli` and put the build
+directory on the path of this shell. Through mise that directory is outside the repository,
+which is why the path is asked of `cargo metadata`:
 
-   Through mise the build directory is outside the repository, which is why the path is asked of
-   `cargo metadata`. To have `target` in every shell, copy the binary into a directory of your
-   path.
+```sh
+export PATH="$(cargo metadata --format-version 1 | jq -r .target_directory)/release:$PATH"
+```
 
 ## Check it worked
 
