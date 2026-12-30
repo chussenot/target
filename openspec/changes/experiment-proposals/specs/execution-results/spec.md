@@ -56,7 +56,7 @@ With `--engine`, the time of the run SHALL be the last update time the ChaosEngi
 - **THEN** both result files say the time is not known and are byte-identical
 
 ### Requirement: Reading of a result
-A result SHALL carry one reading. `supports`: verdict `Pass`, every probe passed, and the ChaosResult holds `status.history.targets`. `contradicts`: a hypothesis probe failed after its precondition passed, whether the verdict is `Fail` or `Stopped`, and it holds them too. `inconclusive`: a precondition failed, `status.history.targets` is absent or empty, so that nothing was deleted, the run was stopped with no probe failed, the verdict is `Error`, or any combination this rule does not name. An aborted or errored run MUST never read `contradicts`.
+A result SHALL carry one reading. `supports`: verdict `Pass` and every probe passed. `contradicts`: a hypothesis probe failed after its precondition passed, whether the verdict is `Fail` or `Stopped`. Both need a target in `status.history.targets`: without one nothing was deleted. `inconclusive`: everything else, among it a failed precondition, a run stopped with no probe failed and the verdict `Error`. An aborted or errored run MUST never read `contradicts`.
 
 #### Scenario: Pass
 - **WHEN** `pass` is attached
