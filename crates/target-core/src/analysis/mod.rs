@@ -241,16 +241,18 @@ impl Analysis {
     ) -> Self {
         let attributes = Attributes::read(&projection, content);
         let structure = Structure::compute(&projection);
-        let betweenness = match pool {
+        let labeller = labels::Labeller::new(&projection, &attributes, &config.thresholds);
+        // The betweenness, and every blast radius and every exposure at once over the
+        // condensation: two functions of the projection, side by side on a pool.
+        let betweenness = || match pool {
             _ if !with_betweenness => Betweenness::not_computed(&projection),
             Some(pool) => Betweenness::compute_in(&projection, pool),
             None => Betweenness::compute(&projection),
         };
-
-        let labeller = labels::Labeller::new(&projection, &attributes, &config.thresholds);
-        // Every blast radius and every exposure at once, over the condensation, on this
-        // thread: a function of the projection.
-        let closures = labeller.closures();
+        let (betweenness, closures) = match pool {
+            Some(pool) => pool.join(betweenness, || labeller.closures()),
+            None => (betweenness(), labeller.closures()),
+        };
         // Then the neighbours of each node. Each node is computed from the projection alone,
         // and an indexed collect keeps the order of the nodes: which thread computed a node
         // changes nothing.

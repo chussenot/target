@@ -188,12 +188,14 @@ fn pass(
     }
 
     let mut unmasked = vec![0_u64; node_words];
-    let mut multi_provider = vec![0_u64; node_words];
+    // The unmasked APIs with several declared providers, in order: few, and read from each
+    // row one by one.
+    let mut multi_provider = Vec::new();
     for ix in projection.node_indices() {
         if !projection.is_masked(ix) {
             set(&mut unmasked, ix.0);
             if direction == Direction::Dependents && projection.is_multi_provider_api(ix) {
-                set(&mut multi_provider, ix.0);
+                multi_provider.push(ix);
             }
         }
     }
@@ -286,12 +288,11 @@ fn pass(
             .zip(&unmasked)
             .map(|(word, mask)| (word & mask).count_ones() as usize)
             .sum();
-        let through: Vec<u64> = nodes
+        let through: Vec<NodeIx> = multi_provider
             .iter()
-            .zip(&multi_provider)
-            .map(|(word, mask)| word & mask)
+            .copied()
+            .filter(|api| has(nodes, api.0))
             .collect();
-        let through: Vec<NodeIx> = bits(&through).map(NodeIx).collect();
 
         for &&member in &counted {
             let distinct = attributes
