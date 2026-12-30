@@ -1,17 +1,13 @@
 //! The rules of what a proposal asks for: its id, its hypothesis, its fault and its probes.
 //!
-//! A bound written here is written again in the JSON Schema of the contract (ADR 0019).
+//! The bounds are those of the JSON Schema of the contract, [`bounds`]. A rule about a text is
+//! written here and again in the schema (ADR 0019).
 
 use std::collections::BTreeSet;
 
+use crate::bounds;
 use crate::contract::{Fault, FaultScope, Hypothesis, Probe, Proposal, Validation};
 use crate::read::{Problem, Reason, shown};
-
-/// The bounds of the duration of a fault, in seconds, and the shortest interval between two
-/// rounds: at most 60 rounds of deletion in one run
-/// (`docs/explanation/decisions/0023-inert-export-without-owner-opt-in.md`).
-const DURATION_SECONDS: (u16, u16) = (10, 600);
-const MIN_INTERVAL_SECONDS: u16 = 10;
 
 const SAFETY_BOUND: &str = "whole seconds, and a safety bound: the duration and the interval \
                             together allow at most 60 rounds of deletion in one run";
@@ -46,9 +42,10 @@ impl Reasons {
         &mut self,
         field: impl Into<String>,
         value: u16,
-        (least, most): (u16, u16),
+        (least, most): (impl Into<u16>, impl Into<u16>),
         why: &'static str,
     ) {
+        let (least, most) = (least.into(), most.into());
         if !(least..=most).contains(&value) {
             self.add(field, Problem::OutOfBounds { least, most, why });
         }
@@ -72,7 +69,7 @@ fn fault(fault: &Fault, reasons: &mut Reasons) {
         reasons.bound(
             "fault.scope.percent",
             percent.into(),
-            (1, 99),
+            bounds::PERCENT,
             "whole percents, and a share must stay below all pods",
         );
     }
@@ -80,15 +77,15 @@ fn fault(fault: &Fault, reasons: &mut Reasons) {
     reasons.bound(
         "fault.durationSeconds",
         duration,
-        DURATION_SECONDS,
+        bounds::DURATION_SECONDS,
         SAFETY_BOUND,
     );
     // Up to the duration, or to the nearest one the contract takes.
-    let longest = duration.clamp(DURATION_SECONDS.0, DURATION_SECONDS.1);
+    let longest = duration.clamp(bounds::DURATION_SECONDS.0, bounds::DURATION_SECONDS.1);
     reasons.bound(
         "fault.intervalSeconds",
         fault.interval_seconds,
-        (MIN_INTERVAL_SECONDS, longest),
+        (bounds::INTERVAL_SECONDS.0, longest),
         SAFETY_BOUND,
     );
 }
@@ -110,7 +107,7 @@ fn validation(validation: &Validation, reasons: &mut Reasons) {
     reasons.bound(
         "validation.recovery.withinSeconds",
         validation.recovery.within_seconds,
-        (1, u16::MAX),
+        bounds::SOME_SECONDS,
         "whole seconds, for the pods to be running again",
     );
 }
@@ -119,7 +116,7 @@ fn numbers(probe: &Probe, path: &str, reasons: &mut Reasons) {
     reasons.bound(
         format!("{path}.expectedStatus"),
         probe.expected_status,
-        (100, 599),
+        bounds::STATUS,
         "the status of an HTTP answer",
     );
     for (field, value) in [
@@ -129,14 +126,14 @@ fn numbers(probe: &Probe, path: &str, reasons: &mut Reasons) {
         reasons.bound(
             format!("{path}.{field}"),
             value,
-            (1, u16::MAX),
+            bounds::SOME_SECONDS,
             "whole seconds, and a request takes some",
         );
     }
     reasons.bound(
         format!("{path}.attempts"),
         probe.attempts.into(),
-        (1, u8::MAX.into()),
+        bounds::ATTEMPTS,
         "a probe that is never tried observes nothing",
     );
 }

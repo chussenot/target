@@ -14,14 +14,20 @@
 //!
 //! The types say the shape. Which values are allowed together is validation's.
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// An experiment proposal.
+use crate::bounds;
+
+// Read one with `Proposal::from_yaml` or `Proposal::from_json`: they refuse what serde alone
+// lets through (a `null`, a struct written as a list) and name the field.
+/// An experiment proposal: a question about one target, and everything needed to ask it.
 ///
-/// Read one with [`Proposal::from_yaml`] or [`Proposal::from_json`]: they refuse what serde
-/// alone lets through (a `null`, a struct written as a list) and name the field.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// This schema states the shape of the document. `target proposal validate` checks more: the
+/// id, the agreement of the values with `resolution`, and the completeness.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[schemars(title = "ResilienceExperimentProposal")]
 pub struct Proposal {
     /// The version of the contract.
     pub api_version: ApiVersion,
@@ -58,7 +64,7 @@ pub struct Proposal {
 }
 
 /// The version of the contract.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum ApiVersion {
     /// The shape may change before a `v1`.
     #[serde(rename = "target.internal/v1alpha1")]
@@ -66,14 +72,14 @@ pub enum ApiVersion {
 }
 
 /// The kind of a proposal document.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum DocumentKind {
     /// An experiment proposal.
     ResilienceExperimentProposal,
 }
 
 /// Where a proposal comes from: a label of one target on one snapshot.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Origin {
     /// The snapshot the label was computed on.
@@ -93,7 +99,7 @@ pub struct Origin {
 }
 
 /// The analysis configuration a label depends on.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AnalysisConfiguration {
     /// The component types excluded from the dependency projection, sorted.
@@ -103,7 +109,7 @@ pub struct AnalysisConfiguration {
 }
 
 /// The thresholds of the labels.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Thresholds {
     /// `p`, the top percent of a rank-based label.
@@ -121,7 +127,7 @@ pub struct Thresholds {
 }
 
 /// The labels a proposal can come from: those about being required.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum LabelId {
     /// Among the highest direct fan-ins.
@@ -136,7 +142,7 @@ pub enum LabelId {
 
 /// The evidence of a label: the values the dossier prints for it, as integers and text.
 /// `kind` says which rule it supports.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum LabelEvidence {
     /// `fan-in-hub`.
@@ -150,7 +156,7 @@ pub enum LabelEvidence {
 }
 
 /// A count, its rank and its floor.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RankEvidence {
     /// What is counted.
@@ -172,7 +178,7 @@ pub struct RankEvidence {
 }
 
 /// A betweenness, its rank and its floor.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TransitEvidence {
     /// The normalized betweenness, as the decimal text the dossier prints.
@@ -196,7 +202,7 @@ pub struct TransitEvidence {
 }
 
 /// Who shares an API, and who is declared to provide it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SharingEvidence {
     /// The distinct declared systems of the consumers, by ref.
@@ -211,7 +217,7 @@ pub struct SharingEvidence {
 }
 
 /// A blast radius and whom it spans.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct BlastRadiusEvidence {
     /// The count of the blast radius.
@@ -229,7 +235,7 @@ pub struct BlastRadiusEvidence {
 }
 
 /// A list of ids as the evidence of a label gives it: its exact size and its first ids.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Sample {
     /// The number of ids of the whole list.
@@ -239,7 +245,7 @@ pub struct Sample {
 }
 
 /// Which dossier states the origin. The address of a service is not known to the contract.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DossierPointer {
     /// The target of the dossier, by ref.
@@ -249,7 +255,7 @@ pub struct DossierPointer {
 }
 
 /// What the experiment asks, and what would answer it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Hypothesis {
     /// The kind of question.
@@ -259,13 +265,15 @@ pub struct Hypothesis {
     /// What is expected to be seen.
     pub expected_behaviour: String,
     /// The observations that would support it.
+    #[schemars(length(min = 1))]
     pub supported_by: Vec<String>,
     /// The observations that would contradict it.
+    #[schemars(length(min = 1))]
     pub contradicted_by: Vec<String>,
 }
 
 /// The kinds of hypothesis.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum HypothesisKind {
     /// The target keeps answering while one of its pods, or a stated share below all, is
@@ -274,8 +282,8 @@ pub enum HypothesisKind {
 }
 
 /// What a person says runs the target. A fact that is not known is absent, and its entry of
-/// [`Proposal::resolution`] says why.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// `resolution` says why.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Workload {
     /// The environment the experiment is meant for.
@@ -296,7 +304,7 @@ pub struct Workload {
 }
 
 /// The kinds of workload.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum WorkloadKind {
     /// A Deployment.
@@ -308,7 +316,7 @@ pub enum WorkloadKind {
 }
 
 /// What is done to the workload. A deletion is never forced: there is no parameter for it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Fault {
     /// The kind of fault.
@@ -316,13 +324,15 @@ pub struct Fault {
     /// The pods each round deletes.
     pub scope: FaultScope,
     /// How long the fault lasts, in whole seconds.
+    #[schemars(range(min = bounds::DURATION_SECONDS.0, max = bounds::DURATION_SECONDS.1))]
     pub duration_seconds: u16,
-    /// The time between two rounds of deletion, in whole seconds.
+    /// The time between two rounds of deletion, in whole seconds: at most the duration.
+    #[schemars(range(min = bounds::INTERVAL_SECONDS.0, max = bounds::INTERVAL_SECONDS.1))]
     pub interval_seconds: u16,
 }
 
 /// The kinds of fault.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum FaultKind {
     /// Pods are deleted.
@@ -330,7 +340,7 @@ pub enum FaultKind {
 }
 
 /// The pods a round of deletion takes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum FaultScope {
     /// One of the selected pods.
@@ -338,12 +348,13 @@ pub enum FaultScope {
     /// A share of the selected pods.
     Percent {
         /// The share, in whole percents.
+        #[schemars(range(min = bounds::PERCENT.0, max = bounds::PERCENT.1))]
         percent: u8,
     },
 }
 
 /// What is observed during the experiment.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Validation {
     /// The probes.
@@ -353,7 +364,7 @@ pub struct Validation {
 }
 
 /// One HTTP request, repeated: it observes one entity and carries no header.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Probe {
     /// The name of the probe, unique in the proposal.
@@ -362,21 +373,27 @@ pub struct Probe {
     pub observes: String,
     /// The method of the request.
     pub method: ProbeMethod,
-    /// The URL. Absent until a person supplies it.
+    /// The URL: `http` or `https`, with a host, and with no user information, query, fragment or
+    /// `{{`. Absent until a person supplies it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(regex(pattern = bounds::URL_PATTERN))]
     pub url: Option<String>,
     /// The status that counts as an answer.
+    #[schemars(range(min = bounds::STATUS.0, max = bounds::STATUS.1))]
     pub expected_status: u16,
     /// How long one request may take, in whole seconds.
+    #[schemars(range(min = bounds::SOME_SECONDS.0, max = bounds::SOME_SECONDS.1))]
     pub timeout_seconds: u16,
     /// The time between two requests, in whole seconds.
+    #[schemars(range(min = bounds::SOME_SECONDS.0, max = bounds::SOME_SECONDS.1))]
     pub interval_seconds: u16,
     /// How many times a request is tried before the probe fails.
+    #[schemars(range(min = bounds::ATTEMPTS.0, max = bounds::ATTEMPTS.1))]
     pub attempts: u8,
 }
 
 /// The method of a probe: always `GET`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum ProbeMethod {
     /// `GET`.
@@ -384,16 +401,17 @@ pub enum ProbeMethod {
 }
 
 /// The recovery observation.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Recovery {
     /// The whole seconds within which the pods must be running again.
+    #[schemars(range(min = bounds::SOME_SECONDS.0, max = bounds::SOME_SECONDS.1))]
     pub within_seconds: u16,
 }
 
 /// What the executor is asked to respect. These are declarations: TARGET records no approval
 /// and enforces none.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Safety {
     /// Whether the executor is asked to have the experiment approved.
@@ -409,7 +427,7 @@ pub struct Safety {
 }
 
 /// What the executor needs. No credential.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExecutionRequirements {
     /// The version of Litmus.
@@ -421,7 +439,7 @@ pub struct ExecutionRequirements {
 }
 
 /// The modes of Litmus.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum LitmusMode {
     /// Plain manifests, read by the operator.
@@ -429,7 +447,7 @@ pub enum LitmusMode {
 }
 
 /// Where one fact about the world comes from.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ResolutionEntry {
     /// The path of the fact in the document, as the reader writes a path:
@@ -449,7 +467,7 @@ pub struct ResolutionEntry {
 }
 
 /// The four sources of a fact.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Source {
     /// Read from the catalog by a rule.
@@ -463,7 +481,7 @@ pub enum Source {
 }
 
 /// What a rule read, and what it says of it.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ResolutionEvidence {
     /// The annotation of the catalog entity, copied as written.
@@ -479,7 +497,7 @@ pub struct ResolutionEvidence {
 }
 
 /// An annotation of a catalog entity.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Annotation {
     /// The key.
