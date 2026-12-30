@@ -19,6 +19,7 @@ hyper.workspace = true
 hyper-util.workspace = true
 tower.workspace = true
 clap.workspace = true
+clap_complete.workspace = true
 # The worker threads of the analysis: the binary builds the pool, the core is handed it.
 rayon.workspace = true
 reqwest.workspace = true

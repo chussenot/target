@@ -205,6 +205,48 @@ pub enum Command {
     /// The service stops on SIGTERM or SIGINT, once the requests in flight are answered.
     #[command(after_help = EXIT_STATUS_HELP)]
     Serve(ServeArgs),
+
+    /// Print the completion script of this command line for a shell.
+    ///
+    /// The script completes every command, every option and the values of the options
+    /// that take one of a fixed list. It is generated from the definition of the command
+    /// line itself, so it always matches this version of the tool. Nothing is read: no
+    /// snapshot, no data directory, no token.
+    #[command(after_help = COMPLETIONS_HELP)]
+    Completions(CompletionsArgs),
+}
+
+/// How to install the script, shown under `target completions --help`.
+const COMPLETIONS_HELP: &str = "Install:
+  bash  target completions bash > ~/.local/share/bash-completion/completions/target
+  zsh   target completions zsh > \"${fpath[1]}/_target\"   (then start a new shell)
+  fish  target completions fish > ~/.config/fish/completions/target.fish
+
+Or load it for the current shell only:
+  bash  source <(target completions bash)
+  zsh   source <(target completions zsh)
+  fish  target completions fish | source";
+
+/// The values of the argument of `target completions`, for fish: see `run_completions`.
+const FISH_SHELL_ARGUMENT: &str = "complete -c target -n \"__fish_target_using_subcommand completions\" -f -a \"bash zsh fish\"\n";
+
+/// The arguments of `target completions`.
+#[derive(Debug, Args)]
+pub struct CompletionsArgs {
+    /// The shell the script is for
+    #[arg(value_enum)]
+    pub shell: CompletionShell,
+}
+
+/// The shells `target completions` writes a script for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum CompletionShell {
+    /// GNU Bash, with the bash-completion package
+    Bash,
+    /// Zsh
+    Zsh,
+    /// fish
+    Fish,
 }
 
 /// `--data-dir`, common to every command.
@@ -949,6 +991,45 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
         Command::Diff(args) => run_diff(args, stdout, stderr),
         Command::Dossier(args) => run_dossier(args, stdout, stderr),
         Command::Serve(args) => run_serve(args, stderr),
+        Command::Completions(args) => run_completions(args, stdout, stderr),
+    }
+}
+
+/// Writes the completion script of the whole command line for one shell.
+fn run_completions(
+    args: &CompletionsArgs,
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+) -> ExitCode {
+    use clap::CommandFactory;
+    use clap_complete::Shell;
+
+    let shell = match args.shell {
+        CompletionShell::Bash => Shell::Bash,
+        CompletionShell::Zsh => Shell::Zsh,
+        CompletionShell::Fish => Shell::Fish,
+    };
+    let mut command = Cli::command();
+    let name = command.get_name().to_owned();
+    // Generated in memory first: the generator panics on a stream that fails.
+    let mut script = Vec::new();
+    clap_complete::generate(shell, &mut command, name, &mut script);
+    if args.shell == CompletionShell::Fish {
+        // The fish generator completes the values of options and leaves those of a
+        // positional argument out: without this line `target completions <Tab>` offers
+        // the files of the directory.
+        script.extend_from_slice(FISH_SHELL_ARGUMENT.as_bytes());
+    }
+    match stdout.write_all(&script).and_then(|()| stdout.flush()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            // A stream that cannot be written leaves nothing to report it on.
+            let _ = writeln!(
+                stderr,
+                "error: the completion script cannot be written: {error}"
+            );
+            ExitCode::FAILURE
+        }
     }
 }
 
@@ -1363,7 +1444,8 @@ mod tests {
                 | Command::Whatif(_)
                 | Command::Diff(_)
                 | Command::Dossier(_)
-                | Command::Serve(_) => {
+                | Command::Serve(_)
+                | Command::Completions(_) => {
                     panic!("coverage was asked")
                 }
             }
@@ -1421,7 +1503,8 @@ mod tests {
             | Command::Whatif(_)
             | Command::Diff(_)
             | Command::Dossier(_)
-            | Command::Serve(_) => {
+            | Command::Serve(_)
+            | Command::Completions(_) => {
                 panic!("targets was asked")
             }
         }
@@ -1539,7 +1622,8 @@ mod tests {
             | Command::Targets(_)
             | Command::Diff(_)
             | Command::Dossier(_)
-            | Command::Serve(_) => {
+            | Command::Serve(_)
+            | Command::Completions(_) => {
                 panic!("whatif was asked")
             }
         }
@@ -1557,7 +1641,8 @@ mod tests {
                 | Command::Targets(_)
                 | Command::Whatif(_)
                 | Command::Diff(_)
-                | Command::Serve(_) => panic!("dossier was asked"),
+                | Command::Serve(_)
+                | Command::Completions(_) => panic!("dossier was asked"),
             })
         };
         let defaults = parse(&["resource:default/db"]).expect("valid");
@@ -1718,7 +1803,8 @@ mod tests {
             | Command::Targets(_)
             | Command::Whatif(_)
             | Command::Diff(_)
-            | Command::Dossier(_) => panic!("serve was asked"),
+            | Command::Dossier(_)
+            | Command::Completions(_) => panic!("serve was asked"),
         }
     }
 
