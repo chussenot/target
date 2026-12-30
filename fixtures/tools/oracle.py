@@ -7,7 +7,7 @@ enumerated one by one, every articulation point and bridge found by removing the
 the edge and counting what is left. It is slow on anything larger than a shape fixture,
 and that is intended: it must be easy to read against spec `graph-analytics`, not fast.
 
-It reads `entities.yaml` of each of the ten shape fixtures, recomputes every value of
+It reads `entities.yaml` of each of the eleven shape fixtures, recomputes every value of
 `analysis` from the definitions of the spec (and the readings of fixtures/README.md), and
 compares the result with the committed `expected.json`.
 
@@ -31,6 +31,7 @@ FIXTURES = Path(__file__).resolve().parent.parent
 SHAPES = [
     "linear-chain",
     "star",
+    "fan-out",
     "diamond",
     "shared-database",
     "bridge",

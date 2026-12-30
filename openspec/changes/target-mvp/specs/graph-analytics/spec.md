@@ -17,6 +17,7 @@ Defined shapes, complete for the dependency edges:
 
 - `linear-chain`: `a → b → c → d`.
 - `star`: Resource `h`; `s1`, `s2`, `s3`, `s4`, `s5` each `→ h`.
+- `fan-out`: `g → d1`, `g → d2`, `g → d3`, `g → d4`, `g → d5`.
 - `diamond`: `a → b`, `a → c`, `b → d`, `c → d`.
 - `shared-database`: Resource `db` (system `data`, owner `team-data`); `o1`, `o2` (system `orders`, owner `team-orders`), `p1` (`payments`, `team-payments`), `s1` (`shipping`, `team-shipping`) each `→ db`; `w` (`storefront`, `team-web`) `→ o1`, `o2`, `p1`, `s1`; the five systems are in Domain `retail`.
 - `bridge`: left cluster in system `left`: `l2 → l1`, `l3 → l2`, `l4 → l3`, `l5 → l4`, `l6 → l5`, `l6 → l1`; right cluster in system `right`: `r1 → r2`, `r2 → r3`, `r3 → r4`, `r4 → r5`, `r5 → r6`, `r1 → r6`; joined only by `l1 → r1`.
@@ -368,6 +369,12 @@ The system SHALL label an unmasked node `fan-in-hub` when its `direct` fan-in ra
 - **GIVEN** `star` with `s1` to `s5` each `→ h`, and no other fixture entity with fan-in above 4
 - **WHEN** the analysis runs with default thresholds
 - **THEN** `h` carries `fan-in-hub` with value 5 and rank 1, and no `s` carries it
+
+#### Scenario: Fan-out hub at the default floor
+- **GIVEN** `fan-out` with `g →` each of `d1` to `d5`, and no other fixture entity with fan-out above 2
+- **WHEN** the analysis runs with default thresholds
+- **THEN** `g` carries `fan-out-hub` with value 5 and rank 1, and no `d` carries it
+- **AND** `g` carries no other label, and no entity of the fixture carries `fan-in-hub`
 
 #### Scenario: Rank 1 below the floor is not a hub
 - **GIVEN** `shared-database`, where `db` has fan-in 4 and `w` has fan-out 4, the highest of the fixture

@@ -1,0 +1,263 @@
+# Fixture `fan-out`: the shape of spec graph-analytics, then the model-exercising island.
+# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: fan-out
+  namespace: default
+spec:
+  owner: group:default/team-fan-out
+relations:
+  - type: hasPart
+    targetRef: component:default/d1
+  - type: hasPart
+    targetRef: component:default/d2
+  - type: hasPart
+    targetRef: component:default/d3
+  - type: hasPart
+    targetRef: component:default/d4
+  - type: hasPart
+    targetRef: component:default/d5
+  - type: hasPart
+    targetRef: component:default/g
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-fan-out
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/d1
+  - type: ownerOf
+    targetRef: component:default/d2
+  - type: ownerOf
+    targetRef: component:default/d3
+  - type: ownerOf
+    targetRef: component:default/d4
+  - type: ownerOf
+    targetRef: component:default/d5
+  - type: ownerOf
+    targetRef: component:default/g
+  - type: ownerOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: g
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-fan-out
+  system: fan-out
+  dependsOn:
+    - component:default/d1
+    - component:default/d2
+    - component:default/d3
+    - component:default/d4
+    - component:default/d5
+relations:
+  - type: dependsOn
+    targetRef: component:default/d1
+  - type: dependsOn
+    targetRef: component:default/d2
+  - type: dependsOn
+    targetRef: component:default/d3
+  - type: dependsOn
+    targetRef: component:default/d4
+  - type: dependsOn
+    targetRef: component:default/d5
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+  - type: partOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: d1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-fan-out
+  system: fan-out
+relations:
+  - type: dependencyOf
+    targetRef: component:default/g
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+  - type: partOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: d2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-fan-out
+  system: fan-out
+relations:
+  - type: dependencyOf
+    targetRef: component:default/g
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+  - type: partOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: d3
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-fan-out
+  system: fan-out
+relations:
+  - type: dependencyOf
+    targetRef: component:default/g
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+  - type: partOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: d4
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-fan-out
+  system: fan-out
+relations:
+  - type: dependencyOf
+    targetRef: component:default/g
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+  - type: partOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: d5
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-fan-out
+  system: fan-out
+relations:
+  - type: dependencyOf
+    targetRef: component:default/g
+  - type: ownedBy
+    targetRef: group:default/team-fan-out
+  - type: partOf
+    targetRef: system:default/fan-out
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-extra
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/extra-svc
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-lib
+  namespace: default
+spec:
+  type: library
+  lifecycle: production
+relations: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-svc
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-extra
+  dependsOn:
+    - component:default/extra-missing
+relations:
+  - type: dependsOn
+    targetRef: component:default/extra-missing
+  - type: ownedBy
+    targetRef: group:default/team-extra
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: extra-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: extra-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p1
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p2
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api

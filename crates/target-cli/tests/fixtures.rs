@@ -60,7 +60,7 @@ struct Relation {
     target_ref: String,
 }
 
-/// `expected.json`. `analysis` is held by the ten shape fixtures: its format and its checks
+/// `expected.json`. `analysis` is held by the eleven shape fixtures: its format and its checks
 /// are in `fixtures/analysis.rs`, the values the spec states in `fixtures/scenarios.rs`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -441,6 +441,25 @@ const SHAPES: &[Shape] = &[
         domain: None,
     },
     Shape {
+        name: "fan-out",
+        members: &[
+            service("g", "fan-out", "team-fan-out"),
+            service("d1", "fan-out", "team-fan-out"),
+            service("d2", "fan-out", "team-fan-out"),
+            service("d3", "fan-out", "team-fan-out"),
+            service("d4", "fan-out", "team-fan-out"),
+            service("d5", "fan-out", "team-fan-out"),
+        ],
+        declared: &[
+            ("g", "dependsOn", "d1"),
+            ("g", "dependsOn", "d2"),
+            ("g", "dependsOn", "d3"),
+            ("g", "dependsOn", "d4"),
+            ("g", "dependsOn", "d5"),
+        ],
+        domain: None,
+    },
+    Shape {
         name: "diamond",
         members: &[
             service("a", "diamond", "team-diamond"),
@@ -754,7 +773,7 @@ fn every_shape_fixture_is_present() {
         .filter(|name| !all.contains_key(*name))
         .collect();
     assert!(missing.is_empty(), "missing fixtures: {missing:?}");
-    assert_eq!(SHAPES.len(), 10);
+    assert_eq!(SHAPES.len(), 11);
 }
 
 #[test]

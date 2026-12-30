@@ -516,6 +516,44 @@ mod hub_labels {
         );
     }
 
+    /// Scenario: Fan-out hub at the default floor.
+    #[test]
+    fn fan_out_hub_at_the_default_floor() {
+        let analysis = fixture("fan-out");
+        assert_eq!(analysis.config().thresholds.fan_out_floor, 5);
+        // No other fixture entity has a fan-out above 2.
+        for (ix, other) in analysis.targets() {
+            if analysis.projection().node(ix).id != component("g") {
+                assert!(other.fan_out.direct.len() <= 2);
+            }
+        }
+        match evidence(&analysis, "g", LabelId::FanOutHub) {
+            Evidence::Rank {
+                value,
+                rank,
+                floor,
+                ids,
+                ..
+            } => {
+                assert_eq!((*value, *rank, *floor), (5, 1, 5));
+                assert_eq!(*ids, sample(components(&["d1", "d2", "d3", "d4", "d5"])));
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            shape_entities_with(&analysis, LabelId::FanOutHub),
+            [component("g")]
+        );
+        assert_eq!(labels(&analysis, "g"), [LabelId::FanOutHub]);
+        // High connectivity alone: nothing requires g, so it is no fan-in hub and no
+        // Potential SPOF, and nobody else is a hub of either kind.
+        assert!(analysis.targets().all(|(_, node)| {
+            node.labels
+                .iter()
+                .all(|label| label.id != LabelId::FanInHub)
+        }));
+    }
+
     /// Scenario: Rank 1 below the floor is not a hub.
     #[test]
     fn rank_1_below_the_floor_is_not_a_hub() {

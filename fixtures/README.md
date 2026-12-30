@@ -1,8 +1,8 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the ten shape fixtures, the island each of them carries, the relation edge cases, the API definitions, and how generated-large and generated-dense are generated.
+description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the eleven shape fixtures, the island each of them carries, the relation edge cases, the API definitions, and how generated-large and generated-dense are generated.
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Fixtures
@@ -97,7 +97,7 @@ Choices the specs leave open, the same in every shape fixture:
 declared relation as source (the entity that carries it), type and target, and the targets that are
 not entities. Lists are sorted. A pair counts twice, once on each side.
 
-The ten shape fixtures hold a second top-level key, `analysis`, described below. The check rejects
+The eleven shape fixtures hold a second top-level key, `analysis`, described below. The check rejects
 any other key.
 
 ## `analysis`
@@ -215,7 +215,7 @@ articulation point and bridge found by removing it). It recomputes `analysis` fr
 `entities.yaml` and compares it with the committed file.
 
 ```sh
-python3 -I fixtures/tools/oracle.py                 # check the ten shape fixtures
+python3 -I fixtures/tools/oracle.py                 # check the eleven shape fixtures
 python3 -I fixtures/tools/oracle.py --print star    # print the analysis of one
 python3 -I fixtures/tools/oracle.py --write         # rewrite `analysis`, `catalog` untouched
 ```
@@ -239,7 +239,7 @@ For every fixture directory:
 - every `targetRef` is a full lower-case ref, and relations are sorted without duplicates;
 - every relation has its inverse on the target, unless the target is a dangling target.
 
-For the ten shape fixtures also:
+For the eleven shape fixtures also:
 
 - `relations` is what the catalog derives from `spec`;
 - the Components, APIs and Resources, their type, system and owner, and their declared dependency
@@ -248,7 +248,7 @@ For the ten shape fixtures also:
 - no relation joins an island entity and a shape entity;
 - `danglingTargets` is exactly `component:default/extra-missing`.
 
-For the `analysis` of the ten shape fixtures (`fixtures/analysis.rs`):
+For the `analysis` of the eleven shape fixtures (`fixtures/analysis.rs`):
 
 - it parses with no unknown field, under the default thresholds;
 - `masked`, `nodes` and `n` are the library components and the other Components, APIs and
@@ -298,6 +298,7 @@ Dependency relations only; `u → v` means u requires v. Counts include the isla
 |---|---|---|---|
 | `linear-chain` | `a → b → c → d` | 12 | 31 |
 | `star` | Resource `h`; `s1` to `s5` each `→ h` | 14 | 43 |
+| `fan-out` | `g →` each of `d1` to `d5` | 14 | 43 |
 | `diamond` | `a → b`, `a → c`, `b → d`, `c → d` | 12 | 33 |
 | `shared-database` | Resource `db`; `o1`, `o2`, `p1`, `s1` each `→ db`; `w →` those four; five systems in Domain `retail` | 23 | 69 |
 | `bridge` | two rings of six, systems `left` and `right`, joined only by `l1 → r1` | 21 | 85 |
@@ -306,6 +307,28 @@ Dependency relations only; `u → v` means u requires v. Counts include the isla
 | `multi-path` | `s → t`, `s → m → t`, `s → p → q → t` | 13 | 41 |
 | `library-pass-through` | `svc → lib → db`, `app → cache`, `app → lib2 → cache`, API `mixed-api` provided by `svc` and `lib` | 15 | 51 |
 | `self-consumption` | `own-api`, `dep-api` and `pair-api` with providers that also require them | 21 | 67 |
+
+`fan-out` was added after the independent review of the MVP ([review](../docs/reviews/mvp.md),
+finding m4): until then no fixture carried `fan-out-hub` under the default thresholds, and the
+label was tested at a lowered floor only. Its `analysis` was emitted by the oracle, as the others
+were; the values of its scenario (fan-out 5, rank 1 of 10, the only label of the fixture) can be
+read off the shape.
+
+### Which fixture carries each label under the defaults
+
+Brief §7.1 asks for a fixture that triggers each label and one that does not. Under the default
+thresholds, on shape entities:
+
+| Label | Carried by | Not carried by |
+|---|---|---|
+| `fan-in-hub` | `h` of `star` (fan-in 5) | `db` of `shared-database` (fan-in 4, rank 1, below the floor) |
+| `fan-out-hub` | `g` of `fan-out` (fan-out 5) | `w` of `shared-database` (fan-out 4, rank 1, below the floor) |
+| `transit-point` | `l1`, `r1` and the edge `l1 → r1` of `bridge`; the edges `x → y`, `y → z` of `cycle` | every node of `star` |
+| `shared-resource` | `db` of `shared-database` | `h` of `star` (one system, one owner) |
+| `shared-api` | `own-api` of `self-consumption` | `extra-api`, in every fixture (no consumer) |
+| `cluster-coupling` | `l1`, `r1` and the edge `l1 → r1` of `bridge` | `h` of `star`, `b` and `c` of `linear-chain` (separated below `s`) |
+| `cycle-member` | `x`, `y`, `z` of `cycle` | `svc` and `own-api` of `self-consumption` |
+| `potential-spof` | `db` of `shared-database`; `r2` to `r6` of `bridge` | `h` of `star` (one system, one owner) |
 
 ## `relation-edge-cases`
 

@@ -154,6 +154,7 @@ fn conventions_n_counts_the_unmasked_nodes_island_included() {
     for (fixture, shape_unmasked) in [
         ("linear-chain", 4),
         ("star", 6),
+        ("fan-out", 6),
         ("diamond", 4),
         ("shared-database", 6),
         ("bridge", 12),
@@ -822,6 +823,24 @@ fn hub_labels_star_hub_is_a_fan_in_hub() {
     assert_eq!(h.fan_in.direct.count, 5);
     assert_eq!(h.fan_in.rank, 1);
     assert_eq!(shape_carriers(&analysis, "fan-in-hub"), ["h"]);
+}
+
+#[test]
+fn hub_labels_fan_out_hub_at_the_default_floor() {
+    let analysis = analysis("fan-out");
+    // No other fixture entity has a fan-out above 2.
+    for (name, node) in &analysis.nodes {
+        assert!(*name == id("g") || node.fan_out.direct.count <= 2, "{name}");
+    }
+    let g = node(&analysis, "g");
+    assert_eq!(g.fan_out.direct.count, 5);
+    assert_eq!(g.fan_out.rank, 1);
+    assert_eq!(shape_carriers(&analysis, "fan-out-hub"), ["g"]);
+    // `g` carries no other label, and no entity of the fixture carries `fan-in-hub`.
+    assert_eq!(labels(g), ["fan-out-hub"]);
+    for (name, node) in &analysis.nodes {
+        assert!(!labels(node).contains(&"fan-in-hub"), "{name}");
+    }
 }
 
 #[test]

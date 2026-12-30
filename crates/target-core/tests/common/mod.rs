@@ -13,9 +13,10 @@ use target_core::model::Content;
 use target_core::normalize::{Normalized, entity_ref, normalize};
 
 /// The fixtures that hold a shape and the island (spec `graph-analytics`, conventions).
-pub const SHAPE_FIXTURES: [&str; 10] = [
+pub const SHAPE_FIXTURES: [&str; 11] = [
     "linear-chain",
     "star",
+    "fan-out",
     "diamond",
     "shared-database",
     "bridge",
