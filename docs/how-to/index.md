@@ -25,6 +25,7 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 - [Ingest from files](ingest-from-files.md): entity YAML or a graph file, with no network
 - [Read a coverage report](read-a-coverage-report.md): how much the catalog declares
 - [Take the data gate](take-the-data-gate.md): the first run on your own catalog, and the decision it ends with
+- [Count the workload hints](count-workload-hints.md): one read-only command on your own snapshot, and the counts to share before the design gate of experiment proposals
 - [Choose a snapshot and keep fewer of them](choose-a-snapshot.md): read an older one, set the retention
 
 ## Analyse

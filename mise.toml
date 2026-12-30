@@ -181,3 +181,7 @@ run = "cargo run --release --locked --quiet -p target-cli --example bench --"
 [tasks.demo]
 description = "The eleven acceptance points of brief §15 on fixtures, one line per point, then `target serve` and the test Backstage until Ctrl-C; `mise run demo -- --no-serve` stops before the service, needs no Node and no fixed port, and is what CI runs. It checks the proxy, not the two views: those are `mise run e2e`"
 run = "scripts/demo.sh"
+
+[tasks."hints-count"]
+description = "Research, change brief §12 Phase 1: counts, on one snapshot, the labelled targets that declare Kubernetes workload hints (scripts/count-workload-hints.py); counts only, reads the data directory and writes nothing; needs `target` on the path (`mise run install`) and the `python3` of the machine; arguments after -- go to the script (--data-dir, --snapshot, --format table, --show-annotation-keys). Not part of check"
+run = "python3 -I scripts/count-workload-hints.py"
