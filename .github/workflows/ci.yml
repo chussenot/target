@@ -35,6 +35,9 @@ jobs:
       - run: mise run rust
       # The naive oracle recomputes every fixture expectation, independently of the crates.
       - run: mise run fixtures
+      # The acceptance points of brief §15 that need no service, on the binary `rust` built:
+      # docs/demo.md. Under a second.
+      - run: mise run demo -- --no-serve
 
   backstage:
     # `mise run backstage` runs the plugin's gates (generated types, types, lint, component
