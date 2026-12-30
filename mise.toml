@@ -66,6 +66,7 @@ description = "shellcheck the scripts and hooks at warning severity, then their 
 run = [
   "shellcheck --severity=warning scripts/*.sh .claude/hooks/*.sh",
   "scripts/pins_test.sh",
+  "scripts/crate-deps_test.sh",
 ]
 
 [tasks."commits-check"]
@@ -85,8 +86,9 @@ env = { OPENSPEC_TELEMETRY = "0" }
 run = "openspec validate --all --strict"
 
 [tasks.rust]
-description = "Format check, clippy with warnings as errors, tests, cargo-deny"
+description = "The dependency rule between the crates, format check, clippy with warnings as errors, tests, cargo-deny"
 run = """
+scripts/crate-deps.sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked

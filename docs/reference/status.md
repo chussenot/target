@@ -13,8 +13,9 @@ Gate 3 of the change [experiment proposals](../explanation/brief-experiment-prop
 approved on 2026-12-30 by one instruction of the operator: make a recommendation for every
 decision and follow them. The sixteen recommendations of
 [reviews/gate-3.md](../explanation/reviews/gate-3.md) are followed as its "Outcome" says; the
-operator did not answer them one by one and can reopen any of them. Nothing of the change is
-built. See "Experiment proposals, Phases 0 to 3" below.
+operator did not answer them one by one and can reopen any of them. Of the change, only
+the types of a proposal with their YAML and JSON readers are built, in `target-proposal`: no
+command, route or view uses them. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -49,10 +50,10 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R59, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | starting. Tasks 1.1, the record of Gate 3, and 1.11, the workspace version, are done. Next: 3.1 to 3.3, Litmus on the kind cluster, before any code that reads what they confirm |
+| Change "experiment proposals", Phase 4 | starting. Tasks 1.1, the record of Gate 3, 1.11, the workspace version, 1.2, the two crates, and 1.3, the contract types with their readers and writer, are done. In progress: 3.1 to 3.3, Litmus on the kind cluster, before any code that reads what they confirm |
 
-Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1`, the record of
-Gate 3, and `tgt-xp-1.11`, the workspace version, are closed and 58 are open. `bd ready` gives
+Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1.1`,
+`tgt-xp-1.2`, `tgt-xp-1.3` and `tgt-xp-1.11` are closed and 56 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -98,8 +99,9 @@ Not verified, by anyone, anywhere in this repository:
 ## Experiment proposals, Phases 0 to 3
 
 The change of [the change brief](../explanation/brief-experiment-proposals.md), as it stands on
-2026-12-30, after Gate 3 approved it. **Nothing of the design is built**: no crate, no command,
-no route, no fixture of the change exists.
+2026-12-30, after Gate 3 approved it. Of the design, the contract types with their
+readers and writer are built, in `crates/target-proposal`; `crates/target-litmus` is empty. **No
+command, no route and no catalog fixture of the change exists.**
 
 Done:
 

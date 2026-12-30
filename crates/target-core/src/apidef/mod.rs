@@ -37,8 +37,8 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-use crate::canonical_json::write_value;
-use crate::model::{ApiDefinition, DefinitionFormat, Operation, ParseStatus, sha256_hex};
+use crate::canonical_json::{sha256_hex, write_value};
+use crate::model::{ApiDefinition, DefinitionFormat, Operation, ParseStatus};
 
 mod graphql;
 mod grpc;
