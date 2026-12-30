@@ -72,6 +72,12 @@ nav:
   - Home: index.md
   - Tutorials:
       - tutorials/index.md
+      - 1. Your first analysis: tutorials/01-your-first-analysis.md
+      - 2. Read a dossier: tutorials/02-read-a-dossier.md
+      - 3. Ask a what-if and compare two snapshots: tutorials/03-what-if-and-diff.md
+      - 4. Serve the analysis and query it: tutorials/04-serve-and-query.md
+      - 5. See it in Backstage: tutorials/05-see-it-in-backstage.md
+      - 6. Deploy it on a local Kubernetes cluster: tutorials/06-deploy-on-a-local-cluster.md
   - How-to guides:
       - how-to/index.md
       - Install and build: how-to/install-and-build.md

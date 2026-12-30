@@ -25,7 +25,7 @@ question.
 
 | Section | Answers | Start with |
 |---|---|---|
-| [Tutorials](tutorials/index.md) | "I am new: walk me through it" | Being written; until then, [Run the demo](how-to/run-the-demo.md) |
+| [Tutorials](tutorials/index.md) | "I am new: walk me through it" | [Your first analysis](tutorials/01-your-first-analysis.md) |
 | [How-to guides](how-to/index.md) | "How do I do this?" | [Install and build](how-to/install-and-build.md) |
 | [Reference](reference/index.md) | "What are the facts?" | [Command line](reference/cli.md) |
 | [Explanation](explanation/index.md) | "Why is it like this?" | [How to read what TARGET says](explanation/reading-the-output.md) |
