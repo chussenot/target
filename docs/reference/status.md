@@ -1,6 +1,7 @@
 ---
 title: TARGET status
 description: Where the work stands. Updated at the end of every session.
+audience: everyone
 status: active
 updated: 2026-12-30
 ---
@@ -21,8 +22,8 @@ re-reviewed by the independent reviewer.**
 
 **Open for the operator:** the data gate (`tgt-1.12`). Nothing was ever run against a real
 catalog, so the epic of Slice 1 (`tgt-1`) stays open, and so does every question that needs
-real data ([risks.md](../explanation/risks.md)). How to run it: [demo.md](../how-to/run-the-demo.md), "The data gate, for the
-operator".
+real data ([risks.md](../explanation/risks.md)). How to run it:
+[Take the data gate](../how-to/take-the-data-gate.md).
 
 | Stage | State |
 |---|---|
@@ -207,6 +208,18 @@ Each is a row of [risks.md](../explanation/risks.md), checked in the code on 202
 - The memory of the service during a refresh is not measured: the 1 Gi limit of the manifests
   is room left, not a measured bound (R33).
 - No release was cut: the version is 0.1.0, there is no tag and no changelog file yet.
+
+## Documentation
+
+Sorted on the four Diátaxis sections on 2026-12-30, after the a2p model: every page of `docs/`
+is a tutorial, a how-to, a reference or an explanation page, `mise run check-docs` holds the
+layout and `mise run docs-build` builds the site, strictly
+([Write documentation](../how-to/write-documentation.md)). Not done and not verified:
+
+- No tutorial is written yet.
+- The workflow `docs.yml` never ran on a runner, and GitHub Pages is not enabled: the site was
+  built in a cloud session only and is published nowhere.
+- `mise run docs-build` is not part of `mise run check`.
 
 ## Toolchain (checked 2026-12-30)
 

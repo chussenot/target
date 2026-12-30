@@ -1,6 +1,7 @@
 ---
 title: Development harness
-description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster and the Backstage test application.
+description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster, the image, the manifests, the Backstage test application and every test that is not in check.
+audience: contributors
 status: active
 updated: 2026-12-30
 ---
@@ -26,15 +27,14 @@ taken, adapted and left is listed at the end.
 | shellcheck | 0.12.0 | `lint-scripts` |
 | kind, kubectl | 0.33.0, 1.37.4 | deployment smoke test |
 | jq | 1.8.2 | scripts |
+| uv | 0.13.17 | runs MkDocs with the pinned theme, `mkdocs-material` 9.8.3 (`MKDOCS_MATERIAL` in `mise.toml`), for `docs-build` and `docs-serve` |
 
 Pinned, never `latest`. `[settings] locked = true` makes mise install from `mise.lock` and
 nothing else: each download is a recorded URL with its checksum.
 
-### Bump a pinned tool
-
-Edit the pin in `mise.toml`, run `MISE_LOCKED=0 mise lock`, commit both files. The mise version is
-written in `mise.toml`, the session hook and the workflows; `scripts/pins_test.sh` fails
-when they disagree. `mise run outdated` lists what has a newer release.
+The mise version is written in `mise.toml`, the session hook and the workflows;
+`scripts/pins_test.sh` fails when they disagree. `mise run outdated` lists what has a newer
+release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.md).
 
 ## Tasks
 
@@ -42,7 +42,9 @@ when they disagree. `mise run outdated` lists what has a newer release.
 |---|---|---|
 | `check` | every gate below, serially | |
 | `commits-check` | every commit since `main` is a conventional commit | `ci` (pull requests) |
-| `check-docs` | every Markdown file has front matter with `title` and `description` | `ci` |
+| `check-docs` | `scripts/check-docs.sh`: every Markdown file has front matter with `title` and `description`, and every page of `docs/` and the README an `audience`; every page of `docs/` is in one of the four Diátaxis sections; `nav` in `mkdocs.yml` and the files agree, both ways | `ci`, `docs` |
+| `docs-build` | the strict MkDocs build into `site/`: a dead link, a stale anchor or a `nav` entry without a page fails; needs PyPI the first time, for the theme; not part of `check` | `docs` |
+| `docs-serve` | the site on `127.0.0.1:8000`, with live reload | |
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
 | `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
 | `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
@@ -70,6 +72,7 @@ appears in the tree.
 | Workflow | Runs |
 |---|---|
 | `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
+| `docs.yml` | `check-docs` and `docs-build` on every pull request; on `main`, the site to GitHub Pages, and only when Pages is enabled ([Write documentation](../how-to/write-documentation.md#publishing)) |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
@@ -264,20 +267,10 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 
 ### The plugin in a browser
 
-`target serve` on a fixture, behind the proxy of the test application:
-
-```bash
-export TARGET_API_TOKEN=local-api-token          # the same value for both processes
-export TARGET_DATA_DIR="$(mktemp -d)"
-target ingest --from-file fixtures/shared-database
-target serve --listen 127.0.0.1:8080 &
-TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
-```
-
-Then `http://127.0.0.1:7007/target`, entering as a guest. The backend serves the application
-as it was built when the backend started: after a change of the plugin, `mise run backstage`
-and start it again. `scripts/record_plugin_responses.sh` records the answers the component
-tests of the plugin replay.
+The steps to see the plugin against `target serve` on a fixture:
+[Run the plugin in a browser](../how-to/run-the-plugin-in-a-browser.md).
+`scripts/record_plugin_responses.sh` records the answers the component tests of the plugin
+replay.
 
 ### Live test
 
@@ -391,9 +384,9 @@ refresh while a view is open. The component tests of the plugin cover all but th
 
 | | Items |
 |---|---|
-| Taken | locked mise pins, `scripts/kind.sh`, `scripts/kind.yaml`, pull request template, Cocogitto hooks and changelog template, `commits-check`, `pins_test.sh`, `outdated.sh` with `tools.yml`, Dependabot for actions |
-| Adapted | session hook (no pact, recount or Ponytail), `ci.yml` (Rust gates), `check-docs.sh` (front matter keys only), shared build directory (Cargo instead of Go), Backstage test application (no a2p plugin; proxy and example catalog added) |
-| Left | `scripts/platform.sh` and `platform/` (Argo CD, Crossplane, GitLab, runner, Terraform, database), automatic merge, "decide, do not ask", the Diátaxis and MkDocs rules, the resource sampler and `trim.sh` |
+| Taken | the Diátaxis sections, MkDocs with its hooks and `docs.yml`, the docs-curator agent, locked mise pins, `scripts/kind.sh`, `scripts/kind.yaml`, pull request template, Cocogitto hooks and changelog template, `commits-check`, `pins_test.sh`, `outdated.sh` with `tools.yml`, Dependabot for actions |
+| Adapted | session hook (no pact, recount or Ponytail), `ci.yml` (Rust gates), `check-docs.sh` (every Markdown file of the repository, not only `docs/` and the README; `status` and `updated` kept beside `audience`), shared build directory (Cargo instead of Go), Backstage test application (no a2p plugin; proxy and example catalog added) |
+| Left | `scripts/platform.sh` and `platform/` (Argo CD, Crossplane, GitLab, runner, Terraform, database), automatic merge, "decide, do not ask", `docs-build` inside `check`, the resource sampler and `trim.sh` |
 | Later | pact and recount if Stage E runs several agents |
 
 ## Plan and work items

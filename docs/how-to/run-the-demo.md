@@ -1,6 +1,7 @@
 ---
 title: Demo commands
 description: One command that shows the MVP end to end on fixtures, then the commands that show each slice working, on fixtures, on the generated catalog and against the Backstage test application, and where to click in the plugin.
+audience: users, contributors
 status: active
 updated: 2026-12-30
 ---
