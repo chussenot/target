@@ -8,9 +8,11 @@ updated: 2026-12-30
 
 # ADR 0022: Operator mode on Litmus 3.33.0, and the package carries the upstream pod-delete ChaosExperiment unmodified
 
-**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
-cluster: what that run contradicts amends this ADR before any code or golden file depends on
-it ([Gate 3](../reviews/gate-3.md), decision 14).
+**Approved at Gate 3 on 2026-12-30**, subject to task 3.3 ([Gate 3](../reviews/gate-3.md),
+decision 14). That run is done and confirms it ([Litmus confirmations](../studies/litmus-confirmations.md)):
+the package's two resources run in operator mode, an engine without a ChaosExperiment waits and
+starts by itself, and the fields on which the CRD files differ are refused as stated. Amended on
+one point: where `labelMatchMode` goes.
 
 ## Context
 
@@ -24,11 +26,12 @@ Evidence: [Litmus operator mode](../studies/litmus-operator-mode.md).
   on two component repositories and as two images, with no chart, no runner image and no
   operator manifest: it is not a release. The release pages of GitHub could not be reached,
   so "latest stable" rests on tags and artifacts.
-- **An engine is not enough** (ran, output not kept). Patched to `active` without a
+- **An engine is not enough** (ran, [output](../studies/litmus-confirmations.md#the-engine)). Patched to `active` without a
   `pod-delete` ChaosExperiment in its namespace, an engine starts nothing; the operator
   retries, and when the ChaosExperiment is applied the waiting engine starts by itself.
 - **Three CRD files exist for 3.33.0 and differ on ChaosEngine.** The file on GitHub Pages
-  declares `labelMatchMode` and `runProperties.initialDelaySeconds` and no `sloProbe`; the
+  declares `labelMatchMode`, on `spec.selectors.workloads[]` and not on `appinfo`, where the
+  two files run refuse it, and `runProperties.initialDelaySeconds`, and no `sloProbe`; the
   copies of the operator repository and of ChaosCenter declare `sloProbe` and
   `evaluationTimeout` and lack the first two. The Pages file is not in the tree at the tag.
 - **The schemas are half open** (ran, output of the 13 dry runs not kept; task 3.3 runs them

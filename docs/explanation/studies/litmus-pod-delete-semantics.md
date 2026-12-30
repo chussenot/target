@@ -101,8 +101,9 @@ run (`statusCheckTimeouts`, 180 s by default; a timeout gives verdict `Error`; r
 Selection (read): `appinfo.applabel` is split on commas and **each part is a separate selector,
 united**; pods are then filtered by owner kind `appkind` (`deployment`, `statefulset`, `daemonset`,
 `deploymentconfig`, `rollout`). `labelMatchMode: intersection` is in the Go types, but the
-`chaos_crds.yaml` of chaos-operator 3.33.0 refuses it as an unknown field (ran, output not kept: no script or log of the spike holds it), while
-`litmus-operator-v3.31.0.yaml` of the litmus repository declares it. `appkind` and `applabel` go
+`chaos_crds.yaml` of chaos-operator 3.33.0 refuses it as an unknown field, while
+`litmus-operator-v3.31.0.yaml` of the litmus repository declares it, on `selectors.workloads[]` and
+not on `appinfo` ([ran again](litmus-confirmations.md#the-api-server)). `appkind` and `applabel` go
 together, or the operator sets the engine to `stop`. An `appinfo` with only `appns` targets any pod
 of the namespace.
 
@@ -123,7 +124,7 @@ of the namespace.
 | `runProperties.attempt`, `retry` | integer | tries before the probe fails; `attempt` wins |
 | `runProperties.stopOnFailure` | boolean | default false |
 
-There is **no `headers` field**: the API server refuses one (ran, `samples/run.log`). `initialDelaySeconds` is refused too (ran, output not kept).
+There is **no `headers` field**: the API server refuses one (ran, `samples/run.log`). `initialDelaySeconds` is refused too by the CRDs of this run ([ran again](litmus-confirmations.md#the-api-server)).
 
 `Continuous` starts before the fault and runs until the post-chaos check: it covers every deletion
 and the recovery after the last one. `OnChaos` starts at injection and stops after

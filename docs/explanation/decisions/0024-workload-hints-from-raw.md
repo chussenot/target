@@ -8,9 +8,12 @@ updated: 2026-12-30
 
 # ADR 0024: Workload hints are read from raw by a fixed rule table, and the proposal copies what it used
 
-**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
-cluster: what that run contradicts amends this ADR before any code or golden file depends on
-it ([Gate 3](../reviews/gate-3.md), decision 14).
+**Approved at Gate 3 on 2026-12-30**, subject to task 3.3 ([Gate 3](../reviews/gate-3.md),
+decision 14). That run is done and contradicts nothing here
+([Litmus confirmations](../studies/litmus-confirmations.md)): an engine whose selector is
+`backstage.io/kubernetes-id=<x>`, the form this ADR reads or suggests, selects the pods that carry
+the label. What the run could not settle stays open below: the count of declared hints and a live
+ingest.
 
 ## Context
 

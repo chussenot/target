@@ -8,9 +8,11 @@ updated: 2026-12-30
 
 # ADR 0025: A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts
 
-**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
-cluster: what that run contradicts amends this ADR before any code or golden file depends on
-it ([Gate 3](../reviews/gate-3.md), decision 14).
+**Approved at Gate 3 on 2026-12-30**, subject to task 3.3 ([Gate 3](../reviews/gate-3.md),
+decision 14). That run is done ([Litmus confirmations](../studies/litmus-confirmations.md)).
+The pair writes the third row of the table as expected. Amended: the shape of a run aborted from
+outside, and the labels a stopped result keeps. **Open for the gate**: that same row also matches a
+run that deleted nothing, and the file shows it (decision 2, below).
 
 ## Context
 
@@ -26,11 +28,12 @@ question 7, run on 3.33.0 unless marked.
   each run**. Its `history` counters are cumulative.
 - **It holds no time of the run.** Only the engine does, in
   `status.experiments[].lastUpdateTime`.
-- The engine's labels are copied to the ChaosResult, but a `Stopped` result keeps only
-  `chaosUID`.
+- The engine's labels are copied to the ChaosResult, but a result stopped during the run keeps
+  only `chaosUID`. One stopped by its precondition keeps them all.
 - Verdicts: `Awaited` while running; `Pass`; `Fail` when a probe failed and the fault went
-  on; `Stopped`; `Error` (read).
-- **Three different runs end as `Stopped`**: a person patched `stop` (every probe `N/A`); a
+  on; `Stopped`; `Error`, which adds an `errorOutput`.
+- **Three different runs end as `Stopped`**: a person patched `stop` (no
+  probe `Failed`: the precondition `Passed`, the hypothesis probe `N/A`); a
   probe with `stopOnFailure: true` failed (that probe `Failed`, the later ones `N/A`), which
   the experiment does by patching its own engine.
 - The CRD of ChaosResult accepts any content
@@ -70,32 +73,33 @@ name of the original. It does not copy the original and does not reproduce its m
 |---|---|---|---|
 | `Pass` | all `Passed` | `supports` | the target kept answering through every round and the recovery |
 | `Fail` | a hypothesis probe `Failed` | `contradicts` | it stopped answering after the precondition had passed |
-| `Stopped` | the precondition `Passed`, a hypothesis probe `Failed` | **`contradicts`**, pending the run of the pair | the same observation; the experiment stopped itself because of it |
+| `Stopped` | the precondition `Passed`, a hypothesis probe `Failed` | **`contradicts`** | the same observation; the experiment stopped itself because of it |
 | `Stopped` | a precondition `Failed` | `inconclusive` | the target was not answering before the fault; nothing was deleted |
-| `Stopped` | all `N/A` | `inconclusive` | aborted from outside |
+| `Stopped` | none `Failed`: the precondition `Passed` and the hypothesis probe `N/A`, or all `N/A` | `inconclusive` | aborted from outside |
 | `Error` | any | `inconclusive` | the experiment failed, not the hypothesis |
 | `Awaited` | | refused | the run is not finished |
 | anything else, or a probe the package does not have | | `inconclusive`, with the values as given | not a combination this table knows |
 
-**The third row refines §9**. Gate 3 accepted it subject to task 3.3 (decision 2): the row
-stays marked pending until the pair has run. Read literally, "an aborted run
+**The third row refines §9**. Gate 3 accepted it subject to task 3.3 (decision 2), and the pair
+has run since. Read literally, "an aborted run
 is never `contradicts`" would make it `inconclusive`. Since the hypothesis probe is exported
-with `stopOnFailure: true`, so that no further pod is deleted once the target stops
-answering, that row is how a contradicted hypothesis normally ends: read as an abort, no run
+with `stopOnFailure: true`, to limit further deletions once the target stops answering, that row is how a contradicted hypothesis normally ends: read as an abort, no run
 could ever contradict.
 
-**That row is pending a run, and has an open point.** The two probes the export writes, an
-`SOT` precondition and a `Continuous` hypothesis probe, both with `stopOnFailure: true`, were
-each run alone and never as a pair. The row needs "precondition `Passed`, hypothesis `Failed`,
-verdict `Stopped`" as Litmus 3.33.0 actually writes it: task 3.3 runs the pair and keeps the
-ChaosResult, and the row is fixed or amended then. The open point:
-`spikes/litmus-semantics/samples/chaosresult-stoponfail.yaml` is a `Continuous` probe whose
-failure owed nothing to the deletion, it expected 503 from a service that answered 200, and
-it ended `Stopped` with the probe `Failed` all the same. A `Continuous` probe starts before
-the fault. A hypothesis probe that fails after the precondition passed and before the first
-deletion would therefore be written the same way and read `contradicts` wrongly. Task 3.3
-runs that case too; until then every `contradicts` says that the file does not show whether
-the probe failed before or after the first deletion ([R53](../risks.md)).
+**What the runs of the pair showed.** The target made to stop answering by the deletion, and a
+hypothesis probe that failed one second before the deletion for a reason of its own, give the same
+ChaosResult and the same engine but for the text of the failed request: `Stopped`, precondition
+`Passed`, hypothesis probe `Failed`. A `Continuous` probe starts before the fault, a failed one
+does not stop the run at once, and no field holds the time of a probe. Every `contradicts`
+therefore says that the file does not show whether the probe failed before or after the first
+deletion ([R53](../risks.md)).
+
+**Open, for the gate.** `status.history.targets` is written when pods are selected for deletion.
+Where it is absent, nothing was deleted. A proposal of two probes, exported as this table assumes,
+gave the third row with no targets and no deletion: read as the row stands, a run that deleted
+nothing contradicts. Proposed and **not decided**: that row with `targets` absent reads
+`inconclusive`, "nothing was deleted". With `targets` present nothing changes. The row above is the
+one Gate 3 accepted until it says otherwise.
 
 A reading says what was observed once, in one environment. `contradicts` means the probe
 failed during the run, after the precondition passed; it does not show that the deletion

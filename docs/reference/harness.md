@@ -233,6 +233,7 @@ nothing else. It is a test harness: TARGET installs, applies and starts nothing
 - **The service account** `litmus-runner` has the eleven rules the fault publishes, all
   namespaced; the script fails when its Role and the fault file differ.
 
+The runs of [Litmus confirmations](../explanation/studies/litmus-confirmations.md) use it.
 Remove the cluster when you are done: it holds about 3 GB of disk.
 
 ## Backstage test application

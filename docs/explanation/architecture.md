@@ -380,10 +380,11 @@ flowchart TB
 [the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
 ([the gate packet](reviews/gate-3.md), "Outcome"). Its
 decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to
-[0028](decisions/0028-package-as-one-json-document.md), approved, five of them subject to the
-confirmation on kind of task 3.3; its evidence is four
+[0028](decisions/0028-package-as-one-json-document.md), approved, five of them confirmed
+and amended by the runs of task 3.3 on kind; its evidence is five
 studies ([operator mode](studies/litmus-operator-mode.md),
 [pod deletion](studies/litmus-pod-delete-semantics.md),
+[confirmations](studies/litmus-confirmations.md),
 [contract mechanics](studies/proposal-contract-mechanics.md),
 [hints and downloads](studies/workload-hints-and-downloads.md)); its risks are R35 to R50, and R51 to R59 from the review of Gate 3.
 When a part ships, it moves into the section above that it changes, and leaves this one.

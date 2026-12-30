@@ -1,0 +1,38 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:44:00Z"
+  generation: 2
+  labels:
+    chaosUID: e392f536-d83b-4717-b2d9-4477a5aadebc
+  name: c-pair-before-ramp-pod-delete
+  namespace: c-pair-before-ramp
+  resourceVersion: "1412"
+  uid: f742b790-7f30-4853-91e2-407796e53197
+spec:
+  engine: c-pair-before-ramp
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "50"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'The URL http://answers.c-pair-before-ramp.svc.cluster.local:8080/once/a
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: 'Actual value: 503. Expected value: should be equal to 200'
+      verdict: Failed
+    type: httpProbe

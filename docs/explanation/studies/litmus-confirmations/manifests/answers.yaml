@@ -1,0 +1,41 @@
+# A second HTTP server, apart from the workload under test, for the cases where the probe must
+# fail for a reason the deletion has no part in. `/once/<key>` answers 200 to the first request
+# for a key and 503 to every later one; `/slow` answers 200 after 15 seconds; `/down` answers 503.
+# It is the python3 of the go-runner image, which is on the node already.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: answers
+  labels: {app: answers}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: answers
+      image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+      imagePullPolicy: IfNotPresent
+      command: [python3, -u, -c]
+      args:
+        - |
+          import http.server, time
+          seen = set()
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  code = 200
+                  if self.path == "/slow":
+                      time.sleep(15)
+                  elif self.path == "/down" or self.path in seen:
+                      code = 503
+                  if self.path.startswith("/once/"):
+                      seen.add(self.path)
+                  self.send_response(code)
+                  self.send_header("Content-Length", "0")
+                  self.end_headers()
+          http.server.ThreadingHTTPServer(("", 8080), H).serve_forever()
+      readinessProbe: {httpGet: {path: /ready, port: 8080}, periodSeconds: 1}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: answers}
+spec:
+  selector: {app: answers}
+  ports: [{port: 8080}]

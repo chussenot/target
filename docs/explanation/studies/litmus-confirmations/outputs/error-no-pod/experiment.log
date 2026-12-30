@@ -1,0 +1,7 @@
+2026-12-30T21:50:23.517758555Z time="2026-12-30T21:50:23Z" level=info msg="Experiment Name: pod-delete"
+2026-12-30T21:50:23.517786359Z time="2026-12-30T21:50:23Z" level=info msg="[PreReq]: Getting the ENV for the pod-delete experiment"
+2026-12-30T21:50:25.571719379Z time="2026-12-30T21:50:25Z" level=info msg="[PreReq]: Updating the chaos result of pod-delete experiment (SOT)"
+2026-12-30T21:50:31.602398422Z time="2026-12-30T21:50:31Z" level=info msg="The application information is as follows" Targets="[{namespace: c-error-no-pod, kind: deployment, labels: [app=nothing]}]" Chaos Duration=10
+2026-12-30T21:50:31.602423472Z time="2026-12-30T21:50:31Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (pre-chaos)"
+2026-12-30T21:50:31.602426897Z time="2026-12-30T21:50:31Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:50:37.621130034Z time="2026-12-30T21:50:37Z" level=error msg="Application status check failed, err: could not check application status by labels\n --- at /litmus-go/pkg/status/application.go:46 (AUTStatusCheck) ---\nCaused by: could not check container status\n --- at /litmus-go/pkg/status/application.go:71 (CheckApplicationStatusesByLabels) ---\nCaused by: {\"errorCode\":\"STATUS_CHECKS_ERROR\",\"reason\":\"no pod found with matching labels\",\"target\":\"{podLabels: app=nothing, namespace: c-error-no-pod}\"}"

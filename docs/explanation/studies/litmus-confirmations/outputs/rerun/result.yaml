@@ -1,0 +1,48 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T21:52:03Z"
+  generation: 4
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 081c7e4b-8b31-403d-b101-b1758f2b2515
+    batch.kubernetes.io/job-name: pod-delete-294ty5
+    chaosUID: 40bccadb-3fcc-4e89-b4c9-c42c11d77d9d
+    controller-uid: 081c7e4b-8b31-403d-b101-b1758f2b2515
+    job-name: pod-delete-294ty5
+    name: pod-delete
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: abcdef012345
+    target.internal/proposal-id: tgt-hub-selector-0123456789
+    target.internal/tool-version: 0.2.0
+  name: c-rerun-pod-delete
+  namespace: c-rerun
+  resourceVersion: "9866"
+  uid: 5a634262-8530-4ca7-9b4b-11f2d7352da1
+spec:
+  engine: c-rerun
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "0"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 2
+  probeStatuses:
+  - mode: SOT
+    name: pre-answers
+    status:
+      description: 'Actual value: 503. Expected value: should be equal to 200'
+      verdict: Failed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-answers
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe

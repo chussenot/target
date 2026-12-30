@@ -1,0 +1,25 @@
+2026-12-30T21:43:54.412089094Z time="2026-12-30T21:43:54Z" level=info msg="Experiment Name: pod-delete"
+2026-12-30T21:43:54.412179601Z time="2026-12-30T21:43:54Z" level=info msg="[PreReq]: Getting the ENV for the pod-delete experiment"
+2026-12-30T21:43:56.442100090Z time="2026-12-30T21:43:56Z" level=info msg="[PreReq]: Updating the chaos result of pod-delete experiment (SOT)"
+2026-12-30T21:44:02.478686534Z time="2026-12-30T21:44:02Z" level=info msg="The application information is as follows" Targets="[{namespace: c-pair-before-ramp, kind: deployment, labels: [app=hub-selector]}]" Chaos Duration=10
+2026-12-30T21:44:02.478728271Z time="2026-12-30T21:44:02Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (pre-chaos)"
+2026-12-30T21:44:02.478976766Z time="2026-12-30T21:44:02Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-30T21:44:02.489689645Z time="2026-12-30T21:44:02Z" level=info msg="[Status]: The Container status are as follows" Pod=hub-selector-69d6b944b7-cfhj6 Readiness=true container=web
+2026-12-30T21:44:02.489723149Z time="2026-12-30T21:44:02Z" level=info msg="[Status]: The Container status are as follows" Pod=hub-selector-69d6b944b7-fq6jw Readiness=true container=web
+2026-12-30T21:44:04.490545799Z time="2026-12-30T21:44:04Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-30T21:44:04.495655485Z time="2026-12-30T21:44:04Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-69d6b944b7-cfhj6 Status=Running
+2026-12-30T21:44:04.495695041Z time="2026-12-30T21:44:04Z" level=info msg="[Status]: The status of Pods are as follows" Status=Running Pod=hub-selector-69d6b944b7-fq6jw
+2026-12-30T21:44:08.503451588Z time="2026-12-30T21:44:08Z" level=info msg="[Probe]: The http probe information is as follows" Run Properties="{2s 1s 0 1  0    true}" Mode=SOT Phase=PreChaos Name=pre-answers URL="http://answers.c-pair-before-ramp.svc.cluster.local:8080/once/a"
+2026-12-30T21:44:08.503510066Z time="2026-12-30T21:44:08Z" level=info msg="[Probe]: HTTP get method informations" ResponseCode=200 ResponseTimeout=2s Name=pre-answers URL="http://answers.c-pair-before-ramp.svc.cluster.local:8080/once/a" Criteria="=="
+2026-12-30T21:44:08.510273907Z time="2026-12-30T21:44:08Z" level=info msg="[Probe]: {Actual value: 200}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:44:09.511454618Z time="2026-12-30T21:44:09Z" level=info msg="[Probe]: pre-answers probe has been Passed 😄 " ProbeType=httpProbe ProbeInstance=PreChaos ProbeStatus=Passed ProbeName=pre-answers
+2026-12-30T21:44:09.511503130Z time="2026-12-30T21:44:09Z" level=info msg="[Probe]: The http probe information is as follows" Name=hyp-answers URL="http://answers.c-pair-before-ramp.svc.cluster.local:8080/once/a" Run Properties="{2s 1s 0 1 1s 0    true}" Mode=Continuous Phase=PreChaos
+2026-12-30T21:44:09.511702960Z time="2026-12-30T21:44:09Z" level=info msg="[Probe]: HTTP get method informations" ResponseTimeout=2s Name=hyp-answers URL="http://answers.c-pair-before-ramp.svc.cluster.local:8080/once/a" Criteria="==" ResponseCode=200
+2026-12-30T21:44:09.520168459Z time="2026-12-30T21:44:09Z" level=info msg="[Probe]: {Actual value: 503}, {Expected value: 200}, {Operator: ==}"
+2026-12-30T21:44:09.520626364Z time="2026-12-30T21:44:09Z" level=error msg="The hyp-answers http probe get method has Failed, err: {\"errorCode\":\"HTTP_PROBE_FAILURE\",\"reason\":\"Actual value: 503. Expected value: should be equal to 200\",\"target\":\"hyp-answers\"}"
+2026-12-30T21:44:09.525766202Z time="2026-12-30T21:44:09Z" level=info msg="[Ramp]: Waiting for the 30s ramp time before injecting chaos"
+2026-12-30T21:44:10.522400257Z time="2026-12-30T21:44:10Z" level=error msg="The hyp-answers http probe has been Failed, err: {\"errorCode\":\"HTTP_PROBE_FAILURE\",\"phase\":\"ChaosInject\",\"reason\":\"Actual value: 503. Expected value: should be equal to 200\",\"target\":\"hyp-answers\"}"
+2026-12-30T21:44:10.522498197Z time="2026-12-30T21:44:10Z" level=error msg="[Probe]: hyp-answers probe has been Failed 😢 " ProbeInstance=PostChaos ProbeStatus=Failed ProbeName=hyp-answers ProbeType=httpProbe
+2026-12-30T21:44:10.545017469Z W1230 21:44:10.544628       1 warnings.go:70] unknown field "spec.experiments[0].spec.rank"
+2026-12-30T21:44:17.941931627Z time="2026-12-30T21:44:17Z" level=info msg="[Chaos]: Chaos Experiment Abortion started because of terminated signal received"
+2026-12-30T21:44:23.972549075Z time="2026-12-30T21:44:23Z" level=info msg="[ABORT]: Updated chaosresult post stop"

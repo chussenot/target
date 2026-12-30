@@ -1,0 +1,33 @@
+# pods before
+hub-selector-69d6b944b7-jkfwf   ReplicaSet   a2a72db0-32a4-408e-b707-49dc914f03e3   2026-12-30T21:50:15Z
+hub-selector-69d6b944b7-wcbm2   ReplicaSet   5f1549b2-9fc6-456d-b10f-146c98b870ca   2026-12-30T21:50:15Z
+# 12 s after active, no ChaosExperiment in the namespace
+engineStatus: 'initialized'
+chaos pods: 0
+2026-12-30T21:50:21Z	ERROR	Reconciler error	{"controller": "chaosengine", "controllerGroup": "litmuschaos.io", "controllerKind": "ChaosEngine", "ChaosEngine": {"name":"c-waiting-engine","namespace":"c-waiting-engine"}, "namespace": "c-waiting-engine", "name": "c-waiting-engine", "reconcileID": "9bac2f65-9a9b-4c83-ad9a-35b954aef15b", "error": "ChaosExperiment.litmuschaos.io \"pod-delete\" not found"}
+2026-12-30T21:50:24Z	ERROR	Reconciler error	{"controller": "chaosengine", "controllerGroup": "litmuschaos.io", "controllerKind": "ChaosEngine", "ChaosEngine": {"name":"c-waiting-engine","namespace":"c-waiting-engine"}, "namespace": "c-waiting-engine", "name": "c-waiting-engine", "reconcileID": "8b94605c-c66e-4bcd-89f5-77d653330304", "error": "ChaosExperiment.litmuschaos.io \"pod-delete\" not found"}
+2026-12-30T21:50:29Z	ERROR	Reconciler error	{"controller": "chaosengine", "controllerGroup": "litmuschaos.io", "controllerKind": "ChaosEngine", "ChaosEngine": {"name":"c-waiting-engine","namespace":"c-waiting-engine"}, "namespace": "c-waiting-engine", "name": "c-waiting-engine", "reconcileID": "0b8d5ac0-7ea6-4184-be7b-0d88d9c95648", "error": "ChaosExperiment.litmuschaos.io \"pod-delete\" not found"}
+# the fault is applied, and nothing else, at 2026-12-30T21:50:31Z
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"efccc0b6-e51f-4429-826d-e8c8c05cc18a","batch.kubernetes.io/job-name":"pod-delete-580qvo","chaosUID":"e4c0381e-0b95-42ac-b319-590155a91a27","controller-uid":"efccc0b6-e51f-4429-826d-e8c8c05cc18a","job-name":"pod-delete-580qvo","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: CHAOS_NAMESPACE=c-waiting-engine LIB_IMAGE_PULL_POLICY=IfNotPresent CHAOS_SERVICE_ACCOUNT=litmus-runner TOTAL_CHAOS_DURATION=10 FORCE=false RANDOMNESS=false POD_TERMINATION_ORDER=random TERMINATION_GRACE_PERIOD_SECONDS=0 DEFAULT_HEALTH_CHECK=true RAMP_TIME=0 PODS_AFFECTED_PERC=0 NODE_LABEL= STATUS_CHECK_DELAY=2 JOB_CLEANUP_POLICY=retain CHAOSENGINE=c-waiting-engine CHAOS_UID=e4c0381e-0b95-42ac-b319-590155a91a27 EXPERIMENT_NAME=pod-delete TARGET_CONTAINER= TARGET_PODS= TARGETS=deployment:c-waiting-engine:[app=hub-selector]:union CHAOS_INTERVAL=10 SEQUENCE=parallel STATUS_CHECK_TIMEOUT=60 POD_NAME= 
+# pods after
+hub-selector-69d6b944b7-nhfr7   ReplicaSet   8f9fa996-5016-4253-9e4f-f2303bcdc6bb   2026-12-30T21:50:59Z
+hub-selector-69d6b944b7-wcbm2   ReplicaSet   5f1549b2-9fc6-456d-b10f-146c98b870ca   2026-12-30T21:50:15Z
+# deletions in the experiment log
+1
+# events of the engine, the result and the budget
+2026-12-30T21:50:18Z   ChaosEngine   ChaosResourcesOperationFailed   (chaos start) Unable to get chaos resources
+2026-12-30T21:50:18Z   ChaosEngine   ChaosEngineInitialized          Identifying app under test & launching c-waiting-engine-runner
+2026-12-30T21:50:41Z   ChaosEngine   ExperimentDependencyCheck       Experiment resources validated for Chaos Experiment: pod-delete
+2026-12-30T21:50:41Z   ChaosEngine   ExperimentJobCreate             Experiment Job pod-delete-580qvo for Chaos Experiment: pod-delete
+2026-12-30T21:50:50Z   ChaosResult   Awaited                         experiment: pod-delete, Result: Awaited
+2026-12-30T21:50:57Z   ChaosEngine   PreChaosCheck                   AUT: Running, Probes: Successful
+2026-12-30T21:50:59Z   ChaosEngine   ChaosInject                     Injecting pod-delete chaos on application pod
+2026-12-30T21:50:59Z   Pod           Killing                         Stopping container web
+2026-12-30T21:51:27Z   ChaosEngine   PostChaosCheck                  AUT: Running, Probes: Successful
+2026-12-30T21:51:35Z   ChaosEngine   Summary                         pod-delete experiment has been Passed
+2026-12-30T21:51:35Z   ChaosResult   Pass                            experiment: pod-delete, Result: Pass
+2026-12-30T21:51:44Z   ChaosEngine   ExperimentJobCleanUp            Experiment Job pod-delete-580qvo will be retained
+2026-12-30T21:51:44Z   ChaosEngine   ChaosEngineCompleted            ChaosEngine completed, will delete or retain the resources according to jobCleanUpPolicy

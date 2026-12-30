@@ -8,9 +8,10 @@ updated: 2026-12-30
 
 # ADR 0027: Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis
 
-**Approved at Gate 3 on 2026-12-30, subject to task 3.3**, the confirmation on the kind
-cluster: what that run contradicts amends this ADR before any code or golden file depends on
-it ([Gate 3](../reviews/gate-3.md), decision 14).
+**Approved at Gate 3 on 2026-12-30**, subject to task 3.3 ([Gate 3](../reviews/gate-3.md),
+decision 14). That run is done ([Litmus confirmations](../studies/litmus-confirmations.md)) and
+confirms the pair: it passes, it stops on its precondition with nothing deleted, and it stops when
+the target ceases to answer. Amended on how soon a failed hypothesis probe stops the run.
 
 ## Context
 
@@ -32,7 +33,8 @@ question 6, run on 3.33.0.
   experiment patches its own engine to `stop`. With `false`, the fault goes on and the
   verdict is `Fail` at the end.
 - `responseCode`, `probeTimeout` and `interval` are strings; an integer is refused.
-  `initialDelaySeconds` is refused by the CRD used in that run (ran, output not kept).
+  `initialDelaySeconds` is refused by the CRDs of the operator repository and accepted by those
+  of the installation file ([ran](../studies/litmus-confirmations.md#the-api-server)).
 - The `url` goes through Go `text/template`.
 
 In the dossier, the surfaces of a component list the APIs it is declared to provide, each
@@ -67,9 +69,11 @@ order, on the same URL:
 the proposal. No `EOT` probe: `Continuous` already covers the recovery. No
 `initialDelaySeconds` ([ADR 0022](0022-operator-mode-litmus-3-33.md)).
 
-The two were each run alone, never as this pair: task 3.3 of the change runs the pair, with a
-failure during the fault and with one before the first deletion, before the reading table of
-[ADR 0025](0025-results-come-in-by-file.md) is fixed ([R53](../risks.md)).
+Run as this pair since. The abort is not immediate: the experiment patches its own engine and goes
+on until the operator ends its pod, 0.1 to 14.5 s later in the runs. A hypothesis probe that failed
+before the first deletion did not prevent it with one probe in the proposal. With two, the first
+hypothesis probe runs while the second precondition is still checked, and its failure can end the
+run with nothing deleted ([ADR 0025](0025-results-come-in-by-file.md), [R53](../risks.md)).
 
 The role is in the name because the reading of a result needs it
 ([ADR 0025](0025-results-come-in-by-file.md)).

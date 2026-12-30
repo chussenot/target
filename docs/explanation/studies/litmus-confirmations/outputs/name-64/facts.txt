@@ -1,0 +1,14 @@
+# pods before
+hub-selector-69d6b944b7-v6hbv   ReplicaSet   f7c3f3af-5a58-4485-8e8e-d964b81406be   2026-12-30T21:51:49Z
+hub-selector-69d6b944b7-vcss7   ReplicaSet   516ffa48-9e6b-4492-8944-86c35d224776   2026-12-30T21:51:49Z
+# 8 s after active, a name of 64 characters
+engineStatus: 'initialized'
+2026-12-30T21:51:58Z	ERROR	Reconciler error	{"controller": "chaosengine", "controllerGroup": "litmuschaos.io", "controllerKind": "ChaosEngine", "ChaosEngine": {"name":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn","namespace":"c-name-64"}, "namespace": "c-name-64", "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", "reconcileID": "b0ee4f7d-c190-4edf-a4fd-117cb32cac6a", "error": "Pod \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn-runner\" is invalid: metadata.labels: Invalid value: \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\": must be no more than 63 bytes"}
+# pods after
+hub-selector-69d6b944b7-v6hbv   ReplicaSet   f7c3f3af-5a58-4485-8e8e-d964b81406be   2026-12-30T21:51:49Z
+hub-selector-69d6b944b7-vcss7   ReplicaSet   516ffa48-9e6b-4492-8944-86c35d224776   2026-12-30T21:51:49Z
+# deletions in the experiment log
+0
+# events of the engine, the result and the budget
+2026-12-30T21:51:52Z   ChaosEngine   ChaosEngineInitialized          Identifying app under test & launching nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn-runner
+2026-12-30T21:51:52Z   ChaosEngine   ChaosResourcesOperationFailed   (chaos start) Unable to get chaos resources

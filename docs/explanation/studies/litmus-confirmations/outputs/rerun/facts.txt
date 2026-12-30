@@ -1,0 +1,36 @@
+# pods before
+answers                         <none>       25c1ae0f-f383-4a55-9a00-8187d7fe8143   2026-12-30T21:51:50Z
+hub-selector-69d6b944b7-bcl55   ReplicaSet   b2aa7076-b755-429b-ae67-7948c4eda32f   2026-12-30T21:51:50Z
+hub-selector-69d6b944b7-nrgmp   ReplicaSet   1c7aea39-4ad6-43c5-963f-d19f292a0415   2026-12-30T21:51:50Z
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"ddb3ca8b-ff32-41f7-94d5-33135c603fb4","batch.kubernetes.io/job-name":"pod-delete-cef0fb","chaosUID":"40bccadb-3fcc-4e89-b4c9-c42c11d77d9d","controller-uid":"ddb3ca8b-ff32-41f7-94d5-33135c603fb4","job-name":"pod-delete-cef0fb","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: DEFAULT_HEALTH_CHECK=true CHAOS_SERVICE_ACCOUNT=litmus-runner TOTAL_CHAOS_DURATION=10 RAMP_TIME=0 FORCE=false PODS_AFFECTED_PERC=0 TARGET_CONTAINER= CHAOS_NAMESPACE=c-rerun LIB_IMAGE_PULL_POLICY=IfNotPresent TERMINATION_GRACE_PERIOD_SECONDS=0 CHAOS_INTERVAL=10 RANDOMNESS=false CHAOSENGINE=c-rerun TARGETS=deployment:c-rerun:[app=hub-selector]:union EXPERIMENT_NAME=pod-delete TARGET_PODS= NODE_LABEL= SEQUENCE=parallel POD_TERMINATION_ORDER=random STATUS_CHECK_TIMEOUT=60 CHAOS_UID=40bccadb-3fcc-4e89-b4c9-c42c11d77d9d STATUS_CHECK_DELAY=2 JOB_CLEANUP_POLICY=retain POD_NAME= 
+# experiment pod
+image: litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0
+labels: {"app.kubernetes.io/component":"experiment-job","app.kubernetes.io/part-of":"litmus","app.kubernetes.io/version":"3.33.0","batch.kubernetes.io/controller-uid":"081c7e4b-8b31-403d-b101-b1758f2b2515","batch.kubernetes.io/job-name":"pod-delete-294ty5","chaosUID":"40bccadb-3fcc-4e89-b4c9-c42c11d77d9d","controller-uid":"081c7e4b-8b31-403d-b101-b1758f2b2515","job-name":"pod-delete-294ty5","name":"pod-delete","target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"abcdef012345","target.internal/proposal-id":"tgt-hub-selector-0123456789","target.internal/tool-version":"0.2.0"}
+env: RANDOMNESS=false TARGETS=deployment:c-rerun:[app=hub-selector]:union EXPERIMENT_NAME=pod-delete LIB_IMAGE_PULL_POLICY=IfNotPresent TERMINATION_GRACE_PERIOD_SECONDS=0 FORCE=false SEQUENCE=parallel STATUS_CHECK_DELAY=2 CHAOS_NAMESPACE=c-rerun CHAOS_UID=40bccadb-3fcc-4e89-b4c9-c42c11d77d9d DEFAULT_HEALTH_CHECK=true TARGET_PODS= NODE_LABEL= POD_TERMINATION_ORDER=random STATUS_CHECK_TIMEOUT=60 JOB_CLEANUP_POLICY=retain CHAOSENGINE=c-rerun CHAOS_SERVICE_ACCOUNT=litmus-runner TOTAL_CHAOS_DURATION=10 RAMP_TIME=0 CHAOS_INTERVAL=10 PODS_AFFECTED_PERC=0 TARGET_CONTAINER= POD_NAME= 
+# pods after
+answers                         <none>       25c1ae0f-f383-4a55-9a00-8187d7fe8143   2026-12-30T21:51:50Z
+hub-selector-69d6b944b7-bcl55   ReplicaSet   b2aa7076-b755-429b-ae67-7948c4eda32f   2026-12-30T21:51:50Z
+hub-selector-69d6b944b7-m86lq   ReplicaSet   fe6ec3bc-c5ee-49e6-8a9d-d777ffbb5bb9   2026-12-30T21:52:14Z
+# deletions in the experiment log
+0
+# events of the engine, the result and the budget
+2026-12-30T21:51:53Z   ChaosEngine   ChaosEngineInitialized      Identifying app under test & launching c-rerun-runner
+2026-12-30T21:51:55Z   ChaosEngine   ExperimentDependencyCheck   Experiment resources validated for Chaos Experiment: pod-delete
+2026-12-30T21:51:56Z   ChaosEngine   ExperimentJobCreate         Experiment Job pod-delete-294ty5 for Chaos Experiment: pod-delete
+2026-12-30T21:52:05Z   ChaosResult   Awaited                     experiment: pod-delete, Result: Awaited
+2026-12-30T21:52:12Z   ChaosEngine   PreChaosCheck               AUT: Running, Probes: Unsuccessful
+2026-12-30T21:52:13Z   Pod           Killing                     Stopping container chaos-runner
+2026-12-30T21:52:13Z   Pod           Killing                     Stopping container pod-delete-cef0fb
+2026-12-30T21:52:14Z   ChaosEngine   ChaosInject                 Injecting pod-delete chaos on application pod
+2026-12-30T21:52:14Z   Pod           Killing                     Stopping container web
+2026-12-30T21:52:19Z   ChaosResult   Abort                       pod-delete experiment has been aborted
+2026-12-30T21:52:19Z   ChaosEngine   Summary                     experiment: pod-delete, Result: Stopped
+2026-12-30T21:52:21Z   ChaosEngine   ChaosEngineStopped          Chaos resources deleted successfully
+2026-12-30T21:52:23Z   ChaosEngine   RestartInProgress           ChaosEngine is restarted
+2026-12-30T21:52:38Z   ChaosResult   Awaited                     experiment: pod-delete, Result: Awaited
+2026-12-30T21:52:54Z   ChaosResult   Stopped                     experiment: pod-delete, Result: Stopped
+2026-12-30T21:53:04Z   ChaosEngine   ChaosEngineCompleted        ChaosEngine completed, will delete or retain the resources according to jobCleanUpPolicy
+2026-12-30T21:53:04Z   ChaosEngine   ExperimentJobCleanUp        Experiment Job pod-delete-294ty5 will be retained
