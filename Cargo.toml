@@ -25,6 +25,7 @@ unwrap_used = "warn"
 
 [workspace.dependencies]
 target-core = { path = "crates/target-core" }
+target-litmus = { path = "crates/target-litmus" }
 target-proposal = { path = "crates/target-proposal" }
 # Development only: the generator of `generated-large`. A dev-dependency, never a dependency.
 target-fixtures = { path = "crates/target-fixtures" }

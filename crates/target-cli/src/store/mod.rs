@@ -679,7 +679,7 @@ impl SnapshotStore {
 /// Flushes the directory entry of `path`, so that a new name survives a power cut. Best
 /// effort: not every platform lets a directory be opened and flushed, and the file is
 /// complete and in place either way.
-fn sync_parent(path: &Path) {
+pub(crate) fn sync_parent(path: &Path) {
     if let Some(parent) = path.parent()
         && let Ok(dir) = File::open(parent)
     {

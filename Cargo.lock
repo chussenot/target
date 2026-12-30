@@ -2373,6 +2373,7 @@ dependencies = [
  "subtle",
  "target-core",
  "target-fixtures",
+ "target-litmus",
  "target-proposal",
  "thiserror",
  "tokio",

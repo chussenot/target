@@ -5,7 +5,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 const SHELLS: [&str; 3] = ["bash", "zsh", "fish"];
-const COMMANDS: [&str; 10] = [
+const COMMANDS: [&str; 11] = [
     "ingest",
     "coverage",
     "targets",
@@ -14,6 +14,7 @@ const COMMANDS: [&str; 10] = [
     "diff",
     "proposal",
     "validate",
+    "export",
     "serve",
     "completions",
 ];
