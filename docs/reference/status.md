@@ -15,7 +15,7 @@ decision and follow them. The sixteen recommendations of
 [reviews/gate-3.md](../explanation/reviews/gate-3.md) are followed as its "Outcome" says; the
 operator did not answer them one by one and can reopen any of them. Of the change,
 the contract of a proposal, its generation and its export are built, with three commands,
-`target proposal draft`, `validate` and `export`: no route or view uses them, and no result is read. See "Experiment proposals, Phases 0 to 3" below.
+`target proposal draft`, `validate` and `export`, and the draft at `/api/v1/proposal`: no view uses them, and no result is read. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -104,7 +104,9 @@ readers, writer, id, digest, validation and JSON Schema, in `crates/target-propo
 `target proposal validate`; so is the generation of a draft, in `crates/target-core`, and
 `target proposal draft`, with three catalog fixtures; so is the export, in `crates/target-litmus`, and
 `target proposal export`. The comparison of a stored origin with the served snapshot is a
-function of `crates/target-core`. **No route and no view of the change exists.**
+function of `crates/target-core`. The route `/api/v1/proposal` answers
+a draft or a refusal, and the OpenAPI document holds the schema of a proposal. **No other route
+and no view of the change exists.**
 
 Done:
 
@@ -149,7 +151,7 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 
 Not run, by anyone:
 
-- **A route, a view or a proposals directory of the design**: they do not exist yet. The contract,
+- **A view, a proposals directory or a route of the design but the draft**: they do not exist yet. The contract,
   the generation, the export and their three commands were run on the fixtures only, and reviewed by nobody but
   their authors: no draft was made from the real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
@@ -161,8 +163,7 @@ Not run, by anyone:
 - A `Fail` with every probe passed: not obtained by task 3.3, and unreachable as the source is
   read. Not run either: the reduced Role on a StatefulSet or a DaemonSet, two engines on one
   selector, `labelMatchMode: intersection` in an experiment.
-- The splice of the schema into the OpenAPI document and the plugin types made from it; the
-  move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
+- The move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
   crate; a download in a browser; any GitOps controller (R50, R48).
 - The three ways of bringing a proposals directory to the container (R42).
 - The Mermaid diagrams of architecture §12 in a browser. CI on this tree: nothing was pushed.
