@@ -134,6 +134,10 @@ run = "scripts/kind.sh"
 description = "Build the container image of `target` from the Dockerfile, as target:<version>; arguments: [target|mock-catalog] [NAME:TAG]"
 run = "scripts/image.sh"
 
+[tasks.smoke]
+description = "The deployment smoke test: builds the image, deploys deploy/kubernetes on the kind cluster with a stand-in catalog serving fixtures/star, and checks /readyz, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made (SMOKE_KEEP=1 keeps it). Needs Docker. Not part of check"
+run = "scripts/smoke.sh"
+
 [tasks.outdated]
 description = "List the pinned tools that have a newer release"
 run = "scripts/outdated.sh"

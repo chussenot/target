@@ -1,0 +1,40 @@
+# Test only: what `scripts/smoke.sh` applies to the kind cluster (docs/harness.md,
+# "Deployment smoke test"). The manifests of deploy/kubernetes as they are, plus a stand-in
+# catalog, and three settings a test needs: the images loaded into the node, the stand-in as
+# the catalog, and a refresh every two seconds instead of every five minutes.
+#
+# The Secret `target` is not here either: the script makes it, with tokens generated for
+# the run.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: target-smoke
+resources:
+  - ../kubernetes
+  - mock-catalog.yaml
+images:
+  - name: target
+    newTag: smoke
+patches:
+  - target:
+      kind: Deployment
+      name: target
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --refresh-interval
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: "2"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: target
+      spec:
+        template:
+          spec:
+            containers:
+              - name: target
+                env:
+                  - name: TARGET_CATALOG_URL
+                    value: http://mock-catalog:7007
