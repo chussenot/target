@@ -1,6 +1,6 @@
 """MkDocs build hooks: keep the site faithful to docs/ as GitHub renders it.
 
-docs/ is written to be read on GitHub as well as on the site. Two differences
+docs/ is written to be read on GitHub as well as on the site. Three differences
 between the renderers matter, and are fixed here rather than in the pages:
 
 1. Heading anchors. Every cross-page `#anchor` was copied from GitHub, which
@@ -13,6 +13,10 @@ between the renderers matter, and are fixed here rather than in the pages:
    `../../mise.toml`: right in a checkout, a 404 on a site built from docs/
    alone. `on_page_markdown` rewrites exactly those to the file on GitHub. A
    link that stays inside docs/ is left alone, so `strict` mode still checks it.
+
+3. The `status` key of the front matter. The Material theme draws an icon beside
+   every page that has one, in the navigation, whatever its value. Here it is a
+   note for the maintainers, so the site does not see it.
 
 Taken from chussenot/a2p, which adapted them from chussenot/pact.
 """
@@ -54,7 +58,8 @@ def on_config(config):
 
 
 def on_page_markdown(markdown, page, config, files):
-    """Point links that leave docs/ at the repository on GitHub."""
+    """Hide `status` from the theme; point links that leave docs/ at GitHub."""
+    page.meta.pop("status", None)
     here = posixpath.dirname(page.file.src_path)
 
     def rewrite(match: re.Match) -> str:
