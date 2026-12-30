@@ -2,14 +2,17 @@
 //! YAML aliases are bounded, its types are closed, and a refusal names a field and never
 //! quotes a value that a name of the contract does not explain.
 
+use std::fmt;
+
 use serde::Deserialize;
 
 use crate::contract::{
-    BlastRadiusEvidence, Proposal, RankEvidence, SharingEvidence, TransitEvidence,
+    BlastRadiusEvidence, Proposal, RankEvidence, SharingEvidence, Source, TransitEvidence,
 };
 
 mod tree;
 
+pub(crate) use tree::shown;
 use tree::{Reader, Tree};
 
 /// The largest proposal read, in bytes: the bound of a file of the proposals directory.
@@ -93,10 +96,68 @@ pub enum Problem {
     /// The field holds a floating-point number, or an integer beyond 2^53 - 1.
     #[error("must be a whole number, of at most 9007199254740991")]
     Number,
+    /// The field states a fact about the world, and no entry says where it comes from.
+    #[error("has no entry in `resolution`")]
+    NoEntry,
+    /// Several entries are for the field.
+    #[error("has more than one entry in `resolution`")]
+    SeveralEntries,
+    /// An entry is for something that is not a fact of the document.
+    #[error("is `{found}`, which is not a fact this document resolves")]
+    NotAFact {
+        /// The path found, on one line and cut when long.
+        found: String,
+    },
+    /// The field has a value under `inferred` or `missing`.
+    #[error(
+        "has a value while its entry in `resolution` is `{}`: a value a person writes is \
+         `supplied`",
+        source_name(*.0)
+    )]
+    ValueUnder(Source),
+    /// The field has no value under `declared` or `supplied`.
+    #[error("has no value while its entry in `resolution` is `{}`", source_name(*.0))]
+    NoValueUnder(Source),
+    /// The value is not the one its rule gives for its evidence.
+    #[error("is `declared` and does not follow from its evidence: {why}")]
+    NotFollowing {
+        /// Which of the two does not hold.
+        why: &'static str,
+    },
+    /// The field is `inferred` or `missing`: the document is valid and incomplete.
+    #[error("is `{}`: a person must supply it", source_name(*.0))]
+    Unresolved(Source),
+    /// A list that needs one thing at least is empty.
+    #[error("holds no {what}")]
+    Nothing {
+        /// What it holds none of.
+        what: &'static str,
+    },
+    /// The environment is not one the proposal itself allows.
+    #[error(
+        "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}",
+        list(allowed)
+    )]
+    EnvironmentNotAllowed {
+        /// The environment, on one line and cut when long.
+        environment: String,
+        /// The list, each name on one line and cut when long.
+        allowed: Vec<String>,
+    },
 }
 
-/// `a`, `b`, `c`: the names of the contract, in its order.
-fn list(names: &[&str]) -> String {
+/// A source as a document writes it.
+const fn source_name(source: Source) -> &'static str {
+    match source {
+        Source::Declared => "declared",
+        Source::Supplied => "supplied",
+        Source::Inferred => "inferred",
+        Source::Missing => "missing",
+    }
+}
+
+/// `a`, `b`, `c`, in the order given.
+fn list(names: &[impl fmt::Display]) -> String {
     if names.is_empty() {
         return "nothing".to_owned();
     }
@@ -105,7 +166,8 @@ fn list(names: &[&str]) -> String {
 }
 
 impl Proposal {
-    /// Reads a proposal from YAML.
+    /// Reads a proposal from YAML: the shape of the document only. Its rules are
+    /// [`Proposal::validate`]'s.
     ///
     /// The types are read as the text writes them: an unquoted `30` is a number, and is
     /// refused where the contract asks for text, as it is in JSON.
@@ -121,7 +183,7 @@ impl Proposal {
         from_tree(&tree)
     }
 
-    /// Reads a proposal from JSON.
+    /// Reads a proposal from JSON, as [`Proposal::from_yaml`] does from YAML.
     ///
     /// # Errors
     ///

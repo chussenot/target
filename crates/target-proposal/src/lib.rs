@@ -14,6 +14,7 @@ pub mod canonical_json;
 mod contract;
 mod identity;
 mod read;
+mod validation;
 mod write;
 
 pub use contract::{
@@ -25,4 +26,5 @@ pub use contract::{
 };
 pub use identity::proposal_id;
 pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
+pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;
