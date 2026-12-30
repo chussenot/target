@@ -8,6 +8,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+# Canonical JSON and SHA-256, which the contract crate owns
+# (docs/explanation/decisions/0018-contract-and-adapter-crates.md).
+target-proposal.workspace = true
 # The four definition parsers: serde_json, serde-saphyr, protox-parse, apollo-parser.
 apollo-parser.workspace = true
 protox-parse.workspace = true
@@ -15,7 +18,6 @@ rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde-saphyr.workspace = true
-sha2.workspace = true
 thiserror.workspace = true
 # The schema derives of the response types (`dto`): the OpenAPI document of the service is
 # generated from the types that are serialized. A derive and plain data: no IO, no async, no

@@ -1,0 +1,15 @@
+[package]
+name = "target-litmus"
+description = "The Litmus adapter: a complete proposal in, a package of files out. Depends on the contract alone. No IO, no async, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The only crate of TARGET this one may depend on, in any kind of dependency: scripts/crate-deps.sh.
+target-proposal.workspace = true
+
+[lints]
+workspace = true

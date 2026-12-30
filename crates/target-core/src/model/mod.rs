@@ -23,9 +23,8 @@ use std::fmt;
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
-use crate::canonical_json::{CanonicalJsonError, to_canonical_json};
+use crate::canonical_json::{CanonicalJsonError, sha256_hex, to_canonical_json};
 
 /// The version of the model schema, part of every content and therefore of every id.
 pub const SCHEMA_VERSION: u32 = 1;
@@ -466,18 +465,6 @@ impl Content {
     pub fn id(&self) -> Result<SnapshotId, ModelError> {
         Ok(SnapshotId::of_bytes(&self.canonical_json()?))
     }
-}
-
-/// The SHA-256 of `bytes`, as 64 lower-case hexadecimal characters.
-pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
-    const HEX: &[u8; 16] = b"0123456789abcdef";
-    let digest = Sha256::digest(bytes);
-    let mut hex = String::with_capacity(digest.len() * 2);
-    for byte in digest {
-        hex.push(char::from(HEX[usize::from(byte >> 4)]));
-        hex.push(char::from(HEX[usize::from(byte & 0x0f)]));
-    }
-    hex
 }
 
 /// The id of a snapshot: 64 lower-case hexadecimal characters.

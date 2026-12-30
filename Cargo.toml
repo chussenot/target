@@ -1,6 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["crates/target-core", "crates/target-cli", "crates/target-fixtures"]
+members = [
+    "crates/target-cli",
+    "crates/target-core",
+    "crates/target-fixtures",
+    "crates/target-litmus",
+    "crates/target-proposal",
+]
 
 [workspace.package]
 version = "0.2.0"
@@ -19,6 +25,7 @@ unwrap_used = "warn"
 
 [workspace.dependencies]
 target-core = { path = "crates/target-core" }
+target-proposal = { path = "crates/target-proposal" }
 # Development only: the generator of `generated-large`. A dev-dependency, never a dependency.
 target-fixtures = { path = "crates/target-fixtures" }
 clap = { version = "4.6", features = ["derive"] }

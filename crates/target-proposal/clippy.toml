@@ -1,0 +1,10 @@
+# target-proposal does no IO and never reads the clock (docs/explanation/decisions/0018-contract-and-adapter-crates.md).
+disallowed-methods = [
+  { path = "std::time::SystemTime::now", reason = "target-proposal never reads the clock" },
+  { path = "std::time::Instant::now", reason = "target-proposal never reads the clock" },
+  { path = "std::env::var", reason = "target-proposal reads no environment" },
+]
+disallowed-types = [
+  { path = "std::fs::File", reason = "target-proposal does no IO" },
+  { path = "std::net::TcpStream", reason = "target-proposal does no IO" },
+]

@@ -1907,7 +1907,7 @@ dependencies = [
  "serde",
  "serde-saphyr",
  "serde_json",
- "sha2",
+ "target-proposal",
  "thiserror",
  "utoipa",
 ]
@@ -1917,6 +1917,23 @@ name = "target-fixtures"
 version = "0.2.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "target-litmus"
+version = "0.2.0"
+dependencies = [
+ "target-proposal",
+]
+
+[[package]]
+name = "target-proposal"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
 ]
 
 [[package]]

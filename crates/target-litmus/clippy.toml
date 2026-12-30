@@ -1,0 +1,10 @@
+# target-litmus does no IO and never reads the clock (docs/explanation/decisions/0018-contract-and-adapter-crates.md).
+disallowed-methods = [
+  { path = "std::time::SystemTime::now", reason = "target-litmus never reads the clock" },
+  { path = "std::time::Instant::now", reason = "target-litmus never reads the clock" },
+  { path = "std::env::var", reason = "target-litmus reads no environment" },
+]
+disallowed-types = [
+  { path = "std::fs::File", reason = "target-litmus does no IO" },
+  { path = "std::net::TcpStream", reason = "target-litmus does no IO" },
+]
