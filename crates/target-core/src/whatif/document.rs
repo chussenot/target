@@ -148,9 +148,21 @@ fn header(report: &WhatIfReport) -> Vec<(String, Line)> {
     facts
 }
 
+/// What every list of groups says once: a size is a count of members, and a member can be
+/// a node of an excluded type.
+const SIZES: &str = "A size counts every member, nodes of an excluded type included; those \
+                     are marked.";
+
 fn group_size(line: &mut Line, group: &GroupSize) {
     line.push(catalog(group.id.clone()));
-    line.push(text(format!(" ({} nodes)", group.size)));
+    line.push(text(if group.excluded_type_members == 0 {
+        format!(" ({} nodes)", group.size)
+    } else {
+        format!(
+            " ({} nodes, {} of an excluded type)",
+            group.size, group.excluded_type_members
+        )
+    }));
 }
 
 fn group_line(change: &GroupChange, noun: &str, limit: usize) -> Line {
@@ -168,6 +180,26 @@ fn group_line(change: &GroupChange, noun: &str, limit: usize) -> Line {
     let shown = u64::try_from(shown.len()).unwrap_or(u64::MAX);
     if change.members.total > shown {
         line.push(text(format!(" and {} more", change.members.total - shown)));
+    }
+    if !change.excluded_type_members.is_empty() {
+        line.push(text(format!(
+            "; {} of an excluded type: ",
+            change.excluded_type_members.total
+        )));
+        let (marked, _) = capped(&change.excluded_type_members.sample, limit);
+        for (position, id) in marked.iter().enumerate() {
+            if position > 0 {
+                line.push(text(", "));
+            }
+            line.push(catalog(id.clone()));
+        }
+        let marked = u64::try_from(marked.len()).unwrap_or(u64::MAX);
+        if change.excluded_type_members.total > marked {
+            line.push(text(format!(
+                " and {} more",
+                change.excluded_type_members.total - marked
+            )));
+        }
     }
     line.push(text(format!(
         "), {} of them removed: ",
@@ -206,7 +238,7 @@ fn groups(
 ) {
     blocks.push(heading(2, title));
     blocks.push(paragraph(format!(
-        "{explanation} {} before the removal, {} in the reduced graph.",
+        "{explanation} {} before the removal, {} in the reduced graph. {SIZES}",
         changes.before, changes.after
     )));
     if changes.changed.is_empty() {

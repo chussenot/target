@@ -647,6 +647,12 @@ mod cluster_coupling_label {
         for word in ["spof", "impact", "blast radius"] {
             assert!(!rule.contains(word), "{word}");
         }
+        // Spec "Islands", masked nodes marked: an evidence names the island by its id and
+        // its size, without its members. The rule says what the sizes count.
+        assert!(
+            rule.contains("nodes of an excluded type included"),
+            "{rule}"
+        );
     }
 
     /// Scenario: Leaf neighbors do not make a coupling.

@@ -396,15 +396,16 @@ fn removing_the_bridge_edge() {
     assert_eq!(
         at(islands, "/changed"),
         &json!([{
-            "before": {"id": "island:component:default/l1", "size": 12},
+            "before": {"id": "island:component:default/l1", "size": 12, "excludedTypeMembers": 0},
             "members": {
                 "total": 12,
                 "sample": components(&["l1", "l2", "l3", "l4", "l5", "l6", "r1", "r2", "r3", "r4"]),
             },
+            "excludedTypeMembers": {"total": 0, "sample": []},
             "removedMembers": 0,
             "after": [
-                {"id": "island:component:default/l1", "size": 6},
-                {"id": "island:component:default/r1", "size": 6},
+                {"id": "island:component:default/l1", "size": 6, "excludedTypeMembers": 0},
+                {"id": "island:component:default/r1", "size": 6, "excludedTypeMembers": 0},
             ],
             "gone": false,
         }])
@@ -469,8 +470,9 @@ fn removing_a_cycle_member() {
             "before": 1,
             "after": 0,
             "changed": [{
-                "before": {"id": "cycle:component:default/x", "size": 3},
+                "before": {"id": "cycle:component:default/x", "size": 3, "excludedTypeMembers": 0},
                 "members": {"total": 3, "sample": components(&["x", "y", "z"])},
+                "excludedTypeMembers": {"total": 0, "sample": []},
                 "removedMembers": 1,
                 "after": [],
                 "gone": true,
@@ -510,6 +512,56 @@ fn removing_a_masked_node() {
     for format in ["table", "md"] {
         let output = rendered(&dir, format, &["--remove", "component:default/lib"]);
         assert!(output.contains("an excluded type"), "{format}: {output}");
+    }
+}
+
+/// Requirement "Islands", "masked nodes marked", in a what-if: on `library-pass-through`,
+/// `svc → lib → db` with `lib` of an excluded type. Without `db`, the island that held the
+/// three still holds `lib`: it is marked, in every format, and the sizes say they count it.
+#[test]
+fn an_excluded_type_member_of_an_island_is_marked() {
+    let dir = TempDir::with("library-pass-through");
+    let arguments = ["--remove", "resource:default/db"];
+    let document = json_in(&dir, &arguments);
+    let islands = items(&document, "/data/islands/changed");
+    let island = islands
+        .iter()
+        .find(|island| {
+            strings(island, "/members/sample").contains(&"component:default/lib".to_owned())
+        })
+        .expect("the island of lib changes");
+    assert_eq!(
+        at(island, "/excludedTypeMembers"),
+        &json!({"total": 1, "sample": ["component:default/lib"]})
+    );
+    assert_eq!(number(island, "/before/excludedTypeMembers"), 1);
+    // `lib` is a member, and counted in the size: the size is of the island, not of targets.
+    assert_eq!(
+        number(island, "/before/size"),
+        number(island, "/members/total")
+    );
+    let after: u64 = items(island, "/after")
+        .iter()
+        .map(|part| number(part, "/excludedTypeMembers"))
+        .sum();
+    assert_eq!(after, 1, "lib stays, in one island of the reduced graph");
+
+    for (format, marked) in [
+        ("table", "; 1 of an excluded type: component:default/lib)"),
+        ("md", "; 1 of an excluded type: `component:default/lib`)"),
+    ] {
+        // The table folds long lines: read it as one run of words.
+        let output = rendered(&dir, format, &arguments);
+        let words = output.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert!(words.contains(marked), "{format}: {output}");
+        assert!(
+            words.contains("nodes, 1 of an excluded type)"),
+            "{format}: {output}"
+        );
+        assert!(
+            words.contains("A size counts every member, nodes of an excluded type included"),
+            "{format}: {output}"
+        );
     }
 }
 

@@ -35,7 +35,7 @@
 
 ### Cluster coupling
 
-An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). It describes connectivity of the declared graph only.
+An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). The island, its pieces and the separated count are counts of nodes, nodes of an excluded type included. It describes connectivity of the declared graph only.
 
 - **Value:** connectivity of the declared graph, direction dropped: without it, 5 nodes are outside the largest piece (at least s = 5); pieces of 5 and 6 out of the 12 nodes of `island:component:default/l1`
 

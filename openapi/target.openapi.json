@@ -3881,7 +3881,7 @@
               "islandSize": {
                 "type": "integer",
                 "format": "int64",
-                "description": "The number of nodes of that island.",
+                "description": "The number of nodes of that island, nodes of an excluded type included, as in\n`separated` and `pieces`.",
                 "minimum": 0
               },
               "kind": {
@@ -4373,6 +4373,7 @@
         "required": [
           "before",
           "members",
+          "excludedTypeMembers",
           "removedMembers",
           "after",
           "gone"
@@ -4389,13 +4390,17 @@
             "$ref": "#/components/schemas/GroupSize",
             "description": "The group before the removal."
           },
+          "excludedTypeMembers": {
+            "$ref": "#/components/schemas/Sample",
+            "description": "The members of the group before the removal that have an excluded type, by ref: their\nnumber and the first ones. Each is also in `members`."
+          },
           "gone": {
             "type": "boolean",
             "description": "Whether the group is gone."
           },
           "members": {
             "$ref": "#/components/schemas/Sample",
-            "description": "The first members of the group before the removal, with their total."
+            "description": "The first members of the group before the removal, with their total, nodes of an\nexcluded type included."
           },
           "removedMembers": {
             "type": "integer",
@@ -4511,9 +4516,16 @@
         "description": "A group named by its id, with its size.",
         "required": [
           "id",
-          "size"
+          "size",
+          "excludedTypeMembers"
         ],
         "properties": {
+          "excludedTypeMembers": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many of those members have an excluded type: in the projection as pass-through,\nmembers of the group, never targets.",
+            "minimum": 0
+          },
           "id": {
             "type": "string",
             "description": "The id of the group: its kind, a colon, and its smallest member ref."

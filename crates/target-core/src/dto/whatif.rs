@@ -16,7 +16,8 @@
 //! One document describes one removal: its lists hold each node, pair or group at most
 //! once, so it grows with the snapshot and not with its square. Groups are named by the ids
 //! of the targets document ([`Group::id_of`](super::targets::Group::id_of)) with their
-//! sizes; a cycle carries a [`Sample`] of its members.
+//! sizes; a group that changes carries a [`Sample`] of its members and one of those that
+//! have an excluded type. A size counts every member, nodes of an excluded type included.
 
 use std::collections::BTreeMap;
 
@@ -151,6 +152,9 @@ pub struct GroupSize {
     pub id: String,
     /// The number of members, nodes of an excluded type included.
     pub size: u64,
+    /// How many of those members have an excluded type: in the projection as pass-through,
+    /// members of the group, never targets.
+    pub excluded_type_members: u64,
 }
 
 /// The change in the groups of one kind: islands, or cycles.
@@ -172,8 +176,12 @@ pub struct GroupChanges {
 pub struct GroupChange {
     /// The group before the removal.
     pub before: GroupSize,
-    /// The first members of the group before the removal, with their total.
+    /// The first members of the group before the removal, with their total, nodes of an
+    /// excluded type included.
     pub members: Sample,
+    /// The members of the group before the removal that have an excluded type, by ref: their
+    /// number and the first ones. Each is also in `members`.
+    pub excluded_type_members: Sample,
     /// The number of its members that are removed.
     pub removed_members: u64,
     /// The groups of the reduced graph that hold its remaining members, by size descending

@@ -666,6 +666,127 @@ fn a_chain_through_an_excluded_type_is_crossed_and_never_counted() {
     assert_eq!(data.impact.count, 1);
 }
 
+/// Spec `graph-analytics`, "Islands" and "Cycles and the cycle member label": a masked
+/// member of an island or of a cycle is marked as an excluded type, and "Excluded-type
+/// mask": so is a masked node shown in a what-if result.
+#[test]
+fn an_excluded_type_member_of_an_island_or_of_a_cycle_is_marked() {
+    // svc → lib → db, and lib → svc: one island of three, one cycle of svc and lib.
+    let (svc, lib, db) = (component("svc"), component("lib"), "resource:default/db");
+    let snapshot = snapshot(content(
+        vec![
+            node(&svc, Some("service")),
+            node(&lib, Some("library")),
+            node(db, Some("database")),
+        ],
+        vec![
+            edge(&svc, EdgeClass::Technical, &lib),
+            edge(&lib, EdgeClass::Technical, &svc),
+            edge(&lib, EdgeClass::Infrastructure, db),
+        ],
+    ));
+    let analysis = analyse(&snapshot, &AnalysisConfig::default());
+    let report = report(
+        &snapshot,
+        &analysis,
+        &WhatIfRequest {
+            remove: vec![db.to_owned()],
+            remove_edges: vec![format!("{svc} technical {lib}")],
+            ..WhatIfRequest::default()
+        },
+        None,
+    )
+    .expect("a result");
+
+    // The island: three members before, the library marked; two after, the library marked.
+    let [island] = report.data.islands.changed.as_slice() else {
+        panic!("one island changes: {:?}", report.data.islands.changed);
+    };
+    assert_eq!(island.before.size, 3);
+    assert_eq!(island.before.excluded_type_members, 1);
+    assert_eq!(
+        island.members.sample,
+        [lib.clone(), svc.clone(), db.to_owned()]
+    );
+    assert_eq!(island.excluded_type_members, Sample::of(vec![lib.clone()]));
+    let [left] = island.after.as_slice() else {
+        panic!("one island is left: {:?}", island.after);
+    };
+    assert_eq!((left.size, left.excluded_type_members), (2, 1));
+
+    // The cycle: gone, and its library was marked.
+    let [cycle] = report.data.cycles.changed.as_slice() else {
+        panic!("one cycle changes: {:?}", report.data.cycles.changed);
+    };
+    assert!(cycle.gone);
+    assert_eq!(cycle.before.excluded_type_members, 1);
+    assert_eq!(cycle.excluded_type_members, Sample::of(vec![lib.clone()]));
+
+    // The JSON names the field; the Markdown, which the table is rendered from, says which
+    // member it is and that the sizes count it.
+    let json = serde_json::to_value(&report).expect("a document");
+    assert_eq!(
+        json["data"]["islands"]["changed"][0]["excludedTypeMembers"],
+        serde_json::json!({"total": 1, "sample": [lib]})
+    );
+    assert_eq!(
+        json["data"]["islands"]["changed"][0]["after"][0]["excludedTypeMembers"],
+        1
+    );
+    let markdown = document(&report, 0).to_markdown();
+    assert!(
+        markdown.contains(&format!("; 1 of an excluded type: `{lib}`)")),
+        "{markdown}"
+    );
+    assert!(
+        markdown.contains("(2 nodes, 1 of an excluded type)"),
+        "{markdown}"
+    );
+    assert_eq!(
+        markdown
+            .matches("A size counts every member, nodes of an excluded type included")
+            .count(),
+        2,
+        "{markdown}"
+    );
+}
+
+/// A group without a node of an excluded type says nothing of excluded types on its line.
+#[test]
+fn a_group_without_an_excluded_type_member_carries_no_mark() {
+    let report = report(
+        &small(),
+        &analyse(&small(), &AnalysisConfig::default()),
+        &WhatIfRequest {
+            remove: vec![component("b")],
+            ..WhatIfRequest::default()
+        },
+        None,
+    )
+    .expect("a result");
+    let island = report
+        .data
+        .islands
+        .changed
+        .iter()
+        .find(|change| change.members.sample.contains(&component("b")))
+        .expect("the island of b changes");
+    assert_eq!(island.before.excluded_type_members, 0);
+    assert!(island.excluded_type_members.is_empty());
+    assert!(
+        island
+            .after
+            .iter()
+            .all(|part| part.excluded_type_members == 0)
+    );
+    let markdown = document(&report, 0).to_markdown();
+    let line = markdown
+        .lines()
+        .find(|line| line.contains("of them removed") && line.contains(&component("b")))
+        .expect("the line of the island");
+    assert!(!line.contains("excluded type"), "{line}");
+}
+
 #[test]
 fn the_rendering_caps_lists_and_keeps_the_wording() {
     let mut rng = Rng(7);

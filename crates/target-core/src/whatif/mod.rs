@@ -503,16 +503,23 @@ impl Comparison<'_> {
         after: &[&[NodeIx]],
         touched: impl Fn(&[NodeIx]) -> bool,
     ) -> GroupChanges {
+        let whole_graph = self.before.projection();
         let reduced = self.after.projection();
         // The group of the reduced graph each of its nodes is in.
         let mut group_of: BTreeMap<NodeIx, usize> = BTreeMap::new();
         for (position, members) in after.iter().enumerate() {
             group_of.extend(members.iter().map(|&member| (member, position)));
         }
-        let size_of = |members: &[NodeIx], name: &dyn Fn(NodeIx) -> String| {
+        let size_of = |members: &[NodeIx], projection: &Projection| {
             members.first().map(|&smallest| GroupSize {
-                id: Group::id_of(kind, &name(smallest)),
+                id: Group::id_of(kind, &projection.node(smallest).id),
                 size: count(members.len()),
+                excluded_type_members: count(
+                    members
+                        .iter()
+                        .filter(|&&member| projection.is_masked(member))
+                        .count(),
+                ),
             })
         };
 
@@ -520,7 +527,7 @@ impl Comparison<'_> {
             .iter()
             .filter(|members| touched(members))
             .filter_map(|members| {
-                let whole = size_of(members, &|ix| self.id(ix).to_owned())?;
+                let whole = size_of(members, whole_graph)?;
                 let removed_members = members
                     .iter()
                     .filter(|member| self.removal.nodes.contains(member))
@@ -532,7 +539,7 @@ impl Comparison<'_> {
                     .collect();
                 let mut parts: Vec<GroupSize> = parts
                     .into_iter()
-                    .filter_map(|part| size_of(after.get(part)?, &|ix| reduced.node(ix).id.clone()))
+                    .filter_map(|part| size_of(after.get(part)?, reduced))
                     .collect();
                 parts.sort_by(|a, b| b.size.cmp(&a.size).then_with(|| a.id.cmp(&b.id)));
                 let same = removed_members == 0
@@ -540,6 +547,13 @@ impl Comparison<'_> {
                 (!same).then(|| GroupChange {
                     before: whole,
                     members: Sample::of(members.iter().map(|&member| self.id(member).to_owned())),
+                    excluded_type_members: Sample::of(
+                        members
+                            .iter()
+                            .filter(|&&member| whole_graph.is_masked(member))
+                            .map(|&member| self.id(member).to_owned())
+                            .collect::<Vec<_>>(),
+                    ),
                     removed_members: count(removed_members),
                     gone: parts.is_empty(),
                     after: parts,

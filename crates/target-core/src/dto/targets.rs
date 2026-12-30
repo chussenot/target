@@ -238,7 +238,9 @@ impl LabelId {
             Self::ClusterCoupling => {
                 "An articulation point or a bridge of the declared graph, direction dropped, \
                  whose removal leaves at least s nodes of its own island outside the largest \
-                 piece (separated ≥ s). It describes connectivity of the declared graph only."
+                 piece (separated ≥ s). The island, its pieces and the separated count are \
+                 counts of nodes, nodes of an excluded type included. It describes \
+                 connectivity of the declared graph only."
             }
             Self::CycleMember => {
                 "A member of a reported cycle: a group of more than one node that require each \
@@ -380,7 +382,8 @@ pub enum Evidence {
         floor: u64,
         /// The island that breaks: the id of a group of the document.
         island: String,
-        /// The number of nodes of that island.
+        /// The number of nodes of that island, nodes of an excluded type included, as in
+        /// `separated` and `pieces`.
         island_size: u64,
         /// For a bridge, every D edge between its two nodes, in both directions and all
         /// classes. Empty on a node.
