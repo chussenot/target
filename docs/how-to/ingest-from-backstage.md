@@ -10,8 +10,8 @@ updated: 2026-12-30
 
 Read the catalog of a running Backstage into one snapshot. TARGET sends `GET` requests only.
 
-The commands below were run against the mock catalog of this repository. No real catalog was
-read yet ([Status](../reference/status.md)).
+The commands below were run against the mock catalog of this repository. One real catalog was
+read since, for the [data gate](../explanation/reviews/data-gate.md).
 
 ## Before you start
 

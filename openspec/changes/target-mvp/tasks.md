@@ -17,7 +17,7 @@ working, tested software. Unless a task names another command, it is verified by
 - [x] 1.9 Implement the coverage report and `target coverage` in table, JSON and Markdown; verify the scenarios of `catalog-coverage`, and that the report on `shared-database` lists the dangling relation, the two-provider API and the excluded library
 - [x] 1.10 Add a live test against the Backstage test application in `backstage/`: two ingests give one id, coverage matches the example catalog; verify `scripts/live_test.sh` passes locally and document it in `docs/reference/harness.md`
 - [x] 1.11 Write the Slice 1 demo commands in `docs/how-to/run-the-demo.md`, the operator instructions for the data gate, and update `docs/reference/status.md`; verify every documented command runs as written
-- [ ] 1.12 Data gate, for the operator: run `target ingest` and `target coverage` on the real catalog with a read-only token, share the report, and decide whether the catalog supports the analysis; verify the decision is recorded in `docs/explanation/reviews/data-gate.md`
+- [x] 1.12 Data gate, for the operator: run `target ingest` and `target coverage` on the real catalog with a read-only token, share the report, and decide whether the catalog supports the analysis; verify the decision is recorded in `docs/explanation/reviews/data-gate.md`
 
 ## 2. Slice 2: analytics and dossiers
 

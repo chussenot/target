@@ -51,8 +51,9 @@ the ranking dimensions. Each of these words, and the rules behind them:
   dashboards, multi-tenancy. TARGET reads the catalog with a service token, so every signed-in
   Backstage user sees the whole graph ([ADR 0008](docs/explanation/decisions/0008-service-token-visibility.md)).
 - **Not validated on real data.** Everything here was built and measured on fixtures, generated
-  catalogs and the example catalog of the test application. Nothing was ever run against a real
-  catalog: that is [the data gate](docs/how-to/take-the-data-gate.md), and it is open. No source shows that
+  catalogs and the example catalog of the test application. One real catalog was ingested and
+  its coverage read, for [the data gate](docs/explanation/reviews/data-gate.md); no label was compared with an
+  incident. No source shows that
   structural metrics on declared data predict the impact of real incidents
   ([risks](docs/explanation/risks.md), R1 and R2).
 
@@ -60,7 +61,7 @@ the ranking dimensions. Each of these words, and the rules behind them:
 
 Version 0.1.0, the MVP of the brief: no release has been cut, and the crates are unpublished
 and carry no licence. The image is built here and pushed nowhere. The data gate, the first
-run on a real catalog, is open. What is done, what was verified and how, and what was not:
+run on a real catalog, was taken on 2026-12-30: continue. What is done, what was verified and how, and what was not:
 [docs/reference/status.md](docs/reference/status.md).
 
 ## Documentation

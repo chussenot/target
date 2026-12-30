@@ -20,10 +20,10 @@ findings. Seven are resolved, one is recorded and not fixed: under the default t
 third of the generated catalog is a "Potential SPOF" (R9). **The resolutions were not
 re-reviewed by the independent reviewer.**
 
-**Open for the operator:** the data gate (`tgt-1.12`). Nothing was ever run against a real
-catalog, so the epic of Slice 1 (`tgt-1`) stays open, and so does every question that needs
-real data ([risks.md](../explanation/risks.md)). How to run it:
-[Take the data gate](../how-to/take-the-data-gate.md).
+**The data gate (`tgt-1.12`) was taken on 2026-12-30: continue.** One real catalog of 10,807
+entities was ingested and its coverage and label counts read:
+[Data gate](../explanation/reviews/data-gate.md). No label was compared with an incident, and
+the service and the plugin were not run against that catalog ([risks.md](../explanation/risks.md)).
 
 | Stage | State |
 |---|---|
@@ -33,11 +33,10 @@ real data ([risks.md](../explanation/risks.md)). How to run it:
 | Gate 1 | approved 2026-12-29 |
 | C OpenSpec, D Beads | done: 8 specs, the plan in `openspec/changes/target-mvp/tasks.md`, 49 beads today (45 at Gate 2) |
 | Gate 2 | passed by instruction, review findings resolved |
-| E Implementation | Slice 1 done except the data gate: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
+| E Implementation | Slice 1 done, the data gate included: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 
-Open beads: `tgt-1` (epic) and `tgt-1.12`, the data gate, which only the operator can take.
-Every other bead is closed.
+Every bead is closed.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
 
@@ -62,9 +61,9 @@ review read:
 
 Not verified, by anyone, anywhere in this repository:
 
-- **A real catalog.** No ingest, no coverage, no ranking, no label threshold, no dossier was
-  ever computed on one. Fixtures, two generated catalogs and the 18 entities of the test
-  application are all the data there is.
+- **A real catalog, beyond one ingest.** One was ingested and its coverage and label counts
+  read ([Data gate](../explanation/reviews/data-gate.md)). No ranking, label threshold or
+  dossier was compared with what its owners know, and the service never refreshed from it.
 - A PostgreSQL-backed catalog; a catalog over HTTPS or behind a gateway; a catalog that needs
   more than one page from a real backend (the mock catalog paginates, in the tests and in the
   demo; the test application holds 18 entities).

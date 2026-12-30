@@ -17,5 +17,4 @@ A packet is a record of its day: it is not rewritten when the code moves on.
 | [Gate 2](gate-2.md) | Decisions, departures, risks and the independent review for Stages C (OpenSpec) and D (Beads). |
 | [MVP review](mvp.md) | The independent review of the MVP against the eleven acceptance points of brief §15, its verdict, each finding with its resolution and commit, what was recorded instead of fixed, and what the reviewer did not check. |
 
-The decision of the data gate is not taken: its packet, `data-gate.md`, is written here by
-the operator at the end of [Take the data gate](../../how-to/take-the-data-gate.md).
+| [Data gate](data-gate.md) | The first run on a real catalog, the counts of its coverage report and of its labels, the decision of the operator to continue, and what the run did not check. |

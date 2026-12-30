@@ -12,8 +12,9 @@ The one step that needs you and your catalog (bead `tgt-1.12`). In a sparsely fi
 a ranking reflects which teams maintain their descriptors, not the architecture: the coverage
 report is how you find out, before anyone acts on a target.
 
-The gate is open: nothing was ever run against a real catalog
-([Status](../reference/status.md); [risks](../explanation/risks.md), R1 and R2).
+The operator of this repository took it on 2026-12-30 and decided to continue:
+[Data gate](../explanation/reviews/data-gate.md). Take it again on any other catalog
+([risks](../explanation/risks.md), R1 and R2).
 
 ## Before you start
 

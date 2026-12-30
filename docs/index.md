@@ -16,7 +16,8 @@ each one in a dossier. It describes and prioritizes; it never executes anything.
 says is **declared** in the catalog, and every blast radius is an **upper bound** over declared
 dependencies: [How to read what TARGET says](explanation/reading-the-output.md).
 
-Nothing here was run against a real catalog yet: [Status](reference/status.md).
+One real catalog was ingested, for the [data gate](explanation/reviews/data-gate.md); everything else
+was run on fixtures and generated catalogs: [Status](reference/status.md).
 
 ## Start here
 
