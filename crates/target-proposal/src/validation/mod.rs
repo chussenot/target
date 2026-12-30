@@ -11,6 +11,8 @@ use crate::read::{Problem, Reason, shown};
 mod resolution;
 mod rules;
 
+pub use resolution::Rule;
+
 /// Whether a valid proposal can be exported as it is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Completeness {

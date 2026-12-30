@@ -26,5 +26,6 @@ pub use contract::{
 };
 pub use identity::proposal_id;
 pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason};
+pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;
