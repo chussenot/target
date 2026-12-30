@@ -5353,6 +5353,1023 @@
           }
         }
       },
+      "Proposal": {
+        "additionalProperties": false,
+        "description": "An experiment proposal: a question about one target, and everything needed to ask it.\n\nThis schema states the shape of the document. `target proposal validate` checks more: the\nid, the agreement of the values with `resolution`, and the completeness.",
+        "properties": {
+          "apiVersion": {
+            "$ref": "#/components/schemas/ProposalApiVersion",
+            "description": "The version of the contract."
+          },
+          "description": {
+            "description": "What a reviewer needs to know, in words.",
+            "type": "string"
+          },
+          "executionRequirements": {
+            "$ref": "#/components/schemas/ProposalExecutionRequirements",
+            "description": "What the executor needs."
+          },
+          "fault": {
+            "$ref": "#/components/schemas/ProposalFault",
+            "description": "What is done to the workload."
+          },
+          "hypothesis": {
+            "$ref": "#/components/schemas/ProposalHypothesis",
+            "description": "What the experiment asks."
+          },
+          "id": {
+            "description": "The id of the question the proposal asks: the same on every snapshot.",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProposalDocumentKind",
+            "description": "What the document is."
+          },
+          "origin": {
+            "$ref": "#/components/schemas/ProposalOrigin",
+            "description": "Where the proposal comes from."
+          },
+          "owner": {
+            "description": "The owner of the target, by ref, when one is declared.",
+            "type": "string"
+          },
+          "resolution": {
+            "description": "Where each fact about the world comes from: one entry per fact.",
+            "items": {
+              "$ref": "#/components/schemas/ProposalResolutionEntry"
+            },
+            "type": "array"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/ProposalSafety",
+            "description": "What the executor is asked to respect."
+          },
+          "team": {
+            "description": "The team that follows the proposal, when a person names one.",
+            "type": "string"
+          },
+          "title": {
+            "description": "One line for people.",
+            "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ProposalValidation",
+            "description": "What is observed."
+          },
+          "workload": {
+            "$ref": "#/components/schemas/ProposalWorkload",
+            "description": "What a person says runs the target."
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "id",
+          "title",
+          "description",
+          "origin",
+          "hypothesis",
+          "workload",
+          "fault",
+          "validation",
+          "safety",
+          "executionRequirements",
+          "resolution"
+        ],
+        "title": "ResilienceExperimentProposal",
+        "type": "object"
+      },
+      "ProposalAnalysisConfiguration": {
+        "additionalProperties": false,
+        "description": "The analysis configuration a label depends on.",
+        "properties": {
+          "excludedTypes": {
+            "description": "The component types excluded from the dependency projection, sorted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ProposalThresholds",
+            "description": "The thresholds of the labels."
+          }
+        },
+        "required": [
+          "excludedTypes",
+          "thresholds"
+        ],
+        "type": "object"
+      },
+      "ProposalAnnotation": {
+        "additionalProperties": false,
+        "description": "An annotation of a catalog entity.",
+        "properties": {
+          "key": {
+            "description": "The key.",
+            "type": "string"
+          },
+          "text": {
+            "description": "The text, as written.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "type": "object"
+      },
+      "ProposalApiVersion": {
+        "description": "The version of the contract.",
+        "oneOf": [
+          {
+            "const": "target.internal/v1alpha1",
+            "description": "The shape may change before a `v1`.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalDocumentKind": {
+        "description": "The kind of a proposal document.",
+        "oneOf": [
+          {
+            "const": "ResilienceExperimentProposal",
+            "description": "An experiment proposal.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalDossierPointer": {
+        "additionalProperties": false,
+        "description": "Which dossier states the origin. The address of a service is not known to the contract.",
+        "properties": {
+          "snapshotId": {
+            "description": "The snapshot of the dossier.",
+            "type": "string"
+          },
+          "targetRef": {
+            "description": "The target of the dossier, by ref.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetRef",
+          "snapshotId"
+        ],
+        "type": "object"
+      },
+      "ProposalExecutionRequirements": {
+        "additionalProperties": false,
+        "description": "What the executor needs. No credential.",
+        "properties": {
+          "cluster": {
+            "description": "What the cluster must already have.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "litmusMode": {
+            "$ref": "#/components/schemas/ProposalLitmusMode",
+            "description": "The mode of Litmus."
+          },
+          "litmusVersion": {
+            "description": "The version of Litmus.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "litmusVersion",
+          "litmusMode",
+          "cluster"
+        ],
+        "type": "object"
+      },
+      "ProposalFault": {
+        "additionalProperties": false,
+        "description": "What is done to the workload. A deletion is never forced: there is no parameter for it.",
+        "properties": {
+          "durationSeconds": {
+            "description": "How long the fault lasts, in whole seconds.",
+            "format": "uint16",
+            "maximum": 600,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "intervalSeconds": {
+            "description": "The time between two rounds of deletion, in whole seconds: at most the duration.",
+            "format": "uint16",
+            "maximum": 600,
+            "minimum": 10,
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProposalFaultKind",
+            "description": "The kind of fault."
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ProposalFaultScope",
+            "description": "The pods each round deletes."
+          }
+        },
+        "required": [
+          "kind",
+          "scope",
+          "durationSeconds",
+          "intervalSeconds"
+        ],
+        "type": "object"
+      },
+      "ProposalFaultKind": {
+        "description": "The kinds of fault.",
+        "oneOf": [
+          {
+            "const": "pod-delete",
+            "description": "Pods are deleted.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalFaultScope": {
+        "description": "The pods a round of deletion takes.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "One of the selected pods.",
+            "properties": {
+              "kind": {
+                "const": "one-pod",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "A share of the selected pods.",
+            "properties": {
+              "kind": {
+                "const": "percent",
+                "type": "string"
+              },
+              "percent": {
+                "description": "The share, in whole percents.",
+                "format": "uint8",
+                "maximum": 99,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "percent"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "ProposalHypothesis": {
+        "additionalProperties": false,
+        "description": "What the experiment asks, and what would answer it.",
+        "properties": {
+          "contradictedBy": {
+            "description": "The observations that would contradict it.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "expectedBehaviour": {
+            "description": "What is expected to be seen.",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProposalHypothesisKind",
+            "description": "The kind of question."
+          },
+          "statement": {
+            "description": "The hypothesis, in words.",
+            "type": "string"
+          },
+          "supportedBy": {
+            "description": "The observations that would support it.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "statement",
+          "expectedBehaviour",
+          "supportedBy",
+          "contradictedBy"
+        ],
+        "type": "object"
+      },
+      "ProposalHypothesisKind": {
+        "description": "The kinds of hypothesis.",
+        "oneOf": [
+          {
+            "const": "replica-tolerance",
+            "description": "The target keeps answering while one of its pods, or a stated share below all, is\ndeleted.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalLabelEvidence": {
+        "description": "The evidence of a label: the values the dossier prints for it, as integers and text.\n`kind` says which rule it supports.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "description": "`fan-in-hub`.",
+            "properties": {
+              "floor": {
+                "description": "The floor the count reaches.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "ids": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The nodes counted, by ref."
+              },
+              "kind": {
+                "const": "rank",
+                "type": "string"
+              },
+              "metric": {
+                "description": "What is counted.",
+                "type": "string"
+              },
+              "population": {
+                "description": "The size of the population.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rank": {
+                "description": "The rank of the target.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "topPercent": {
+                "description": "`p`.",
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "topRank": {
+                "description": "The last rank inside the top `p` percent of the population.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "value": {
+                "description": "The count.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "metric",
+              "value",
+              "floor",
+              "topPercent",
+              "topRank",
+              "rank",
+              "population",
+              "ids"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`transit-point`.",
+            "properties": {
+              "beforeNormalization": {
+                "description": "The betweenness before normalization, as the decimal text the dossier prints.",
+                "type": "string"
+              },
+              "betweenness": {
+                "description": "The normalized betweenness, as the decimal text the dossier prints.",
+                "type": "string"
+              },
+              "fanIn": {
+                "description": "The fan-in of the target.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fanOut": {
+                "description": "The fan-out of the target.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "floor": {
+                "description": "The transit floor.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "transit",
+                "type": "string"
+              },
+              "population": {
+                "description": "The size of the population.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rank": {
+                "description": "The rank of the target.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "topPercent": {
+                "description": "`p`.",
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "topRank": {
+                "description": "The last rank inside the top `p` percent of the population.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "betweenness",
+              "beforeNormalization",
+              "floor",
+              "topPercent",
+              "topRank",
+              "rank",
+              "population",
+              "fanIn",
+              "fanOut"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`shared-api`.",
+            "properties": {
+              "ids": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The declared consumers, by ref."
+              },
+              "kind": {
+                "const": "sharing",
+                "type": "string"
+              },
+              "owners": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The distinct declared owners of the consumers, by ref."
+              },
+              "provisionEdgeId": {
+                "description": "The id of the `api-provision` edge from the API to its single declared provider, whose\nworkload the proposal describes.",
+                "type": "string"
+              },
+              "systems": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The distinct declared systems of the consumers, by ref."
+              }
+            },
+            "required": [
+              "kind",
+              "systems",
+              "owners",
+              "ids",
+              "provisionEdgeId"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`potential-spof`.",
+            "properties": {
+              "floor": {
+                "description": "The potential-SPOF floor.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "blastRadius",
+                "type": "string"
+              },
+              "owners": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The distinct declared owners of the transitive dependents, by ref."
+              },
+              "qualifier": {
+                "description": "What the count is: an upper bound over declared dependencies.",
+                "type": "string"
+              },
+              "systems": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The distinct declared systems of the transitive dependents, by ref."
+              },
+              "throughMultiProviderApi": {
+                "$ref": "#/components/schemas/ProposalSample",
+                "description": "The multi-provider APIs inside the blast radius, by ref."
+              },
+              "value": {
+                "description": "The count of the blast radius.",
+                "format": "uint64",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "value",
+              "qualifier",
+              "floor",
+              "systems",
+              "owners",
+              "throughMultiProviderApi"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "ProposalLabelId": {
+        "description": "The labels a proposal can come from: those about being required.",
+        "oneOf": [
+          {
+            "const": "fan-in-hub",
+            "description": "Among the highest direct fan-ins.",
+            "type": "string"
+          },
+          {
+            "const": "potential-spof",
+            "description": "Enough transitive dependents, across systems or owners.",
+            "type": "string"
+          },
+          {
+            "const": "shared-api",
+            "description": "An API whose consumers span systems or owners.",
+            "type": "string"
+          },
+          {
+            "const": "transit-point",
+            "description": "Among the highest betweenness values.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalLitmusMode": {
+        "description": "The modes of Litmus.",
+        "oneOf": [
+          {
+            "const": "operator",
+            "description": "Plain manifests, read by the operator.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalOrigin": {
+        "additionalProperties": false,
+        "description": "Where a proposal comes from: a label of one target on one snapshot.",
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/ProposalAnalysisConfiguration",
+            "description": "The analysis configuration it was computed under."
+          },
+          "dossier": {
+            "$ref": "#/components/schemas/ProposalDossierPointer",
+            "description": "The dossier the origin was copied from."
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/ProposalLabelEvidence",
+            "description": "The evidence of the label, as the dossier prints it."
+          },
+          "labelId": {
+            "$ref": "#/components/schemas/ProposalLabelId",
+            "description": "The label."
+          },
+          "snapshotId": {
+            "description": "The snapshot the label was computed on.",
+            "type": "string"
+          },
+          "targetRef": {
+            "description": "The target that carries the label, by ref.",
+            "type": "string"
+          },
+          "toolVersion": {
+            "description": "The version of the tool that computed it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshotId",
+          "toolVersion",
+          "analysis",
+          "targetRef",
+          "labelId",
+          "evidence",
+          "dossier"
+        ],
+        "type": "object"
+      },
+      "ProposalProbe": {
+        "additionalProperties": false,
+        "description": "One HTTP request, repeated: it observes one entity and carries no header.",
+        "properties": {
+          "attempts": {
+            "description": "How many times a request is tried before the probe fails.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedStatus": {
+            "description": "The status that counts as an answer.",
+            "format": "uint16",
+            "maximum": 599,
+            "minimum": 100,
+            "type": "integer"
+          },
+          "intervalSeconds": {
+            "description": "The time between two requests, in whole seconds.",
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "method": {
+            "$ref": "#/components/schemas/ProposalProbeMethod",
+            "description": "The method of the request."
+          },
+          "name": {
+            "description": "The name of the probe, unique in the proposal.",
+            "type": "string"
+          },
+          "observes": {
+            "description": "The entity the probe observes, by ref.",
+            "type": "string"
+          },
+          "timeoutSeconds": {
+            "description": "How long one request may take, in whole seconds.",
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "url": {
+            "description": "The URL: `http` or `https`, with a host, and with no user information, query, fragment or\n`{{`. Absent until a person supplies it.",
+            "pattern": "^(?![\\s\\S]*\\{\\{)[Hh][Tt][Tt][Pp][Ss]?://[^/?#@:][^/?#@]*(/[^?#]*)?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "observes",
+          "method",
+          "expectedStatus",
+          "timeoutSeconds",
+          "intervalSeconds",
+          "attempts"
+        ],
+        "type": "object"
+      },
+      "ProposalProbeMethod": {
+        "description": "The method of a probe: always `GET`.",
+        "oneOf": [
+          {
+            "const": "GET",
+            "description": "`GET`.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalRecovery": {
+        "additionalProperties": false,
+        "description": "The recovery observation.",
+        "properties": {
+          "withinSeconds": {
+            "description": "The whole seconds within which the pods must be running again.",
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "withinSeconds"
+        ],
+        "type": "object"
+      },
+      "ProposalResolutionEntry": {
+        "additionalProperties": false,
+        "description": "Where one fact about the world comes from.",
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/ProposalResolutionEvidence",
+            "description": "What the rule read and what it says of it."
+          },
+          "field": {
+            "description": "The path of the fact in the document, as the reader writes a path:\n`workload.selector`, `validation.probes[0].url`.",
+            "type": "string"
+          },
+          "rule": {
+            "description": "The rule that produced the entry, when one did.",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProposalSource",
+            "description": "Where the fact comes from."
+          },
+          "suggestion": {
+            "description": "The guessed value, for an inferred fact only: a guess is never among the values.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "source"
+        ],
+        "type": "object"
+      },
+      "ProposalResolutionEvidence": {
+        "additionalProperties": false,
+        "description": "What a rule read, and what it says of it.",
+        "properties": {
+          "annotation": {
+            "$ref": "#/components/schemas/ProposalAnnotation",
+            "description": "The annotation of the catalog entity, copied as written."
+          },
+          "pathCandidates": {
+            "description": "For the URL of a probe: the paths of the declared `GET` operations that need no\nparameter.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reasoning": {
+            "description": "The reasoning, one sentence each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "ProposalSafety": {
+        "additionalProperties": false,
+        "description": "What the executor is asked to respect. These are declarations: TARGET records no approval\nand enforces none.",
+        "properties": {
+          "abortConditions": {
+            "description": "When to stop the experiment.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "allowedEnvironments": {
+            "description": "The environments the experiment is meant for.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "approvalRequired": {
+            "description": "Whether the executor is asked to have the experiment approved.",
+            "type": "boolean"
+          },
+          "constraints": {
+            "description": "What must hold before it starts. Nothing checks it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "permissions": {
+            "description": "What the service account must be allowed to do.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "approvalRequired",
+          "allowedEnvironments",
+          "abortConditions",
+          "constraints",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "ProposalSample": {
+        "additionalProperties": false,
+        "description": "A list of ids as the evidence of a label gives it: its exact size and its first ids.",
+        "properties": {
+          "sample": {
+            "description": "The first ids of the whole list, sorted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "The number of ids of the whole list.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "sample"
+        ],
+        "type": "object"
+      },
+      "ProposalSource": {
+        "description": "The four sources of a fact.",
+        "oneOf": [
+          {
+            "const": "declared",
+            "description": "Read from the catalog by a rule.",
+            "type": "string"
+          },
+          {
+            "const": "supplied",
+            "description": "Written by a person in the file.",
+            "type": "string"
+          },
+          {
+            "const": "inferred",
+            "description": "Guessed by TARGET: the value is absent.",
+            "type": "string"
+          },
+          {
+            "const": "missing",
+            "description": "Nothing known: the value is absent.",
+            "type": "string"
+          }
+        ]
+      },
+      "ProposalThresholds": {
+        "additionalProperties": false,
+        "description": "The thresholds of the labels.",
+        "properties": {
+          "fanInFloor": {
+            "description": "The fan-in floor.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fanOutFloor": {
+            "description": "The fan-out floor.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "potentialSpofFloor": {
+            "description": "The potential-SPOF floor.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "separatedFloor": {
+            "description": "`s`, the separated floor.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "topPercent": {
+            "description": "`p`, the top percent of a rank-based label.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "transitFloor": {
+            "description": "The transit floor.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topPercent",
+          "fanInFloor",
+          "fanOutFloor",
+          "transitFloor",
+          "potentialSpofFloor",
+          "separatedFloor"
+        ],
+        "type": "object"
+      },
+      "ProposalValidation": {
+        "additionalProperties": false,
+        "description": "What is observed during the experiment.",
+        "properties": {
+          "probes": {
+            "description": "The probes.",
+            "items": {
+              "$ref": "#/components/schemas/ProposalProbe"
+            },
+            "type": "array"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/ProposalRecovery",
+            "description": "The recovery observation."
+          }
+        },
+        "required": [
+          "probes",
+          "recovery"
+        ],
+        "type": "object"
+      },
+      "ProposalWorkload": {
+        "additionalProperties": false,
+        "description": "What a person says runs the target. A fact that is not known is absent, and its entry of\n`resolution` says why.",
+        "properties": {
+          "environment": {
+            "description": "The environment the experiment is meant for.",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProposalWorkloadKind",
+            "description": "The kind of workload."
+          },
+          "namespace": {
+            "description": "The Kubernetes namespace.",
+            "type": "string"
+          },
+          "selector": {
+            "description": "The label selector of the pods, as written.",
+            "type": "string"
+          },
+          "serviceAccount": {
+            "description": "The name of the service account the experiment runs as.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ProposalWorkloadKind": {
+        "description": "The kinds of workload.",
+        "oneOf": [
+          {
+            "const": "deployment",
+            "description": "A Deployment.",
+            "type": "string"
+          },
+          {
+            "const": "statefulset",
+            "description": "A StatefulSet.",
+            "type": "string"
+          },
+          {
+            "const": "daemonset",
+            "description": "A DaemonSet.",
+            "type": "string"
+          }
+        ]
+      },
       "Question": {
         "type": "object",
         "description": "One investigation question: a fixed template filled with ids and counts of the dossier.\nIt names no tool and no experiment.",

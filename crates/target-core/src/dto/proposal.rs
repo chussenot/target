@@ -12,6 +12,10 @@ use target_proposal::Proposal;
 
 use super::targets::LabelId;
 
+/// The name of the schema of a proposal in the OpenAPI document. Its definitions are named
+/// after it: `ProposalOrigin`.
+pub const PROPOSAL_SCHEMA: &str = "Proposal";
+
 /// The answer to a request for a draft: `outcome` says which.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "outcome", rename_all = "kebab-case")]

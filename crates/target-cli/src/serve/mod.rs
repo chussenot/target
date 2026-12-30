@@ -12,6 +12,7 @@
 //! | [`load`] | the one place where an analysis is computed, off the request path |
 //! | [`refresh`] | the refresh loop: the catalog read again on an interval, the collapse guard |
 //! | [`openapi`] | the OpenAPI document, assembled from the handlers |
+//! | [`splice`] | the schemas of a proposal in that document, taken from its JSON Schema |
 //! | [`middleware`] | the layers: request record, `GET` only, no body, token, timeout |
 //! | [`auth`] | the API token, kept as a digest and compared in constant time |
 //! | [`logging`] | one JSON object per record on standard error |
@@ -57,6 +58,7 @@ pub mod problem;
 pub mod refresh;
 pub mod respond;
 pub mod routes;
+pub mod splice;
 pub mod state;
 
 use auth::{API_TOKEN_ENV, ApiToken};
