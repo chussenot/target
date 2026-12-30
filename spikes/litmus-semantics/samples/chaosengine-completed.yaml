@@ -1,0 +1,70 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"litmuschaos.io/v1alpha1","kind":"ChaosEngine","metadata":{"annotations":{},"labels":{"spike.example/digest":"abcdef012345","spike.example/proposal-id":"p-123"},"name":"spike","namespace":"tgt-spike"},"spec":{"annotationCheck":"true","appinfo":{"appkind":"deployment","applabel":"app=web","appns":"tgt-spike"},"chaosServiceAccount":"pod-delete-sa","engineState":"stop","experiments":[{"name":"pod-delete","spec":{"components":{"env":[{"name":"TOTAL_CHAOS_DURATION","value":"20"},{"name":"CHAOS_INTERVAL","value":"10"},{"name":"FORCE","value":"false"},{"name":"PODS_AFFECTED_PERC","value":"0"},{"name":"SEQUENCE","value":"parallel"},{"name":"RAMP_TIME","value":"0"}]},"probe":[{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://web.tgt-spike.svc.cluster.local:8080/hostname"},"mode":"Continuous","name":"web-answers","runProperties":{"attempt":2,"interval":"1s","probePollingInterval":"1s","probeTimeout":"2s","stopOnFailure":false},"type":"httpProbe"}]}}]}}
+  creationTimestamp: "2026-12-30T18:52:01Z"
+  finalizers:
+  - chaosengine.litmuschaos.io/finalizer
+  generation: 21
+  labels:
+    spike.example/digest: abcdef012345
+    spike.example/proposal-id: p-123
+  name: spike
+  namespace: tgt-spike
+  resourceVersion: "1297"
+  uid: 0425d13e-f1ec-4152-afd2-8e9f98603b82
+spec:
+  appinfo:
+    appkind: deployment
+    applabel: app=web
+    appns: tgt-spike
+  chaosServiceAccount: pod-delete-sa
+  components:
+    runner:
+      resources: {}
+  engineState: stop
+  experiments:
+  - name: pod-delete
+    spec:
+      components:
+        env:
+        - name: TOTAL_CHAOS_DURATION
+          value: "20"
+        - name: CHAOS_INTERVAL
+          value: "10"
+        - name: FORCE
+          value: "false"
+        - name: PODS_AFFECTED_PERC
+          value: "0"
+        - name: SEQUENCE
+          value: parallel
+        - name: RAMP_TIME
+          value: "0"
+        resources: {}
+        statusCheckTimeouts: {}
+      probe:
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://web.tgt-spike.svc.cluster.local:8080/hostname
+        mode: Continuous
+        name: web-answers
+        runProperties:
+          attempt: 2
+          interval: 1s
+          probePollingInterval: 1s
+          probeTimeout: 2s
+        type: httpProbe
+status:
+  engineStatus: completed
+  experiments:
+  - experimentPod: pod-delete-oz9blz-pdq7c
+    lastUpdateTime: "2026-12-30T18:54:41Z"
+    name: pod-delete
+    runner: spike-runner
+    status: Completed
+    verdict: Pass

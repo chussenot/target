@@ -1,0 +1,18 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: case
+  namespace: demo
+spec:
+  engineState: stop
+  appinfo: {appns: demo, applabel: app=demo, appkind: deployment}
+  chaosServiceAccount: pod-delete-sa
+  experiments:
+    - name: pod-delete
+      spec:
+        probe:
+          - name: p
+            type: httpProbe
+            mode: Sometimes
+            httpProbe/inputs: {url: "http://demo", method: {get: {criteria: "==", responseCode: "200"}}}
+            runProperties: {probeTimeout: 5s, interval: 2s, attempt: 1}

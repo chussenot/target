@@ -1,0 +1,44 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T18:58:42Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 44ae62d3-21c5-4fad-ac3c-d01252983b55
+    batch.kubernetes.io/job-name: pod-delete-f09koh
+    chaosUID: e8d0ca1a-d1ed-4b02-9150-787b99bf37d4
+    controller-uid: 44ae62d3-21c5-4fad-ac3c-d01252983b55
+    job-name: pod-delete-f09koh
+    name: pod-delete
+  name: spike-sot-pod-delete
+  namespace: tgt-spike
+  resourceVersion: "2196"
+  uid: 22ee024e-f594-4dc8-83a9-d5fc31171109
+spec:
+  engine: spike-sot
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "0"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+  probeStatuses:
+  - mode: SOT
+    name: precondition
+    status:
+      description: 'Actual value: 200. Expected value: should be equal to 503'
+      verdict: Failed
+    type: httpProbe
+  - mode: OnChaos
+    name: during
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe

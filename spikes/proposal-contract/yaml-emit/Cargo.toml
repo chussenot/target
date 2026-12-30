@@ -1,0 +1,12 @@
+[package]
+name = "yaml-emit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+canonical-extract = { path = "../canonical-extract" }
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true

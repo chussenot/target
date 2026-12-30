@@ -1,0 +1,13 @@
+[package]
+name = "canonical-extract"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Everything target-core's canonical_json and its digest need. Nothing of the graph.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

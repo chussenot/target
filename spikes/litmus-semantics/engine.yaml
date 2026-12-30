@@ -1,0 +1,43 @@
+# The engine under test: created stopped, with a field the 3.33.0 Go types no longer have.
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: spike
+  namespace: tgt-spike
+  labels:
+    spike.example/proposal-id: p-123
+    spike.example/digest: abcdef012345
+spec:
+  engineState: stop
+  annotationCheck: "true"
+  chaosServiceAccount: pod-delete-sa
+  appinfo:
+    appns: tgt-spike
+    applabel: app=web
+    appkind: deployment
+  experiments:
+    - name: pod-delete
+      spec:
+        components:
+          env:
+            - {name: TOTAL_CHAOS_DURATION, value: "20"}
+            - {name: CHAOS_INTERVAL, value: "10"}
+            - {name: FORCE, value: "false"}
+            - {name: PODS_AFFECTED_PERC, value: "0"}
+            - {name: SEQUENCE, value: "parallel"}
+            - {name: RAMP_TIME, value: "0"}
+        probe:
+          - name: web-answers
+            type: httpProbe
+            mode: Continuous
+            httpProbe/inputs:
+              url: http://web.tgt-spike.svc.cluster.local:8080/hostname
+              insecureSkipVerify: false
+              method:
+                get: {criteria: "==", responseCode: "200"}
+            runProperties:
+              probeTimeout: 2s
+              interval: 1s
+              attempt: 2
+              probePollingInterval: 1s
+              stopOnFailure: false

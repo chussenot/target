@@ -1,0 +1,50 @@
+# Spike: chaos-operator 3.33.0 watching ONE namespace, with a Role and no ClusterRole.
+# Derived from https://litmuschaos.github.io/litmus/litmus-operator-v3.33.0.yaml:
+# ClusterRole -> Role (the customresourcedefinitions rule dropped), WATCH_NAMESPACE set,
+# imagePullPolicy IfNotPresent because the kind node of a cloud session has no network.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: litmus, namespace: demo}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: litmus, namespace: demo}
+rules:
+  - {apiGroups: [""], resources: [replicationcontrollers, secrets], verbs: [get, list]}
+  - {apiGroups: [apps], resources: [deployments, daemonsets, replicasets, statefulsets], verbs: [get, list]}
+  - {apiGroups: [batch], resources: [jobs], verbs: [get, list, delete, deletecollection]}
+  - {apiGroups: [""], resources: [pods, events], verbs: [get, create, update, patch, delete, list, watch, deletecollection]}
+  - {apiGroups: [""], resources: [services, configmaps], verbs: [create, update, get, list, watch, delete]}
+  - {apiGroups: [litmuschaos.io], resources: [chaosengines, chaosexperiments, chaosresults], verbs: [get, create, update, patch, delete, list, watch, deletecollection]}
+  - {apiGroups: [litmuschaos.io], resources: [chaosengines/finalizers], verbs: [update]}
+  - {apiGroups: [coordination.k8s.io], resources: [leases], verbs: [get, create, list, update, delete]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: litmus, namespace: demo}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: litmus}
+subjects: [{kind: ServiceAccount, name: litmus, namespace: demo}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: chaos-operator-ce, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {name: chaos-operator}}
+  template:
+    metadata: {labels: {name: chaos-operator}}
+    spec:
+      serviceAccountName: litmus
+      containers:
+        - name: chaos-operator
+          image: litmuschaos.docker.scarf.sh/litmuschaos/chaos-operator:3.33.0
+          imagePullPolicy: IfNotPresent
+          command: [chaos-operator]
+          args: [-leader-elect=true]
+          env:
+            - {name: CHAOS_RUNNER_IMAGE, value: "litmuschaos.docker.scarf.sh/litmuschaos/chaos-runner:3.33.0"}
+            - {name: WATCH_NAMESPACE, valueFrom: {fieldRef: {fieldPath: metadata.namespace}}}
+            - {name: POD_NAME, valueFrom: {fieldRef: {fieldPath: metadata.name}}}
+            - {name: POD_NAMESPACE, valueFrom: {fieldRef: {fieldPath: metadata.namespace}}}
+            - {name: OPERATOR_NAME, value: chaos-operator}
+            - {name: ANALYTICS, value: "FALSE"}

@@ -1,0 +1,16 @@
+# Question 12: a stand-in for the root workspace after §5.1, with the crate names it will
+# have and no code. Its own workspace: nothing here is a member of the real one.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+target-core = { path = "crates/target-core" }
+target-proposal = { path = "crates/target-proposal" }
+target-litmus = { path = "crates/target-litmus" }

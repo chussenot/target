@@ -1,0 +1,5 @@
+chaosengine.litmuschaos.io/spike-sot created
+engineState=stop engineStatus=completed experiments=[{"experimentPod":"pod-delete-f09koh-s9828","lastUpdateTime":"2026-12-30T18:59:01Z","name":"pod-delete","runner":"spike-sot-runner","status":"Completed","verdict":"Stopped"}]
+status={"experimentStatus":{"phase":"Stopped","probeSuccessPercentage":"0","verdict":"Stopped"},"history":{"failedRuns":0,"passedRuns":0,"stoppedRuns":1},"probeStatuses":[{"mode":"SOT","name":"precondition","status":{"description":"Actual value: 200. Expected value: should be equal to 503","verdict":"Failed"},"type":"httpProbe"},{"mode":"OnChaos","name":"during","status":{"description":"Either probe is not executed or not evaluated","verdict":"N/A"},"type":"httpProbe"}]}
+web pod uids before: f9c7f6b8-2b05-42fe-944e-6dbf45461cf7 18ae3cad-639e-4817-a369-9b516d90bb89 044f2fdb-ad2d-4f99-a2c3-a9367b1fef35 
+web pod uids after:  f9c7f6b8-2b05-42fe-944e-6dbf45461cf7 18ae3cad-639e-4817-a369-9b516d90bb89 044f2fdb-ad2d-4f99-a2c3-a9367b1fef35 

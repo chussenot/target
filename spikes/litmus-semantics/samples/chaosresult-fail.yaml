@@ -1,0 +1,44 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T18:57:12Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: experiment-job
+    app.kubernetes.io/part-of: litmus
+    app.kubernetes.io/version: 3.33.0
+    batch.kubernetes.io/controller-uid: 7877a691-9369-451d-ae02-882ebbb83fb0
+    batch.kubernetes.io/job-name: pod-delete-v3cpsa
+    chaosUID: e96e5d01-3454-42bb-8939-dd324615fc25
+    controller-uid: 7877a691-9369-451d-ae02-882ebbb83fb0
+    job-name: pod-delete-v3cpsa
+    name: pod-delete
+    spike.example/digest: abcdef012345
+    spike.example/proposal-id: p-123
+  name: spike-fail-pod-delete
+  namespace: tgt-spike
+  resourceVersion: "2028"
+  uid: 72e3a552-d7bd-4b65-90c5-52d49a8e210a
+spec:
+  engine: spike-fail
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Completed_With_Probe_Failure
+    probeSuccessPercentage: "0"
+    verdict: Fail
+  history:
+    failedRuns: 1
+    passedRuns: 0
+    stoppedRuns: 0
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: web
+  probeStatuses:
+  - mode: Continuous
+    name: web-answers
+    status:
+      description: 'Actual value: 200. Expected value: should be equal to 503'
+      verdict: Failed
+    type: httpProbe

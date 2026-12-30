@@ -21,6 +21,10 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [Prior art](prior-art.md) | Metric definitions worth reusing, known pitfalls, what users found hard to use, and effects on TARGET §6-§7. |
 | [Spike 2: Relation semantics](relation-semantics.md) | Relation types, pair completeness, dangling and multi-provider relations, subcomponentOf and relation density on Backstage 1.58.0. |
 | [Visualization](visualization.md) | Cytoscape.js, Sigma.js and Backstage's DependencyGraph measured on a seeded 10k-node, 40k-edge graph. |
+| [Litmus operator mode](litmus-operator-mode.md) | Research for the experiment-proposals change, questions 1, 2, 8 and 9. The Litmus version to pin, how strict its CRDs are, what a ChaosEngine needs without ChaosCenter, the permissions of pod deletion, and what ChaosCenter would change. |
+| [Spike: Litmus pod deletion semantics](litmus-pod-delete-semantics.md) | What a ChaosEngine, the pod-delete fault, an inline HTTP probe and a ChaosResult do on Litmus 3.33.0, read from source and run on kind. |
+| [Proposal contract mechanics](proposal-contract-mechanics.md) | Questions 10 to 12 of the change brief §13 and the sharing of canonical JSON (§5.1): writing YAML with serde-saphyr 3.2.0, generating the JSON Schema, enforcing the crate dependency rule in check. |
+| [Workload hints and downloads](workload-hints-and-downloads.md) | What the Kubernetes annotations mean on Backstage 1.58.0 and the rule that reads them, what a snapshot keeps of them in `raw`, and how a package is downloaded through the proxy over GET. |
 
 The raw runs of the performance baseline are committed beside its page, in
 `performance-baseline/`: [`bench.txt`](performance-baseline/bench.txt) is the recorded run,

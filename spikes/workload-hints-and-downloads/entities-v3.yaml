@@ -1,0 +1,72 @@
+# Spike input, disposable: a fixture-shaped catalog whose entities carry Kubernetes annotations.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: checkout
+  namespace: default
+  uid: uid-1
+  etag: etag-2
+  annotations:
+    backstage.io/kubernetes-id: checkout-svc
+    backstage.io/kubernetes-namespace: shop-v2
+    backstage.io/kubernetes-cluster: prd-eu
+    backstage.io/managed-by-location: url:https://example.org/checkout/catalog-info.yaml
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-shop
+  dependsOn:
+    - resource:default/orders-db
+relations:
+  - type: dependsOn
+    targetRef: resource:default/orders-db
+  - type: ownedBy
+    targetRef: group:default/team-shop
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: basket
+  title: Basket
+  namespace: default
+  annotations:
+    backstage.io/kubernetes-id: ignored-when-selector-present
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/name=basket,tier in (web,api)
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-shop
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-shop
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: orders-db
+  namespace: default
+spec:
+  type: database
+  owner: group:default/team-shop
+relations:
+  - type: dependencyOf
+    targetRef: component:default/checkout
+  - type: ownedBy
+    targetRef: group:default/team-shop
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-shop
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/basket
+  - type: ownerOf
+    targetRef: component:default/checkout
+  - type: ownerOf
+    targetRef: resource:default/orders-db

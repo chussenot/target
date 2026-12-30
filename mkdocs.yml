@@ -90,6 +90,7 @@ nav:
           - Ingest from files: how-to/ingest-from-files.md
           - Read a coverage report: how-to/read-a-coverage-report.md
           - Take the data gate: how-to/take-the-data-gate.md
+          - Count the workload hints: how-to/count-workload-hints.md
           - Choose a snapshot and keep fewer of them: how-to/choose-a-snapshot.md
       - Analyse:
           - Find the Potential SPOFs: how-to/find-potential-spofs.md
@@ -183,6 +184,10 @@ nav:
           - explanation/studies/prior-art.md
           - explanation/studies/relation-semantics.md
           - explanation/studies/visualization.md
+          - explanation/studies/litmus-operator-mode.md
+          - explanation/studies/litmus-pod-delete-semantics.md
+          - explanation/studies/proposal-contract-mechanics.md
+          - explanation/studies/workload-hints-and-downloads.md
       - Gate reviews:
           - explanation/reviews/index.md
           - explanation/reviews/gate-1.md

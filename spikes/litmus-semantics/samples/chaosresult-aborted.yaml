@@ -1,0 +1,34 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-30T18:52:43Z"
+  generation: 2
+  labels:
+    chaosUID: 0425d13e-f1ec-4152-afd2-8e9f98603b82
+  name: spike-pod-delete
+  namespace: tgt-spike
+  resourceVersion: "995"
+  uid: 42517c62-8846-4858-9bc5-ccbdde27f6a1
+spec:
+  engine: spike
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "0"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: web
+  probeStatuses:
+  - mode: Continuous
+    name: web-answers
+    status:
+      description: Either probe is not executed or not evaluated
+      verdict: N/A
+    type: httpProbe
