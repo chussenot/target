@@ -35,8 +35,9 @@ jobs:
       - run: mise run rust
       # The naive oracle recomputes every fixture expectation, independently of the crates.
       - run: mise run fixtures
-      # The acceptance points of brief §15 that need no service, on the binary `rust` built:
-      # docs/demo.md. Under a second.
+      # The acceptance points of brief §15 that need no service, on the binary and the mock
+      # catalog `rust` built: docs/demo.md. A few seconds. Point 1 ingests a fixture from the
+      # mock catalog, on a loopback port, three entities to a page.
       - run: mise run demo -- --no-serve
 
   backstage:

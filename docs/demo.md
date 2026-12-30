@@ -18,22 +18,23 @@ mise run demo
 ```
 
 `mise run demo` (`scripts/demo.sh`) needs no credential and no catalog: it reads the fixtures of
-this repository from their files. It builds `target`, then shows the start of what each command
-prints, checks its exit status and the shape of its output, and prints one line for each of the
-eleven acceptance points of brief §15:
+this repository from their files and, for point 1, from the mock catalog of the integration
+tests, started on a loopback port for the time of two ingests. It builds `target`, then shows
+the start of what each command prints, checks its exit status and the shape of its output, and
+prints one line for each of the eleven acceptance points of brief §15:
 
 | Point | What the demo runs and checks |
 |---|---|
-| 1 | `ingest` of `shared-database` twice: one snapshot id, the second run finds it stored. With the service, also twice over the catalog API of the test application |
+| 1 | `ingest` of `shared-database` twice from its file: one snapshot id, the second run finds it stored. Then twice over HTTP from the mock catalog (`crates/target-cli/examples/mock_catalog.rs`), which serves the 23 entities three to a page: 16 requests a run, every one but the first of each pass with a cursor, and the snapshot id is the one of the file. With the service, also twice over the catalog API of the test application, which fits in one page |
 | 2 | `coverage`: the dangling relation, the API declared with two providers, the excluded library |
-| 3 | the snapshot holds typed, directed edges, ownership and containment among them; `db`, which has an owner and a system, has an empty exposure |
+| 3 | the snapshot holds typed, directed edges, ownership and containment among them; `db`, which has an owner and a system, has an empty exposure; `o1` and `o2`, which declare one owner and one system, are in neither the impact nor the exposure of each other, and are two islands of one node once `db` and `w`, which they share, are removed |
 | 4 | `targets`: ranked by blast radius, no combined score, every label with its rule and its evidence |
 | 5 | "Cluster coupling" on the two ends of `bridge`, "Cycle member" on the three nodes of `cycle` |
 | 6 | `db` of `shared-database` is a "Potential SPOF": blast radius 5, an upper bound over declared dependencies, by system and by owner |
 | 7 | `dossier` of `db` as Markdown and as JSON: shared resource, questions, unknowns, confidence; the dossier of an API of `self-consumption`: its operation and its consumers |
 | 8 | `whatif --remove resource:default/db`: before and after, and no snapshot file changed by a byte |
 | 9 | six commands run twice print the same bytes; `targets` on one thread and on four |
-| 10 | with the service: through the proxy of Backstage, `401` without a credential, the targets with a guest's, `404` to a `POST`, and the service saw `GET` only. The two views are then yours to open |
+| 10 | the proxy half only, and only with the service: through the proxy of Backstage, `401` without a credential, the targets with a guest's, `404` to a `POST`, the service saw `GET` only, and the page of the plugin answers `200`. The line says `proxy`, not `ok`: the demo draws no view. The Targets view and the Topology Explorer are driven in Chromium by `mise run e2e`, which the demo does not run, and are then yours to open |
 | 11 | the [performance baseline](studies/performance-baseline.md) is recorded; the demo reads it and measures nothing |
 
 It also runs `diff` on the snapshots of `linear-chain` and `diamond`.
@@ -44,15 +45,18 @@ and never printed. After about a minute it prints the URL, <http://localhost:700
 waits: [Slice 4](#slice-4-backstage-plugin) says what to look at in the two views. Ctrl-C stops
 both processes and removes the temporary directory everything was written to.
 
-Without the service, and without Node or a free port, in under a second after the build:
+Without the service, and without Node or a fixed port, in about two seconds after the build:
 
 ```sh
 mise run demo -- --no-serve
 ```
 
-That mode says "not run" for point 10 and exits 0: the views are tested in a browser by
-`mise run e2e`. Two things the demo does not show: a catalog of more than one page, which
-`mise run live-test` reads, and a measure, which `mise run bench` takes.
+That mode says "not run" for point 10 and exits 0: the proxy is checked by the demo with the
+service, the views in a browser by `mise run e2e`. Three things no mode of the demo shows: the
+two views driven, which is `mise run e2e`; a real catalog API of more than one page, which
+nothing in this repository ever read (`mise run live-test` reads the 18 entities of the test
+application in one page; pages are followed against the mock catalog only, here and in
+`crates/target-cli/tests`); and a measure, which `mise run bench` takes.
 
 ## Slice 1: ingest and coverage
 

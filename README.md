@@ -75,14 +75,16 @@ installed from `mise.lock`.
 ```sh
 mise install                  # the pinned tools
 mise run check                # the whole local CI: docs, scripts, specs, Rust, plugin, test application
-mise run demo -- --no-serve   # the acceptance points of brief §15 on fixtures, under a second after the build
+mise run demo -- --no-serve   # the acceptance points of brief §15 on fixtures, a few seconds after the build
 mise run demo                 # the same, then the service and the plugin in Backstage until Ctrl-C
 ```
 
-`mise run demo` needs no credential and no catalog: it reads the fixtures of this repository.
-With the service it starts `target serve` and the Backstage test application and prints the
-address of the two views, <http://localhost:7007/target>; it needs `mise run check` or
-`mise run backstage` done once, for the Node dependencies. What each of its eleven lines
+`mise run demo` needs no credential and no catalog: it reads the fixtures of this repository,
+from their files and, page by page, from a mock catalog it starts and stops. With the service
+it starts `target serve` and the Backstage test application, checks the proxy between them
+and prints the address of the two views, <http://localhost:7007/target>; it needs
+`mise run check` or `mise run backstage` done once, for the Node dependencies. It draws no
+view itself: `mise run e2e` drives the two views in Chromium. What each of its eleven lines
 shows, and every command by hand, slice by slice: [docs/demo.md](docs/demo.md).
 
 ## The commands

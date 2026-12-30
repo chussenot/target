@@ -161,6 +161,8 @@ about four minutes when no layer is cached.
   [R26](risks.md).
 - `docker build --target mock-catalog` gives a second image that is test only: the mock
   catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
+  The same program, with `--page-size 3`, is the paginated catalog of point 1 of
+  `mise run demo`.
 
 ### The manifests
 
@@ -308,7 +310,9 @@ backend. The test refuses to run when something already listens on `127.0.0.1:70
 
 It does not cover: a PostgreSQL-backed catalog, a catalog that changes during the ingest,
 rate limiting, pagination over more than one page (the example catalog has 18 entities).
-The mock-catalog tests of `crates/target-cli/tests/` cover the last three.
+The mock-catalog tests of `crates/target-cli/tests/` cover the last three, and `mise run demo`
+ingests a fixture from the mock catalog three entities to a page. No real catalog API of more
+than one page was ever read.
 
 ### End-to-end browser test
 

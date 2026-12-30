@@ -9,12 +9,19 @@
 # each command prints, checks the exit status and the shape of each output, and prints one
 # line per point of §15.
 #
+# For point 1 it also ingests one fixture over HTTP, twice, from the mock catalog of the
+# integration tests (crates/target-cli/examples/mock_catalog.rs), which serves it three
+# entities to a page: the ingest follows cursors, and the snapshot is the one of the file.
+# The mock listens on a loopback port the system picks and is stopped as soon as it was read.
+#
 # Then it starts `target serve` on the shared-database fixture and the Backstage test
 # application of backstage/, whose proxy forwards to it, checks the proxy with curl, prints
-# the URL to open and waits for Ctrl-C.
+# the URL to open and waits for Ctrl-C. That is the proxy half of point 10: the demo draws no
+# view and clicks nothing. The Targets view and the Topology Explorer are driven in Chromium
+# by `mise run e2e`, which the demo does not run.
 #
 # With --no-serve (or DEMO_NO_SERVE=1) it stops before the service: it starts no process
-# that stays, needs neither Node nor a free port, says which points it did not run, and
+# that stays, needs neither Node nor a fixed port, says which points it did not run, and
 # exits. That is the mode CI runs.
 #
 # Every process started here is stopped on every exit, Ctrl-C and failure included.
@@ -23,7 +30,7 @@
 # service part are made for the run, live in memory and in the environment of the two
 # processes that need them, and are never printed.
 #
-# Needs: cargo, jq, sha256sum; for the service part also curl, node, yarn, setsid, the
+# Needs: cargo, jq, sha256sum, curl; for the service part also node, yarn, setsid, the
 # install of `mise run backstage`, and 127.0.0.1:7007 and 127.0.0.1:${DEMO_TARGET_PORT:-8793}
 # free.
 set -euo pipefail
@@ -40,7 +47,7 @@ for argument in "$@"; do
   case "$argument" in
     --no-serve) no_serve=1 ;;
     -h | --help)
-      sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -54,6 +61,7 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/target-demo.XXXXXX")"
 data="$work/data"
 out="$work/out"
 serve_pid=""
+mock_pid=""
 backend_pgid=""
 started=""  # set once this script has started a process that listens
 waiting=""  # set while the demo waits for Ctrl-C: the interruption is then the expected end
@@ -64,6 +72,15 @@ listening() {
   curl --silent --output /dev/null --max-time 2 "$1/" 2>/dev/null || refused=$?
   # 7: the connection was refused. Any answer, and a timeout too, is a listener.
   [[ "$refused" -ne 7 ]]
+}
+
+# Stops the mock catalog of point 1, when it runs.
+stop_mock() {
+  if [[ -n "$mock_pid" ]]; then
+    kill -TERM "$mock_pid" 2>/dev/null || true
+    wait "$mock_pid" 2>/dev/null || true
+    mock_pid=""
+  fi
 }
 
 cleanup() {
@@ -86,6 +103,7 @@ cleanup() {
     kill -TERM "$serve_pid" 2>/dev/null || true
     wait "$serve_pid" 2>/dev/null || true
   fi
+  stop_mock
   if [[ -n "$started" ]]; then
     for address in "$backend" "$service"; do
       if listening "$address"; then
@@ -169,7 +187,7 @@ ingest() {
   sed -n '1s/^snapshot //p' "$out/ingest-$1"
 }
 
-for tool in cargo jq sha256sum; do
+for tool in cargo jq sha256sum curl; do
   command -v "$tool" >/dev/null || {
     echo "demo: $tool is not on PATH" >&2
     exit 1
@@ -181,8 +199,13 @@ mkdir -p "$data" "$out"
 
 section "Build"
 (cd "$repo" && cargo build --locked --quiet -p target-cli)
-target_bin="$(cd "$repo" && cargo metadata --locked --format-version 1 --no-deps | jq -r '.target_directory')/debug/target"
+# Test only, never in the binary: the stand-in catalog that point 1 reads page by page.
+(cd "$repo" && cargo build --locked --quiet -p target-cli --example mock_catalog)
+target_dir="$(cd "$repo" && cargo metadata --locked --format-version 1 --no-deps | jq -r '.target_directory')"
+target_bin="$target_dir/debug/target"
+mock_bin="$target_dir/debug/examples/mock_catalog"
 [[ -x "$target_bin" ]] || fail "the binary is built" "no binary at $target_bin"
+[[ -x "$mock_bin" ]] || fail "the mock catalog is built" "no binary at $mock_bin"
 echo "\$ target --version"
 echo "    $("$target_bin" --version)"
 
@@ -204,9 +227,72 @@ grep -q '^status: already stored' "$out/ingest-shared-2" ||
   fail "two ingests of one catalog store one snapshot" "$(ls "$data/snapshots")"
 echo "\$ target ingest --from-file fixtures/shared-database"
 sed -n '1,2p' "$out/ingest-shared-2" | sed 's/^/    /'
-if [[ -n "$no_serve" ]]; then
-  point 1 ok "ingestion is idempotent: two runs of a fixture read from its file, one snapshot ${shared:0:12}; the pages of a real catalog API are read by \`mise run live-test\`, not here"
+
+section "Ingest the same catalog over HTTP, three entities to a page, twice"
+page_size=3
+# A throwaway token, new at every run: in no file, and never printed.
+mock_token="demo-mock-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+TARGET_CATALOG_TOKEN="$mock_token" "$mock_bin" --listen 127.0.0.1:0 \
+  --entities "$repo/fixtures/shared-database/entities.yaml" --page-size "$page_size" \
+  2>"$work/mock.log" &
+mock_pid=$!
+mock_url=""
+for _ in $(seq 50); do
+  mock_url="$(sed -n '1s/^mock catalog (test only): .* on \(http:\/\/127\.0\.0\.1:[0-9]*\), .*$/\1/p' "$work/mock.log")"
+  [[ -n "$mock_url" ]] && break
+  kill -0 "$mock_pid" 2>/dev/null || fail "the mock catalog starts" "$(tail -n 5 "$work/mock.log")"
+  sleep 0.1
+done
+[[ -n "$mock_url" ]] || fail "the mock catalog says where it listens" "$(tail -n 5 "$work/mock.log")"
+# paged_ingest <name>: one ingest of the mock catalog, into a data directory of its own;
+# prints the id of its snapshot. --verbose adds the count of requests on standard error.
+paged_ingest() {
+  TARGET_CATALOG_TOKEN="$mock_token" "$target_bin" ingest --catalog-url "$mock_url" --verbose \
+    --data-dir "$work/paged-data" >"$out/$1" 2>"$out/$1.stderr" ||
+    fail "the mock catalog is ingested" "$(grep -vF -e "$mock_token" "$out/$1.stderr")"
+  sed -n '1s/^snapshot //p' "$out/$1"
+}
+requests_of() { sed -n 's/^fetch: [0-9]* attempts, \([0-9]*\) requests, .*/\1/p' "$out/$1.stderr"; }
+paged_1="$(paged_ingest paged-1)"
+paged_2="$(paged_ingest paged-2)"
+[[ "$paged_1" == "$shared" ]] ||
+  fail "the catalog read page by page gives the snapshot id of its file" "$shared from the file, ${paged_1:-none} over HTTP"
+[[ "$paged_2" == "$paged_1" ]] || fail "the second paged ingest prints the same id" "$paged_1 then ${paged_2:-none}"
+grep -qx 'status: stored' "$out/paged-1" ||
+  fail "the first paged ingest stores a snapshot" "$(sed -n 2p "$out/paged-1")"
+grep -q '^status: already stored' "$out/paged-2" ||
+  fail "the second paged ingest finds the snapshot stored" "$(sed -n 2p "$out/paged-2")"
+[[ "$(find "$work/paged-data/snapshots" -name '*.json' | wc -l)" == 1 ]] ||
+  fail "two paged ingests of one catalog store one snapshot" "$(ls "$work/paged-data/snapshots")"
+entities="$(grep -c '^kind:' "$repo/fixtures/shared-database/entities.yaml")"
+requests_1="$(requests_of paged-1)"
+requests_2="$(requests_of paged-2)"
+# One ingest is two passes over the catalog: more than two requests is more than one page.
+[[ "$entities" -gt "$page_size" && "${requests_1:-0}" -gt 2 && "$requests_2" == "$requests_1" ]] ||
+  fail "an ingest of $entities entities, $page_size to a page, asks for more than one page a pass" \
+    "requests: ${requests_1:-none} then ${requests_2:-none}"
+# The same, as the catalog saw it: every request it received, and those that carried a cursor.
+for _ in $(seq 50); do
+  [[ "$(grep -c '^request ' "$work/mock.log")" -ge $((requests_1 + requests_2)) ]] && break
+  sleep 0.1
+done
+stop_mock
+received="$(grep -c '^request ' "$work/mock.log" || true)"
+followed="$(grep -c '^request [0-9]*: GET /api/catalog/entities/by-query cursor$' "$work/mock.log" || true)"
+[[ "$received" == $((requests_1 + requests_2)) ]] ||
+  fail "the mock catalog received the requests the two ingests count" "$received received, $((requests_1 + requests_2)) counted"
+[[ "$followed" == $((received - 4)) && "$followed" -gt 0 ]] ||
+  fail "every request but the first of each pass carries a cursor" "$followed of $received"
+if grep -qF -e "$mock_token" "$work/mock.log" "$out"/paged-*; then
+  fail "the token of the mock catalog is in no log and no output of the demo"
 fi
+echo "\$ target ingest --catalog-url <mock catalog> --verbose    (fixtures/shared-database, $page_size entities to a page)"
+sed -n '1,3p' "$out/paged-1" | sed 's/^/    /' | sed "s|$mock_url|<mock catalog>|"
+grep '^fetch: [0-9]* attempts' "$out/paged-1.stderr" | sed 's/^/    /'
+echo "\$ target ingest --catalog-url <mock catalog> --verbose"
+sed -n '1,2p' "$out/paged-2" | sed 's/^/    /'
+echo "    the mock catalog received $received requests, $followed of them with a cursor"
+point 1 ok "ingestion of a paginated catalog is idempotent: the $entities entities of a fixture read over HTTP from the mock catalog, $page_size to a page, in $requests_1 requests a run ($followed of the $received carried a cursor), twice: one snapshot ${shared:0:12}, the id its file gives; a real catalog API of more than one page was never read (\`mise run live-test\` reads 18 entities in one page)"
 
 # --- Point 2: coverage ----------------------------------------------------------------------
 
@@ -237,9 +323,34 @@ has targets.json "a target is a Component, an API or a Resource" \
 # containment a path, its exposure would not be empty.
 has targets.json "ownership and containment give db no exposure" \
   '.data.targets[] | select(.ref == "resource:default/db") | .exposure.count == 0 and (.owner | startswith("group:"))'
+# o1 and o2 declare the same owner and the same system, and neither requires the other. Were
+# an ownership or a containment edge part of the dependency projection, each would be in the
+# impact or in the exposure of the other, through their group or their system.
+jq -e '[.content.edges[] | select((.source == "component:default/o1" or .source == "component:default/o2") and (.class == "ownership" or .class == "containment")) | "\(.class) \(.target)"] | sort == ["containment system:default/orders", "containment system:default/orders", "ownership group:default/team-orders", "ownership group:default/team-orders"]' \
+  "$snapshot_file" >/dev/null || fail "the snapshot holds the ownership and containment edges of o1 and o2, to one group and one system"
+run o1.json dossier component:default/o1 --snapshot "$shared" --format json --list-limit 0
+run o2.json dossier component:default/o2 --snapshot "$shared" --format json --list-limit 0
+for pair in "o1 o2" "o2 o1"; do
+  read -r one other <<<"$pair"
+  has "$one.json" "$one and $other declare one owner and one system, and no declared dependency path joins them" \
+    ".target.owner == \"group:default/team-orders\" and .target.system == \"system:default/orders\"
+     and .impact.transitive.count == 1 and .exposure.transitive.count == 1
+     and ([.impact.transitive.entities[].ref, .exposure.transitive.entities[].ref] | sort) == [\"component:default/w\", \"resource:default/db\"]
+     and ([.impact.direct.ids[], .exposure.direct.ids[]] | index(\"component:default/$other\") | not)"
+done
+# The same for connectivity, where direction is dropped. o1 and o2 both require db and are
+# both required by w, so they sit in one island of the declared graph. Without db and w
+# nothing declared joins them: each must be an island of its own, although their group and
+# their system are still there.
+run islands.json whatif --remove resource:default/db --remove component:default/w --snapshot "$shared" --format json
+has islands.json "without db and w, o1 and o2 sit in two islands of one node each" \
+  '.data.islands.changed | length == 1 and (.[0] | .before.id == "island:component:default/o1" and .before.size == 6 and .removedMembers == 2
+     and ([.after[] | "\(.id) \(.size)"] | sort) == ["island:component:default/o1 1", "island:component:default/o2 1", "island:component:default/p1 1", "island:component:default/s1 1"])'
 echo "    edge classes of the snapshot: $classes"
 echo "    resource:default/db: owner $(jq -r '.data.targets[] | select(.ref == "resource:default/db") | .owner' "$out/targets.json"), exposure 0"
-point 3 ok "the snapshot is a typed directed graph ($classes); ownership and containment are attributes: db has an owner and a system and still requires nothing"
+echo "    o1 and o2: owner $(jq -r '.target.owner' "$out/o1.json"), system $(jq -r '.target.system' "$out/o1.json"); neither is in the impact or the exposure of the other"
+echo "    without db and w: $(jq -r '[.data.islands.changed[0].after[] | "\(.id | sub("island:component:default/"; "")) alone"] | join(", ")' "$out/islands.json")"
+point 3 ok "the snapshot is a typed directed graph ($classes); ownership and containment are attributes and create no path: o1 and o2 declare one owner and one system, no declared dependency path joins them, and without db and w, which they share, each is an island of one node"
 
 # --- Point 4: targets -----------------------------------------------------------------------
 
@@ -369,7 +480,7 @@ baseline_point() {
 if [[ -n "$no_serve" ]]; then
   section "The service and the plugin"
   echo "    not started: --no-serve"
-  point 10 "not run" "the Targets view and the Topology Explorer through the proxy: \`mise run demo\` without --no-serve opens them, \`mise run e2e\` drives them in Chromium"
+  point 10 "not run" "neither half here. The proxy, GET only, is checked by \`mise run demo\` without --no-serve; the Targets view and the Topology Explorer are driven in Chromium by \`mise run e2e\`, which no mode of the demo runs"
   baseline_point
   section "Summary"
   printf '%s\n' "${lines[@]}" | sort -k2,2n
@@ -379,7 +490,7 @@ fi
 # --- Point 10: the service, the proxy and the plugin ------------------------------------------
 
 section "The service and the Backstage test application"
-for tool in curl node yarn setsid; do
+for tool in node yarn setsid; do
   command -v "$tool" >/dev/null || fail "$tool is on PATH" "needed for the service part; --no-serve stops before it"
 done
 [[ -d "$repo/node_modules/@backstage" ]] ||
@@ -445,7 +556,8 @@ while :; do
 done
 echo "    the backend serves the application and the $expected entities of backstage/catalog"
 
-# Point 1 again, from a catalog API: the catalog of the test application, read twice.
+# Point 1 again, from a real catalog API: the catalog of the test application, read twice.
+# It holds fewer entities than one page: the pages were read above, from the mock catalog.
 catalog_ingest() {
   TARGET_CATALOG_TOKEN="$catalog_token" "$target_bin" ingest --catalog-url "$backend" \
     --data-dir "$work/catalog-data" >"$out/$1" 2>"$out/$1.stderr" ||
@@ -458,7 +570,7 @@ live_2="$(catalog_ingest live-2)"
   fail "two ingests of the catalog of the application give one snapshot" "${live_1:-none} then ${live_2:-none}"
 grep -q '^status: already stored' "$out/live-2" ||
   fail "the second ingest of the catalog finds the snapshot stored" "$(sed -n 2p "$out/live-2")"
-point 1 ok "ingestion is idempotent: two runs of a fixture read from its file, one snapshot ${shared:0:12}; two runs over the catalog API of the test application, one snapshot ${live_1:0:12} ($expected entities, less than one page: \`mise run live-test\` reads several)"
+echo "also             ok       two ingests over the catalog API of the test application give one snapshot ${live_1:0:12}: $expected entities, read in one page"
 
 # The proxy, before the browser.
 proxy="$backend/api/proxy/target"
@@ -480,7 +592,7 @@ if grep -qF -e "$api_token" -e "$catalog_token" "$work/serve.log" "$work/backend
   fail "the tokens are in no log and no output of the demo"
 fi
 echo "    through $proxy: 401 without a Backstage credential; with a guest's, db first, blast radius 5; a POST is 404"
-point 10 ok "the proxy of Backstage forwards GET only to target serve (a POST is 404, the service saw GET only); the page of the plugin answers at http://localhost:7007/target, where the Targets view and the Topology Explorer are for the eye, and \`mise run e2e\` drives them in Chromium"
+point 10 proxy "the proxy half only: the proxy of Backstage forwards GET only to target serve (a POST is 404, the service saw GET only) and the page of the plugin answers 200 at http://localhost:7007/target. The demo draws no view: the Targets view and the Topology Explorer are driven in Chromium by \`mise run e2e\`, not run here, and are below for the eye"
 baseline_point
 
 section "Summary"

@@ -160,5 +160,5 @@ description = "Wall time and peak memory of every command, of the snapshot load 
 run = "cargo run --release --locked --quiet -p target-cli --example bench --"
 
 [tasks.demo]
-description = "The eleven acceptance points of brief §15 on fixtures, one line per point, then `target serve` and the test Backstage until Ctrl-C; `mise run demo -- --no-serve` stops before the service, needs no Node and no port, and is what CI runs"
+description = "The eleven acceptance points of brief §15 on fixtures, one line per point, then `target serve` and the test Backstage until Ctrl-C; `mise run demo -- --no-serve` stops before the service, needs no Node and no fixed port, and is what CI runs. It checks the proxy, not the two views: those are `mise run e2e`"
 run = "scripts/demo.sh"
