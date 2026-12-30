@@ -17,9 +17,9 @@
 #
 # Dead links and stale anchors are the strict build's job (`mise run docs-build`).
 # Tool-owned Markdown is not checked: CHANGELOG.md, .github/, openspec/, .beads/, .agents/
-# and the skills under .claude/. Nor are the golden dossiers under fixtures/backstage/<name>/golden/:
-# they are the bytes `target dossier --format md` prints, compared byte for byte by a test,
-# and cannot carry a front matter.
+# and the skills under .claude/. Nor are the golden files under fixtures/<set>/<name>/golden/, the
+# dossiers of `backstage` and the packages of `proposals`: they are the bytes `target` writes,
+# compared byte for byte by a test, and cannot carry a front matter.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

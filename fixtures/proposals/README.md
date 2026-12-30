@@ -1,6 +1,6 @@
 ---
 title: The set proposals
-description: The proposal files the tests of the experiment proposal contract read, what each one differs by from complete, and what validation says of it.
+description: The proposal files the tests of the experiment proposal contract read, what each one differs by from complete, what validation says of it, and the golden packages of those the export takes.
 status: active
 updated: 2026-12-30
 ---
@@ -53,3 +53,19 @@ export has a refusal of its own for it. The others are one file for each rule:
 | `value-under-inferred`, `value-without-entry`, `entry-without-field`, `declared-not-following` | the values and `resolution` must agree |
 | `probe-userinfo`, `probe-query`, `probe-template`, `probe-ftp` | the URL of a probe |
 | `share-100`, `duration-over-bound`, `interval-under-bound` | the bounds of the fault |
+
+## Golden packages
+
+`<name>/golden/` is the package `target proposal export` writes for a file the export takes:
+`complete`, `complete-retitled` and `markup-title`. `complete-json` gives the package of `complete`.
+The test `golden_package` of `crates/target-litmus/tests/golden.rs` compares bytes and never writes
+a golden file by itself; `crates/target-cli/tests/proposal_export.rs` holds the command to the same
+files. After a change of the package that is meant, write them again and read the diff, which is
+what somebody will apply:
+
+```sh
+TARGET_UPDATE_GOLDEN=1 mise x -- cargo test --locked -p target-litmus --test golden golden_package
+```
+
+A golden package holds the tool version: a version bump rewrites all of them. Its `README.md` is
+exempt from the front matter gate (`scripts/check-docs.sh`).

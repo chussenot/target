@@ -1,0 +1,82 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  name: "tgt-hub-selector-97126965a5-8d8cabb09eef"
+  namespace: "shop"
+  labels:
+    target.internal/litmus-version: "3.33.0"
+    target.internal/proposal-digest: "8d8cabb09eef"
+    target.internal/proposal-id: "tgt-hub-selector-97126965a5"
+    target.internal/tool-version: "0.2.0"
+  annotations:
+    target.internal/digest: "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c"
+    target.internal/environment: "kind-test"
+    target.internal/observed-refs: "component:default/hub-selector"
+    target.internal/snapshot-id: "5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778"
+    target.internal/target-ref: "component:default/hub-selector"
+spec:
+  engineState: stop
+  appinfo:
+    appns: "shop"
+    applabel: "app=hub-selector"
+    appkind: deployment
+  chaosServiceAccount: "litmus-runner"
+  jobCleanUpPolicy: retain
+  experiments:
+  - name: pod-delete
+    spec:
+      components:
+        statusCheckTimeouts:
+          delay: 2
+          timeout: 180
+        env:
+        - name: TOTAL_CHAOS_DURATION
+          value: "30"
+        - name: CHAOS_INTERVAL
+          value: "10"
+        - name: FORCE
+          value: "false"
+        - name: PODS_AFFECTED_PERC
+          value: "0"
+        - name: SEQUENCE
+          value: "parallel"
+        - name: RAMP_TIME
+          value: "0"
+        - name: RANDOMNESS
+          value: "false"
+        - name: POD_TERMINATION_ORDER
+          value: "random"
+        - name: DEFAULT_HEALTH_CHECK
+          value: "true"
+      probe:
+      - name: "pre-hub-selector"
+        type: httpProbe
+        mode: SOT
+        httpProbe/inputs:
+          url: "http://hub-selector.shop.svc.cluster.local:8080/health"
+          insecureSkipVerify: false
+          method:
+            get:
+              criteria: "=="
+              responseCode: "200"
+        runProperties:
+          probeTimeout: "2s"
+          interval: "2s"
+          attempt: 3
+          stopOnFailure: true
+      - name: "hyp-hub-selector"
+        type: httpProbe
+        mode: Continuous
+        httpProbe/inputs:
+          url: "http://hub-selector.shop.svc.cluster.local:8080/health"
+          insecureSkipVerify: false
+          method:
+            get:
+              criteria: "=="
+              responseCode: "200"
+        runProperties:
+          probeTimeout: "2s"
+          interval: "2s"
+          attempt: 3
+          probePollingInterval: "2s"
+          stopOnFailure: true
