@@ -178,7 +178,21 @@ report is how you find out, before anyone acts on a target.
    Both commands only read the catalog. The token is never printed and never stored.
 3. Read `coverage.md` and share it if you want the thresholds reviewed against it. It holds
    entity names and owners: treat it as internal.
-4. Record the decision in `docs/reviews/data-gate.md`: continue, continue with a narrower
+4. Look at how many targets carry each label before anyone reads a label as a finding:
+
+   ```sh
+   target targets --data-dir ./target-data --format md | sed -n '/^## Labels/,/^## /p'
+   ```
+
+   The default thresholds were never set against a real catalog. On the generated catalog of
+   10,000 entities they label 3,001 of 9,066 targets "Potential SPOF", 832 `fan-out-hub` and
+   561 `fan-in-hub`: the floor of "Potential SPOF" is an absolute 5, with no rank condition,
+   and tied values share a rank. A label carried by a third of the catalog says little. Raise
+   the floors (`--potential-spof-floor`, `--fan-in-floor`, `--fan-out-floor`) or lower
+   `--top-percent` until the counts are ones you can read; they are configuration and change
+   no snapshot. A rank condition on "Potential SPOF" would change the rule of the label: that
+   is a decision for an ADR and was not taken ([R9](docs/risks.md)).
+5. Record the decision in `docs/reviews/data-gate.md`: continue, continue with a narrower
    scope, or fix the catalog first.
 
 The token configuration and what to look at first in the report:

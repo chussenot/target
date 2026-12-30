@@ -506,6 +506,11 @@ analysis? TARGET needs no production credential from anyone but you.
    | Entities with no owner or no system | Dossiers for these cannot name who to ask |
    | The breakdown by owner | Shows which teams the analysis can speak about and which it cannot |
 
-4. Record the decision in `docs/reviews/data-gate.md` (continue, continue with a narrower
+4. Look at the label counts, the "Labels" table at the top of `target targets`, before reading
+   any label as a finding. Under the default thresholds the generated catalog of 10,000 entities
+   has 3,001 of its 9,066 targets labelled "Potential SPOF", 832 `fan-out-hub` and 561
+   `fan-in-hub` ([R9](risks.md)): the floors are configuration, and yours to raise.
+
+5. Record the decision in `docs/reviews/data-gate.md` (continue, continue with a narrower
    scope, or fix the catalog first) and share `coverage.md` if you want the thresholds reviewed
    against it. The report contains entity names and owners: treat it as internal.
