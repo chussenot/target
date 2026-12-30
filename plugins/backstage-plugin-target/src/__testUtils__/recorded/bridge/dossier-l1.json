@@ -22,9 +22,9 @@
   },
   "snapshot": {
     "id": "93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036",
-    "firstIngestedAt": "2026-12-29T21:41:03.431Z",
-    "lastSeenAt": "2026-12-29T21:41:03.431Z",
-    "toolVersion": "0.1.0",
+    "firstIngestedAt": "2026-12-30T21:09:39.825Z",
+    "lastSeenAt": "2026-12-30T21:09:39.825Z",
+    "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
       "api",
@@ -38,7 +38,7 @@
     "drift": false
   },
   "analysis": {
-    "toolVersion": "0.1.0",
+    "toolVersion": "0.2.0",
     "excludedTypes": [
       "library"
     ],

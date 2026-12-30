@@ -1871,7 +1871,7 @@ dependencies = [
 
 [[package]]
 name = "target-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "clap",
@@ -1897,7 +1897,7 @@ dependencies = [
 
 [[package]]
 name = "target-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "apollo-parser",
  "petgraph",
@@ -1914,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "target-fixtures"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde_json",
 ]

@@ -1,10 +1,10 @@
 {
-  "toolVersion": "0.1.0",
+  "toolVersion": "0.2.0",
   "snapshot": {
     "id": "7fa81ca54fc7a13319081157f038c290f5ff5802a4adfa5ffc014b693762bb1e",
-    "firstIngestedAt": "2026-12-29T21:41:02.267Z",
-    "lastSeenAt": "2026-12-29T21:41:02.267Z",
-    "toolVersion": "0.1.0",
+    "firstIngestedAt": "2026-12-30T21:09:38.175Z",
+    "lastSeenAt": "2026-12-30T21:09:38.175Z",
+    "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
       "api",
