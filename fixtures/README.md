@@ -32,10 +32,11 @@ the `json` and `md` formats, with the default configuration, for a snapshot of t
 ingested at `2026-01-01T00:00:00.000Z`. The test `golden_files` of
 `crates/target-cli/tests/dossier.rs` lists the targets and compares bytes; it never writes a
 golden file by itself. After a change of the dossier that is meant, write them again and read
-the diff, which is what a reader of a dossier will see change:
+the diff, which is what a reader of a dossier will see change
+([Add a fixture](../docs/how-to/add-a-fixture.md#golden-dossiers)):
 
 ```sh
-TARGET_UPDATE_GOLDEN=1 cargo test -p target-cli --test dossier golden_files
+TARGET_UPDATE_GOLDEN=1 mise x -- cargo test --locked -p target-cli --test dossier golden_files
 ```
 
 A golden file holds the tool version: a version bump rewrites all of them. The Markdown files
@@ -408,8 +409,8 @@ draws from its own integer generator, so one seed gives the same bytes on every 
 (`Spec::large()`); `Spec::sized(n)` is the same shape with `n` entities and `4n` relations.
 
 ```sh
-cargo run --release -p target-fixtures --bin generated-large -- "$DIR"   # writes $DIR/entities.yaml
-cargo run --release -p target-fixtures --bin generated-large -- --seed 7 --entities 2000 "$DIR"
+mise x -- cargo run --release -p target-fixtures --bin generated-large -- "$DIR"   # writes $DIR/entities.yaml
+mise x -- cargo run --release -p target-fixtures --bin generated-large -- --seed 7 --entities 2000 "$DIR"
 target ingest --from-file "$DIR"
 ```
 
@@ -439,7 +440,7 @@ What holds it:
 - `crates/target-fixtures/src/generated_large.rs`: the same spec gives the same bytes, the counts
   are those asked, every relation has its inverse unless its target is dangling.
 - `crates/target-cli/tests/generated_large.rs`, at 2,000 entities in `mise run check` and at the
-  full size with `cargo test --release -p target-cli --test generated_large -- --ignored`: the
+  full size with `mise x -- cargo test --release -p target-cli --test generated_large -- --ignored`: the
   invariants of brief §11 and the scenarios of spec `graph-analytics` that name the fixture, and
   that the snapshot holds exactly the cycles, libraries, dangling targets and multi-provider APIs
   the generator says it planted.
@@ -461,8 +462,8 @@ The generator is the module `generated_dense` of `crates/target-fixtures`, with 
 `generated-large`:
 
 ```sh
-cargo run --release -p target-fixtures --bin generated-large -- --dense "$DIR"
-cargo run --release -p target-fixtures --bin generated-large -- --dense --entities 2000 --back-per-mille 40 "$DIR"
+mise x -- cargo run --release -p target-fixtures --bin generated-large -- --dense "$DIR"
+mise x -- cargo run --release -p target-fixtures --bin generated-large -- --dense --entities 2000 --back-per-mille 40 "$DIR"
 ```
 
 With `--dense`, `--entities` counts the Components, APIs and Resources, and `--relations` the
