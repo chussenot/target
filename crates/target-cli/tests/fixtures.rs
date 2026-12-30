@@ -149,47 +149,57 @@ fn fixtures_dir() -> PathBuf {
 /// `analysis` expectations (`fixtures/tools/oracle.py`).
 const TOOLS_DIR: &str = "tools";
 
-/// Every fixture directory, by name. A directory without both files is an error.
-fn load_all() -> BTreeMap<String, Fixture> {
-    let mut fixtures = BTreeMap::new();
-    let listing = fs::read_dir(fixtures_dir()).expect("the fixtures directory exists");
-    for entry in listing {
-        let path = entry.expect("a readable directory entry").path();
-        if !path.is_dir() {
-            continue;
-        }
-        let name = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .expect("a UTF-8 directory name")
-            .to_owned();
-        if name == TOOLS_DIR {
-            continue;
-        }
-        let yaml = fs::read_to_string(path.join("entities.yaml"))
-            .unwrap_or_else(|error| panic!("{name}/entities.yaml: {error}"));
-        let entities: Vec<Entity> = serde_saphyr::from_multiple(&yaml)
-            .unwrap_or_else(|error| panic!("{name}/entities.yaml: {error}"));
-        let json = fs::read_to_string(path.join("expected.json"))
-            .unwrap_or_else(|error| panic!("{name}/expected.json: {error}"));
-        let expected: Expected = serde_json::from_str(&json)
-            .unwrap_or_else(|error| panic!("{name}/expected.json: {error}"));
-        fixtures.insert(name, Fixture { entities, expected });
-    }
-    fixtures
+/// One fixture directory. A directory without both files is an error.
+fn load(name: &str) -> Fixture {
+    let path = fixtures_dir().join(name);
+    let yaml = fs::read_to_string(path.join("entities.yaml"))
+        .unwrap_or_else(|error| panic!("{name}/entities.yaml: {error}"));
+    // `real-catalog` is beyond the parser's default budgets: the ones of `target ingest`.
+    let options = serde_saphyr::options! {
+        budget: serde_saphyr::budget! {
+            max_documents: 1_000_000,
+            max_events: 50_000_000,
+            max_nodes: 50_000_000,
+            max_total_scalar_bytes: 256 * 1024 * 1024,
+        },
+    };
+    let entities: Vec<Entity> = serde_saphyr::from_multiple_with_options(&yaml, options)
+        .unwrap_or_else(|error| panic!("{name}/entities.yaml: {error}"));
+    let json = fs::read_to_string(path.join("expected.json"))
+        .unwrap_or_else(|error| panic!("{name}/expected.json: {error}"));
+    let expected: Expected =
+        serde_json::from_str(&json).unwrap_or_else(|error| panic!("{name}/expected.json: {error}"));
+    Fixture { entities, expected }
+}
+
+/// Every fixture directory, by name. Read once: `real-catalog` takes seconds to parse.
+fn load_all() -> &'static BTreeMap<String, Fixture> {
+    static ALL: std::sync::OnceLock<BTreeMap<String, Fixture>> = std::sync::OnceLock::new();
+    ALL.get_or_init(|| {
+        let listing = fs::read_dir(fixtures_dir()).expect("the fixtures directory exists");
+        listing
+            .map(|entry| entry.expect("a readable directory entry").path())
+            .filter(|path| path.is_dir())
+            .map(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .expect("a UTF-8 directory name")
+                    .to_owned()
+            })
+            .filter(|name| name != TOOLS_DIR)
+            .map(|name| {
+                let fixture = load(&name);
+                (name, fixture)
+            })
+            .collect()
+    })
 }
 
 /// The shape fixtures only, in the order of the spec.
 fn load_shapes() -> Vec<(&'static Shape, Fixture)> {
-    let mut all = load_all();
     SHAPES
         .iter()
-        .map(|shape| {
-            let fixture = all
-                .remove(shape.name)
-                .unwrap_or_else(|| panic!("fixture {} is missing", shape.name));
-            (shape, fixture)
-        })
+        .map(|shape| (shape, load(shape.name)))
         .collect()
 }
 
@@ -781,7 +791,7 @@ fn entities_match_expected_json() {
     let mut failures = Vec::new();
     for (name, fixture) in load_all() {
         let expected = &fixture.expected.catalog;
-        if fixture.expected.fixture != name {
+        if fixture.expected.fixture != *name {
             failures.push(format!(
                 "{name}: expected.json names the fixture `{}`",
                 fixture.expected.fixture
@@ -893,9 +903,9 @@ fn every_relation_source_is_the_entity_carrying_it() {
     let mut failures = Vec::new();
     for (name, fixture) in load_all() {
         let carried: BTreeSet<Triple> = fixture.triples().into_iter().collect();
+        let refs = fixture.refs();
         for triple in &fixture.expected.catalog.relations {
-            let carrier = fixture.entity(&triple.source);
-            if carrier.is_none() {
+            if !refs.contains(&triple.source) {
                 failures.push(format!(
                     "{name}: expected.json gives a relation the source {}, which is not an entity",
                     triple.source

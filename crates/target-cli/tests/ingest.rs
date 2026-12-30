@@ -938,7 +938,10 @@ fn every_fixture_gives_one_id_from_files_and_from_the_mock_catalog() {
         assert_eq!(from_directory.id(), expected, "{name}, from its directory");
         let from_file = ingest_file(&temp.data_dir(), &path.join("entities.yaml"));
         assert_eq!(from_file.id(), expected, "{name}, from its file");
-        let catalog = MockCatalog::start(MockConfig::serving(fixture_entities(name)).page_size(3));
+        // Pages of 3, and no more than 20 of them: `real-catalog` would take minutes at 3.
+        let entities = fixture_entities(name);
+        let page_size = 3.max(entities.len() / 20);
+        let catalog = MockCatalog::start(MockConfig::serving(entities).page_size(page_size));
         let from_catalog = ingest_catalog(&temp.data_dir(), &catalog);
         assert_eq!(from_catalog.id(), expected, "{name}, from the mock catalog");
         seen += 1;

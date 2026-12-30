@@ -1,6 +1,6 @@
 ---
 title: Fixtures
-description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the eleven shape fixtures, the island each of them carries, the relation edge cases, the API definitions, and how generated-large and generated-dense are generated.
+description: The format of a fixture (entity YAML plus expected.json), the analysis expectations of the shape fixtures with the readings behind them and their test oracle, the rules the fixture check enforces, the eleven shape fixtures, the island each of them carries, the relation edge cases, the API definitions, the anonymised real catalog, and how generated-large and generated-dense are generated.
 status: active
 updated: 2026-12-30
 ---
@@ -395,6 +395,30 @@ What this fixture cannot hold, and where it is tested instead (`crates/target-co
 - An absent definition, a bare URL or path, and the corners of each format.
 
 16 entities, 30 relations.
+
+## `real-catalog`
+
+Not a shape fixture, and not written by hand: the catalog of a real organisation, as its
+Backstage returned it, made anonymous by `fixtures/tools/anonymise.py`. It holds what no drawn
+shape has: the degrees, the depth, the kinds and the omissions of a catalog people maintain.
+
+```sh
+uv run --no-project --with pyyaml python -I fixtures/tools/anonymise.py "$DUMP" fixtures/real-catalog
+```
+
+`$DUMP` is a directory of one YAML file per entity. The script writes both files, so here
+`expected.json` proves only that the two agree and that the rules of every fixture hold: the
+relations are sorted, lower case and carried on both sides.
+
+| Kept | Replaced or dropped |
+|---|---|
+| the kind, `spec.type` and `spec.lifecycle` of every entity | every name, by `<type>-<number>`, numbered in the order of a hash of the original ref |
+| every relation, and the `spec` declarations of owner, system, domain, dependencies, APIs, parents and members | every namespace, by `default`; every apiVersion, by `backstage.io/v1alpha1` |
+| the kinds `target` does not ingest (`Repository`, `Location`, `AiResource`, `Template`) | titles, descriptions, annotations, links, tags, user profiles and every other `spec` field |
+| the dangling targets, as `missing-<number>` | API definitions: the one-operation OpenAPI text for the type `openapi`, nothing for the others |
+
+10,790 entities, 55,670 relations, 183 dangling targets. `target ingest` makes of it 6,524 nodes
+and 17,526 edges, with 468 findings.
 
 ## `generated-large`
 

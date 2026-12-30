@@ -85,7 +85,17 @@ pub fn fixture_entities(name: &str) -> Vec<Value> {
 pub fn entities_of(path: &Path) -> Vec<Value> {
     let yaml =
         fs::read_to_string(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
-    serde_saphyr::from_multiple(&yaml).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+    // `real-catalog` is beyond the parser's default budgets: the ones of `target ingest`.
+    let options = serde_saphyr::options! {
+        budget: serde_saphyr::budget! {
+            max_documents: 1_000_000,
+            max_events: 50_000_000,
+            max_nodes: 50_000_000,
+            max_total_scalar_bytes: 256 * 1024 * 1024,
+        },
+    };
+    serde_saphyr::from_multiple_with_options(&yaml, options)
+        .unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
 
 /// Which requests a fault answers.
