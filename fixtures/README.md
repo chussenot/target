@@ -26,7 +26,8 @@ scripts/oracle.py                         the test oracle of `analysis`
 ```
 
 One directory of `fixtures/` to a data source: `backstage/` is the only one today, and every
-directory in it is a fixture.
+directory in it is a fixture. Beside it, [`proposals/`](proposals/README.md) holds experiment
+proposal files, which are not catalogs: this page and `mise run fixtures` do not cover them.
 
 ## Golden dossiers
 

@@ -4,12 +4,66 @@
 // Each test binary uses its own part of this module.
 #![allow(dead_code)]
 
-use serde_json::Value;
-use target_proposal::Proposal;
+use std::fs;
+use std::path::{Path, PathBuf};
 
-/// The proposal the design of the change calls `complete`, in the form the YAML writer gives
+use serde_json::Value;
+use target_proposal::{Proposal, ReadError};
+
+/// The fixture `complete` of the set `proposals`, in the form the YAML writer gives
 /// it.
-pub const COMPLETE: &str = include_str!("../documents/complete.yaml");
+pub const COMPLETE: &str = include_str!("../../../../fixtures/proposals/complete.yaml");
+
+/// The files of the set `proposals`, by name: `complete`, `invalid/unknown-field`. Sorted.
+/// They are read here, in the tests: the crate itself does no IO.
+pub fn fixture_names() -> Vec<String> {
+    let root = fixtures_dir();
+    let mut names = Vec::new();
+    for directory in [root.clone(), root.join("invalid")] {
+        for entry in fs::read_dir(directory).expect("the set exists") {
+            let path = entry.expect("a readable entry").path();
+            if path.is_dir() || path.extension().is_some_and(|kind| kind == "md") {
+                continue;
+            }
+            let name = path.strip_prefix(&root).expect("below the set");
+            names.push(name.with_extension("").to_string_lossy().into_owned());
+        }
+    }
+    names.sort();
+    names
+}
+
+fn fixtures_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/proposals")
+}
+
+fn fixture_path(name: &str) -> PathBuf {
+    let extension = if name == "complete-json" {
+        "json"
+    } else {
+        "yaml"
+    };
+    fixtures_dir().join(format!("{name}.{extension}"))
+}
+
+pub fn fixture_text(name: &str) -> String {
+    fs::read_to_string(fixture_path(name)).unwrap_or_else(|error| panic!("{name}: {error}"))
+}
+
+/// A fixture as the reader of its form reads it.
+pub fn read_fixture(name: &str) -> Result<Proposal, ReadError> {
+    let text = fixture_text(name);
+    if name == "complete-json" {
+        Proposal::from_json(&text)
+    } else {
+        Proposal::from_yaml(&text)
+    }
+}
+
+/// A fixture that has the shape of a proposal, valid or not.
+pub fn fixture(name: &str) -> Proposal {
+    read_fixture(name).unwrap_or_else(|error| panic!("{name}: {error}"))
+}
 
 pub fn complete() -> Proposal {
     Proposal::from_yaml(COMPLETE).expect("the document is a proposal")
