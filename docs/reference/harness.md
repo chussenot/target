@@ -216,6 +216,7 @@ nothing else. It is a test harness: TARGET installs, applies and starts nothing
 | `mise run litmus -- up` | creates the cluster `target-litmus` when there is none, or starts it again when it is stopped, then `install`; about two minutes when the images are on the host |
 | `mise run litmus -- install` | the three CRDs, the operator, the `pod-delete` fault, the workload and the service account, on that cluster |
 | `mise run litmus -- fault` | prints the fault file as the harness applies it |
+| `mise run litmus -- dry-run` | submits both manifests of every golden package under `fixtures/proposals/` as a server-side dry run, under strict validation; nothing is stored |
 | `scripts/litmus.sh kubeconfig` | checks the cluster and prints the path of its kubeconfig: the first line of any script that works on it |
 | `mise run litmus -- down` | deletes the cluster, its kubeconfig and the image names it added |
 

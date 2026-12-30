@@ -6,6 +6,8 @@
 #                                  it again if it is stopped, then `install`
 #   scripts/litmus.sh install      install Litmus 3.33.0 and the fixture workload on that cluster
 #   scripts/litmus.sh fault        print the pod-delete fault file as the harness applies it
+#   scripts/litmus.sh dry-run      submit the manifests of every golden package as a server-side dry
+#                                  run: nothing is stored and no experiment exists afterwards
 #   scripts/litmus.sh kubeconfig   check the cluster and print the path of its kubeconfig
 #   scripts/litmus.sh down         delete the cluster and its kubeconfig
 #
@@ -122,6 +124,26 @@ install() {
   echo "litmus: Litmus 3.33.0 on the kind cluster $cluster, context $context of $kubeconfig"
 }
 
+# Submits every manifest of every golden package, and says which one the cluster refuses.
+dry_run() {
+  local package file packages=0 failed=0
+  for package in "$(dirname "$here")"/fixtures/proposals/*/golden; do
+    [ -d "$package" ] || continue
+    packages=$((packages + 1))
+    for file in chaosexperiment-pod-delete.yaml chaosengine.yaml; do
+      if k --namespace shop apply --dry-run=server --validate=strict -f "$package/manifests/$file" >/dev/null; then
+        echo "ok   $(basename "$(dirname "$package")")/$file"
+      else
+        echo "FAIL $(basename "$(dirname "$package")")/$file" >&2
+        failed=1
+      fi
+    done
+  done
+  [ "$packages" -gt 0 ] || { echo "litmus: no golden package under fixtures/proposals" >&2; exit 1; }
+  [ "$failed" = 0 ] || { echo "litmus: the cluster refuses a golden package" >&2; exit 1; }
+  echo "litmus: the cluster of $context accepts the $packages golden packages; a dry run stores nothing"
+}
+
 case "${1:-}" in
   up)
     if exists; then
@@ -143,6 +165,10 @@ case "${1:-}" in
   fault)
     patched "$vendor/pod-delete-fault.yaml"
     ;;
+  dry-run)
+    guard
+    dry_run
+    ;;
   kubeconfig)
     guard
     echo "$kubeconfig"
@@ -156,7 +182,7 @@ case "${1:-}" in
     done
     ;;
   *)
-    sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

@@ -82,6 +82,13 @@ The export SHALL refuse, with a stable reason id and the reason in words: `inval
 - **WHEN** any entry of `complete` is set to `inferred` or `missing`, in any combination, and the result is exported
 - **THEN** the export is refused with `incomplete` and no file is written
 
+### Requirement: Namespace of the workload is a name Kubernetes takes
+The export SHALL accept a namespace only when it is a DNS-1123 label: 1 to 63 lower-case letters, digits and `-`, with no `-` at an end. Any other MUST be refused with `unsupported-parameter`. The README writes the namespace in commands, and `kubectl` takes an empty one for the namespace of the current context.
+
+#### Scenario: Namespace that is no name
+- **WHEN** `complete` is exported with its namespace set to an empty text, to `Shop`, to `-shop` or to `shop; true`
+- **THEN** each is refused with `unsupported-parameter`, the text names `workload.namespace`, and nothing is written
+
 ### Requirement: Inert engine
 The ChaosEngine of a package SHALL always carry `engineState: stop`, so that applying the package starts no experiment and deletes no pod. No option, proposal field or route SHALL produce an engine in another state, and TARGET offers nothing that changes that state on a cluster.
 
