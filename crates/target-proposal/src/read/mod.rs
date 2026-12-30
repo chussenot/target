@@ -6,9 +6,11 @@ use std::cell::RefCell;
 use std::fmt;
 
 use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::contract::{FaultScope, LabelEvidence, Proposal, Source};
+use crate::result::RunTime;
 use crate::validation;
 
 mod tree;
@@ -230,9 +232,7 @@ impl Proposal {
     /// Fails when the text is too large, is not one YAML document within the limits, or is
     /// not a proposal.
     pub fn from_yaml(text: &str) -> Result<Self, ReadError> {
-        bounded(text)?;
-        let tree = serde_saphyr::from_str_with_options::<Tree>(text, yaml_options())
-            .map_err(|error| ReadError::Unreadable(yaml_refusal(&error)))?;
+        let tree = from_bounded_yaml::<Tree>(text)?;
         from_tree(&tree)
     }
 
@@ -242,13 +242,57 @@ impl Proposal {
     ///
     /// Fails when the text is too large, is not JSON, or is not a proposal.
     pub fn from_json(text: &str) -> Result<Self, ReadError> {
-        bounded(text)?;
-        let tree = serde_json::from_str::<Tree>(text).map_err(|error| {
-            // The parser's own messages are fixed texts: they quote nothing of the document.
-            ReadError::Unreadable(format!("not valid JSON: {error}"))
-        })?;
+        let tree = from_bounded_json::<Tree>(text)?;
         from_tree(&tree)
     }
+}
+
+/// A YAML document somebody else defines, read within the limits of a proposal: the exported
+/// status of a Kubernetes resource. Nothing is judged but the limits and the form.
+///
+/// # Errors
+///
+/// Fails when the text is too large or is not one YAML document within the limits. The error
+/// quotes nothing of it.
+pub fn untrusted_yaml(text: &str) -> Result<Value, ReadError> {
+    from_bounded_yaml(text)
+}
+
+/// A JSON document somebody else defines, as [`untrusted_yaml`] reads a YAML one.
+///
+/// # Errors
+///
+/// Fails when the text is too large or is not JSON.
+pub fn untrusted_json(text: &str) -> Result<Value, ReadError> {
+    from_bounded_json(text)
+}
+
+/// A type of the contract from YAML: what was read, and every defect of the shape. The value
+/// means something only when there is no defect.
+pub(crate) fn shape<T: DeserializeOwned>(
+    text: &str,
+) -> Result<(Result<T, Reason>, Vec<Reason>), ReadError> {
+    Ok(shape_of(&from_bounded_yaml::<Tree>(text)?))
+}
+
+fn shape_of<T: DeserializeOwned>(tree: &Tree) -> (Result<T, Reason>, Vec<Reason>) {
+    let refused = RefCell::new(Vec::new());
+    let value = T::deserialize(Reader::new(tree, &refused));
+    (value, refused.into_inner())
+}
+
+fn from_bounded_yaml<T: DeserializeOwned>(text: &str) -> Result<T, ReadError> {
+    bounded(text)?;
+    serde_saphyr::from_str_with_options(text, yaml_options())
+        .map_err(|error| ReadError::Unreadable(yaml_refusal(&error)))
+}
+
+fn from_bounded_json<T: DeserializeOwned>(text: &str) -> Result<T, ReadError> {
+    bounded(text)?;
+    serde_json::from_str(text).map_err(|error| {
+        // The parser's own messages are fixed texts: they quote nothing of the document.
+        ReadError::Unreadable(format!("not valid JSON: {error}"))
+    })
 }
 
 const fn bounded(text: &str) -> Result<(), ReadError> {
@@ -304,9 +348,7 @@ fn yaml_refusal(error: &serde_saphyr::Error) -> String {
 /// Reads the whole document whatever is wrong with it, to give every reason: a value that
 /// cannot be read is replaced, and what replaces it is never judged.
 fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
-    let refused = RefCell::new(Vec::new());
-    let proposal = Proposal::deserialize(Reader::new(tree, &refused));
-    let mut reasons = refused.into_inner();
+    let (proposal, mut reasons) = shape_of::<Proposal>(tree);
     match proposal {
         Ok(proposal) if reasons.is_empty() => Ok(proposal),
         Ok(proposal) => {
@@ -348,6 +390,16 @@ fn tagged(reader: Reader<'_, '_>) -> Result<Value, Reason> {
         percent: u8,
     }
 
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct At {
+        at: String,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct NotKnown {}
+
     let value = match reader.path() {
         "origin.evidence" => {
             let (kind, fields) = reader.variant(&["rank", "transit", "sharing", "blastRadius"]);
@@ -366,6 +418,17 @@ fn tagged(reader: Reader<'_, '_>) -> Result<Value, Reason> {
             } else {
                 let OnePod {} = OnePod::deserialize(fields)?;
                 FaultScope::OnePod {}
+            })
+        }
+        // Of a result.
+        "time" => {
+            let (kind, fields) = reader.variant(&["chaosEngine", "notKnown"]);
+            serde_json::to_value(if kind == "notKnown" {
+                let NotKnown {} = NotKnown::deserialize(fields)?;
+                RunTime::NotKnown {}
+            } else {
+                let At { at } = At::deserialize(fields)?;
+                RunTime::ChaosEngine { at }
             })
         }
         _ => return Err(<Reason as serde::de::Error>::custom("")),
