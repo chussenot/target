@@ -8,7 +8,8 @@ stops. Each team that wants an answer writes a chaos manifest by hand, without t
 the question, the source of each field or safe defaults. This change bridges the label and a
 practical check without making TARGET an execution platform. Intent is in
 `docs/explanation/brief-experiment-proposals.md`; the design is `docs/explanation/architecture.md`
-§12 and ADRs 0017 to 0028, all proposed until Gate 3.
+§12 and ADRs 0017 to 0028, approved at Gate 3 on 2026-12-30, five of them subject to task 3.3
+(`docs/explanation/reviews/gate-3.md`, "Outcome").
 
 ## What Changes
 
@@ -32,8 +33,8 @@ label on a target → dossier → experiment proposal → Litmus package → exe
   LitmusChaos; TARGET may now generate Litmus resources as files, and nothing more.
 
 Existing routes, documents and command output change by addition only. The dossier keeps its
-bytes. One fault, pod deletion; one hypothesis, that the target keeps answering while one of
-its pods is deleted; one platform.
+bytes. One fault, pod deletion; one hypothesis, of kind `replica-tolerance`: that the target
+keeps answering while one of its pods is deleted; one platform.
 
 ## Capabilities
 
@@ -48,7 +49,10 @@ its pods is deleted; one platform.
 
 - `http-api`: four routes added (`proposals`, `proposal`, `proposal/package`, `results`); two requirements modified, "Read-only GET endpoint set" and "Response envelope", because their text enumerates the routes and the exceptions.
 - `topology-visualization`: an Experiments section added to the dossier panel; no requirement modified, still two views.
-- `graph-analytics`: one requirement modified, "Naming rules for analysis output", which forbids the word "redundancy" in any output of the tool: the identifier of the hypothesis kind becomes its one exception. Prepared for Gate 3; dropped if the gate renames the kind.
+
+`graph-analytics` is not modified. A delta on "Naming rules for analysis output" was prepared
+in case the hypothesis kind kept the name the change brief gives it; Gate 3 renamed the kind
+to `replica-tolerance` (decision 3) and the delta was removed.
 
 ### The split, challenged
 
@@ -71,7 +75,8 @@ name says; a rename to `proposal-status-and-results` is the alternative for the 
 - A third view or a list of every stored proposal in the plugin.
 - Any control that applies, starts, schedules, stops or approves, in the command line, the service or the plugin.
 - Promotion of workload hints into `content` of the snapshot: no new schema version, no new snapshot id.
-- Drafts for edges, cycles, multi-provider APIs and Resources that declare no workload.
+- Drafts for edges, cycles, multi-provider APIs and Resources that declare no workload; for an API under a label other than `shared-api`; for a Resource under `shared-resource` (Gate 3, decision 16).
+- A forced termination of the pods: the fault holds no such parameter (Gate 3, decision 13).
 - Headers, tokens or secrets in a probe; a ServiceAccount, Role or RoleBinding in a package.
 - An archive built by the service; `annotationCheck` or any claim that a workload owner agreed.
 - Any effect of a result on a label, a rank, a dimension or the dossier.
@@ -85,4 +90,4 @@ name says; a rename to `proposal-status-and-results` is the alternative for the 
 - `openapi/target.openapi.json`, the plugin types and the recorded answers grow; `deploy/kubernetes` gains an optional read-only mount.
 - New fixtures with Kubernetes annotations; the existing fixtures and golden files keep their bytes.
 - The harness installs Litmus on its kind cluster for two tasks outside `check`: about 620 MB of images. The product still executes nothing.
-- Build brief §2 changes when Gate 3 approves; the README and `CLAUDE.md` when the capability ships.
+- Build brief §2 changed when Gate 3 approved, on 2026-12-30; the README and `CLAUDE.md` change when the capability ships.

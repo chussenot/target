@@ -177,9 +177,10 @@ a service that is not ready.
 ### Requirement: Proposal as YAML over HTTP
 
 `GET /api/v1/proposal` SHALL accept `format=json` (default) and `format=yaml`. With
-`format=yaml` the body SHALL be the proposal alone, or the refusal alone, as YAML with media
-type `application/yaml`, the snapshot id travelling in `X-Target-Snapshot`. Any other value MUST
-return `400`. Errors stay problem documents whatever the format asked.
+`format=yaml` the body SHALL be the proposal alone, as YAML with media type `application/yaml`,
+the snapshot id travelling in `X-Target-Snapshot`. A refusal is JSON whatever the format asked:
+the body and the media type of `format=json`. Any other value MUST return `400`. Errors stay
+problem documents whatever the format asked.
 
 #### Scenario: YAML draft
 
@@ -191,6 +192,12 @@ return `400`. Errors stay problem documents whatever the format asked.
 
 - **WHEN** a client requests `proposal?id=<id of complete>&format=yaml`
 - **THEN** the body is a YAML document that `target proposal validate` reports valid, with the digest of `complete`
+
+#### Scenario: Refusal asked as YAML
+
+- **GIVEN** the service serves a snapshot of `proposal-rows`
+- **WHEN** a client requests `GET /api/v1/proposal?ref=api:default/pay-api&format=yaml`
+- **THEN** the response status is `200`, the media type is `application/json`, and the body is the one the same request gives with `format=json`, with the reason id `multi-provider-api`
 
 #### Scenario: Unknown format
 

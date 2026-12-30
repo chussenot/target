@@ -4,12 +4,14 @@
 
 The design was produced in Phase 2 of `docs/explanation/brief-experiment-proposals.md` (the
 change brief) and is not repeated here: `docs/explanation/architecture.md` §12 is the design,
-and each decision is an ADR in `docs/explanation/decisions/`, 0017 to 0028. All twelve are
-**proposed**: Gate 3 approves or changes them, and task 1.1 carries its changes into the specs.
-Nothing of this change is built.
+and each decision is an ADR in `docs/explanation/decisions/`, 0017 to 0028. Gate 3 approved
+the twelve on 2026-12-30, by the operator's instruction to follow the recommendations of the
+packet: 0017 to 0021, 0026 and 0028 outright, 0022 to 0025 and 0027 subject to task 3.3
+(`docs/explanation/reviews/gate-3.md`, "Outcome"). Task 1.1 carried the changes of the gate
+into the specs and the plan. Nothing of this change is built.
 
 Where an ADR differs from the change brief, the specs follow the ADR, and the difference is
-listed below for the gate.
+listed below.
 
 ## Goals / Non-Goals
 
@@ -39,7 +41,9 @@ schedules, stops and approves nothing, and holds no credential of a cluster.
 
 ## Where the ADRs differ from the change brief
 
-The specs follow the right-hand column. Each row is a decision for Gate 3.
+The specs follow the right-hand column. Each row was a decision for Gate 3, which followed it.
+The two last rows come from the gate itself: decisions 3 and 13 of the packet. The prose of the
+change brief is not edited: it is the source of intent, and it keeps its own words.
 
 | Change brief | ADR, and so the specs |
 |---|---|
@@ -59,58 +63,68 @@ The specs follow the right-hand column. Each row is a decision for Gate 3.
 | §6: validation holds preconditions, probes, success and failure criteria | One list of probes and a recovery observation; the precondition is rendered by the export from each probe, and the criteria are the hypothesis's own observations (0027) |
 | §5.4: nothing about several environments | One stored proposal per id and directory (0021) |
 | Appendix A: 3.30.0, "headers are inline" | 3.33.0; the operator-mode probe has no `headers` field at all (0022, 0027) |
+| §4.2, §4.4: the hypothesis is named "Redundancy", and a draft "a redundancy draft" | The hypothesis kind is `replica-tolerance`. The baseline forbids the word in any output of the tool, and the kind is part of the id: renamed before any id exists (Gate 3, decision 3; 0021) |
+| §6: the fault holds "graceful or forced" | No termination parameter: a deletion is never forced, and the export always writes `FORCE` as the quoted string `"false"`. Adding it later is an addition to the schema and changes no id (Gate 3, decision 13; 0023) |
 
 ## Decisions settled while specifying
 
-The specs needed answers the brief and the ADRs leave open. Each was settled as follows; Gate 3
-lists them.
+The specs needed answers the brief and the ADRs leave open. Each was settled as follows, and
+Gate 3 followed them, with three changes: decision 16 of the packet removed from the first
+iteration a draft for an API under a label other than `shared-api`, a draft for a Resource
+under `shared-resource`, and a refusal as YAML over HTTP. The rows say so.
 
 | Topic | Decision | Reason |
 |---|---|---|
 | Capability split | Kept: four new, two modified, no fifth | See `proposal.md`. The three facts of the computed status sit in `execution-results`, the stored directory in the contract |
 | Target of a `shared-api` draft | The origin keeps the API as target; `workload` and the probes describe the provider; the evidence cites the `api-provision` edge by id | The label is on the API. The id then follows from what was labelled, and the provider is a fact of the draft |
-| Labels on an API | `shared-api`, `potential-spof`, `fan-in-hub` and `transit-point` all give a draft on the single provider | Brief §4.4 names `shared-api` only; an API can carry the three others, and a fifth refusal for them would say nothing a reader needs |
-| Labels on a Resource with declared hints | `potential-spof`, `fan-in-hub`, `transit-point` and `shared-resource` give a draft | `shared-resource` is to a Resource what `shared-api` is to an API. "Declares workload hints" means: the selector is `declared` |
+| Labels on an API | `shared-api` alone gives a draft, on the single provider. `potential-spof`, `fan-in-hub` and `transit-point` on an API are refused with `label-not-supported`, whatever its providers | Brief §4.4 names `shared-api` only. The first text gave a draft under the three others too: removed from the first iteration (Gate 3, decision 16). No new reason id |
+| Labels on a Resource | With a `declared` selector: `potential-spof`, `fan-in-hub` and `transit-point` give a draft, `shared-resource` is refused with `label-not-supported`. Without one: `resource-without-hints` under any of the four | Brief §4.4: "none unless it declares workload hints", for the labels about being required. The first text added `shared-resource`: removed (Gate 3, decision 16). "Declares workload hints" means: the selector is `declared`. The hints are judged before the label, so that a Resource that is not declared to run as pods always gets that reason |
 | Labels with no row in brief §4.4 | `fan-out-hub` and `cluster-coupling` on an entity: refusal `label-not-supported`. No label: `no-label`. A label the target lacks: `label-not-carried`. An API with no provider: `api-without-provider` | The first is about requiring, the second about connectivity; neither is a question a pod deletion answers |
-| Default label | First carried among `potential-spof`, `fan-in-hub`, `transit-point`, `shared-api`, `shared-resource`; the answer names it and the others | Phase 2 suggestion, extended to Resources |
+| Default label | By kind. A Component or a Resource: the first carried among `potential-spof`, `fan-in-hub`, `transit-point`. An API: `shared-api`. The answer names it and the others that give a draft | Phase 2 suggestion. By kind since Gate 3, decision 16: one order for every kind would choose `potential-spof` on an API that also carries `shared-api`, and refuse it |
 | The pointer to the dossier | The target ref and the snapshot id | The contract cannot know the address of a service |
 | Exit statuses | A refused draft: `0`, on standard output. A refused export or attachment: `1`, nothing written. `validate`: `0` for a valid document, complete or not; `1` for an invalid one. `status`: `0` when the directory was read | A refusal of a draft is the documented answer for most labels. An incomplete proposal is the normal case |
 | Refusals of the export | Six ids: the five of brief §8 and `invalid` | An invalid file must refuse too, and is not "incomplete" |
 | `unsupported-fault` on a closed contract | A document whose fault kind is not `pod-delete` is invalid for `validate`, with a reason that says so, and refused as `unsupported-fault` by the export | The contract has one variant; the typed refusal of brief §8 must still be reachable |
-| Fault ranges | One pod, or 1 to 99 percent; duration 10 to 600 s; interval from 10 s up to the duration: at most 60 rounds of deletion a run | "Below all" for the redundancy hypothesis. The two bounds are a safety bound, not evidence: the first values, 3600 s and 1 s, allowed hundreds of rounds (Gate 3 review, m3). Open to the operator |
-| Fixed tunables | `SEQUENCE` `"parallel"`, `RAMP_TIME` `"0"`, `RANDOMNESS` `"false"`, `POD_TERMINATION_ORDER` `"random"`, `DEFAULT_HEALTH_CHECK` `"true"`, `jobCleanUpPolicy: retain`; `statusCheckTimeouts` with `delay` 2 and the recovery observation as `timeout`. None can be set by a proposal | Each is the default of the fault's code, written so that no default of an installed ChaosExperiment applies; `retain` keeps the logs of the run for whoever exports the result. `random` was read in the source and not run: task 3.3. A timeout of the recovery ends as `Error`, read `inconclusive` (point 4 below) |
+| Fault ranges | One pod, or 1 to 99 percent; duration 10 to 600 s; interval from 10 s up to the duration: at most 60 rounds of deletion a run. No termination parameter | "Below all" for the `replica-tolerance` hypothesis. The two bounds are a safety bound, not evidence: the first values, 3600 s and 1 s, allowed hundreds of rounds (Gate 3 review, m3). Accepted at Gate 3, decision 13, which also left a forced termination out of the first iteration |
+| Fixed tunables | `FORCE` `"false"`, `SEQUENCE` `"parallel"`, `RAMP_TIME` `"0"`, `RANDOMNESS` `"false"`, `POD_TERMINATION_ORDER` `"random"`, `DEFAULT_HEALTH_CHECK` `"true"`, `jobCleanUpPolicy: retain`; `statusCheckTimeouts` with `delay` 2 and the recovery observation as `timeout`. None can be set by a proposal | Each is the default of the fault's code, written so that no default of an installed ChaosExperiment applies; `retain` keeps the logs of the run for whoever exports the result. `random` was read in the source and not run: task 3.3. A timeout of the recovery ends as `Error`, read `inconclusive` (point 4 below) |
 | Exported workload kind | `deployment` only; `statefulset` and `daemonset` are valid in a proposal and refused by the export as `unsupported-parameter` | Only `deployment` was run, and "one pod" of a StatefulSet can be its primary. Lifted by a change of the requirement after task 3.3 |
 | Layout of a package | `README.md` and `package.json` at the root, the two manifests under `manifests/` | `package.json` beside the manifests made `kubectl apply -f <dir>` and a GitOps directory source fail or half-apply (Gate 3 review, M2). The README gives one command per file, each with `-n` |
 | The environment in a package | An annotation of the engine, a member of `package.json` and the first lines of the README, with "TARGET cannot tell which cluster this is applied to." | The environment was checked at export and then left no trace; a namespace and a selector are usually the same in staging and in production (Gate 3 review, M3) |
 | Harness and the kube context | Every harness task names the context of the kind cluster it created and refuses to run without it | No script of the repository may start an experiment on the current context (Gate 3 review, m9) |
-| Defaults of a draft | One pod, 30 s, every 10 s, graceful, one probe expecting 200, `approvalRequired` true, no allowed environment | The fault's own code default is 30 s (ADR 0023); the rest is the smallest fault |
+| Defaults of a draft | One pod, 30 s, every 10 s, one probe expecting 200, `approvalRequired` true, no allowed environment | The fault's own code default is 30 s (ADR 0023); the rest is the smallest fault |
 | Path candidates | `GET` operations without `{` of the OpenAPI definitions of APIs the observed entity provides **as their only provider** | ADR 0027 leaves the multi-provider rule to the spec: which provider answers is ambiguous |
 | Proposals directory | The `.yaml` and `.json` files directly in it, not its subdirectories; at most 1,000 files of at most 262,144 bytes | An exported package or a `.git` directory beside the files is then never read. The bounds are a first value: open to the operator |
 | Result file already there | Attaching the same ChaosResult again changes nothing and exits `0` | The file name follows from the content |
 | `output directory` of an export | Must not exist or be empty | "Never a partial package" also means never a mix with older files |
-| Draft over HTTP in YAML | The proposal alone; a refusal is the same refusal as YAML | As the Markdown dossier: the snapshot id travels in `X-Target-Snapshot`, for a client that calls the service directly. The Backstage proxy removes that header (study of workload hints and downloads), so the plugin does not read it: the proposal names its snapshot in its origin |
+| Draft over HTTP in YAML | The proposal alone. A refusal is JSON whatever the format asked: the body and the media type of `format=json` (Gate 3, decision 16). On the command line a refusal stays in the format asked: the packet asked to decide both together and the answer names HTTP only, so this half is the author's, not the operator's | As the Markdown dossier: the snapshot id travels in `X-Target-Snapshot`, for a client that calls the service directly. The Backstage proxy removes that header (study of workload hints and downloads), so the plugin does not read it: the proposal names its snapshot in its origin |
 | Unknown label id on the draft route | `400`; unknown ref or edge id `404` | The existing conventions |
 | Unknown ref in `proposals?ref=` | `404`, as the baseline "Problem JSON errors" asks of every route | The first text answered `200` with an empty list. A stored proposal whose target left the snapshot is still listed by the unfiltered route, with origin `gone` (Gate 3 review, m1) |
 | Before the first snapshot | Every proposal route answers `503`, the package and the results included | The baseline rule of "Problem JSON errors" stands for every `/api/v1` route; the command line has no such limit |
 | First-ingest time beside the hints (ADR 0024) | Shown from the response envelope by the plugin and the JSON output; never written into the proposal | The contract holds no time (ADR 0026, brief §6) |
-| The word "redundancy" | Allowed as the hypothesis kind `redundancy` and in the unknown `runtime-redundancy`, nowhere else; "redundant", "alternative path" and "fallback" stay forbidden | ADRs 0021 and 0026 name the kind. See "For the gate" below |
+| The word "redundancy" | Written by nothing new: the hypothesis kind is `replica-tolerance`. The one occurrence in a document of this change is `runtime-redundancy`, the existing identifier of the dossier's unknown, which a draft cites as the dossier prints it; "redundant", "alternative path" and "fallback" stay forbidden | Gate 3, decision 3. No baseline requirement is modified for it. See "For the gate" below, point 1 |
 | Offline CRD validator | The `jsonschema` crate, a pinned development dependency of the adapter's tests, with a conversion that closes every object the CRD does not mark as open | One validator for the CRDs and for the schema test of the contract, inside `cargo test`, with no new tool in the harness. Not tried here; the spike used python-jsonschema, which is the fallback |
 | Golden packages | Under a `golden/` directory two levels below `fixtures/` | Their `README.md` cannot carry a front matter; `scripts/check-docs.sh` already exempts that path |
 | Bead ids | `tgt-xp-<task>`: `tgt-xp-3.4` is task 3.4 of this change | `tgt-1` to `tgt-5` and their children are the 49 closed beads of the MVP |
 
 ## Which label gives what
 
-The table of brief §4.4, settled. One fixture per row.
+The table of brief §4.4, settled, as Gate 3 left it (decision 16). One fixture per row. Two
+rows read `proposal-rows` with the potential-SPOF floor set to 2: no fixture gives an API, or
+a Resource that declares a selector, a blast radius of 5, and at 2 `orders-api` and `cache`,
+each required by `web` and `mobile` of two systems, carry `potential-spof` beside their own
+label.
 
 | Target and label | Answer | Fixture |
 |---|---|---|
 | Component, `potential-spof` or `fan-in-hub` | draft | `workload-hints`: `hub-selector` |
 | Component, `transit-point` | draft | `bridge`: `l1` |
-| API with one provider, `shared-api` (or one of the three above) | draft on the provider | `proposal-rows`: `orders-api` |
+| API with one provider, `shared-api` | draft on the provider | `proposal-rows`: `orders-api` |
+| API, `potential-spof`, `fan-in-hub` or `transit-point` | refusal `label-not-supported` | `proposal-rows`, floor 2: `orders-api` with `potential-spof` |
 | API with several providers | refusal `multi-provider-api` | `proposal-rows`: `pay-api` |
 | API with no provider | refusal `api-without-provider` | `proposal-rows`: `orphan-api` |
-| Resource with a declared selector | draft | `proposal-rows`: `cache` |
-| Resource without | refusal `resource-without-hints` | `proposal-rows`: `ledger`; `shared-database`: `db` |
+| Resource with a declared selector, `potential-spof`, `fan-in-hub` or `transit-point` | draft | `proposal-rows`, floor 2: `cache` |
+| Resource with a declared selector, `shared-resource` | refusal `label-not-supported` | `proposal-rows`: `cache` |
+| Resource without a declared selector, any of the four | refusal `resource-without-hints` | `proposal-rows`: `ledger`; `shared-database`: `db` |
 | Edge | refusal `edge-target` | `bridge`: `l1 → r1` |
 | `cycle-member` | refusal `cycle-member` | `cycle`: `x` |
 | `fan-out-hub`, `cluster-coupling` on an entity | refusal `label-not-supported` | `fan-out`: `g`; `bridge`: `l1` |
@@ -126,7 +140,7 @@ New fixtures. The existing ones keep their bytes and carry no annotation.
 | Name | Shape |
 |---|---|
 | `workload-hints` | Five consumers `u1` to `u5` (`u1`–`u3` in system `web`, owner `team-web`; `u4`, `u5` in system `mobile`, owner `team-mobile`) each require nine hub components. Every hub has a blast radius of at least 5 over two systems, so carries `potential-spof`. Each hub differs by its annotations: `hub-selector` (label selector `app=hub-selector`, namespace `shop`; only provider of `hub-api`, OpenAPI with `GET /health`, `GET /orders`, `GET /orders/{id}`, `POST /orders`; fan-in 6, so also `fan-in-hub`), `hub-id` (id `hub-id-workload` only), `hub-both` (label selector and id), `hub-name` (none), `hub-empty` (empty selector and namespace), `hub-set` (`app in (hub-set, hub-set-canary)`), `hub-multi` (`app=hub-multi,tier=web`), `hub-invalid` (`app=hub invalid!`), `hub-cluster` (selector, namespace and cluster `prd-eu`) |
-| `proposal-rows` | `web` (system `storefront`, owner `team-web`) and `mobile` (system `apps`, owner `team-apps`) both consume `orders-api` (only provider `orders`, which declares a selector and a namespace; OpenAPI with `GET /health` and `GET /orders/{id}`), `pay-api` (providers `pay-a` and `pay-b`) and `orphan-api` (no provider), and both require the Resources `cache` (declares a selector and a namespace) and `ledger` (no annotation). The three APIs carry `shared-api`, the two Resources `shared-resource` |
+| `proposal-rows` | `web` (system `storefront`, owner `team-web`) and `mobile` (system `apps`, owner `team-apps`) both consume `orders-api` (only provider `orders`, which declares a selector and a namespace; OpenAPI with `GET /health` and `GET /orders/{id}`), `pay-api` (providers `pay-a` and `pay-b`) and `orphan-api` (no provider), and both require the Resources `cache` (declares a selector and a namespace) and `ledger` (no annotation). The three APIs carry `shared-api`, the two Resources `shared-resource`, and nothing else under the default configuration. With the potential-SPOF floor set to 2, everything `web` and `mobile` both require also carries `potential-spof`, `orders-api`, `cache` and `ledger` among them: the shape did not change at Gate 3, the answers did (`cache` gives a draft under `potential-spof` only) |
 | `workload-hints-changed` | `workload-hints` where `u5` no longer requires `hub-id` (blast radius 4, label lost) and `hub-both` is absent; `hub-selector` keeps its five consumers |
 
 Every source of brief §4.3 is covered: `declared` (`hub-selector`, `hub-id`, `hub-both`,
@@ -164,8 +178,9 @@ ChaosEngine `engine-complete`, which gives a last update time.
 result that names the digest of `complete-retitled`, and `broken.yaml`, which does not parse);
 `stored-duplicate` (`complete` and `complete-retitled`, one id).
 
-**Golden files**: a draft for each of the twelve targets that give one, in YAML and JSON; the
-package of `complete`; the result file of each attachable ChaosResult.
+**Golden files**: a draft for each of the twelve targets that give one, in YAML and JSON,
+eleven under the default configuration and that of `cache` with the potential-SPOF floor set
+to 2; the package of `complete`; the result file of each attachable ChaosResult.
 
 ## Acceptance traceability
 
@@ -202,19 +217,24 @@ Between the change brief, the ADRs and the baseline specs. None is settled silen
 a row above or a line here.
 
 1. **The word "redundancy".** The baseline requirement "Naming rules for analysis output" of
-   `graph-analytics` forbids "redundancy" in "any output generated by the tool", and "Dossier
-   wording rules" allows it only in the unknowns entry. The change brief and ADRs 0021 and 0026
-   name the hypothesis kind `redundancy`, and the id of a proposal is computed from that word.
-   The specs allow it as that identifier only. A proposal is an output generated by the tool,
-   so the baseline sentence forbids it: the delta `specs/graph-analytics/spec.md` of this
-   change MODIFIES that requirement, with its full text and its three scenarios, and adds the
-   exception for the identifier. The gate either accepts the delta or renames the kind, for
-   example to `replica-tolerance`, which changes ADR 0021's key before any id exists and makes
-   the delta unnecessary.
+   `graph-analytics` forbids "redundancy" in "any output generated by the tool". The change
+   brief names the hypothesis "redundancy", and the first text of this change kept the word
+   as the kind, with a prepared delta that MODIFIED the baseline requirement to allow it.
+   Gate 3, decision 3, renamed the kind to `replica-tolerance` before any id exists (ADR
+   0021's key), and the delta `specs/graph-analytics/` is removed: this change modifies no
+   requirement of `graph-analytics`. One identifier is left, and it is not new:
+   `runtime-redundancy`, the id of the unknown the built dossier prints, which a draft cites as
+   the dossier prints it. What the baseline says of that id, as found: "Naming rules for
+   analysis output" has no exception for it, and its scenarios search `targets` and `whatif`
+   only; the exception is in "Dossier wording rules" of `target-dossier` ("redundancy" only in
+   the unknowns entry on runtime redundancy), the capability that prints it. So the two
+   baseline texts already disagree to the letter on the dossier, and this change neither
+   settles that nor adds to it: "Wording of generated text" of `proposal-generation` allows the
+   word inside that identifier only, the way the dossier rule does.
 2. **"Exactly these routes".** The baseline requirement "Read-only GET endpoint set" lists the
    routes exhaustively, and "Response envelope" lists its exceptions. Both are MODIFIED here,
-   and with "Naming rules for analysis output" they are the only three existing requirements
-   whose text changes. Their existing scenarios are kept unchanged. "Read-only GET endpoint
+   and they are the only two existing requirements whose text changes. Their existing
+   scenarios are kept unchanged. "Read-only GET endpoint
    set" is the baseline text with the four routes and "proposal ids" added. "Response
    envelope" keeps its first sentence word for word; its list of exceptions moves, word for
    word and with one exception added, into the ADDED requirement "Envelope exceptions",
@@ -231,7 +251,8 @@ a row above or a line here.
    reading table is fixed.
 5. **Brief §4.4 is silent** on `fan-out-hub`, on `cluster-coupling` and `shared-resource` on an
    entity, on an API that carries another label than `shared-api`, and on an API with no
-   provider. Settled above.
+   provider. Settled above: where the brief is silent the answer is a refusal, since Gate 3,
+   decision 16.
 6. **`unsupported-fault` cannot be reached** through a contract with one fault variant and
    closed types unless the reader is lenient on that one field. Settled above; the alternative
    is to drop the refusal from brief §8.
@@ -276,10 +297,10 @@ Critical path, the longest chain of blockers, 23 tasks: 1.1 → 1.11 → 1.2 →
 
 What blocks what:
 
-- 1.1, Gate 3, is the operator's and blocks everything: before it, the ready queue holds 1.1
-  and its slice, nothing else.
+- 1.1, Gate 3, was the operator's and blocked everything. It is done: the gate was answered
+  on 2026-12-30.
 - 1.11, the workspace version against the tags, blocks 1.2 and 2.1, so that no artefact copies
-  a version that is about to change. The number is the operator's.
+  a version that is about to change. The number is 0.2.0, the latest tag (Gate 3, decision 15).
 - 1.2, the moved module and the dependency rule, blocks every line of code of the change.
 - 3.1, 3.2 and 3.3 wait for the gate alone. 3.3, the confirmation on kind, is third in its
   chain, where 3.4, the first code that reads what it confirms, is eighth: what the run
@@ -299,36 +320,28 @@ the Rust workspace are still done one at a time by one agent to keep commits cle
 
 ## Open Questions
 
-For the operator. None blocks the writing of the plan; the first three change what gets built.
-The gate packet, `docs/explanation/reviews/gate-3.md`, section 1, is the list that counts: it
-holds these and those the independent review added, sixteen in all, each with a recommendation.
+Gate 3 answered the sixteen questions that stood here on 2026-12-30: the operator instructed
+that the recommendations of the packet be followed, without answering them one by one. What
+was followed, decision by decision, is in `docs/explanation/reviews/gate-3.md`, "Outcome". The
+operator can reopen any of them.
 
-1. Accept the residual of ADR 0023 (no opt-in of the workload owner), or require an owner-level
-   control before any export?
-2. Accept `Stopped` with a failed hypothesis probe as `contradicts` (ADR 0025)?
-3. The word "redundancy" as the kind of the hypothesis (point 1 above).
-4. The API group `target.internal`: is there a domain the operator owns? Costly to change after
-   the first exported package.
-5. Which environments go on the allow-list. The fixtures and the kind run use `kind-test`.
-6. How the proposals directory reaches the container (ADR 0020), and whether a read credential
-   for that repository is acceptable in the pod.
-7. One stored proposal per id and directory: acceptable, or must one question be stored for
-   several environments side by side?
-8. Every signed-in Backstage user sees the namespaces, selectors, in-cluster addresses and
-   service account names of stored proposals (extension of ADR 0008): acceptable?
-9. The hint count on the real snapshot (`mise run hints-count`) has not been shared. It informs
-   R39, the promotion of hints into `content` and how many declared selectors the export can
-   express.
-10. The bounds of the proposals directory and of the fault (duration 10 to 600 s, interval from
-    10 s) are first values; forced termination and the kinds other than `deployment` belong
-    to the same decision.
-11. Carry the upstream ChaosExperiment in the package, or reference it (ADR 0022, R40).
-12. A refusal answered `200`, and `503` on the package and the results before the first
-    snapshot.
-13. A result whose time is "not known" without `--engine` (ADR 0025).
-14. Run tasks 3.1 to 3.3 on kind before approving ADRs 0022 to 0027, or approve subject to
-    them.
-15. The workspace version against the tags `v0.1.0` and `v0.2.0` (task 1.11).
-16. Scope the brief did not ask for: drafts for an API under a label other than `shared-api`,
-    for a Resource under `shared-resource`, and YAML refusals over HTTP. Left in the specs;
-    the packet recommends removing them from the first iteration.
+Two things are still asked of the operator:
+
+1. The hint count on the real snapshot (`mise run hints-count`), before Slice 2. It has not
+   been shared. It informs R39, the promotion of hints into `content`, which stays in `raw`
+   until then, and how many declared selectors the export can express.
+2. The experiment gate, task 6.6, at the end: one package run on a non-production cluster by
+   whoever owns the namespace. The non-production names of the exporter's allow-list come
+   then; until then it holds `kind-test` only.
+
+Three answers were made firm by the author where the recommendation of the packet was
+conditional, not by the operator: the API group `target.internal` (no domain the operator owns
+is known to the author; it can still change at no cost until task 1.2 lands); the visibility
+of stored proposals to every signed-in Backstage user (on the assumption that the audience of
+the operator's Backstage is its engineers); and a refusal on the command line, which stays in
+the format asked while the HTTP route answers it as JSON.
+
+Still read and not run, for task 3.3 to settle before a golden file is fixed: the points 4 and
+10 of "For the gate" above, the probe pair as the export writes it, and the kinds other than
+`deployment`. ADRs 0022 to 0025 and 0027, and the row that reads `Stopped` with a failed
+hypothesis probe as `contradicts`, are approved subject to it.

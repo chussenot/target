@@ -136,22 +136,26 @@ A valid proposal SHALL be `complete` when every entry of `resolution` is `declar
 - **THEN** the document is `incomplete`
 
 ### Requirement: Hypothesis section
-The `hypothesis` section SHALL hold a kind, a statement, the expected behaviour, the observations that would support it and those that would contradict it. The only kind is `redundancy`: the target keeps answering while one of its pods, or a stated share below all, is deleted. Another kind MUST make the document invalid. The text of a proposal MUST NOT say that an outcome proves anything.
+The `hypothesis` section SHALL hold a kind, a statement, the expected behaviour, the observations that would support it and those that would contradict it. The only kind is `replica-tolerance`: the target keeps answering while one of its pods, or a stated share below all, is deleted. Another kind MUST make the document invalid. The text of a proposal MUST NOT say that an outcome proves anything.
 
 #### Scenario: Kind of the complete fixture
 - **WHEN** `complete` is read
-- **THEN** `hypothesis.kind` is `redundancy`, and `hypothesis.supportedBy` and `hypothesis.contradictedBy` each hold at least one observation
+- **THEN** `hypothesis.kind` is `replica-tolerance`, and `hypothesis.supportedBy` and `hypothesis.contradictedBy` each hold at least one observation
 
 #### Scenario: Dependent tolerance is not a kind
 - **WHEN** a copy of `complete` with `hypothesis.kind` set to `dependent-tolerance` is validated
 - **THEN** the document is invalid and the reason names `hypothesis.kind`
 
 ### Requirement: Pod deletion fault parameters
-The `fault` section SHALL have the single kind `pod-delete`, with a scope that is either one pod or a whole percent from 1 to 99 of the selected pods, a duration from 10 to 600 whole seconds, an interval from 10 seconds up to the duration, and a termination that is `graceful` or `forced`. A value outside these ranges, or a parameter the section does not define, MUST make the document invalid. A fault kind other than `pod-delete` MUST be reported as a fault that is not supported.
+The `fault` section SHALL have the single kind `pod-delete`, with a scope that is either one pod or a whole percent from 1 to 99 of the selected pods, a duration from 10 to 600 whole seconds, and an interval from 10 seconds up to the duration. It holds no termination parameter: a deletion is never forced. A value outside these ranges, or a parameter the section lacks, MUST make the document invalid. A fault kind other than `pod-delete` MUST be reported as a fault that is not supported.
 
 #### Scenario: Parameters of the complete fixture
 - **WHEN** `complete` is read
-- **THEN** the fault is `pod-delete` on one pod, for 30 seconds, every 10 seconds, `graceful`
+- **THEN** the fault is `pod-delete` on one pod, for 30 seconds, every 10 seconds, and the section holds no other parameter
+
+#### Scenario: Forced termination cannot be asked for
+- **WHEN** a copy of `complete` that adds `fault.termination: forced` is validated
+- **THEN** the document is invalid, and the reason names `fault.termination` as a parameter the section does not define
 
 #### Scenario: Every pod
 - **WHEN** `invalid/share-100`, whose scope is 100 percent, is validated
