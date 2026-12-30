@@ -1,16 +1,71 @@
 //! Why a proposal is not exported: a stable reason id, and the reason in words. A refusal
 //! never quotes a URL.
 
-use target_proposal::WorkloadKind;
+use target_proposal::{Problem, ReadError, Reason, WorkloadKind};
 
+use crate::LITMUS_VERSION;
 use crate::selector::SelectorForm;
 
-/// Why a proposal gives no package.
+/// The field of a document that names its fault.
+const FAULT_KIND: &str = "fault.kind";
+
+/// The longest text of a document a refusal shows.
+const LONGEST_SHOWN: usize = 64;
+
+/// Why a proposal gives no package. No list is empty.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Refusal {
-    /// The proposal asks for something the export does not take. Never empty.
+    /// The file is too large or is not one YAML or JSON document.
+    #[error("{0}")]
+    Unreadable(ReadError),
+    /// The document is not a valid proposal.
+    #[error("the document is not a valid proposal: {}", joined(.0))]
+    Invalid(Vec<Reason>),
+    /// The proposal is valid, and something is left for a person.
+    #[error("the proposal is incomplete: {}", joined(.0))]
+    Incomplete(Vec<Reason>),
+    /// The proposal asks for a fault TARGET does not know. The contract does not read such a
+    /// document, whatever else it holds: what is wrong is the fault.
+    #[error("the fault `{found}` is not supported: the export takes `pod-delete` only")]
+    UnsupportedFault {
+        /// The fault asked for, on one line and cut when long.
+        found: String,
+    },
+    /// The proposal asks for something the contract accepts and the export does not.
     #[error("the export does not take what the proposal asks for: {}", joined(.0))]
     UnsupportedParameter(Vec<UnsupportedParameter>),
+    /// The environment is not on the list of whoever exports. What that list holds is not said.
+    #[error(
+        "the environment `{environment}` is not allowed by whoever exports: their list {}",
+        if *list_is_empty { "is empty" } else { "does not hold it" }
+    )]
+    EnvironmentNotAllowed {
+        /// The environment, on one line and cut when long.
+        environment: String,
+        /// Whether the list allows nothing at all, as it does by default.
+        list_is_empty: bool,
+    },
+    /// The proposal is for another Litmus.
+    #[error(
+        "the proposal asks for Litmus `{asked}`, and the export is for Litmus {LITMUS_VERSION}"
+    )]
+    LitmusVersionMismatch {
+        /// The version asked for, on one line and cut when long.
+        asked: String,
+    },
+}
+
+impl From<ReadError> for Refusal {
+    fn from(error: ReadError) -> Self {
+        match error {
+            ReadError::Invalid(Reason {
+                field,
+                problem: Problem::UnknownValue { found, .. },
+            }) if field == FAULT_KIND => Self::UnsupportedFault { found },
+            ReadError::Invalid(reason) => Self::Invalid(vec![reason]),
+            ReadError::TooLarge { .. } | ReadError::Unreadable(_) => Self::Unreadable(error),
+        }
+    }
 }
 
 impl Refusal {
@@ -18,7 +73,12 @@ impl Refusal {
     #[must_use]
     pub const fn id(&self) -> &'static str {
         match self {
+            Self::Unreadable(_) | Self::Invalid(_) => "invalid",
+            Self::Incomplete(_) => "incomplete",
+            Self::UnsupportedFault { .. } => "unsupported-fault",
             Self::UnsupportedParameter(_) => "unsupported-parameter",
+            Self::EnvironmentNotAllowed { .. } => "environment-not-allowed",
+            Self::LitmusVersionMismatch { .. } => "litmus-version-mismatch",
         }
     }
 }
@@ -41,6 +101,19 @@ const fn kind_name(kind: WorkloadKind) -> &'static str {
         WorkloadKind::StatefulSet => "statefulset",
         WorkloadKind::DaemonSet => "daemonset",
     }
+}
+
+/// Text of a document as a refusal shows it: on one line, and cut when long.
+pub(crate) fn shown(text: &str) -> String {
+    let mut shown: String = text
+        .chars()
+        .take(LONGEST_SHOWN)
+        .flat_map(char::escape_debug)
+        .collect();
+    if text.chars().nth(LONGEST_SHOWN).is_some() {
+        shown.push('…');
+    }
+    shown
 }
 
 fn joined(reasons: &[impl ToString]) -> String {

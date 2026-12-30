@@ -18,7 +18,7 @@ mod refusal;
 mod selector;
 
 pub use engine::RenderError;
-pub use exportable::Exportable;
+pub use exportable::{ExportConfiguration, Exportable};
 pub use probe_role::ProbeRole;
 pub use refusal::{Refusal, UnsupportedParameter};
 pub use selector::SelectorForm;

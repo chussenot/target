@@ -10,7 +10,8 @@ use target_proposal::{FaultScope, Proposal, WorkloadKind};
 mod common;
 
 use common::{
-    EXPORTABLE, at, engine, engine_of, exportable, fixture, read, string, with_more_probes,
+    EXPORTABLE, allowing, at, engine, engine_of, exportable, fixture, read, string,
+    with_more_probes,
 };
 
 /// The environment of the fault, by name. Each value must be a string.
@@ -28,7 +29,7 @@ fn tunables(engine: &Value) -> BTreeMap<&str, &str> {
 
 fn refusal(name: &str) -> Refusal {
     let complete = fixture(name).into_complete().expect("complete");
-    Exportable::new(complete).expect_err(name)
+    Exportable::new(complete, &allowing(&["kind-test"])).expect_err(name)
 }
 
 /// Refused with `unsupported-parameter`, with these texts in the reason.
@@ -99,7 +100,7 @@ fn every_unsupported_parameter_is_named_at_once() {
     let mut proposal = fixture("selector-multi");
     proposal.workload.kind = Some(WorkloadKind::DaemonSet);
     let complete = proposal.into_complete().expect("complete");
-    let words = Exportable::new(complete)
+    let words = Exportable::new(complete, &allowing(&["kind-test"]))
         .expect_err("two reasons")
         .to_string();
     assert!(words.contains("`workload.kind`") && words.contains("`workload.selector`"));

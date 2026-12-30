@@ -8,7 +8,7 @@ use std::fs;
 use std::path::Path;
 
 use serde_yaml_ng::Value;
-use target_litmus::Exportable;
+use target_litmus::{ExportConfiguration, Exportable};
 use target_proposal::{Proposal, ReadError};
 
 /// The fixtures the export takes.
@@ -40,9 +40,18 @@ pub fn fixture(name: &str) -> Proposal {
     read_fixture(name).unwrap_or_else(|error| panic!("{name}: {error}"))
 }
 
+/// The export configuration that allows these environments.
+pub fn allowing(environments: &[&str]) -> ExportConfiguration {
+    ExportConfiguration {
+        allowed_environments: environments.iter().map(ToString::to_string).collect(),
+    }
+}
+
+/// The proposal as the export takes it, allowed for its own environment.
 pub fn exportable(proposal: Proposal) -> Exportable {
     let complete = proposal.into_complete().expect("a complete proposal");
-    Exportable::new(complete).expect("a proposal the export takes")
+    let configuration = allowing(&[&complete.workload().environment]);
+    Exportable::new(complete, &configuration).expect("a proposal the export takes")
 }
 
 /// The proposal with probes added: copies of its first one under these names, each with the
