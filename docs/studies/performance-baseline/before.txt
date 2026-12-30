@@ -1,0 +1,18 @@
+# target bench: tool version 0.1.0, profile release, seed 20261229, 3 runs per measure (shortest time, largest peak), default threads 4
+# catalog generated-large: 10000 entities, 40000 declared relations, 79980 relation entries, 8221694 bytes of YAML, generated in 70.7 ms
+# catalog generated-large-later: 10000 entities, 40040 declared relations, 80060 relation entries, 8227877 bytes of YAML, generated in 70.7 ms
+ingest wall_ms=1299.3 peak_rss_kb=287648 output_bytes=451
+# snapshot 33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9; dossier and what-if of resource:default/db-00001; diff with 37810f298b01793463bca3be6c2bff278aff76280ad16f636f7a90d9ff9b18a2
+coverage wall_ms=464.5 peak_rss_kb=277116 output_bytes=1914735
+targets.threads=1 wall_ms=638.0 peak_rss_kb=277120 output_bytes=21136581
+targets.threads=4 wall_ms=588.3 peak_rss_kb=276968 output_bytes=21136581
+dossier wall_ms=545.0 peak_rss_kb=277212 output_bytes=2167929
+whatif wall_ms=631.7 peak_rss_kb=277072 output_bytes=286231
+whatif.recompute-betweenness wall_ms=671.6 peak_rss_kb=277160 output_bytes=7273446
+diff wall_ms=780.6 peak_rss_kb=406152 output_bytes=4462
+analysis.projection wall_ms=78.4
+analysis.structure wall_ms=3.5
+analysis.betweenness wall_ms=50.3
+analysis.reach wall_ms=33.4
+analysis.whole wall_ms=160.9
+# analysis: 9615 nodes of D (9066 unmasked), 20825 edges of D, 20810 edges of D-simple, 10 cycles, 267 islands, 745586 members over every blast radius and exposure

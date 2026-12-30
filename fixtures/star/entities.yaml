@@ -1,0 +1,267 @@
+# Fixture `star`: the shape of spec graph-analytics, then the model-exercising island.
+# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: star
+  namespace: default
+spec:
+  owner: group:default/team-star
+relations:
+  - type: hasPart
+    targetRef: component:default/s1
+  - type: hasPart
+    targetRef: component:default/s2
+  - type: hasPart
+    targetRef: component:default/s3
+  - type: hasPart
+    targetRef: component:default/s4
+  - type: hasPart
+    targetRef: component:default/s5
+  - type: hasPart
+    targetRef: resource:default/h
+  - type: ownedBy
+    targetRef: group:default/team-star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-star
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/s1
+  - type: ownerOf
+    targetRef: component:default/s2
+  - type: ownerOf
+    targetRef: component:default/s3
+  - type: ownerOf
+    targetRef: component:default/s4
+  - type: ownerOf
+    targetRef: component:default/s5
+  - type: ownerOf
+    targetRef: resource:default/h
+  - type: ownerOf
+    targetRef: system:default/star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: h
+  namespace: default
+spec:
+  type: database
+  owner: group:default/team-star
+  system: star
+relations:
+  - type: dependencyOf
+    targetRef: component:default/s1
+  - type: dependencyOf
+    targetRef: component:default/s2
+  - type: dependencyOf
+    targetRef: component:default/s3
+  - type: dependencyOf
+    targetRef: component:default/s4
+  - type: dependencyOf
+    targetRef: component:default/s5
+  - type: ownedBy
+    targetRef: group:default/team-star
+  - type: partOf
+    targetRef: system:default/star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: s1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-star
+  system: star
+  dependsOn:
+    - resource:default/h
+relations:
+  - type: dependsOn
+    targetRef: resource:default/h
+  - type: ownedBy
+    targetRef: group:default/team-star
+  - type: partOf
+    targetRef: system:default/star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: s2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-star
+  system: star
+  dependsOn:
+    - resource:default/h
+relations:
+  - type: dependsOn
+    targetRef: resource:default/h
+  - type: ownedBy
+    targetRef: group:default/team-star
+  - type: partOf
+    targetRef: system:default/star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: s3
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-star
+  system: star
+  dependsOn:
+    - resource:default/h
+relations:
+  - type: dependsOn
+    targetRef: resource:default/h
+  - type: ownedBy
+    targetRef: group:default/team-star
+  - type: partOf
+    targetRef: system:default/star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: s4
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-star
+  system: star
+  dependsOn:
+    - resource:default/h
+relations:
+  - type: dependsOn
+    targetRef: resource:default/h
+  - type: ownedBy
+    targetRef: group:default/team-star
+  - type: partOf
+    targetRef: system:default/star
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: s5
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-star
+  system: star
+  dependsOn:
+    - resource:default/h
+relations:
+  - type: dependsOn
+    targetRef: resource:default/h
+  - type: ownedBy
+    targetRef: group:default/team-star
+  - type: partOf
+    targetRef: system:default/star
+# The island, the same in every shape fixture.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-extra
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/extra-svc
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-lib
+  namespace: default
+spec:
+  type: library
+  lifecycle: production
+relations: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-svc
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-extra
+  dependsOn:
+    - component:default/extra-missing
+relations:
+  - type: dependsOn
+    targetRef: component:default/extra-missing
+  - type: ownedBy
+    targetRef: group:default/team-extra
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: extra-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: extra-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p1
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p2
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api

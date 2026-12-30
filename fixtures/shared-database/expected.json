@@ -1,0 +1,726 @@
+{
+  "fixture": "shared-database",
+  "catalog": {
+    "entityCount": 23,
+    "entityCountByKind": {"API": 1, "Component": 9, "Domain": 1, "Group": 6, "Resource": 1, "System": 5},
+    "entityRefs": [
+      "api:default/extra-api",
+      "component:default/extra-lib",
+      "component:default/extra-p1",
+      "component:default/extra-p2",
+      "component:default/extra-svc",
+      "component:default/o1",
+      "component:default/o2",
+      "component:default/p1",
+      "component:default/s1",
+      "component:default/w",
+      "domain:default/retail",
+      "group:default/team-data",
+      "group:default/team-extra",
+      "group:default/team-orders",
+      "group:default/team-payments",
+      "group:default/team-shipping",
+      "group:default/team-web",
+      "resource:default/db",
+      "system:default/data",
+      "system:default/orders",
+      "system:default/payments",
+      "system:default/shipping",
+      "system:default/storefront"
+    ],
+    "relationCount": 69,
+    "relations": [
+      {"source": "api:default/extra-api", "type": "apiProvidedBy", "target": "component:default/extra-p1"},
+      {"source": "api:default/extra-api", "type": "apiProvidedBy", "target": "component:default/extra-p2"},
+      {"source": "component:default/extra-p1", "type": "providesApi", "target": "api:default/extra-api"},
+      {"source": "component:default/extra-p2", "type": "providesApi", "target": "api:default/extra-api"},
+      {"source": "component:default/extra-svc", "type": "dependsOn", "target": "component:default/extra-missing"},
+      {"source": "component:default/extra-svc", "type": "ownedBy", "target": "group:default/team-extra"},
+      {"source": "component:default/o1", "type": "dependencyOf", "target": "component:default/w"},
+      {"source": "component:default/o1", "type": "dependsOn", "target": "resource:default/db"},
+      {"source": "component:default/o1", "type": "ownedBy", "target": "group:default/team-orders"},
+      {"source": "component:default/o1", "type": "partOf", "target": "system:default/orders"},
+      {"source": "component:default/o2", "type": "dependencyOf", "target": "component:default/w"},
+      {"source": "component:default/o2", "type": "dependsOn", "target": "resource:default/db"},
+      {"source": "component:default/o2", "type": "ownedBy", "target": "group:default/team-orders"},
+      {"source": "component:default/o2", "type": "partOf", "target": "system:default/orders"},
+      {"source": "component:default/p1", "type": "dependencyOf", "target": "component:default/w"},
+      {"source": "component:default/p1", "type": "dependsOn", "target": "resource:default/db"},
+      {"source": "component:default/p1", "type": "ownedBy", "target": "group:default/team-payments"},
+      {"source": "component:default/p1", "type": "partOf", "target": "system:default/payments"},
+      {"source": "component:default/s1", "type": "dependencyOf", "target": "component:default/w"},
+      {"source": "component:default/s1", "type": "dependsOn", "target": "resource:default/db"},
+      {"source": "component:default/s1", "type": "ownedBy", "target": "group:default/team-shipping"},
+      {"source": "component:default/s1", "type": "partOf", "target": "system:default/shipping"},
+      {"source": "component:default/w", "type": "dependsOn", "target": "component:default/o1"},
+      {"source": "component:default/w", "type": "dependsOn", "target": "component:default/o2"},
+      {"source": "component:default/w", "type": "dependsOn", "target": "component:default/p1"},
+      {"source": "component:default/w", "type": "dependsOn", "target": "component:default/s1"},
+      {"source": "component:default/w", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "component:default/w", "type": "partOf", "target": "system:default/storefront"},
+      {"source": "domain:default/retail", "type": "hasPart", "target": "system:default/data"},
+      {"source": "domain:default/retail", "type": "hasPart", "target": "system:default/orders"},
+      {"source": "domain:default/retail", "type": "hasPart", "target": "system:default/payments"},
+      {"source": "domain:default/retail", "type": "hasPart", "target": "system:default/shipping"},
+      {"source": "domain:default/retail", "type": "hasPart", "target": "system:default/storefront"},
+      {"source": "domain:default/retail", "type": "ownedBy", "target": "group:default/team-data"},
+      {"source": "group:default/team-data", "type": "ownerOf", "target": "domain:default/retail"},
+      {"source": "group:default/team-data", "type": "ownerOf", "target": "resource:default/db"},
+      {"source": "group:default/team-data", "type": "ownerOf", "target": "system:default/data"},
+      {"source": "group:default/team-extra", "type": "ownerOf", "target": "component:default/extra-svc"},
+      {"source": "group:default/team-orders", "type": "ownerOf", "target": "component:default/o1"},
+      {"source": "group:default/team-orders", "type": "ownerOf", "target": "component:default/o2"},
+      {"source": "group:default/team-orders", "type": "ownerOf", "target": "system:default/orders"},
+      {"source": "group:default/team-payments", "type": "ownerOf", "target": "component:default/p1"},
+      {"source": "group:default/team-payments", "type": "ownerOf", "target": "system:default/payments"},
+      {"source": "group:default/team-shipping", "type": "ownerOf", "target": "component:default/s1"},
+      {"source": "group:default/team-shipping", "type": "ownerOf", "target": "system:default/shipping"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "component:default/w"},
+      {"source": "group:default/team-web", "type": "ownerOf", "target": "system:default/storefront"},
+      {"source": "resource:default/db", "type": "dependencyOf", "target": "component:default/o1"},
+      {"source": "resource:default/db", "type": "dependencyOf", "target": "component:default/o2"},
+      {"source": "resource:default/db", "type": "dependencyOf", "target": "component:default/p1"},
+      {"source": "resource:default/db", "type": "dependencyOf", "target": "component:default/s1"},
+      {"source": "resource:default/db", "type": "ownedBy", "target": "group:default/team-data"},
+      {"source": "resource:default/db", "type": "partOf", "target": "system:default/data"},
+      {"source": "system:default/data", "type": "hasPart", "target": "resource:default/db"},
+      {"source": "system:default/data", "type": "ownedBy", "target": "group:default/team-data"},
+      {"source": "system:default/data", "type": "partOf", "target": "domain:default/retail"},
+      {"source": "system:default/orders", "type": "hasPart", "target": "component:default/o1"},
+      {"source": "system:default/orders", "type": "hasPart", "target": "component:default/o2"},
+      {"source": "system:default/orders", "type": "ownedBy", "target": "group:default/team-orders"},
+      {"source": "system:default/orders", "type": "partOf", "target": "domain:default/retail"},
+      {"source": "system:default/payments", "type": "hasPart", "target": "component:default/p1"},
+      {"source": "system:default/payments", "type": "ownedBy", "target": "group:default/team-payments"},
+      {"source": "system:default/payments", "type": "partOf", "target": "domain:default/retail"},
+      {"source": "system:default/shipping", "type": "hasPart", "target": "component:default/s1"},
+      {"source": "system:default/shipping", "type": "ownedBy", "target": "group:default/team-shipping"},
+      {"source": "system:default/shipping", "type": "partOf", "target": "domain:default/retail"},
+      {"source": "system:default/storefront", "type": "hasPart", "target": "component:default/w"},
+      {"source": "system:default/storefront", "type": "ownedBy", "target": "group:default/team-web"},
+      {"source": "system:default/storefront", "type": "partOf", "target": "domain:default/retail"}
+    ],
+    "danglingTargets": ["component:default/extra-missing"]
+  },
+  "analysis": {
+    "thresholds": {
+      "excludedTypes": ["library"],
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "n": 10,
+    "masked": ["component:default/extra-lib"],
+    "rankPopulations": {"nodes": {"size": 10, "topRank": 1}, "edges": {"size": 10, "topRank": 1}},
+    "d": {
+      "edges": [
+        "api:default/extra-api api-provision component:default/extra-p1",
+        "api:default/extra-api api-provision component:default/extra-p2",
+        "component:default/o1 infrastructure resource:default/db",
+        "component:default/o2 infrastructure resource:default/db",
+        "component:default/p1 infrastructure resource:default/db",
+        "component:default/s1 infrastructure resource:default/db",
+        "component:default/w technical component:default/o1",
+        "component:default/w technical component:default/o2",
+        "component:default/w technical component:default/p1",
+        "component:default/w technical component:default/s1"
+      ],
+      "leftOut": []
+    },
+    "dSimple": [
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p1",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "betweenness": {"num": 1, "den": 1, "rank": 9},
+        "labels": []
+      },
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p2",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "betweenness": {"num": 1, "den": 1, "rank": 9},
+        "labels": []
+      },
+      {
+        "source": "component:default/o1",
+        "target": "resource:default/db",
+        "edgeIds": ["component:default/o1 infrastructure resource:default/db"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/o2",
+        "target": "resource:default/db",
+        "edgeIds": ["component:default/o2 infrastructure resource:default/db"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/p1",
+        "target": "resource:default/db",
+        "edgeIds": ["component:default/p1 infrastructure resource:default/db"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/s1",
+        "target": "resource:default/db",
+        "edgeIds": ["component:default/s1 infrastructure resource:default/db"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/w",
+        "target": "component:default/o1",
+        "edgeIds": ["component:default/w technical component:default/o1"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/w",
+        "target": "component:default/o2",
+        "edgeIds": ["component:default/w technical component:default/o2"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/w",
+        "target": "component:default/p1",
+        "edgeIds": ["component:default/w technical component:default/p1"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/w",
+        "target": "component:default/s1",
+        "edgeIds": ["component:default/w technical component:default/s1"],
+        "betweenness": {"num": 5, "den": 4, "rank": 1},
+        "labels": []
+      }
+    ],
+    "nodes": {
+      "api:default/extra-api": {
+        "kind": "API",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "fanOut": {
+          "direct": {"count": 2, "ids": ["component:default/extra-p1", "component:default/extra-p2"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 2,
+          "ids": ["component:default/extra-p1", "component:default/extra-p2"],
+          "byKind": {"Component": 2},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 5},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "consumers": {"count": 0, "ids": []},
+        "labels": []
+      },
+      "component:default/extra-p1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 7},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 5},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-p2": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 7},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 5},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-svc": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 7},
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 0, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 5},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/o1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/w"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["resource:default/db"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 3
+        },
+        "blastRadius": {
+          "count": 1,
+          "ids": ["component:default/w"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/storefront": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-web": 1}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["resource:default/db"],
+          "byKind": {"Resource": 1},
+          "bySystem": {"system:default/data": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-data": 1}
+        },
+        "depth": {"above": 1, "below": 1},
+        "betweenness": {"num": 1, "den": 4, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/o2": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/w"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["resource:default/db"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 3
+        },
+        "blastRadius": {
+          "count": 1,
+          "ids": ["component:default/w"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/storefront": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-web": 1}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["resource:default/db"],
+          "byKind": {"Resource": 1},
+          "bySystem": {"system:default/data": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-data": 1}
+        },
+        "depth": {"above": 1, "below": 1},
+        "betweenness": {"num": 1, "den": 4, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/p1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/w"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["resource:default/db"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 3
+        },
+        "blastRadius": {
+          "count": 1,
+          "ids": ["component:default/w"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/storefront": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-web": 1}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["resource:default/db"],
+          "byKind": {"Resource": 1},
+          "bySystem": {"system:default/data": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-data": 1}
+        },
+        "depth": {"above": 1, "below": 1},
+        "betweenness": {"num": 1, "den": 4, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/s1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/w"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["resource:default/db"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 3
+        },
+        "blastRadius": {
+          "count": 1,
+          "ids": ["component:default/w"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/storefront": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-web": 1}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["resource:default/db"],
+          "byKind": {"Resource": 1},
+          "bySystem": {"system:default/data": 1},
+          "byDomain": {"domain:default/retail": 1},
+          "byOwner": {"group:default/team-data": 1}
+        },
+        "depth": {"above": 1, "below": 1},
+        "betweenness": {"num": 1, "den": 4, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/storefront"]},
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {"count": 1, "ids": ["group:default/team-web"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/w": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 8},
+        "fanOut": {
+          "direct": {
+            "count": 4,
+            "ids": ["component:default/o1", "component:default/o2", "component:default/p1", "component:default/s1"]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 5,
+          "ids": [
+            "component:default/o1",
+            "component:default/o2",
+            "component:default/p1",
+            "component:default/s1",
+            "resource:default/db"
+          ],
+          "byKind": {"Component": 4, "Resource": 1},
+          "bySystem": {
+            "system:default/data": 1,
+            "system:default/orders": 2,
+            "system:default/payments": 1,
+            "system:default/shipping": 1
+          },
+          "byDomain": {"domain:default/retail": 5},
+          "byOwner": {
+            "group:default/team-data": 1,
+            "group:default/team-orders": 2,
+            "group:default/team-payments": 1,
+            "group:default/team-shipping": 1
+          }
+        },
+        "depth": {"above": 0, "below": 2},
+        "betweenness": {"num": 0, "den": 1, "rank": 5},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "resource:default/db": {
+        "kind": "Resource",
+        "fanIn": {
+          "direct": {
+            "count": 4,
+            "ids": ["component:default/o1", "component:default/o2", "component:default/p1", "component:default/s1"]
+          },
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 7},
+        "blastRadius": {
+          "count": 5,
+          "ids": [
+            "component:default/o1",
+            "component:default/o2",
+            "component:default/p1",
+            "component:default/s1",
+            "component:default/w"
+          ],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 5},
+          "bySystem": {
+            "system:default/orders": 2,
+            "system:default/payments": 1,
+            "system:default/shipping": 1,
+            "system:default/storefront": 1
+          },
+          "byDomain": {"domain:default/retail": 5},
+          "byOwner": {
+            "group:default/team-orders": 2,
+            "group:default/team-payments": 1,
+            "group:default/team-shipping": 1,
+            "group:default/team-web": 1
+          }
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 2, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 5},
+        "sharing": {
+          "direct": {
+            "systems": {
+              "count": 3,
+              "ids": ["system:default/orders", "system:default/payments", "system:default/shipping"]
+            },
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {
+              "count": 3,
+              "ids": ["group:default/team-orders", "group:default/team-payments", "group:default/team-shipping"]
+            }
+          },
+          "transitive": {
+            "systems": {
+              "count": 4,
+              "ids": [
+                "system:default/orders",
+                "system:default/payments",
+                "system:default/shipping",
+                "system:default/storefront"
+              ]
+            },
+            "domains": {"count": 1, "ids": ["domain:default/retail"]},
+            "owners": {
+              "count": 4,
+              "ids": [
+                "group:default/team-orders",
+                "group:default/team-payments",
+                "group:default/team-shipping",
+                "group:default/team-web"
+              ]
+            }
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "value": 5,
+            "floor": 5,
+            "systems": [
+              "system:default/orders",
+              "system:default/payments",
+              "system:default/shipping",
+              "system:default/storefront"
+            ],
+            "owners": [
+              "group:default/team-orders",
+              "group:default/team-payments",
+              "group:default/team-shipping",
+              "group:default/team-web"
+            ],
+            "throughMultiProviderApi": []
+          },
+          {
+            "id": "shared-resource",
+            "systems": ["system:default/orders", "system:default/payments", "system:default/shipping"],
+            "owners": ["group:default/team-orders", "group:default/team-payments", "group:default/team-shipping"],
+            "ids": ["component:default/o1", "component:default/o2", "component:default/p1", "component:default/s1"]
+          }
+        ]
+      }
+    },
+    "cycles": [],
+    "notReportedAsCycle": [],
+    "islands": [
+      {
+        "size": 6,
+        "members": [
+          "component:default/o1",
+          "component:default/o2",
+          "component:default/p1",
+          "component:default/s1",
+          "component:default/w",
+          "resource:default/db"
+        ]
+      },
+      {
+        "size": 3,
+        "members": ["api:default/extra-api", "component:default/extra-p1", "component:default/extra-p2"]
+      },
+      {"size": 1, "members": ["component:default/extra-lib"]},
+      {"size": 1, "members": ["component:default/extra-svc"]}
+    ],
+    "articulationPoints": [{"id": "api:default/extra-api", "pieces": [1, 1], "separated": 1, "masked": false}],
+    "bridges": [
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p1"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "masked": false
+      },
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p2"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "masked": false
+      }
+    ]
+  }
+}

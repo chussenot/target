@@ -1,0 +1,150 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "7fa81ca54fc7a13319081157f038c290f5ff5802a4adfa5ffc014b693762bb1e",
+    "firstIngestedAt": "2026-12-29T21:41:02.267Z",
+    "lastSeenAt": "2026-12-29T21:41:02.267Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 3
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "remove": [
+        "resource:default/db"
+      ],
+      "removeEdges": [],
+      "recomputeBetweenness": false
+    },
+    "removed": {
+      "nodes": [
+        {
+          "ref": "resource:default/db",
+          "kind": "resource",
+          "excludedType": false
+        }
+      ],
+      "edges": [],
+      "edgesOfRemovedNodes": 1
+    },
+    "impact": {
+      "qualifier": "upper bound over declared dependencies",
+      "count": 2,
+      "direct": [],
+      "transitive": [
+        "api:default/mixed-api",
+        "component:default/svc"
+      ],
+      "byKind": {
+        "api": 1,
+        "component": 1
+      },
+      "bySystem": {
+        "system:default/library-pass-through": 2
+      },
+      "byDomain": {},
+      "byOwner": {
+        "group:default/team-library-pass-through": 2
+      },
+      "undeclaredSystem": 0,
+      "undeclaredOwner": 0,
+      "throughExcludedType": [
+        "component:default/lib"
+      ],
+      "throughMultiProviderApi": [
+        "api:default/mixed-api"
+      ]
+    },
+    "islands": {
+      "before": 5,
+      "after": 5,
+      "changed": [
+        {
+          "before": {
+            "id": "island:api:default/mixed-api",
+            "size": 4,
+            "excludedTypeMembers": 1
+          },
+          "members": {
+            "total": 4,
+            "sample": [
+              "api:default/mixed-api",
+              "component:default/lib",
+              "component:default/svc",
+              "resource:default/db"
+            ]
+          },
+          "excludedTypeMembers": {
+            "total": 1,
+            "sample": [
+              "component:default/lib"
+            ]
+          },
+          "removedMembers": 1,
+          "after": [
+            {
+              "id": "island:api:default/mixed-api",
+              "size": 3,
+              "excludedTypeMembers": 1
+            }
+          ],
+          "gone": false
+        }
+      ]
+    },
+    "cycles": {
+      "before": 0,
+      "after": 0,
+      "changed": []
+    },
+    "blastRadius": {
+      "qualifier": "upper bound over declared dependencies",
+      "changed": []
+    },
+    "labels": {
+      "compared": [
+        "cluster-coupling",
+        "cycle-member",
+        "fan-in-hub",
+        "fan-out-hub",
+        "potential-spof",
+        "shared-api",
+        "shared-resource"
+      ],
+      "targets": [],
+      "edges": []
+    },
+    "betweenness": {
+      "recomputed": false,
+      "note": "Betweenness was not recomputed: this result holds no betweenness value, and the transit-point label was not compared.",
+      "nodes": [],
+      "edges": []
+    }
+  }
+}

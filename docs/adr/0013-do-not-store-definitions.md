@@ -1,8 +1,8 @@
 ---
 title: "ADR 0013: Store parsed operations, not API definitions"
 description: "Decides brief §5."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0013: Store parsed operations, not API definitions

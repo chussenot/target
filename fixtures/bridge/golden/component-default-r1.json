@@ -1,0 +1,502 @@
+{
+  "target": {
+    "ref": "component:default/r1",
+    "kind": "component",
+    "type": "service",
+    "name": "r1",
+    "namespace": "default",
+    "title": null,
+    "owner": "group:default/team-bridge",
+    "system": "system:default/right",
+    "domain": null,
+    "lifecycle": "production",
+    "notDeclared": [
+      "domain"
+    ],
+    "platform": false,
+    "entityPage": {
+      "url": null,
+      "baseUrl": null,
+      "note": "No app base URL is configured: no link to the entity page."
+    }
+  },
+  "snapshot": {
+    "id": "93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "toolVersion": "0.1.0",
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "excludedNodes": 1,
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": [],
+    "edgeLimit": 10,
+    "neighborShareThreshold": 0.5
+  },
+  "why": [
+    {
+      "label": {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). The island, its pieces and the separated count are counts of nodes, nodes of an excluded type included. It describes connectivity of the declared graph only.",
+        "evidence": {
+          "kind": "separation",
+          "separated": 5,
+          "pieces": [
+            5,
+            6
+          ],
+          "floor": 5,
+          "island": "island:component:default/l1",
+          "islandSize": 12,
+          "edgeIds": []
+        }
+      },
+      "supporting": {
+        "nodes": {
+          "count": 0,
+          "ids": []
+        },
+        "systems": {
+          "count": 0,
+          "ids": []
+        },
+        "owners": {
+          "count": 0,
+          "ids": []
+        }
+      }
+    },
+    {
+      "label": {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+        "evidence": {
+          "kind": "transit",
+          "betweenness": 0.142857142857,
+          "beforeNormalization": 30.0,
+          "floor": 5,
+          "topPercent": 5,
+          "topRank": 1,
+          "rank": 1,
+          "population": 16,
+          "fanIn": 1,
+          "fanOut": 2,
+          "edgeIds": []
+        }
+      },
+      "supporting": {
+        "nodes": {
+          "count": 0,
+          "ids": []
+        },
+        "systems": {
+          "count": 0,
+          "ids": []
+        },
+        "owners": {
+          "count": 0,
+          "ids": []
+        }
+      }
+    }
+  ],
+  "impact": {
+    "qualifier": "upper bound over declared dependencies",
+    "direct": {
+      "count": 1,
+      "ids": [
+        "component:default/l1"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 6,
+      "entities": [
+        {
+          "ref": "component:default/l1",
+          "kind": "component",
+          "system": "system:default/left",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/l2",
+          "kind": "component",
+          "system": "system:default/left",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/l3",
+          "kind": "component",
+          "system": "system:default/left",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/l4",
+          "kind": "component",
+          "system": "system:default/left",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/l5",
+          "kind": "component",
+          "system": "system:default/left",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/l6",
+          "kind": "component",
+          "system": "system:default/left",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        }
+      ]
+    },
+    "systems": {
+      "count": 1,
+      "ids": [
+        "system:default/left"
+      ]
+    },
+    "domains": {
+      "count": 0,
+      "ids": []
+    },
+    "owners": {
+      "count": 1,
+      "ids": [
+        "group:default/team-bridge"
+      ]
+    },
+    "byKind": {
+      "component": 6
+    },
+    "bySystem": {
+      "system:default/left": 6
+    },
+    "byDomain": {},
+    "byOwner": {
+      "group:default/team-bridge": 6
+    },
+    "undeclaredSystem": 0,
+    "undeclaredOwner": 0,
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "throughMultiProviderApi": []
+  },
+  "exposure": {
+    "direct": {
+      "count": 2,
+      "ids": [
+        "component:default/r2",
+        "component:default/r6"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 5,
+      "entities": [
+        {
+          "ref": "component:default/r2",
+          "kind": "component",
+          "system": "system:default/right",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/r3",
+          "kind": "component",
+          "system": "system:default/right",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/r4",
+          "kind": "component",
+          "system": "system:default/right",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/r5",
+          "kind": "component",
+          "system": "system:default/right",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        },
+        {
+          "ref": "component:default/r6",
+          "kind": "component",
+          "system": "system:default/right",
+          "domain": null,
+          "owner": "group:default/team-bridge"
+        }
+      ]
+    },
+    "sharedResources": {
+      "count": 0,
+      "ids": []
+    },
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "surfaces": {
+    "apis": [],
+    "resources": [],
+    "edges": {
+      "total": 3,
+      "limit": 10,
+      "listed": [
+        {
+          "source": "component:default/l1",
+          "target": "component:default/r1",
+          "direction": "incoming",
+          "classes": [
+            "technical"
+          ],
+          "edgeIds": [
+            "component:default/l1 technical component:default/r1"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.15,
+            "beforeNormalization": 36.0,
+            "rank": 1
+          },
+          "labels": [
+            {
+              "id": "cluster-coupling",
+              "displayText": "Cluster coupling",
+              "rule": "An articulation point or a bridge of the declared graph, direction dropped, whose removal leaves at least s nodes of its own island outside the largest piece (separated ≥ s). The island, its pieces and the separated count are counts of nodes, nodes of an excluded type included. It describes connectivity of the declared graph only.",
+              "evidence": {
+                "kind": "separation",
+                "separated": 6,
+                "pieces": [
+                  6,
+                  6
+                ],
+                "floor": 5,
+                "island": "island:component:default/l1",
+                "islandSize": 12,
+                "edgeIds": [
+                  "component:default/l1 technical component:default/r1"
+                ]
+              }
+            },
+            {
+              "id": "transit-point",
+              "displayText": "Transit point",
+              "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+              "evidence": {
+                "kind": "transit",
+                "betweenness": 0.15,
+                "beforeNormalization": 36.0,
+                "floor": 5,
+                "topPercent": 5,
+                "topRank": 1,
+                "rank": 1,
+                "population": 15,
+                "fanIn": null,
+                "fanOut": null,
+                "edgeIds": [
+                  "component:default/l1 technical component:default/r1"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "source": "component:default/r1",
+          "target": "component:default/r2",
+          "direction": "outgoing",
+          "classes": [
+            "technical"
+          ],
+          "edgeIds": [
+            "component:default/r1 technical component:default/r2"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.116666666667,
+            "beforeNormalization": 28.0,
+            "rank": 2
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/r1",
+          "target": "component:default/r6",
+          "direction": "outgoing",
+          "classes": [
+            "technical"
+          ],
+          "edgeIds": [
+            "component:default/r1 technical component:default/r6"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0291666666667,
+            "beforeNormalization": 7.0,
+            "rank": 10
+          },
+          "labels": []
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "template": "mitigation",
+      "text": "`component:default/r1` has 1 declared direct dependent: `component:default/l1`. Does it fail open, serve cached data or treat `component:default/r1` as optional?",
+      "parts": [
+        {
+          "id": "component:default/r1"
+        },
+        {
+          "text": " has 1 declared direct dependent: "
+        },
+        {
+          "id": "component:default/l1"
+        },
+        {
+          "text": ". Does it fail open, serve cached data or treat "
+        },
+        {
+          "id": "component:default/r1"
+        },
+        {
+          "text": " as optional?"
+        }
+      ],
+      "ids": [
+        "component:default/l1",
+        "component:default/r1"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "runtime-redundancy",
+      "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production.",
+      "parts": [
+        {
+          "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "dependency-criticality",
+      "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required.",
+      "parts": [
+        {
+          "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "operation-usage",
+      "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations.",
+      "parts": [
+        {
+          "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "undeclared-dependencies",
+      "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger.",
+      "parts": [
+        {
+          "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger."
+        }
+      ],
+      "ids": []
+    }
+  ],
+  "confidence": {
+    "level": "high",
+    "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
+    "failedChecks": 0,
+    "ownerDeclared": {
+      "passed": true,
+      "declared": "group:default/team-bridge"
+    },
+    "systemDeclared": {
+      "passed": true,
+      "declared": "system:default/right"
+    },
+    "definitionsParsed": {
+      "passed": true,
+      "apis": {
+        "count": 0,
+        "ids": []
+      },
+      "notParsed": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "neighborsDeclaring": {
+      "passed": true,
+      "neighbors": {
+        "count": 3,
+        "ids": [
+          "component:default/l1",
+          "component:default/r2",
+          "component:default/r6"
+        ]
+      },
+      "declaring": {
+        "count": 2,
+        "ids": [
+          "component:default/l1",
+          "component:default/r2"
+        ]
+      },
+      "threshold": 0.5
+    }
+  }
+}

@@ -1,0 +1,88 @@
+# Test only: the stand-in catalog of the deployment smoke test. A pod of the kind cluster has
+# no Backstage to read, so `target serve` reads this: the mock catalog of the integration
+# tests (crates/target-cli/examples/mock_catalog.rs), serving the entities of one fixture from
+# the ConfigMap `mock-catalog-entities`, which the script makes from fixtures/star.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-catalog
+  labels:
+    app.kubernetes.io/name: mock-catalog
+spec:
+  # None at first: the script starts it once it has seen the service wait for a catalog,
+  # and stops it again before it restarts the service.
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mock-catalog
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mock-catalog
+    spec:
+      automountServiceAccountToken: false
+      # It handles no signal: do not wait for it.
+      terminationGracePeriodSeconds: 1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mock-catalog
+          image: target-mock-catalog:smoke
+          imagePullPolicy: IfNotPresent
+          args:
+            - --listen
+            - 0.0.0.0:7007
+            - --entities
+            - /fixture/entities.yaml
+          env:
+            # The token it asks for: the one the service is given.
+            - name: TARGET_CATALOG_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: target
+                  key: TARGET_CATALOG_TOKEN
+          ports:
+            - name: http
+              containerPort: 7007
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 1
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: fixture
+              mountPath: /fixture
+              readOnly: true
+      volumes:
+        - name: fixture
+          configMap:
+            name: mock-catalog-entities
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-catalog
+  labels:
+    app.kubernetes.io/name: mock-catalog
+spec:
+  selector:
+    app.kubernetes.io/name: mock-catalog
+  ports:
+    - name: http
+      port: 7007
+      targetPort: http

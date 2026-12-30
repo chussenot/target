@@ -1,0 +1,56 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "121368b5847b251dc9c6beb14ebaacab225e971dd0123e1b329bfa497f2460af",
+    "firstIngestedAt": "2026-12-29T21:41:02.550Z",
+    "lastSeenAt": "2026-12-29T21:41:02.550Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "from": "component:default/s",
+    "to": "component:default/t",
+    "found": true,
+    "length": 1,
+    "nodes": [
+      {
+        "ref": "component:default/s",
+        "excludedType": false
+      },
+      {
+        "ref": "component:default/t",
+        "excludedType": false
+      }
+    ],
+    "edgeIds": [
+      "component:default/s technical component:default/t"
+    ]
+  }
+}

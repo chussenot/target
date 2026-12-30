@@ -1,0 +1,480 @@
+{
+  "fixture": "linear-chain",
+  "catalog": {
+    "entityCount": 12,
+    "entityCountByKind": {"API": 1, "Component": 8, "Group": 2, "System": 1},
+    "entityRefs": [
+      "api:default/extra-api",
+      "component:default/a",
+      "component:default/b",
+      "component:default/c",
+      "component:default/d",
+      "component:default/extra-lib",
+      "component:default/extra-p1",
+      "component:default/extra-p2",
+      "component:default/extra-svc",
+      "group:default/team-extra",
+      "group:default/team-linear-chain",
+      "system:default/linear-chain"
+    ],
+    "relationCount": 31,
+    "relations": [
+      {"source": "api:default/extra-api", "type": "apiProvidedBy", "target": "component:default/extra-p1"},
+      {"source": "api:default/extra-api", "type": "apiProvidedBy", "target": "component:default/extra-p2"},
+      {"source": "component:default/a", "type": "dependsOn", "target": "component:default/b"},
+      {"source": "component:default/a", "type": "ownedBy", "target": "group:default/team-linear-chain"},
+      {"source": "component:default/a", "type": "partOf", "target": "system:default/linear-chain"},
+      {"source": "component:default/b", "type": "dependencyOf", "target": "component:default/a"},
+      {"source": "component:default/b", "type": "dependsOn", "target": "component:default/c"},
+      {"source": "component:default/b", "type": "ownedBy", "target": "group:default/team-linear-chain"},
+      {"source": "component:default/b", "type": "partOf", "target": "system:default/linear-chain"},
+      {"source": "component:default/c", "type": "dependencyOf", "target": "component:default/b"},
+      {"source": "component:default/c", "type": "dependsOn", "target": "component:default/d"},
+      {"source": "component:default/c", "type": "ownedBy", "target": "group:default/team-linear-chain"},
+      {"source": "component:default/c", "type": "partOf", "target": "system:default/linear-chain"},
+      {"source": "component:default/d", "type": "dependencyOf", "target": "component:default/c"},
+      {"source": "component:default/d", "type": "ownedBy", "target": "group:default/team-linear-chain"},
+      {"source": "component:default/d", "type": "partOf", "target": "system:default/linear-chain"},
+      {"source": "component:default/extra-p1", "type": "providesApi", "target": "api:default/extra-api"},
+      {"source": "component:default/extra-p2", "type": "providesApi", "target": "api:default/extra-api"},
+      {"source": "component:default/extra-svc", "type": "dependsOn", "target": "component:default/extra-missing"},
+      {"source": "component:default/extra-svc", "type": "ownedBy", "target": "group:default/team-extra"},
+      {"source": "group:default/team-extra", "type": "ownerOf", "target": "component:default/extra-svc"},
+      {"source": "group:default/team-linear-chain", "type": "ownerOf", "target": "component:default/a"},
+      {"source": "group:default/team-linear-chain", "type": "ownerOf", "target": "component:default/b"},
+      {"source": "group:default/team-linear-chain", "type": "ownerOf", "target": "component:default/c"},
+      {"source": "group:default/team-linear-chain", "type": "ownerOf", "target": "component:default/d"},
+      {"source": "group:default/team-linear-chain", "type": "ownerOf", "target": "system:default/linear-chain"},
+      {"source": "system:default/linear-chain", "type": "hasPart", "target": "component:default/a"},
+      {"source": "system:default/linear-chain", "type": "hasPart", "target": "component:default/b"},
+      {"source": "system:default/linear-chain", "type": "hasPart", "target": "component:default/c"},
+      {"source": "system:default/linear-chain", "type": "hasPart", "target": "component:default/d"},
+      {"source": "system:default/linear-chain", "type": "ownedBy", "target": "group:default/team-linear-chain"}
+    ],
+    "danglingTargets": ["component:default/extra-missing"]
+  },
+  "analysis": {
+    "thresholds": {
+      "excludedTypes": ["library"],
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "n": 8,
+    "masked": ["component:default/extra-lib"],
+    "rankPopulations": {"nodes": {"size": 8, "topRank": 1}, "edges": {"size": 5, "topRank": 1}},
+    "d": {
+      "edges": [
+        "api:default/extra-api api-provision component:default/extra-p1",
+        "api:default/extra-api api-provision component:default/extra-p2",
+        "component:default/a technical component:default/b",
+        "component:default/b technical component:default/c",
+        "component:default/c technical component:default/d"
+      ],
+      "leftOut": []
+    },
+    "dSimple": [
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p1",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "betweenness": {"num": 1, "den": 1, "rank": 4},
+        "labels": []
+      },
+      {
+        "source": "api:default/extra-api",
+        "target": "component:default/extra-p2",
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "betweenness": {"num": 1, "den": 1, "rank": 4},
+        "labels": []
+      },
+      {
+        "source": "component:default/a",
+        "target": "component:default/b",
+        "edgeIds": ["component:default/a technical component:default/b"],
+        "betweenness": {"num": 3, "den": 1, "rank": 2},
+        "labels": []
+      },
+      {
+        "source": "component:default/b",
+        "target": "component:default/c",
+        "edgeIds": ["component:default/b technical component:default/c"],
+        "betweenness": {"num": 4, "den": 1, "rank": 1},
+        "labels": []
+      },
+      {
+        "source": "component:default/c",
+        "target": "component:default/d",
+        "edgeIds": ["component:default/c technical component:default/d"],
+        "betweenness": {"num": 3, "den": 1, "rank": 2},
+        "labels": []
+      }
+    ],
+    "nodes": {
+      "api:default/extra-api": {
+        "kind": "API",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 6},
+        "fanOut": {
+          "direct": {"count": 2, "ids": ["component:default/extra-p1", "component:default/extra-p2"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 2,
+          "ids": ["component:default/extra-p1", "component:default/extra-p2"],
+          "byKind": {"Component": 2},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "depth": {"above": 0, "below": 1},
+        "betweenness": {"num": 0, "den": 1, "rank": 3},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "consumers": {"count": 0, "ids": []},
+        "labels": []
+      },
+      "component:default/a": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 6},
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["component:default/b"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {
+          "count": 3,
+          "ids": ["component:default/b", "component:default/c", "component:default/d"],
+          "byKind": {"Component": 3},
+          "bySystem": {"system:default/linear-chain": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-linear-chain": 3}
+        },
+        "depth": {"above": 0, "below": 3},
+        "betweenness": {"num": 0, "den": 1, "rank": 3},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/b": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/a"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["component:default/c"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "blastRadius": {
+          "count": 1,
+          "ids": ["component:default/a"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/linear-chain": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-linear-chain": 1}
+        },
+        "exposure": {
+          "count": 2,
+          "ids": ["component:default/c", "component:default/d"],
+          "byKind": {"Component": 2},
+          "bySystem": {"system:default/linear-chain": 2},
+          "byDomain": {},
+          "byOwner": {"group:default/team-linear-chain": 2}
+        },
+        "depth": {"above": 1, "below": 2},
+        "betweenness": {"num": 2, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/linear-chain"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-linear-chain"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/linear-chain"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-linear-chain"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/c": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/b"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": {"count": 1, "ids": ["component:default/d"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 2
+        },
+        "blastRadius": {
+          "count": 2,
+          "ids": ["component:default/a", "component:default/b"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 2},
+          "bySystem": {"system:default/linear-chain": 2},
+          "byDomain": {},
+          "byOwner": {"group:default/team-linear-chain": 2}
+        },
+        "exposure": {
+          "count": 1,
+          "ids": ["component:default/d"],
+          "byKind": {"Component": 1},
+          "bySystem": {"system:default/linear-chain": 1},
+          "byDomain": {},
+          "byOwner": {"group:default/team-linear-chain": 1}
+        },
+        "depth": {"above": 2, "below": 1},
+        "betweenness": {"num": 2, "den": 1, "rank": 1},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/linear-chain"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-linear-chain"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/linear-chain"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-linear-chain"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/d": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["component:default/c"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "blastRadius": {
+          "count": 3,
+          "ids": ["component:default/a", "component:default/b", "component:default/c"],
+          "throughMultiProviderApi": [],
+          "byKind": {"Component": 3},
+          "bySystem": {"system:default/linear-chain": 3},
+          "byDomain": {},
+          "byOwner": {"group:default/team-linear-chain": 3}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 3, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 3},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 1, "ids": ["system:default/linear-chain"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-linear-chain"]}
+          },
+          "transitive": {
+            "systems": {"count": 1, "ids": ["system:default/linear-chain"]},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 1, "ids": ["group:default/team-linear-chain"]}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-p1": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 3},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-p2": {
+        "kind": "Component",
+        "fanIn": {
+          "direct": {"count": 1, "ids": ["api:default/extra-api"]},
+          "viaExcluded": {"count": 0, "ids": []},
+          "rank": 1
+        },
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "blastRadius": {
+          "count": 1,
+          "ids": ["api:default/extra-api"],
+          "throughMultiProviderApi": ["api:default/extra-api"],
+          "byKind": {"API": 1},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 1, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 3},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      },
+      "component:default/extra-svc": {
+        "kind": "Component",
+        "fanIn": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 6},
+        "fanOut": {"direct": {"count": 0, "ids": []}, "viaExcluded": {"count": 0, "ids": []}, "rank": 5},
+        "blastRadius": {
+          "count": 0,
+          "ids": [],
+          "throughMultiProviderApi": [],
+          "byKind": {},
+          "bySystem": {},
+          "byDomain": {},
+          "byOwner": {}
+        },
+        "exposure": {"count": 0, "ids": [], "byKind": {}, "bySystem": {}, "byDomain": {}, "byOwner": {}},
+        "depth": {"above": 0, "below": 0},
+        "betweenness": {"num": 0, "den": 1, "rank": 3},
+        "sharing": {
+          "direct": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          },
+          "transitive": {
+            "systems": {"count": 0, "ids": []},
+            "domains": {"count": 0, "ids": []},
+            "owners": {"count": 0, "ids": []}
+          }
+        },
+        "labels": []
+      }
+    },
+    "cycles": [],
+    "notReportedAsCycle": [],
+    "islands": [
+      {
+        "size": 4,
+        "members": ["component:default/a", "component:default/b", "component:default/c", "component:default/d"]
+      },
+      {
+        "size": 3,
+        "members": ["api:default/extra-api", "component:default/extra-p1", "component:default/extra-p2"]
+      },
+      {"size": 1, "members": ["component:default/extra-lib"]},
+      {"size": 1, "members": ["component:default/extra-svc"]}
+    ],
+    "articulationPoints": [
+      {"id": "api:default/extra-api", "pieces": [1, 1], "separated": 1, "masked": false},
+      {"id": "component:default/b", "pieces": [1, 2], "separated": 1, "masked": false},
+      {"id": "component:default/c", "pieces": [1, 2], "separated": 1, "masked": false}
+    ],
+    "bridges": [
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p1"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p1"],
+        "masked": false
+      },
+      {
+        "nodes": ["api:default/extra-api", "component:default/extra-p2"],
+        "pieces": [1, 2],
+        "separated": 1,
+        "edgeIds": ["api:default/extra-api api-provision component:default/extra-p2"],
+        "masked": false
+      },
+      {
+        "nodes": ["component:default/a", "component:default/b"],
+        "pieces": [1, 3],
+        "separated": 1,
+        "edgeIds": ["component:default/a technical component:default/b"],
+        "masked": false
+      },
+      {
+        "nodes": ["component:default/b", "component:default/c"],
+        "pieces": [2, 2],
+        "separated": 2,
+        "edgeIds": ["component:default/b technical component:default/c"],
+        "masked": false
+      },
+      {
+        "nodes": ["component:default/c", "component:default/d"],
+        "pieces": [1, 3],
+        "separated": 1,
+        "edgeIds": ["component:default/c technical component:default/d"],
+        "masked": false
+      }
+    ]
+  }
+}

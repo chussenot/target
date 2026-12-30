@@ -33,9 +33,13 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 | `mise install` | the pinned toolchain, from `mise.lock` |
 | `mise run check` | commits, front matter, shellcheck, format, clippy with `-D warnings`, tests |
 | `mise run kind -- up` | the kind cluster (`docs/harness.md`) |
-| `mise run fixtures` | arrives with Slice 1 |
-| `mise run bench` | arrives with Slice 2 |
-| `mise run demo` | arrives with Slice 5 |
+| `mise run fixtures` | checks every fixture against its `expected.json` |
+| `mise run live-test` | ingest and coverage against the Backstage test application |
+| `mise run e2e` | the plugin in Chromium through the Backstage proxy to `target serve`; about 40 s, not part of `check` |
+| `mise run openapi` | rewrites `openapi/target.openapi.json` from the handlers; `check` only compares |
+| `mise run smoke` | the image and the manifests of `deploy/kubernetes` on the kind cluster: `/readyz`, a restart on the same volume, nothing written outside the data directory; about a minute once the image is built, not part of `check` |
+| `mise run bench` | time, peak memory and output size of every command at 10,000 entities |
+| `mise run demo` | the eleven acceptance points of brief §15 on fixtures, then the service and the plugin until Ctrl-C; `-- --no-serve` stops before the service |
 
 ## Rules
 
@@ -49,3 +53,12 @@ at the start of every session. When evidence contradicts the brief, follow §12.
 - `target/` is Cargo's build directory: ignore it only as `/target/`.
 - Spike code in `spikes/` is disposable and never becomes production code.
 - Recurring subagent roles live in `.claude/agents/`.
+
+## Work items
+
+- The plan is `openspec/changes/target-mvp/tasks.md`. Every task is one bead: `bd ready`,
+  `bd show <id>`, `bd update <id> --claim`, `bd close <id>`. `bd prime` prints the workflow.
+- Work on beads in the order of the plan. Close a bead only when its acceptance criteria are
+  met and `mise run check` passes, then tick its task in `tasks.md`.
+- `.beads/issues.jsonl` is the committed export. A new clone rebuilds the database with
+  `bd bootstrap`, never `bd init`.

@@ -2,7 +2,7 @@
 title: Development harness
 description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster and the Backstage test application.
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Development harness
@@ -17,10 +17,11 @@ taken, adapted and left is listed at the end.
 | Tool | Version | For |
 |---|---|---|
 | Rust | 1.100.1 (`rust-toolchain.toml`, through rustup) | the product |
-| Node | 26.15.1 | OpenSpec, `backstage/` |
-| Yarn | 4.19.0 | `backstage/` |
+| Node | 26.15.1 | OpenSpec, `backstage/`, `plugins/` |
+| Yarn | 4.19.0 | the workspace of `backstage/` and `plugins/` |
 | OpenSpec | 2.5.0 | specifications (Stage C) |
 | Beads (`bd`) | 1.4.2 | work queue (Stage D) |
+| cargo-deny | 0.22.3 | advisories, licences, banned crates and sources (`deny.toml`) |
 | Cocogitto | 7.0.0 | commit gate, releases |
 | shellcheck | 0.12.0 | `lint-scripts` |
 | kind, kubectl | 0.33.0, 1.37.4 | deployment smoke test |
@@ -43,12 +44,22 @@ when they disagree. `mise run outdated` lists what has a newer release.
 | `commits-check` | every commit since `main` is a conventional commit | `ci` (pull requests) |
 | `check-docs` | every Markdown file has front matter with `title` and `description` | `ci` |
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh` | `ci` |
-| `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests; a no-op until the workspace exists | `ci` |
-| `backstage` | `backstage/`: install from `yarn.lock`, types, lint, build | `ci` |
+| `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
+| `rust` | `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
+| `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
+| `plugin` | `plugins/backstage-plugin-target`: its generated types equal what `openapi/target.openapi.json` gives, then types, lint and component tests; needs the install of `backstage` | `ci`, through `backstage` |
+| `plugin-types` | writes the plugin's types from `openapi/target.openapi.json`; `plugin` only compares; not part of `check` | |
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
+| `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
+| `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
+| `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
+| `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
-| `fixtures`, `bench`, `demo` | arrive with Slices 1, 2 and 5 | |
+| `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `fixtures/tools/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
+| `openapi` | writes `openapi/target.openapi.json`, the committed copy of the OpenAPI document, from the handlers of `target serve`; `rust` only compares the two and fails when they differ (`crates/target-cli/tests/serve_openapi.rs`); not part of `check` | |
+| `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`; the steps of the snapshot load and the parts of the analysis; the time to ready, the request latencies (median, 95th percentile) and the resident memory of `target serve`; then all of it but `diff` again on `generated-dense`, one large cycle; one line per measure (`crates/target-cli/examples/bench.rs`). The recorded run is `docs/studies/performance-baseline.md`; not part of `check`, and no threshold | |
+| `demo` | `scripts/demo.sh`: builds `target`, runs ingest, coverage, targets, dossier, what-if and diff on fixtures read from their files, checks each exit status and output, and prints one line per acceptance point of brief §15; then starts `target serve` and the test Backstage with tokens made for the run, checks the proxy, prints the URL and waits for Ctrl-C. `mise run demo -- --no-serve` (or `DEMO_NO_SERVE=1`) stops before the service: under a second after the build, no Node, no port. It stops what it started on every exit and writes in a temporary directory only, build directories apart. The service part needs `mise run backstage` done once; not part of `check` | `ci.yml`, with `--no-serve` |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
 commands run through mise: worktrees share one build directory, and no `target/` directory
@@ -58,9 +69,15 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `rust`, `backstage`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
+
+`mise run smoke` is in no workflow: it was run in a cloud session only, and nothing here shows
+that `scripts/kind.sh` and the image build behave the same on a GitHub runner ([R30](risks.md)).
+Neither is `mise run bench`, nor the full-size test of `generated-large`
+(`cargo test --release -p target-cli --test generated_large -- --ignored`): `rust` runs its
+checks at 2,000 entities.
 
 Actions are pinned by commit SHA. There is no automatic merge: the review gates of the brief
 (§12.2) are on.
@@ -97,25 +114,278 @@ scripts/kind.sh down
 - Give containers `--memory`. The machine has 4 cores and 16 GB without swap.
 - `KIND_CLUSTER=name` selects another cluster.
 
-The cluster is for the deployment smoke test of Slice 5. Nothing else needs it.
+The cluster is for the deployment smoke test. Nothing else needs it.
+
+### The image
+
+```bash
+mise run image                       # target:<version of the workspace>
+scripts/image.sh target NAME:TAG     # the same, under another name
+docker run --rm --read-only --volume "$PWD/fixtures/star:/fixture:ro" target:0.1.0 ingest --from-file /fixture
+```
+
+The `Dockerfile` has two stages. The first builds the binary with the official Rust image of
+the version of `rust-toolchain.toml`, on Alpine, pinned by digest (`scripts/pins_test.sh`
+fails when the two versions differ): the target there is musl, so the binary is linked
+statically. The second starts from nothing and holds three things: the binary, the CA bundle
+of the first stage, with which the certificate of the catalog is verified, and an empty
+`/data` owned by the user the image runs as, `65532`. The image is 19.9 MB, 5.8 MB
+compressed.
+
+The binary is built inside the build and not copied from this machine, so that the image
+depends on the `Dockerfile` and the sources only: the binary `cargo build` makes here is linked
+against the C library of this machine and would not run on an empty image, and a musl build on
+the host would need one more toolchain target installed everywhere. The price is a build of
+about four minutes when no layer is cached.
+
+- Behind the proxy of a cloud session, cargo inside the build needs the proxy, the network of
+  the host and the CA of the proxy. `scripts/image.sh` passes them when `HTTPS_PROXY` is set:
+  the proxy as a build argument Docker keeps out of the image, the CA (`CARGO_HTTP_CAINFO`, or
+  `IMAGE_CA_BUNDLE`) as a build secret. Neither is in a layer. Elsewhere it is a plain
+  `docker build`.
+- A catalog behind a private CA: mount its bundle and name it in `SSL_CERT_FILE`.
+- The musl binary is slower than the one `mise run bench` measures, which is linked against
+  glibc. The allocator of musl is the likely cause; it was not profiled. On `generated-large`
+  (10,000 entities), same machine, three runs, shortest time and largest peak resident set:
+
+  | Command | glibc, as benchmarked | musl, as in the image |
+  |---|---|---|
+  | `ingest --from-file` | 1,105.8 ms, 287,784 kB | 1,538.7 ms, 256,048 kB |
+  | `targets --threads 1` | 410.0 ms, 138,476 kB | 759.8 ms, 107,568 kB |
+  | `targets --threads 4` | 364.2 ms, 148,100 kB | 819.4 ms, 107,524 kB |
+  | `whatif --recompute-betweenness` | 416.5 ms, 141,992 kB | 904.8 ms, 110,136 kB |
+
+  The service in the image was not benchmarked. Another allocator, or a glibc binary on a
+  small base image, are the two ways to look for the gap; neither was tried. It is an open
+  decision: [performance baseline](studies/performance-baseline.md), "The image", and
+  [R26](risks.md).
+- `docker build --target mock-catalog` gives a second image that is test only: the mock
+  catalog of the integration tests as a program (`crates/target-cli/examples/mock_catalog.rs`).
+  The same program, with `--page-size 3`, is the paginated catalog of point 1 of
+  `mise run demo`.
+
+### The manifests
+
+`deploy/kubernetes` is what [architecture](architecture.md) §9 draws, as a kustomize base
+(`kubectl apply --kustomize`, no other tool):
+
+| File | Holds |
+|---|---|
+| `deployment.yaml` | one replica, `Recreate`; user and group `65532`, never root; read-only root filesystem, no privilege escalation, every capability dropped, the default seccomp profile, no service account token; `/data` the only volume; liveness on `/healthz`, readiness on `/readyz`; the two tokens from the Secret `target` |
+| `service.yaml` | `target:8080`, where the Backstage proxy sends what it forwards |
+| `persistentvolumeclaim.yaml` | 2 Gi for the snapshot files; replace it by an `emptyDir` for a service without history |
+| `networkpolicy.yaml` | ingress from the pods labelled `app.kubernetes.io/name: backstage` only; the label is a placeholder for the operator's |
+
+The Secret is in no file: create it from your secret store, with the keys
+`TARGET_CATALOG_TOKEN` and `TARGET_API_TOKEN`. An overlay of your own sets the namespace, the
+image and `TARGET_CATALOG_URL`; `deploy/smoke` is an example of one, for the test.
+
+Requests are 250m of CPU and 384 Mi, limits 2 CPUs and 1 Gi, with `--threads 2`. They are
+sized for 10,000 entities from the [performance baseline](studies/performance-baseline.md):
+the service holds 100 to 220 MB there, and one ingest peaks at 290 MB as a command. The memory
+of a refresh inside the service, which keeps two analyses while it reads a third snapshot, was
+not measured: the limit leaves room for it and is not a measured bound.
+
+### Deployment smoke test
+
+```bash
+mise run smoke                 # about a minute once the image is built
+SMOKE_KEEP=1 mise run smoke    # keeps the namespace, the cluster and the logs
+```
+
+`scripts/smoke.sh` is the only test that runs the image, and the only one that runs the
+service in Kubernetes. It is not part of `mise run check`: it needs the Docker daemon. It
+builds the two images, starts the cluster when there is none, copies the images into the node
+and applies `deploy/smoke` to the namespace `target-smoke`: the manifests of
+`deploy/kubernetes` unchanged, plus a stand-in catalog, the image tags, the stand-in as
+`TARGET_CATALOG_URL` and a refresh every two seconds. The Secret is made by the script, with
+two tokens generated for the run, given to `kubectl` on its standard input and never printed.
+
+The service gets its snapshot as it does in production, by reading a catalog: the stand-in is
+the mock catalog of the integration tests, serving `fixtures/star` from a ConfigMap. The volume
+is not seeded.
+
+One line per check. The scenarios are those of spec `http-api`, "Single read-only container":
+
+| Check | Shows |
+|---|---|
+| The image holds one binary and the CA bundle, runs as `65532`, and ingests `fixtures/star` under `docker run --read-only` | the image, before any cluster; the snapshot id the next checks expect |
+| One process, not root, no capability, no new privilege, `/` mounted read-only and `/data` read-write | what the manifests promise, read on the node from `/proc/<pid>` of the service |
+| Empty volume, no catalog yet: `/healthz` 200, `/readyz` 503, the API 401 without the token and 503 with it | "Empty volume, then restart", before the first ingest |
+| The stand-in catalog starts: `/readyz` 200, the readiness probe passes, `/api/v1/targets` answers the `star` snapshot | the same scenario: `/readyz` goes from `503` to `200` |
+| The catalog stopped and the pod deleted: the new pod, on the same volume, answers `/readyz` 200 and the same `snapshot.id`, read from the volume | the same scenario: the restart |
+| Every file the container sees outside `/data`, `/proc` and `/sys`, listed from the node with size, time and digest before the first ingest and after an ingest, a refresh and one request to every route of the OpenAPI document: the two listings are equal, and `/data` holds files | "Nothing written outside the data directory": every file created or changed lies under the data directory |
+| The same listings, equal too, on a second pod of the same image and arguments whose root filesystem is writable; no refusal in the log | the same scenario: no write to the root filesystem was attempted and refused. A refused write leaves nothing to list; on a writable root it would have left a file or changed a directory |
+| The tokens occur in no pod log, no output of the run and no file of the data directory; no manifest declares a Secret | the tokens are neither logged nor stored nor committed |
+
+Requests go through `kubectl port-forward` to the pod, on a local port kubectl chooses.
+
+It removes what it made on every exit, failure and interrupt included: the port-forwards by
+their process ids, the namespace, its two images from the node, and the cluster when it
+created it; a node it found stopped is stopped again. The two images stay in Docker on the
+machine, as build products. `SMOKE_KEEP=1` keeps the namespace, the cluster and the temporary
+directory with the logs; the test refuses to run while the namespace of a kept run exists.
+`SMOKE_TIMEOUT` (seconds, default 180) bounds each wait.
+
+It does not cover: whether the NetworkPolicy is enforced (the cluster has no pod to connect
+from, and requests through a port-forward are not subject to it), a catalog over HTTPS, a
+volume other than the local-path volume of kind, a node of another architecture, and a write
+the service would attempt and undo without changing the time of a directory.
 
 ## Backstage test application
 
 `backstage/` is a Backstage 1.58.0 app for developing TARGET. It is not a Backstage to
-deploy and holds no TARGET plugin yet.
+deploy. It installs the plugin of `plugins/backstage-plugin-target`: `packages/app` names it
+in its dependencies and `app.packages: all` finds it there.
+
+The repository root is the Yarn workspace: `package.json`, `yarn.lock` and `.yarnrc.yml` are
+there, with `backstage/` and `plugins/*` as its members, so that one install serves both and
+the application and the plugin resolve one copy of React and of every Backstage package. The
+plugin could not be a member of a workspace rooted in `backstage/`: it is outside that
+directory. `backstage/` stays the root the Backstage CLI works from for the application (its
+`app-config.yaml`, `backstage.json` and `tsconfig.json`).
 
 ```bash
 TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 ```
 
 - Backend plugins: app, auth with the guest provider, catalog, proxy. SQLite in memory.
+- Frontend plugins: the catalog, Catalog Graph (`@backstage/plugin-catalog-graph` 0.7.0, the
+  version of Backstage 1.58.0), which the links of a dossier and of the explorer lead to, and
+  the plugin of this repository.
 - `backstage/catalog/` is a 15-entity example catalog: two systems in one domain, a
   `library` component, a database shared by both systems, one dangling `dependsOn`, one API
   with two providers.
 - The static token is restricted to `catalog.entity.read`, as
   [ADR 0004](adr/0004-catalog-access.md) requires. The backend refuses to start without it.
 - The proxy endpoint `/target` is configured as in brief §4.3, towards `TARGET_URL`
-  (default `http://127.0.0.1:8080`).
+  (default `http://127.0.0.1:8080`). The token it adds is `TARGET_API_TOKEN` of the
+  backend's environment: it is in no file, and the browser never receives it.
+
+### The plugin in a browser
+
+`target serve` on a fixture, behind the proxy of the test application:
+
+```bash
+export TARGET_API_TOKEN=local-api-token          # the same value for both processes
+export TARGET_DATA_DIR="$(mktemp -d)"
+target ingest --from-file fixtures/shared-database
+target serve --listen 127.0.0.1:8080 &
+TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
+```
+
+Then `http://127.0.0.1:7007/target`, entering as a guest. The backend serves the application
+as it was built when the backend started: after a change of the plugin, `mise run backstage`
+and start it again. `scripts/record_plugin_responses.sh` records the answers the component
+tests of the plugin replay.
+
+### Live test
+
+```bash
+mise run backstage    # once: the dependencies and the build of backstage/
+mise run live-test    # about 30 s after that
+```
+
+`scripts/live_test.sh` is the only test that runs `target` against a real catalog backend;
+every other test uses a mock catalog or files. It is not part of `mise run check`: it needs
+the Node dependencies installed and `backstage/` built, and port 7007 free. In CI it is
+a step of the `backstage` job, after the build.
+
+It builds the `target` binary, starts the backend with `yarn start` and a token generated
+for the run, waits until the catalog holds every entity of `backstage/catalog/` and has
+stopped changing, and prints one line per check:
+
+| Check | Proves |
+|---|---|
+| Two ingests print one snapshot id; the second says `already stored` | Idempotent ingestion against a live backend (risk R24) |
+| The backend is restarted, the entities get new uids, a third ingest prints the same id; the data directory holds one snapshot | `uid`, `etag` and the other volatile fields are outside the id |
+| `target coverage --format json` against the catalog files: entities by kind, the three `Location` entities counted and not ingested, `money-lib` excluded as a `library`, the dangling `dependsOn` to `legacy-mailer`, `payments-api` with two declared providers | The coverage report states what the catalog declares. The expected values are computed from `backstage/catalog/*.yaml` and `app-config.yaml` by `scripts/live_test_expected.js`, not copied from a run |
+| Without `TARGET_CATALOG_TOKEN`, and with a token the backend refuses (`401`): exit status 1, the cause on standard error, no snapshot | Authentication failures against the real API |
+| The token occurs in no output of any run and in no file of the data directories | The token is neither logged nor stored |
+
+The backend it started is stopped on every exit, and its files are in a temporary directory
+removed at the end; `LIVE_TEST_KEEP=1` keeps it, with the backend's log and the output of
+every `target` run. `LIVE_TEST_START_TIMEOUT` (seconds, default 240) bounds one start of the
+backend. The test refuses to run when something already listens on `127.0.0.1:7007`.
+
+It does not cover: a PostgreSQL-backed catalog, a catalog that changes during the ingest,
+rate limiting, pagination over more than one page (the example catalog has 18 entities).
+The mock-catalog tests of `crates/target-cli/tests/` cover the last three, and `mise run demo`
+ingests a fixture from the mock catalog three entities to a page. No real catalog API of more
+than one page was ever read.
+
+### End-to-end browser test
+
+```bash
+mise run backstage    # once: the dependencies of the workspace
+mise run e2e          # about 40 s after that
+```
+
+`scripts/e2e.sh` is the only test that runs the plugin in a browser, and the only one in which
+the browser, the Backstage proxy and `target serve` are all real: the component tests of the
+plugin replay recorded answers. It is not part of `mise run check`: it needs a browser, the
+Node dependencies installed, and `127.0.0.1:7007` and `127.0.0.1:8792` free
+(`E2E_TARGET_PORT` changes the second). In CI it is a step of the `backstage` job, after the
+live test.
+
+The browser is Chromium, driven by Playwright (`@playwright/test`, pinned exactly in the root
+`package.json`; the tests are in `e2e/`). Where the Chromium of that version is not installed:
+
+```bash
+yarn playwright install --with-deps chromium
+```
+
+The script type-checks the tests, builds the `target` binary and the application (so the
+browser never runs an older plugin than the one in the tree), ingests four catalogs into a
+temporary directory, and starts the backend with tokens generated for the run: they are in the
+environment of the processes that need them, in no file, and never printed. The tests start
+and stop `target serve` themselves, without a trace, a video or a screenshot.
+
+| Catalog | Served for |
+|---|---|
+| `fixtures/shared-database` | both views, the dossier, the what-if, the explorer |
+| the same with one more entity | the snapshot a refresh would bring |
+| 200 generated entities (`fixtures/README.md`) | more targets than a page: the cursor |
+| `backstage/catalog`, read from the backend as `target ingest` reads it | the links from a dossier to Catalog Graph and to the catalog, whose pages exist for these entities only |
+
+One line per test, each named after the scenarios of spec `topology-visualization` it shows:
+
+| Test | Shows |
+|---|---|
+| Entry opens the Targets view; Exclusions stated; Table | The navigation entry, the snapshot id, its ingestion time and the excluded types with their counts, the rows in the order of the API, "Potential SPOF" and "upper bound over declared dependencies" |
+| Sorting is delegated to the API | A column header asks the API for that order, on the pinned snapshot, and the rows are shown in the order answered |
+| Facet by kind | The facet goes to the API, the active facet is shown, the row of the shared database keeps its values, clearing restores the list |
+| Blast radius label; What-if | The dossier of the selected target and a what-if, both asked of the table's snapshot; nothing is modified |
+| From dossier to explorer; Expanding a node; Node details | The explorer centred on the same target and snapshot, the canvas and its text form with the entities and edges the API returned, a selected entity, its expansion added to what is drawn |
+| Explorer has its own address; No entity chosen; Start from search | The overview and no neighbourhood request until an entity is chosen by search or by the address |
+| Requests go through the proxy | Every TARGET request of both views is a GET to `/api/proxy/target/` that succeeds |
+| Link from the dossier panel | Catalog Graph opens rooted at the entity (`@backstage/plugin-catalog-graph` is installed in the application for this) |
+| Service down; Retry succeeds | With `target serve` stopped: "TARGET is unavailable", a retry, no table. Started again, the retry loads the view |
+| Unauthorized | With `target serve` asking for a token the proxy does not send: `401`, "Access was refused" in both views |
+| Snapshot no longer held | A second page, then `410` for the cursor, and `404` for an expansion, once the service serves another snapshot: "The data was refreshed", nothing of the two snapshots shown together, and a reload on the current one |
+
+Every test also ends with the same three checks on everything its browser sent and received:
+the TARGET token is in no request, no response, no console message and no page; the browser
+called the address of the application and no other, so never the service itself; every TARGET
+request was a GET to the proxy endpoint with the user's Backstage credential. After the tests
+the script reads the logs: `target serve` and the proxy saw GET only, and neither token is in
+a log or a data directory.
+
+The service loses a snapshot here by being started again on another data directory, not by
+two refreshes: a refresh needs a catalog that changes twice under the test. The refresh
+itself, and a pinned view that survives one, are held by `crates/target-cli/tests/serve_refresh.rs`
+and by the component tests of the plugin.
+
+Every process the script or the tests start is stopped on every exit, failure and interrupt
+included; the script then checks that none is left and that both ports are free, and fails
+otherwise. Its files are in a temporary directory removed at the end; `E2E_KEEP=1` keeps it,
+with the logs of the backend, of every `target serve` and of Playwright. Arguments after `--`
+go to `playwright test`: `mise run e2e -- --grep Unauthorized`.
+
+It does not cover: path highlighting, the direction and class filters, the grouping toggle,
+truncation on a hub, the removal limit of a what-if, the Markdown form of a dossier, API text
+rendered as text, a sign-in other than the guest's, a browser other than Chromium, and a
+refresh while a view is open. The component tests of the plugin cover all but the last three.
 
 ## From a2p: taken, adapted, left
 
@@ -124,4 +394,17 @@ TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 | Taken | locked mise pins, `scripts/kind.sh`, `scripts/kind.yaml`, pull request template, Cocogitto hooks and changelog template, `commits-check`, `pins_test.sh`, `outdated.sh` with `tools.yml`, Dependabot for actions |
 | Adapted | session hook (no pact, recount or Ponytail), `ci.yml` (Rust gates), `check-docs.sh` (front matter keys only), shared build directory (Cargo instead of Go), Backstage test application (no a2p plugin; proxy and example catalog added) |
 | Left | `scripts/platform.sh` and `platform/` (Argo CD, Crossplane, GitLab, runner, Terraform, database), automatic merge, "decide, do not ask", the Diátaxis and MkDocs rules, the resource sampler and `trim.sh` |
-| Later | `.beads/` hooks and `.gitattributes` with Stage D; pact and recount if Stage E runs several agents |
+| Later | pact and recount if Stage E runs several agents |
+
+## Plan and work items
+
+- `openspec/changes/target-mvp/` holds the proposal, the design, one spec per capability and
+  `tasks.md`. `mise run openspec-check` validates it strictly and is part of `mise run check`.
+- `.beads/` holds the work queue: one epic per slice, one bead per task, numbered like the
+  plan (`tgt-2.5` is task 2.5). `scripts/beads-from-tasks.py <change>` built them, with the
+  blockers listed in that script. `.beads/issues.jsonl` is the committed export; the database
+  itself is not committed, and the session hook rebuilds it with `bd bootstrap`.
+- `bd init` also writes instruction files for other coding tools (`AGENTS.md`, `.codex/`,
+  `.cursor/`, `.agents/`). They were removed: this repository keeps one instruction file,
+  `CLAUDE.md`.
+- Git hooks come from `.beads/hooks/` (`core.hooksPath`); they keep the export in step with commits.

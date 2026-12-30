@@ -1,8 +1,8 @@
 ---
 title: "ADR 0004: Catalog access through by-query with a read-only static token"
 description: "Confirms brief §4.4 with four safeguards found by the spike."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0004: Catalog access through by-query with a read-only static token

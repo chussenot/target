@@ -1,0 +1,122 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "4745972665a3131640f6d21b89d1723e8aa4d671682f1c12206ae5d4b1c03ec7",
+    "firstIngestedAt": "2026-12-29T21:41:02.080Z",
+    "lastSeenAt": "2026-12-29T21:41:02.080Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "bySystem": {
+      "groups": [
+        {
+          "ref": "system:default/data",
+          "label": "system:default/data",
+          "nodes": 1
+        },
+        {
+          "ref": "system:default/orders",
+          "label": "system:default/orders",
+          "nodes": 2
+        },
+        {
+          "ref": "system:default/payments",
+          "label": "system:default/payments",
+          "nodes": 1
+        },
+        {
+          "ref": "system:default/shipping",
+          "label": "system:default/shipping",
+          "nodes": 1
+        },
+        {
+          "ref": "system:default/storefront",
+          "label": "system:default/storefront",
+          "nodes": 1
+        },
+        {
+          "ref": null,
+          "label": "not declared",
+          "nodes": 4
+        }
+      ],
+      "edges": [
+        {
+          "source": "system:default/orders",
+          "target": "system:default/data",
+          "edges": 2
+        },
+        {
+          "source": "system:default/payments",
+          "target": "system:default/data",
+          "edges": 1
+        },
+        {
+          "source": "system:default/shipping",
+          "target": "system:default/data",
+          "edges": 1
+        },
+        {
+          "source": "system:default/storefront",
+          "target": "system:default/orders",
+          "edges": 2
+        },
+        {
+          "source": "system:default/storefront",
+          "target": "system:default/payments",
+          "edges": 1
+        },
+        {
+          "source": "system:default/storefront",
+          "target": "system:default/shipping",
+          "edges": 1
+        }
+      ]
+    },
+    "byDomain": {
+      "groups": [
+        {
+          "ref": "domain:default/retail",
+          "label": "domain:default/retail",
+          "nodes": 6
+        },
+        {
+          "ref": null,
+          "label": "not declared",
+          "nodes": 4
+        }
+      ],
+      "edges": []
+    },
+    "excludedNodes": 1,
+    "excludedEdges": 0
+  }
+}

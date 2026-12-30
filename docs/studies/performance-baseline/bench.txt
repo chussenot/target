@@ -1,0 +1,61 @@
+# target bench: tool version 0.1.0, profile release, seed 20261229, 3 runs per measure (shortest time, largest peak), 200 requests per request line and 20 per what-if line, default threads 4
+# catalog generated-large: 10000 entities, 40000 declared relations, 79980 relation entries, 8221694 bytes of YAML, generated in 62.2 ms
+# catalog generated-large-later: 10000 entities, 40040 declared relations, 80060 relation entries, 8227877 bytes of YAML, generated in 64.7 ms
+ingest wall_ms=1185.7 peak_rss_kb=288032 output_bytes=451
+# snapshot 33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9; dossier and what-if of resource:default/db-00001; diff with 37810f298b01793463bca3be6c2bff278aff76280ad16f636f7a90d9ff9b18a2
+coverage wall_ms=249.5 peak_rss_kb=95964 output_bytes=1914735
+targets.threads=1 wall_ms=420.1 peak_rss_kb=143836 output_bytes=21136581
+targets.threads=4 wall_ms=381.0 peak_rss_kb=152408 output_bytes=21136581
+dossier wall_ms=311.1 peak_rss_kb=103520 output_bytes=2167929
+whatif wall_ms=407.1 peak_rss_kb=125348 output_bytes=286231
+whatif.recompute-betweenness wall_ms=444.7 peak_rss_kb=148196 output_bytes=7273446
+diff wall_ms=396.2 peak_rss_kb=144996 output_bytes=4462
+load.read wall_ms=12.4 rss_kb=26112
+load.parse wall_ms=68.1 rss_kb=65064
+load.verify-id wall_ms=85.9 rss_kb=66336
+load.whole wall_ms=157.7 rss_kb=68628
+# load: a snapshot file of 22309988 bytes; peak resident set 96352 kB once loaded
+analysis.projection wall_ms=23.7
+analysis.structure wall_ms=3.4
+analysis.betweenness wall_ms=50.4
+analysis.reach wall_ms=34.7
+analysis.closures wall_ms=15.0
+analysis.whole wall_ms=134.3
+analysis.whole.threads=4 wall_ms=114.3
+# analysis: 9615 nodes of D (9066 unmasked), 20825 edges of D, 20810 edges of D-simple, 10 cycles, the largest of 3 nodes, 267 islands, 745586 members over every blast radius and exposure
+serve.ready wall_ms=323.7 rss_kb=100068 peak_rss_kb=100068
+serve.targets.limit=50 requests=200 p50_ms=26.81 p95_ms=31.14 max_ms=57.64 body_bytes=217109
+serve.dossier requests=200 p50_ms=9.26 p95_ms=13.91 max_ms=26.38 body_bytes=153771
+serve.neighborhood.depth=2 requests=200 p50_ms=1.45 p95_ms=1.80 max_ms=4.63 body_bytes=119774
+serve.whatif requests=20 p50_ms=93.36 p95_ms=123.20 max_ms=169.75 body_bytes=214504
+serve.whatif.recompute-betweenness requests=20 p50_ms=163.11 p95_ms=170.77 max_ms=199.71 body_bytes=4873164
+serve.after-requests rss_kb=142456 peak_rss_kb=142456
+# catalog generated-dense: 10385 entities (10000 Components, APIs and Resources), 40000 dependency declarations of 60626 declared relations, 121252 relation entries, 10669905 bytes of YAML, generated in 97.6 ms
+dense.ingest wall_ms=1516.7 peak_rss_kb=362868 output_bytes=400
+# dense: snapshot 793b5fa40341534c0c51dfb0d536f0ce891f897ee432f064f0774065ef212283; dossier and what-if of resource:default/db-00001
+dense.coverage wall_ms=327.3 peak_rss_kb=130688 output_bytes=2252972
+dense.targets.threads=1 wall_ms=2613.5 peak_rss_kb=227932 output_bytes=32167655
+dense.targets.threads=4 wall_ms=1180.0 peak_rss_kb=244668 output_bytes=32167655
+dense.dossier wall_ms=983.7 peak_rss_kb=145256 output_bytes=2491045
+dense.whatif wall_ms=1156.9 peak_rss_kb=191980 output_bytes=298907
+dense.whatif.recompute-betweenness wall_ms=1734.8 peak_rss_kb=232052 output_bytes=13488547
+dense.load.read wall_ms=17.7 rss_kb=34828
+dense.load.parse wall_ms=123.9 rss_kb=88556
+dense.load.verify-id wall_ms=116.4 rss_kb=89892
+dense.load.whole wall_ms=222.5 rss_kb=112564
+# dense.load: a snapshot file of 31255509 bytes; peak resident set 152020 kB once loaded
+dense.analysis.projection wall_ms=42.0
+dense.analysis.structure wall_ms=4.8
+dense.analysis.betweenness wall_ms=2071.1
+dense.analysis.reach wall_ms=2680.1
+dense.analysis.closures wall_ms=14.9
+dense.analysis.whole wall_ms=2185.8
+dense.analysis.whole.threads=4 wall_ms=691.4
+# dense.analysis: 10000 nodes of D (10000 unmasked), 40000 edges of D, 39650 edges of D-simple, 1 cycles, the largest of 1738 nodes, 318 islands, 43018204 members over every blast radius and exposure
+dense.serve.ready wall_ms=997.7 rss_kb=142988 peak_rss_kb=142988
+dense.serve.targets.limit=50 requests=200 p50_ms=33.10 p95_ms=35.38 max_ms=48.10 body_bytes=161993
+dense.serve.dossier requests=200 p50_ms=11.87 p95_ms=12.46 max_ms=15.30 body_bytes=82630
+dense.serve.neighborhood.depth=2 requests=200 p50_ms=1.51 p95_ms=2.47 max_ms=7.26 body_bytes=120422
+dense.serve.whatif requests=20 p50_ms=156.48 p95_ms=160.28 max_ms=172.87 body_bytes=223049
+dense.serve.whatif.recompute-betweenness requests=20 p50_ms=2289.70 p95_ms=2306.28 max_ms=2415.37 body_bytes=9038819
+dense.serve.after-requests rss_kb=218240 peak_rss_kb=218240

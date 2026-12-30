@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = ["crates/target-core", "crates/target-cli", "crates/target-fixtures"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "UNLICENSED"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"
+
+[workspace.dependencies]
+target-core = { path = "crates/target-core" }
+# Development only: the generator of `generated-large`. A dev-dependency, never a dependency.
+target-fixtures = { path = "crates/target-fixtures" }
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+# Floor 1.0.157: RUSTSEC-2026-0650, a stack overflow on deep input (docs/studies/api-definition-parsing.md).
+serde_json = { version = "1.0.157", features = ["raw_value"] }
+# YAML. Pinned exactly: one maintainer, frequent releases (docs/adr/0013-do-not-store-definitions.md).
+serde-saphyr = { version = "=3.2.0", default-features = false, features = ["deserialize"] }
+# The protobuf and GraphQL definition parsers (docs/adr/0013-do-not-store-definitions.md).
+protox-parse = "0.10.0"
+apollo-parser = "0.8.8"
+sha2 = "0.10"
+# The worker threads of betweenness (docs/adr/0009-deterministic-betweenness.md).
+rayon = "1.12.0"
+# Test oracle of betweenness only, never in the shipped binary: dev-dependencies of target-core.
+# Pinned exactly: ADR 0009 measured this version.
+rustworkx-core = "=0.18.1"
+petgraph = "=0.8.3"
+thiserror = "2.0"
+# The catalog client (docs/adr/0004-catalog-access.md). rustls only, never native TLS; no
+# HTTP/2, no proxy discovery, no body decoding helpers: the client needs none of them.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+tokio = { version = "1.55", features = ["time"] }
+# The HTTP service (docs/architecture.md §2). axum is the router only: no default feature,
+# so no form, JSON or multipart extractor (the service reads no request body), no WebSocket
+# and no `axum::serve`, which sets no limit on a request head.
+axum = { version = "0.8.9", default-features = false, features = ["matched-path", "query"] }
+# The HTTP/1 connections of `target serve`, driven directly so that the size of a request
+# head, the number of headers and the time to send them are bounded.
+hyper = { version = "1.13.1", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1.23", default-features = false, features = ["tokio"] }
+# `tower::Service`, the trait the router is called through; `util` in tests only, for
+# `ServiceExt::oneshot`.
+tower = { version = "0.5.3", default-features = false }
+# The logs of `target serve`: one JSON object per record on standard error.
+tracing = { version = "0.1.45", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "json", "registry", "std"] }
+# The constant-time comparison of the API token (docs/architecture.md §8).
+subtle = "2.6.1"
+# The OpenAPI document of `target serve` (docs/architecture.md §7): the schema derives of the
+# response types and the document they assemble. Pinned exactly: the committed document is its
+# output, byte for byte. `macros` only: no web-framework glue, no YAML, no time crate.
+utoipa = { version = "=6.0.0", default-features = false, features = ["macros"] }
+
+[profile.release]
+lto = "thin"

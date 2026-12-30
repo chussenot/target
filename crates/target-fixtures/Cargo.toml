@@ -1,0 +1,18 @@
+[package]
+name = "target-fixtures"
+description = "Development only: the seeded generator of the `generated-large` fixture. Never a dependency of the `target` binary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "generated-large"
+path = "src/bin/generated_large.rs"
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

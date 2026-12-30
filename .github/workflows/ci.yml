@@ -31,10 +31,19 @@ jobs:
       # rustup reads rust-toolchain.toml and installs the pinned toolchain on first use.
       - run: mise run check-docs
       - run: mise run lint-scripts
+      - run: mise run openspec-check
       - run: mise run rust
+      # The naive oracle recomputes every fixture expectation, independently of the crates.
+      - run: mise run fixtures
+      # The acceptance points of brief §15 that need no service, on the binary and the mock
+      # catalog `rust` built: docs/demo.md. A few seconds. Point 1 ingests a fixture from the
+      # mock catalog, on a loopback port, three entities to a page.
+      - run: mise run demo -- --no-serve
 
   backstage:
-    name: backstage test application
+    # `mise run backstage` runs the plugin's gates (generated types, types, lint, component
+    # tests) before it builds the application that installs the plugin.
+    name: plugin and backstage test application
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,6 +51,13 @@ jobs:
         with:
           version: ${{ env.MISE_VERSION }}
       - run: mise run backstage
+      # `target` against the backend just built: docs/harness.md, "Live test". rustup
+      # installs the pinned toolchain on first use.
+      - run: mise run live-test
+      # The plugin in a browser, through the proxy, against `target serve`: docs/harness.md,
+      # "End-to-end browser test". Chromium only, at the version of the pinned Playwright.
+      - run: mise exec -- yarn playwright install --with-deps chromium
+      - run: mise run e2e
 
   commits:
     # Every commit of a pull request must be conventional: Cocogitto derives the

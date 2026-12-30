@@ -1,0 +1,367 @@
+# Fixture `relation-edge-cases`: one entity or relation per rule of spec canonical-graph-model
+# that the shape fixtures do not exercise. Not a shape fixture: it has no island.
+# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
+# The system and the group most entities name.
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: edge
+  namespace: default
+spec:
+  owner: group:default/team-edge
+relations:
+  - type: hasPart
+    targetRef: api:default/payments-api
+  - type: hasPart
+    targetRef: component:default/checkout
+  - type: hasPart
+    targetRef: component:default/orders-api
+  - type: hasPart
+    targetRef: component:default/orders-worker
+  - type: hasPart
+    targetRef: component:default/ui-kit
+  - type: hasPart
+    targetRef: resource:default/events-db
+  - type: ownedBy
+    targetRef: group:default/team-edge
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-edge
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: dependencyOf
+    targetRef: component:default/needs-team
+  - type: hasMember
+    targetRef: user:default/alice
+  - type: ownerOf
+    targetRef: api:default/payments-api
+  - type: ownerOf
+    targetRef: component:default/checkout
+  - type: ownerOf
+    targetRef: component:default/legacy-job
+  - type: ownerOf
+    targetRef: component:default/needs-team
+  - type: ownerOf
+    targetRef: component:default/orders-api
+  - type: ownerOf
+    targetRef: component:default/orders-worker
+  - type: ownerOf
+    targetRef: component:default/ui-kit
+  - type: ownerOf
+    targetRef: component:default/watcher
+  - type: ownerOf
+    targetRef: component:default/wrong-consumer
+  - type: ownerOf
+    targetRef: component:default/wrong-provider
+  - type: ownerOf
+    targetRef: resource:default/events-db
+  - type: ownerOf
+    targetRef: system:default/edge
+# A User that owns a component: it is taken into the snapshot. Its `memberOf` is an
+# organisation relation: recognized, no edge, no finding.
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: alice
+  namespace: default
+spec:
+  memberOf:
+    - team-edge
+relations:
+  - type: memberOf
+    targetRef: group:default/team-edge
+  - type: ownerOf
+    targetRef: component:default/solo-owned
+# A kind that is not ingested. It exists, so a relation toward it is not dangling.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: legacy-host
+  namespace: default
+spec:
+  type: url
+  target: https://example.invalid/legacy/catalog-info.yaml
+relations:
+  - type: dependencyOf
+    targetRef: component:default/legacy-job
+# The name keeps its case; the ref is lower case. `checkout` writes it `Orders-API`,
+# `events-db` writes it `orders-api`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: Orders-API
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  system: edge
+relations:
+  - type: dependencyOf
+    targetRef: component:default/checkout
+  - type: dependsOn
+    targetRef: resource:default/events-db
+  - type: hasPart
+    targetRef: component:default/orders-worker
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: partOf
+    targetRef: system:default/edge
+# `dependsOn` and `consumesApis` toward the same API: two edges, and `dependsOn` to an API.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: checkout
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  system: edge
+  dependsOn:
+    - component:default/Orders-API
+    - api:default/payments-api
+  consumesApis:
+    - payments-api
+relations:
+  - type: consumesApi
+    targetRef: api:default/payments-api
+  - type: dependsOn
+    targetRef: api:default/payments-api
+  - type: dependsOn
+    targetRef: component:default/orders-api
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: partOf
+    targetRef: system:default/edge
+# `dependsOn` a Group: not a dependency.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: needs-team
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  dependsOn:
+    - group:default/team-edge
+relations:
+  - type: dependsOn
+    targetRef: group:default/team-edge
+  - type: ownedBy
+    targetRef: group:default/team-edge
+# A subcomponent: containment between two components.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders-worker
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  system: edge
+  subcomponentOf: component:default/Orders-API
+relations:
+  - type: apiConsumedBy
+    targetRef: component:default/wrong-consumer
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: partOf
+    targetRef: component:default/orders-api
+  - type: partOf
+    targetRef: system:default/edge
+# `consumesApis` toward a Component.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: wrong-consumer
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  consumesApis:
+    - component:default/orders-worker
+relations:
+  - type: consumesApi
+    targetRef: component:default/orders-worker
+  - type: ownedBy
+    targetRef: group:default/team-edge
+# `providesApis` toward a Resource.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: wrong-provider
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  providesApis:
+    - resource:default/events-db
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: providesApi
+    targetRef: resource:default/events-db
+# Two relations no `spec` field declares, as a custom processor emits them: the custom
+# type `observes`, and a `dependsOn` whose pair is on `events-db`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: watcher
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+relations:
+  - type: dependsOn
+    targetRef: resource:default/events-db
+  - type: observes
+    targetRef: component:default/checkout
+  - type: ownedBy
+    targetRef: group:default/team-edge
+# `dependsOn` an existing entity of a kind that is not ingested, and a target that does not exist.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: legacy-job
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-edge
+  dependsOn:
+    - location:default/legacy-host
+    - resource:default/missing-db
+relations:
+  - type: dependsOn
+    targetRef: location:default/legacy-host
+  - type: dependsOn
+    targetRef: resource:default/missing-db
+  - type: ownedBy
+    targetRef: group:default/team-edge
+# Its only dependency relation is to itself. No owner, no system.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: loop
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  dependsOn:
+    - component:default/loop
+relations:
+  - type: dependencyOf
+    targetRef: component:default/loop
+  - type: dependsOn
+    targetRef: component:default/loop
+# Owned by a User, in no system.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: solo-owned
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: user:default/alice
+relations:
+  - type: ownedBy
+    targetRef: user:default/alice
+# A type that is close to `library` and is not it. The title holds Markdown link and table syntax.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ui-kit
+  namespace: default
+  title: "UI kit [docs](https://example.invalid/ui-kit) | v2"
+spec:
+  type: web-library
+  lifecycle: production
+  owner: group:default/team-edge
+  system: edge
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: partOf
+    targetRef: system:default/edge
+# The declaration is on the target side: `dependencyOf`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: events-db
+  namespace: default
+spec:
+  type: database
+  owner: group:default/team-edge
+  system: edge
+  dependencyOf:
+    - component:default/orders-api
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/wrong-provider
+  - type: dependencyOf
+    targetRef: component:default/orders-api
+  - type: dependencyOf
+    targetRef: component:default/watcher
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: partOf
+    targetRef: system:default/edge
+# An API with a consumer and no provider.
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-edge
+  system: edge
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: payments-api
+      version: 1.0.0
+    paths:
+      /payments:
+        post:
+          responses:
+            "201":
+              description: Created
+relations:
+  - type: apiConsumedBy
+    targetRef: component:default/checkout
+  - type: dependencyOf
+    targetRef: component:default/checkout
+  - type: ownedBy
+    targetRef: group:default/team-edge
+  - type: partOf
+    targetRef: system:default/edge

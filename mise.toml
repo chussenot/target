@@ -14,9 +14,9 @@ locked = true
 
 [tools]
 # Rust is pinned in rust-toolchain.toml and installed by rustup, not here.
-# Node, for OpenSpec and for backstage/. Backstage 1.58 needs ^24.15 or ^26.13.
+# Node, for OpenSpec, for backstage/ and for the plugin. Backstage 1.58 needs ^24.15 or ^26.13.
 node = "26.15.1"
-# Yarn, for backstage/ only. Named by its backend so that mise.lock has a checksum.
+# Yarn, for the workspace of backstage/ and plugins/. Named by its backend so that mise.lock has a checksum.
 "aqua:yarnpkg/berry" = "4.19.0"
 # OpenSpec, the specification workflow (brief §12.1 Stage C).
 "npm:@fission-ai/openspec" = "2.5.0"
@@ -31,6 +31,7 @@ shellcheck = "0.12.0"
 kind = "0.33.0"
 kubectl = "1.37.4"
 jq = "1.8.2"
+"cargo-deny" = "0.22.3"
 
 [env]
 # Machine-local settings (gitignored). A missing .env loads nothing.
@@ -38,7 +39,7 @@ _.file = ".env"
 # One Cargo build directory for every worktree, outside the repository: agents
 # do not each keep a copy, and no `target/` directory appears in the tree.
 CARGO_TARGET_DIR = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/cargo"
-# Yarn's cache and the one copy of the packages of backstage/.
+# Yarn's cache and the one copy of the packages of the workspace.
 YARN_GLOBAL_FOLDER = "{{ env.XDG_CACHE_HOME | default(value=env.HOME ~ '/.cache') }}/target-tool/yarn"
 
 [tasks."check-docs"]
@@ -63,23 +64,39 @@ base="$(git merge-base origin/main HEAD)" || { echo "commits-check: no common an
 cog check --ignore-merge-commits "$base..HEAD"
 """
 
+[tasks."openspec-check"]
+description = "Validate every OpenSpec spec and open change, strictly"
+env = { OPENSPEC_TELEMETRY = "0" }
+run = "openspec validate --all --strict"
+
 [tasks.rust]
-description = "Format check, clippy with warnings as errors, tests; says so when there is no workspace yet"
+description = "Format check, clippy with warnings as errors, tests, cargo-deny"
 run = """
-if [ ! -f Cargo.toml ]; then
-  echo "rust: no workspace yet, implementation starts in Stage E"
-  exit 0
-fi
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo deny check
 """
 
+[tasks.plugin]
+description = "The Backstage plugin in plugins/backstage-plugin-target: its types are the ones generated from openapi/target.openapi.json, then types, lint and component tests; needs the install of `mise run backstage`"
+run = [
+  "yarn workspace @internal/backstage-plugin-target types:check",
+  "yarn workspace @internal/backstage-plugin-target tsc",
+  "yarn workspace @internal/backstage-plugin-target lint",
+  "yarn workspace @internal/backstage-plugin-target test",
+]
+
+[tasks."plugin-types"]
+description = "Write the plugin's TypeScript types from openapi/target.openapi.json; never run by check, which only compares"
+run = "yarn workspace @internal/backstage-plugin-target types"
+
 [tasks.backstage]
-description = "The test application in backstage/: install exactly as yarn.lock has it, then types, lint and build"
+description = "The Yarn workspace of the plugin and of the test application: install exactly as yarn.lock has it, the plugin (`mise run plugin`), then types, lint and build of backstage/, which installs the plugin"
 run = [
   'mkdir -p "$YARN_GLOBAL_FOLDER"',
-  "yarn --cwd backstage install --immutable",
+  "yarn install --immutable",
+  "mise run plugin",
   "yarn --cwd backstage tsc",
   "yarn --cwd backstage lint",
   "yarn --cwd backstage build",
@@ -90,12 +107,21 @@ description = "Serve the test Backstage on 127.0.0.1:7007 with the example catal
 depends = ["backstage"]
 run = "yarn --cwd backstage start"
 
+[tasks."live-test"]
+description = "Ingest and coverage against the Backstage test application, started and stopped by the test; needs `mise run backstage` done once. Not part of check"
+run = "scripts/live_test.sh"
+
+[tasks.e2e]
+description = "The plugin in Chromium, through the proxy of the Backstage test application, against a real `target serve` on fixtures; everything is started and stopped by the test; needs `mise run backstage` done once and Chromium for the pinned Playwright. Not part of check; arguments after -- go to `playwright test`"
+run = "scripts/e2e.sh"
+
 [tasks.check]
 description = "Run the full CI gate locally, serially, as CI does"
 run = [
   "mise run commits-check",
   "mise run check-docs",
   "mise run lint-scripts",
+  "mise run openspec-check",
   "mise run rust",
   "mise run backstage",
 ]
@@ -104,18 +130,35 @@ run = [
 description = "The kind cluster of this machine: mise run kind -- up | load IMAGE... | down"
 run = "scripts/kind.sh"
 
+[tasks.image]
+description = "Build the container image of `target` from the Dockerfile, as target:<version>; arguments: [target|mock-catalog] [NAME:TAG]"
+run = "scripts/image.sh"
+
+[tasks.smoke]
+description = "The deployment smoke test: builds the image, deploys deploy/kubernetes on the kind cluster with a stand-in catalog serving fixtures/star, and checks /readyz, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made (SMOKE_KEEP=1 keeps it). Needs Docker. Not part of check"
+run = "scripts/smoke.sh"
+
 [tasks.outdated]
 description = "List the pinned tools that have a newer release"
 run = "scripts/outdated.sh"
 
 [tasks.fixtures]
-description = "Generate fixtures (Slice 1)"
-run = "echo 'not implemented: arrives with Slice 1' >&2; exit 1"
+description = "Check every fixture against its expected.json and the rules of fixtures/README.md, then the analysis expectations against their test oracle"
+run = [
+  "cargo test --locked -p target-cli --test fixtures",
+  # A naive recomputation in plain Python, never shipped. The system python3: no pinned tool.
+  "python3 -I fixtures/tools/oracle.py",
+]
+
+[tasks.openapi]
+description = "Write openapi/target.openapi.json, the committed copy of the OpenAPI document, from the handlers; never run by check, which only compares"
+env = { TARGET_UPDATE_OPENAPI = "1" }
+run = "cargo test --locked -p target-cli --test serve_openapi served_document_equals_the_committed_copy"
 
 [tasks.bench]
-description = "Benchmarks on the large fixture (Slice 2)"
-run = "echo 'not implemented: arrives with Slice 2' >&2; exit 1"
+description = "Wall time and peak memory of every command, of the snapshot load and of the analysis, and the latency and memory of the service, on generated-large and generated-dense (10,000 entities), one line per measure; arguments after -- go to the benchmark (--entities, --relations, --seed, --runs, --requests, --whatif-requests)"
+run = "cargo run --release --locked --quiet -p target-cli --example bench --"
 
 [tasks.demo]
-description = "MVP acceptance demo (Slice 5)"
-run = "echo 'not implemented: arrives with Slice 5' >&2; exit 1"
+description = "The eleven acceptance points of brief §15 on fixtures, one line per point, then `target serve` and the test Backstage until Ctrl-C; `mise run demo -- --no-serve` stops before the service, needs no Node and no fixed port, and is what CI runs. It checks the proxy, not the two views: those are `mise run e2e`"
+run = "scripts/demo.sh"

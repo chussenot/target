@@ -1,0 +1,5 @@
+{
+  "type": "urn:target:problem:unauthorized",
+  "title": "A valid bearer token is required",
+  "status": 401
+}

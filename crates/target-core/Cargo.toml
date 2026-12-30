@@ -1,0 +1,31 @@
+[package]
+name = "target-core"
+description = "TARGET's model and analysis. No IO, no async, no clock."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The four definition parsers: serde_json, serde-saphyr, protox-parse, apollo-parser.
+apollo-parser.workspace = true
+protox-parse.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+# The schema derives of the response types (`dto`): the OpenAPI document of the service is
+# generated from the types that are serialized. A derive and plain data: no IO, no async, no
+# clock.
+utoipa.workspace = true
+
+[dev-dependencies]
+# The oracle of the betweenness tests (docs/adr/0009-deterministic-betweenness.md).
+petgraph.workspace = true
+rustworkx-core.workspace = true
+
+[lints]
+workspace = true

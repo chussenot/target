@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pins written in several files, which nothing else keeps in step: the mise
 # version (mise.toml, the session hook, every workflow), the Rust toolchain
-# (rust-toolchain.toml, docs/STATUS.md) and Backstage (backstage/backstage.json,
+# (rust-toolchain.toml, docs/STATUS.md, the build image of the Dockerfile) and Backstage (backstage/backstage.json,
 # docs/STATUS.md), once backstage/ exists. Fails when the copies disagree.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,7 +20,7 @@ same() {
 mapfile -t with_mise < <(grep -l 'jdx/mise-action' .github/workflows/*.yml)
 same "mise version" '(min_version|MISE_VERSION)[:= ]+"[0-9.]+"' \
   mise.toml .claude/hooks/session-start.sh "${with_mise[@]}"
-same "Rust toolchain" '(channel = "|rustc / cargo \| )[0-9.]+' rust-toolchain.toml docs/STATUS.md
+same "Rust toolchain" '(channel = "|rustc / cargo \| |^FROM rust:)[0-9.]+' rust-toolchain.toml docs/STATUS.md Dockerfile
 if [ -f backstage/backstage.json ]; then
   same "Backstage release" '("version": "|Backstage[^|]*\| )[0-9]+\.[0-9]+\.[0-9]+' backstage/backstage.json docs/STATUS.md
 fi

@@ -1,0 +1,5 @@
+{
+  "type": "urn:target:problem:cursor-gone",
+  "title": "The snapshot of this cursor is no longer held",
+  "status": 410
+}

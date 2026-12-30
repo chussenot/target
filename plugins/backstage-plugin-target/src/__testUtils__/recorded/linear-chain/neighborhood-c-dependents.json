@@ -1,0 +1,100 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "ed5eeb270d123fdbbe939dbd0c4378097d717aac2d9d4701c6837718c7260797",
+    "firstIngestedAt": "2026-12-29T21:41:02.402Z",
+    "lastSeenAt": "2026-12-29T21:41:02.402Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "ref": "component:default/c",
+      "depth": 1,
+      "direction": "dependents",
+      "classes": [
+        "technical",
+        "infrastructure",
+        "api-consumption",
+        "api-provision"
+      ],
+      "limit": 500
+    },
+    "truncated": true,
+    "truncatedBy": [
+      "depth"
+    ],
+    "returned": {
+      "nodes": 2,
+      "edges": 1
+    },
+    "hiddenEdges": 0,
+    "nodes": [
+      {
+        "ref": "component:default/b",
+        "kind": "component",
+        "type": "service",
+        "name": "b",
+        "title": null,
+        "owner": "group:default/team-linear-chain",
+        "system": "system:default/linear-chain",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 1,
+        "hiddenNeighbors": 1
+      },
+      {
+        "ref": "component:default/c",
+        "kind": "component",
+        "type": "service",
+        "name": "c",
+        "title": null,
+        "owner": "group:default/team-linear-chain",
+        "system": "system:default/linear-chain",
+        "domain": null,
+        "excludedType": false,
+        "platform": false,
+        "labels": [],
+        "distance": 0,
+        "hiddenNeighbors": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "component:default/b technical component:default/c",
+        "source": "component:default/b",
+        "target": "component:default/c",
+        "class": "technical"
+      }
+    ]
+  }
+}

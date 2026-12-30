@@ -1,17 +1,19 @@
 ---
 title: TARGET architecture
-description: Context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model and deployment. Proposed for Gate 1.
-status: proposed
-updated: 2026-12-29
+description: Context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model and deployment. Approved at Gate 1, then kept in step with what was built.
+status: approved
+updated: 2026-12-30
 ---
 
 # TARGET architecture
 
-Proposed for Gate 1. Intent is in [the brief](BRIEF.md); evidence is in [studies](studies/);
-each decision has an [ADR](adr/). Where this document and the brief differ, the difference is
-an ADR and is listed in [the gate packet](reviews/gate-1.md). Risks are in [risks.md](risks.md).
+Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)). Since then it has
+been corrected where the implementation settled what the proposal left open: the sections say
+what is built. Intent is in [the brief](BRIEF.md); evidence is in [studies](studies/); each
+decision has an [ADR](adr/). Where this document and the brief differ, the difference is an
+ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
-Pinned versions: Rust 1.100.1, petgraph 0.8.3, rustworkx-core 0.18.1, Backstage 1.58.0
+Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
 (catalog-backend 4.1.0, React 18.3.1), Node 26, Cytoscape.js 3.35.1.
 
 ## 1. Context
@@ -72,14 +74,17 @@ flowchart TB
 
 | Crate | Depends on | Must not depend on |
 |---|---|---|
-| `target-core` | serde, serde_json, petgraph, rustworkx-core, rayon, sha2, the four definition parsers | tokio, reqwest, axum, std::fs, std::net, system time |
-| `target-cli` | `target-core`, tokio, reqwest (rustls), axum, clap, utoipa, tracing | |
+| `target-core` | serde, serde_json, rayon, sha2, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | tokio, reqwest, axum, std::fs, std::net, system time |
+| `target-cli` | `target-core`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle | |
+| `target-fixtures` | serde_json | anything of the product: it is the seeded generator of `generated-large` and `generated-dense`, a development dependency of `target-cli` and never in the binary |
 
 The frontend is a separate package, `backstage-plugin-target` (npm scope `@internal`), in
 `plugins/`. Its TypeScript types are generated from the OpenAPI document.
 
-axum 0.8, reqwest 0.13, clap 4.6 and utoipa 6 are the current releases. They were not spiked:
-they are conventional choices and are confirmed in Slice 1 and Slice 3.
+axum 0.8, reqwest 0.13, clap 4.6 and utoipa 6 were not spiked: they are conventional choices,
+used since Slice 1 and Slice 3 at the versions `Cargo.toml` pins. axum is the router only: the
+service drives its HTTP/1 connections with hyper, so that the size of a request head and the
+time to send it are bounded.
 
 Input and analysis are separate steps: `normalize` turns entities into a snapshot; everything
 after reads only the snapshot. A future source (brief §2) produces canonical nodes and edges
@@ -129,16 +134,25 @@ erDiagram
 |---|---|
 | Node | `id` (`kind:namespace/name`, lower case), `kind`, `type`, `name` (original case), `namespace`, `title`, `owner`, `system`, `domain` (through the system), `lifecycle`, `tags`, `source` |
 | Raw entity | the original catalog entity per node, minus `spec.definition`; outside the hash, never read by analysis |
-| Edge | `id` (`source class target`), `source`, `target`, `class`, `declared` (relation names seen), `declaredBy` (entity ref or `unknown`), `source` provenance |
+| Edge | `id` (`source class target`), `source`, `target`, `class`, `declared` (relation names seen), `declaredBy` (entity ref or `unknown`), `provenance` |
 | API definition | `sha256`, `bytes`, `format`, `status`, `reason`, `operations[]` |
 | Operation | OpenAPI: `method`, `path`. AsyncAPI: `action` (as the application acts), `channel`. gRPC: `service`, `method`. GraphQL: `root`, `field` |
 | Finding | `kind` (dangling, unknown-relation, undecodable-entity, self-relation, self-consumption, multi-provider-api, dependsOn-api, ...), `subject`, `detail` |
-| Content | `catalogUrl`, `schemaVersion`, `nodes`, `edges`, `definitions`, `findings`, `kindCounts` (including ignored kinds) |
-| Meta | `ingestedAt`, `toolVersion`, `kindsIngested`, `drift` |
+| Content | `schemaVersion`, `nodes`, `edges`, `definitions`, `findings`, `kindCounts` (including ignored kinds) |
+| Meta | `catalogUrl` (the literal `file` for file input), `ingestedAt`, `toolVersion`, `kindsIngested`, `drift` |
 
 Edge classes: `technical`, `infrastructure`, `api-consumption`, `api-provision`, `containment`,
 `ownership`, `unknown`. Relations of class `organisation` are recognized and not stored
 ([ADR 0016](adr/0016-relation-mapping-extensions.md)).
+
+Meta is written once, with the snapshot file, by the first ingest that produces a content. A
+later ingest of the same content gives the same id, leaves the file untouched and moves only the
+last-seen time, which the store keeps beside the snapshot. So `catalogUrl`, `ingestedAt` and
+`toolVersion` are those of the **first** ingest: after a fixture was ingested from its file, an
+ingest of the same entities from a catalog URL, or by a newer version of the tool, is not
+recorded in the snapshot. The coverage report says "Snapshot first ingested" and "Snapshot first
+read from" for that reason, and no output names the source of the latest ingest
+([R34](risks.md)).
 
 Identity ([ADR 0005](adr/0005-snapshot-files.md)): the id covers `content` only, serialized by
 RFC 8785 with set-like arrays sorted by a named key. `content` holds no floating-point value and
@@ -151,7 +165,7 @@ stay distinct edges.
 ```mermaid
 flowchart LR
   SNAP[snapshot edges] -->|classes technical, infrastructure, api-consumption, api-provision| F[kind and type filter]
-  F -->|mask excluded types, drop self loops, drop sole-provider self-consumption| D[D: StableDiGraph, parallel classes kept]
+  F -->|mask excluded types, drop self loops, drop sole-provider self-consumption| D[D: parallel classes kept]
   D -->|merge parallel edges| DS[D-simple]
   DS -->|drop direction| U[U: simple undirected]
 ```
@@ -168,40 +182,55 @@ flowchart LR
   crosses one carries `throughMultiProviderApi` with the API ids.
 - Containment and ownership never enter D or U. A property test asserts that adding or removing
   them changes no D or U result.
-- **D-simple** feeds degrees and betweenness; **U** feeds connectivity only. A U result is never
-  worded as propagation.
+- **D-simple** feeds degrees, reach, depth, betweenness and paths; **U** feeds connectivity
+  only. A U result is never worded as propagation.
 
-Nodes and edges are inserted in id order, so traversal order, tie-breaking and floating-point
-summation order are fixed.
+Nodes are numbered in the order of their ids and every adjacency list is sorted, so traversal
+order, tie-breaking and floating-point summation order are fixed. The three projections are
+plain sorted vectors written in `target-core`, not a `petgraph` graph: a projection is built
+once and never mutated, and the algorithms of the catalogue are hand-written in any case.
+`petgraph` and `rustworkx-core` are test oracles only.
 
 ## 6. Metric catalogue
 
 | Metric | Graph | Implementation | Output |
 |---|---|---|---|
 | Fan-in, fan-out | D-simple | neighbor counts | `direct` and `viaExcluded`, with neighbor ids |
-| Blast radius | D | reverse BFS per node, buffers reused, parallel over nodes | node ids (start excluded); counts by kind, system, domain, owner |
-| Exposure | D | forward BFS per node | same shape |
-| Dependency depth | D condensed | `kosaraju_scc`, then longest-path DP over the condensation, both directions | `above`, `below` |
-| Betweenness, node and edge | D-simple | hand-written chunked Brandes ([ADR 0009](adr/0009-deterministic-betweenness.md)); directed, endpoints excluded, normalized | 12 significant digits |
-| Cycles | D | `kosaraju_scc`, components larger than one | member ids, sorted |
-| Islands | U | `rustworkx_core::connectivity::connected_components` | components sorted by size, then smallest id |
-| Articulation points, bridges | U | `rustworkx_core::connectivity`; `separated` and piece sizes by a hand-written block-cut tree pass | ids, `separated`, piece sizes |
+| Blast radius | D-simple, which reaches what D reaches | **definition**: one breadth-first traversal against the arrows from the node (`Reach`, buffers reused). **For every node at once**, the analysis computes the sizes over the condensation instead: one row of bits per strongly connected component, each the union of the rows of its neighbours, with the distinct systems, domains and owners and the multi-provider APIs read from the rows. The members of one blast radius are one traversal, on demand (a dossier, a what-if). Every closure result is tested against the traversal | count for every target; node ids (start excluded) and counts by kind, system, domain, owner on demand |
+| Exposure | D-simple | the same, along the arrows | same shape |
+| Dependency depth | D condensed | iterative Tarjan, then longest-path DP over the condensation, both directions | `above`, `below` |
+| Betweenness, node and edge | D-simple | hand-written chunked Brandes ([ADR 0009](adr/0009-deterministic-betweenness.md)); directed, endpoints excluded, normalized; on a pool, beside the closures | 12 significant digits |
+| Cycles | D | iterative Tarjan, components larger than one | member ids, sorted |
+| Islands | U | breadth-first search | components sorted by size, then smallest id |
+| Articulation points, bridges | U | iterative Hopcroft–Tarjan, with `separated` and piece sizes in the same pass | ids, `separated`, piece sizes |
 | Cross-boundary sharing | D + attributes | distinct systems, domains, owners among direct and transitive dependents | counts and lists |
-| Reachability, shortest path | D | `has_path_connecting`; BFS with id-ordered tie-break | path as node and edge ids |
+| Reachability, shortest path | D-simple | one breadth-first traversal against the arrow from the end, then a walk down the distances; among shortest paths, the smallest by node ids in path order | path as node and edge ids |
 
 Closeness, PageRank and any composite are not computed
 ([ADR 0012](adr/0012-ranking-without-score.md)).
 
 Budget, from the [graph engine study](studies/graph-engine.md) on a loaded 4-core machine: the
 whole catalogue in about 1 s at 10k/40k and about 16 s at 50k/200k, dominated by betweenness.
-Memory was not measured.
 
-### Labels (draft rules, finalized in Stage C with one positive and one negative fixture each)
+Against it, the [performance baseline](studies/performance-baseline.md), on a shared 4-core
+machine at 10,000 entities: the whole analysis takes 134.3 ms on one thread and 114.3 ms on
+four on `generated-large`, the catalog-shaped graph, and 691.4 ms on four threads on
+`generated-dense`, the 10k/40k shape of the study with one cycle of 1,738 nodes. The budget is
+met on those three. It is **not met on `generated-dense` on one thread**: 2,185.8 ms, of which
+2,071.1 ms are betweenness, more than twice what the study measured for the same algorithm on
+one thread (939 ms); the difference was not investigated. Nothing was run at 50k/200k. Peak
+memory is in the baseline for 10,000 entities only.
 
-| Label | Draft rule |
+### Labels
+
+The rules as built (`crates/target-core/src/analysis/labels.rs`), held on the fixtures by
+`crates/target-core/tests/label_fixtures.rs`. Defaults: `p` = 5, every floor 5, `s` = 5; all
+are configuration, by flag.
+
+| Label | Rule |
 |---|---|
 | `fan-in hub`, `fan-out hub` | rank in the top `p`% **and** value ≥ floor |
-| `transit point` | node: betweenness rank in the top `p`%, value > 0, fan-in ≥ 1 and fan-out ≥ 1. Edge: edge betweenness rank in the top `p`%, value > 0 |
+| `transit point` | node: betweenness rank in the top `p`%, value before normalization at least the transit floor, fan-in ≥ 1 and fan-out ≥ 1. Edge: edge betweenness rank in the top `p`%, same floor |
 | `shared resource` | Resource whose direct dependents span ≥ 2 systems or ≥ 2 owners |
 | `shared API` | API whose consumers span ≥ 2 systems or ≥ 2 owners |
 | `cluster coupling` | articulation point or bridge with `separated ≥ s` ([ADR 0015](adr/0015-coupling-labels.md)). The only other label an edge can carry |
@@ -214,25 +243,30 @@ apply, with "upper bound over declared dependencies"
 
 ### What-if
 
-Clone D (`StableGraph`, indices stay valid), remove the requested nodes and edges, and report:
-entities that lost a required dependency (directly and transitively), impact by system, domain
-and owner, change in U's components, change in cycles. Centralities are recomputed only on
-request. The snapshot is never modified. A masked node can be removed like any other; the
+Mask the requested nodes and edges out of the projection (a second projection, in memory; the
+first is not mutated), analyse the reduced graph, and report: entities that lost a required
+dependency (directly and transitively), impact by system, domain and owner, change in U's
+components, change in cycles, the blast radius counts and labels that change. Betweenness is
+recomputed only on request; the service recomputes it on one thread. The snapshot is never
+modified. A masked node can be removed like any other; the
 result says it is an excluded type. A ref or edge id absent from the snapshot is `404`; one
 present in the snapshot but outside D (an owner, a containment edge) is `400` with the reason.
 
 ## 7. API contract
 
-One set of response types (`dto`) serves CLI JSON and HTTP. Endpoints are those of brief §9.
-Additions and rules:
+One set of response types (`dto`) serves CLI JSON and HTTP: for one snapshot, configuration and
+query, the body of an endpoint is the document the matching command prints, apart from the
+differences the table names. Endpoints are those of brief §9. Additions and rules:
 
 | Rule | Detail |
 |---|---|
-| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data` |
+| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data`. `lastSeenAt` is carried over HTTP only. Three exceptions: `openapi.json` has no envelope; the sections of a dossier stand beside `snapshot` and `analysis`, without `data`; the diff compares two snapshots and names them `from` and `to` |
 | Snapshot pinning | Optional `snapshot=<id>` on every endpoint. `serve` keeps the current and the previous analysis in memory, so a view made of several requests can stay on one snapshot across a refresh |
 | Refs | Query parameters only |
 | Pagination | `limit` (default 50, max 500) and an opaque `cursor` bound to a snapshot id. A cursor for a snapshot no longer in memory returns `410 Gone` |
 | Sorting | `sort=<dimension>` with `-` for descending; ties by entity ref |
+| Targets page and facets | Filters `kind`, `system`, `domain`, `owner`, `label` and `q` (a substring of the name or title) select rows and change no value or rank. A page over HTTP carries no edge list, and of the cycles and islands only those its rows cite, each with its size and a sample of its members. Every page carries `facets`: for kind, system, domain, owner and label, each value with the number of targets of the whole snapshot that have it, whatever the filters. The command output keeps the edges and every member |
+| Dossier | `format=json` or `md`. Over HTTP `listLimit` (1 to 500, default 20) bounds every list that stands beside its count; the count stays the exact size of the whole list. The command output keeps whole lists |
 | Neighborhood | `depth` max 3, at most 500 elements, `truncated: true` and per-node `hiddenNeighbors` counts when capped |
 | What-if | At most 50 `remove` and `removeEdge` values; concurrent what-if requests are limited |
 | Errors | RFC 9457 problem JSON; unknown ref is `404`; invalid parameter is `400` |
@@ -248,7 +282,7 @@ Additions and rules:
 | Methods | GET only; the Backstage proxy also allows only GET (refused methods return 404) |
 | Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](adr/0008-service-token-visibility.md)) |
 | Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](adr/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API |
-| Data at rest | Snapshots hold the whole catalog minus definitions, and dossiers rank what is most consequential to lose. The volume needs the same protection as the catalog database |
+| Data at rest | Snapshots hold the whole catalog minus definitions, and dossiers rank what is most consequential to lose. The volume needs the same protection as the catalog database. On Unix the store creates its directories with the mode `0700` and its files with `0600`: only the user that ran the ingest reads them, so a `target` command or service run as another user on the same data directory is refused by the system. A data directory that already exists keeps its mode (a mount point is the operator's), and files written before this rule keep theirs: tighten those by hand. Nothing is encrypted |
 | Logs | Structured JSON; no response bodies from the catalog; no entity payloads |
 | Supply chain | `cargo deny` (advisories, licenses) in `mise run check`; serde-saphyr pinned exactly |
 | Egress | Only the configured catalog URL. Redirects to another host are not followed |
@@ -274,17 +308,33 @@ flowchart TB
 ```
 
 - One static binary in a minimal image, running as a non-root user with a read-only root
-  filesystem; the data directory is the only writable path.
-- Single replica: the refresh loop and the snapshot store assume one writer. `Recreate` avoids
-  two pods on one volume.
+  filesystem; the data directory is the only writable path. The image is the `Dockerfile` of
+  the repository and the manifests are `deploy/kubernetes`; `mise run smoke` deploys them on
+  a kind cluster ([harness](harness.md)). As built: the image has no base image and holds,
+  beside the binary, the CA bundle the catalog's certificate is verified with; the binary is
+  linked against musl, and is slower than the one the
+  [performance baseline](studies/performance-baseline.md) measured, about twice on `targets`
+  at 10,000 entities. Keeping musl, another allocator or a glibc binary on a small base image
+  is an open decision ([R26](risks.md)); the service in the image was not benchmarked.
+- The PersistentVolumeClaim is in the manifests; a deployment without history replaces it by an
+  `emptyDir`. The Secret is not: no token is written in a manifest. The NetworkPolicy selects
+  the Backstage pods by a label the operator sets; whether a cluster enforces it was not
+  tested ([R29](risks.md)).
+- Requests of 250m and 384 Mi, limits of 2 CPUs and 1 Gi, `--threads 2`. The memory of the
+  service during a refresh was not measured: the limit is room left, not a measured bound
+  ([R33](risks.md)).
+- Single replica: the refresh loop and the snapshot store assume one writer, and the store
+  takes no lock to enforce it ([R27](risks.md)). `Recreate` avoids two pods on one volume.
 - Without a volume, history is lost on restart and the current snapshot is rebuilt from the
   catalog; `/readyz` stays `503` until then.
-- Retention: keep the newest `N` snapshots (default 30) plus any pinned id. Every catalog change
-  creates a full file, so retention is required, not optional.
+- Retention: keep the newest `N` snapshots by last-seen time (default 30), plus the latest and
+  the one a running service serves. Every catalog change creates a full file, so retention is
+  required, not optional.
 - Probes go to `/healthz` and `/readyz` directly, not through the proxy.
 - Configuration by flags and environment: catalog URL, tokens, listen address, data directory,
   refresh interval, collapse threshold, excluded types, label thresholds, platform entities,
-retention, and the Backstage app base URL used for entity links in dossiers.
+  retention, worker threads, what-if concurrency, log level, and the Backstage app base URL
+  used for entity links in dossiers. The two tokens have no flag: environment only.
 
 ## 10. Frontend
 
@@ -295,17 +345,20 @@ retention, and the Backstage app base URL used for entity links in dossiers.
   the Backstage theme ([ADR 0006](adr/0006-cytoscape.md)).
 - TARGET links to the Catalog Graph plugin for free-form relation browsing and does not rebuild
   its filters ([plugin study](studies/backstage-plugin.md)).
-- Development: plugin dev app with a guest sign-in module, a three-plugin backend (proxy, auth,
-  guest provider) and `target serve`. No Docker.
+- Development: the test application of `backstage/` ([harness](harness.md)): the app with the
+  guest sign-in, a backend of app, auth with the guest provider, catalog and proxy on SQLite in
+  memory, and `target serve`. No Docker.
 
 ## 11. Verification map
 
 | Brief §11 item | Where |
 |---|---|
 | Fixtures 1-8 with expected properties | `fixtures/<name>/` entity YAML + `expected.json`; additions from the studies and the review: service → library → resource, a pair joined directly and through a library, sole-provider and multi-provider self-consumption (by `consumesApi` and by `dependsOn`), shared database that is not an articulation point, an articulation point with a leaf beside a second island, `dependsOn` to an API and to a Group, one definition per parse status |
-| Fixture 9 | seeded generator in `target-core` test support, invariants only |
+| Fixture 9 | `generated-large`, from the seeded generator of `crates/target-fixtures`, invariants only; `generated-dense`, one large cycle, from the same crate, for the benchmark and for the test that holds the analysis to the traversal definition |
 | Unit and property tests | `target-core` |
 | Mock catalog | `target-cli` tests: small pages, 401, 403-as-empty, 429 with `Retry-After`, 5xx, change between passes |
 | Golden dossiers | `fixtures/*/golden/` |
 | OpenAPI contract | `target-cli` test |
-| Benchmarks | `mise run bench`, baseline in `docs/studies/` |
+| Benchmarks | `mise run bench`, baseline in [studies/performance-baseline.md](studies/performance-baseline.md) |
+| The proxy path and the two views | `mise run e2e`, Chromium through the Backstage proxy; `mise run demo`, point 10 |
+| The image and the manifests | `mise run smoke`, on the kind cluster; not in `check`, not in CI |

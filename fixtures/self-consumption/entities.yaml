@@ -1,0 +1,431 @@
+# Fixture `self-consumption`: the shape of spec graph-analytics, then the model-exercising island.
+# Format and rules: fixtures/README.md. Checked by `mise run fixtures`.
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: alpha
+  namespace: default
+spec:
+  owner: group:default/team-alpha
+relations:
+  - type: hasPart
+    targetRef: api:default/own-api
+  - type: hasPart
+    targetRef: component:default/c1
+  - type: hasPart
+    targetRef: component:default/svc
+  - type: ownedBy
+    targetRef: group:default/team-alpha
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: beta
+  namespace: default
+spec:
+  owner: group:default/team-beta
+relations:
+  - type: hasPart
+    targetRef: component:default/c2
+  - type: ownedBy
+    targetRef: group:default/team-beta
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: self-consumption
+  namespace: default
+spec:
+  owner: group:default/team-self-consumption
+relations:
+  - type: hasPart
+    targetRef: api:default/dep-api
+  - type: hasPart
+    targetRef: api:default/pair-api
+  - type: hasPart
+    targetRef: component:default/dep-svc
+  - type: hasPart
+    targetRef: component:default/p1
+  - type: hasPart
+    targetRef: component:default/p2
+  - type: ownedBy
+    targetRef: group:default/team-self-consumption
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-alpha
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: api:default/own-api
+  - type: ownerOf
+    targetRef: component:default/c1
+  - type: ownerOf
+    targetRef: component:default/svc
+  - type: ownerOf
+    targetRef: system:default/alpha
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-beta
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/c2
+  - type: ownerOf
+    targetRef: system:default/beta
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-self-consumption
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: api:default/dep-api
+  - type: ownerOf
+    targetRef: api:default/pair-api
+  - type: ownerOf
+    targetRef: component:default/dep-svc
+  - type: ownerOf
+    targetRef: component:default/p1
+  - type: ownerOf
+    targetRef: component:default/p2
+  - type: ownerOf
+    targetRef: system:default/self-consumption
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: own-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-alpha
+  system: alpha
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: own-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiConsumedBy
+    targetRef: component:default/c1
+  - type: apiConsumedBy
+    targetRef: component:default/c2
+  - type: apiConsumedBy
+    targetRef: component:default/svc
+  - type: apiProvidedBy
+    targetRef: component:default/svc
+  - type: ownedBy
+    targetRef: group:default/team-alpha
+  - type: partOf
+    targetRef: system:default/alpha
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: svc
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-alpha
+  system: alpha
+  providesApis:
+    - own-api
+  consumesApis:
+    - own-api
+relations:
+  - type: consumesApi
+    targetRef: api:default/own-api
+  - type: ownedBy
+    targetRef: group:default/team-alpha
+  - type: partOf
+    targetRef: system:default/alpha
+  - type: providesApi
+    targetRef: api:default/own-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: c1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-alpha
+  system: alpha
+  consumesApis:
+    - own-api
+relations:
+  - type: consumesApi
+    targetRef: api:default/own-api
+  - type: ownedBy
+    targetRef: group:default/team-alpha
+  - type: partOf
+    targetRef: system:default/alpha
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: c2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-beta
+  system: beta
+  consumesApis:
+    - own-api
+relations:
+  - type: consumesApi
+    targetRef: api:default/own-api
+  - type: ownedBy
+    targetRef: group:default/team-beta
+  - type: partOf
+    targetRef: system:default/beta
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: dep-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-self-consumption
+  system: self-consumption
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: dep-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/dep-svc
+  - type: dependencyOf
+    targetRef: component:default/dep-svc
+  - type: ownedBy
+    targetRef: group:default/team-self-consumption
+  - type: partOf
+    targetRef: system:default/self-consumption
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: dep-svc
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-self-consumption
+  system: self-consumption
+  dependsOn:
+    - api:default/dep-api
+  providesApis:
+    - dep-api
+relations:
+  - type: dependsOn
+    targetRef: api:default/dep-api
+  - type: ownedBy
+    targetRef: group:default/team-self-consumption
+  - type: partOf
+    targetRef: system:default/self-consumption
+  - type: providesApi
+    targetRef: api:default/dep-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: pair-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/team-self-consumption
+  system: self-consumption
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: pair-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiConsumedBy
+    targetRef: component:default/p1
+  - type: apiProvidedBy
+    targetRef: component:default/p1
+  - type: apiProvidedBy
+    targetRef: component:default/p2
+  - type: ownedBy
+    targetRef: group:default/team-self-consumption
+  - type: partOf
+    targetRef: system:default/self-consumption
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: p1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-self-consumption
+  system: self-consumption
+  providesApis:
+    - pair-api
+  consumesApis:
+    - pair-api
+relations:
+  - type: consumesApi
+    targetRef: api:default/pair-api
+  - type: ownedBy
+    targetRef: group:default/team-self-consumption
+  - type: partOf
+    targetRef: system:default/self-consumption
+  - type: providesApi
+    targetRef: api:default/pair-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: p2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-self-consumption
+  system: self-consumption
+  providesApis:
+    - pair-api
+relations:
+  - type: ownedBy
+    targetRef: group:default/team-self-consumption
+  - type: partOf
+    targetRef: system:default/self-consumption
+  - type: providesApi
+    targetRef: api:default/pair-api
+# The island, the same in every shape fixture.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-extra
+  namespace: default
+spec:
+  type: team
+  children: []
+relations:
+  - type: ownerOf
+    targetRef: component:default/extra-svc
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-lib
+  namespace: default
+spec:
+  type: library
+  lifecycle: production
+relations: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-svc
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/team-extra
+  dependsOn:
+    - component:default/extra-missing
+relations:
+  - type: dependsOn
+    targetRef: component:default/extra-missing
+  - type: ownedBy
+    targetRef: group:default/team-extra
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: extra-api
+  namespace: default
+spec:
+  type: openapi
+  lifecycle: production
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: extra-api
+      version: 1.0.0
+    paths:
+      /items:
+        get:
+          responses:
+            "200":
+              description: OK
+relations:
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p1
+  - type: apiProvidedBy
+    targetRef: component:default/extra-p2
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p1
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: extra-p2
+  namespace: default
+spec:
+  type: service
+  lifecycle: production
+  providesApis:
+    - extra-api
+relations:
+  - type: providesApi
+    targetRef: api:default/extra-api

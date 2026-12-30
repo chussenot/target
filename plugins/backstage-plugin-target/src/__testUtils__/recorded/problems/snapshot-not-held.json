@@ -1,0 +1,5 @@
+{
+  "type": "urn:target:problem:snapshot-not-held",
+  "title": "The service does not hold this snapshot",
+  "status": 404
+}

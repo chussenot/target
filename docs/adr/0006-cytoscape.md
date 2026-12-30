@@ -1,8 +1,8 @@
 ---
 title: "ADR 0006: Cytoscape.js canvas with dagre"
 description: "Confirms brief §4.6, picks the layout."
-status: proposed
-updated: 2026-12-29
+status: approved
+updated: 2026-12-30
 ---
 
 # ADR 0006: Cytoscape.js canvas with dagre
@@ -18,8 +18,9 @@ Cytoscape.js 3.35.1, canvas renderer, `cytoscape-dagre` layouts. Server-side sub
 asks; a toggle switches grouping off, because it multiplies layout time by 2 to 3.5. The whole
 catalog is never drawn; the overview is aggregated.
 
-**Not verified:** Cytoscape running inside a Backstage page. Neither library depends on React,
-so no conflict is expected; it is the first task of Slice 4, and this ADR is revisited if it fails.
+**Verified in Slice 4 (`tgt-4.1`):** Cytoscape.js 3.35.1 with `cytoscape-dagre` 4.1.0 draws
+inside a page of the Backstage 1.58.0 test application, loaded on demand in a chunk of its own,
+one instance owned by the component and destroyed with it. Nothing conflicted with React.
 
 ## Alternatives
 

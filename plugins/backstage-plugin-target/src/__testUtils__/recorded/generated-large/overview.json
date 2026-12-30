@@ -1,0 +1,608 @@
+{
+  "toolVersion": "0.1.0",
+  "snapshot": {
+    "id": "33e1a7afba7f5a91d5701624a5055a3b5e940576707de08b6a3d9a8662ff2eb9",
+    "firstIngestedAt": "2026-12-29T21:41:11.174Z",
+    "lastSeenAt": "2026-12-29T21:41:11.174Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 549
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "bySystem": {
+      "groups": [
+        {
+          "ref": "system:default/sys-0001",
+          "label": "system:default/sys-0001",
+          "nodes": 102
+        },
+        {
+          "ref": "system:default/sys-0002",
+          "label": "system:default/sys-0002",
+          "nodes": 77
+        },
+        {
+          "ref": "system:default/sys-0003",
+          "label": "system:default/sys-0003",
+          "nodes": 93
+        },
+        {
+          "ref": "system:default/sys-0004",
+          "label": "system:default/sys-0004",
+          "nodes": 78
+        },
+        {
+          "ref": "system:default/sys-0005",
+          "label": "system:default/sys-0005",
+          "nodes": 51
+        },
+        {
+          "ref": "system:default/sys-0006",
+          "label": "system:default/sys-0006",
+          "nodes": 65
+        },
+        {
+          "ref": "system:default/sys-0007",
+          "label": "system:default/sys-0007",
+          "nodes": 60
+        },
+        {
+          "ref": "system:default/sys-0008",
+          "label": "system:default/sys-0008",
+          "nodes": 42
+        },
+        {
+          "ref": "system:default/sys-0009",
+          "label": "system:default/sys-0009",
+          "nodes": 60
+        },
+        {
+          "ref": "system:default/sys-0010",
+          "label": "system:default/sys-0010",
+          "nodes": 65
+        },
+        {
+          "ref": "system:default/sys-0011",
+          "label": "system:default/sys-0011",
+          "nodes": 70
+        },
+        {
+          "ref": "system:default/sys-0012",
+          "label": "system:default/sys-0012",
+          "nodes": 52
+        },
+        {
+          "ref": "system:default/sys-0013",
+          "label": "system:default/sys-0013",
+          "nodes": 55
+        },
+        {
+          "ref": "system:default/sys-0014",
+          "label": "system:default/sys-0014",
+          "nodes": 48
+        },
+        {
+          "ref": "system:default/sys-0015",
+          "label": "system:default/sys-0015",
+          "nodes": 51
+        },
+        {
+          "ref": "system:default/sys-0016",
+          "label": "system:default/sys-0016",
+          "nodes": 52
+        },
+        {
+          "ref": "system:default/sys-0017",
+          "label": "system:default/sys-0017",
+          "nodes": 55
+        },
+        {
+          "ref": "system:default/sys-0018",
+          "label": "system:default/sys-0018",
+          "nodes": 52
+        },
+        {
+          "ref": "system:default/sys-0019",
+          "label": "system:default/sys-0019",
+          "nodes": 43
+        },
+        {
+          "ref": "system:default/sys-0020",
+          "label": "system:default/sys-0020",
+          "nodes": 52
+        },
+        {
+          "ref": "system:default/sys-0021",
+          "label": "system:default/sys-0021",
+          "nodes": 52
+        },
+        {
+          "ref": "system:default/sys-0022",
+          "label": "system:default/sys-0022",
+          "nodes": 46
+        },
+        {
+          "ref": "system:default/sys-0023",
+          "label": "system:default/sys-0023",
+          "nodes": 56
+        },
+        {
+          "ref": "system:default/sys-0024",
+          "label": "system:default/sys-0024",
+          "nodes": 42
+        },
+        {
+          "ref": "system:default/sys-0025",
+          "label": "system:default/sys-0025",
+          "nodes": 37
+        },
+        {
+          "ref": "system:default/sys-0026",
+          "label": "system:default/sys-0026",
+          "nodes": 51
+        },
+        {
+          "ref": "system:default/sys-0027",
+          "label": "system:default/sys-0027",
+          "nodes": 41
+        },
+        {
+          "ref": "system:default/sys-0028",
+          "label": "system:default/sys-0028",
+          "nodes": 42
+        },
+        {
+          "ref": "system:default/sys-0029",
+          "label": "system:default/sys-0029",
+          "nodes": 50
+        },
+        {
+          "ref": "system:default/sys-0030",
+          "label": "system:default/sys-0030",
+          "nodes": 53
+        }
+      ],
+      "edges": [
+        {
+          "source": "system:default/sys-0001",
+          "target": null,
+          "edges": 10
+        },
+        {
+          "source": "system:default/sys-0002",
+          "target": "system:default/sys-0001",
+          "edges": 54
+        },
+        {
+          "source": "system:default/sys-0002",
+          "target": null,
+          "edges": 6
+        },
+        {
+          "source": "system:default/sys-0003",
+          "target": "system:default/sys-0001",
+          "edges": 76
+        },
+        {
+          "source": "system:default/sys-0003",
+          "target": "system:default/sys-0002",
+          "edges": 15
+        },
+        {
+          "source": "system:default/sys-0003",
+          "target": null,
+          "edges": 8
+        },
+        {
+          "source": "system:default/sys-0004",
+          "target": "system:default/sys-0001",
+          "edges": 52
+        },
+        {
+          "source": "system:default/sys-0004",
+          "target": "system:default/sys-0002",
+          "edges": 19
+        },
+        {
+          "source": "system:default/sys-0004",
+          "target": "system:default/sys-0003",
+          "edges": 5
+        },
+        {
+          "source": "system:default/sys-0004",
+          "target": null,
+          "edges": 10
+        },
+        {
+          "source": "system:default/sys-0005",
+          "target": "system:default/sys-0001",
+          "edges": 38
+        },
+        {
+          "source": "system:default/sys-0005",
+          "target": "system:default/sys-0002",
+          "edges": 7
+        },
+        {
+          "source": "system:default/sys-0005",
+          "target": "system:default/sys-0003",
+          "edges": 5
+        },
+        {
+          "source": "system:default/sys-0005",
+          "target": "system:default/sys-0004",
+          "edges": 4
+        },
+        {
+          "source": "system:default/sys-0005",
+          "target": null,
+          "edges": 5
+        },
+        {
+          "source": "system:default/sys-0006",
+          "target": "system:default/sys-0001",
+          "edges": 23
+        },
+        {
+          "source": "system:default/sys-0006",
+          "target": "system:default/sys-0002",
+          "edges": 14
+        },
+        {
+          "source": "system:default/sys-0006",
+          "target": "system:default/sys-0003",
+          "edges": 6
+        },
+        {
+          "source": "system:default/sys-0006",
+          "target": "system:default/sys-0004",
+          "edges": 4
+        },
+        {
+          "source": "system:default/sys-0006",
+          "target": null,
+          "edges": 3
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": "system:default/sys-0001",
+          "edges": 38
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": "system:default/sys-0002",
+          "edges": 12
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": "system:default/sys-0003",
+          "edges": 7
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": "system:default/sys-0004",
+          "edges": 2
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": "system:default/sys-0005",
+          "edges": 1
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": "system:default/sys-0006",
+          "edges": 2
+        },
+        {
+          "source": "system:default/sys-0007",
+          "target": null,
+          "edges": 1
+        },
+        {
+          "source": "system:default/sys-0008",
+          "target": "system:default/sys-0001",
+          "edges": 23
+        },
+        {
+          "source": "system:default/sys-0008",
+          "target": "system:default/sys-0002",
+          "edges": 12
+        },
+        {
+          "source": "system:default/sys-0008",
+          "target": "system:default/sys-0003",
+          "edges": 9
+        }
+      ]
+    },
+    "byDomain": {
+      "groups": [
+        {
+          "ref": "domain:default/domain-01",
+          "label": "domain:default/domain-01",
+          "nodes": 791
+        },
+        {
+          "ref": "domain:default/domain-02",
+          "label": "domain:default/domain-02",
+          "nodes": 561
+        },
+        {
+          "ref": "domain:default/domain-03",
+          "label": "domain:default/domain-03",
+          "nodes": 520
+        },
+        {
+          "ref": "domain:default/domain-04",
+          "label": "domain:default/domain-04",
+          "nodes": 521
+        },
+        {
+          "ref": "domain:default/domain-05",
+          "label": "domain:default/domain-05",
+          "nodes": 456
+        },
+        {
+          "ref": "domain:default/domain-06",
+          "label": "domain:default/domain-06",
+          "nodes": 469
+        },
+        {
+          "ref": "domain:default/domain-07",
+          "label": "domain:default/domain-07",
+          "nodes": 436
+        },
+        {
+          "ref": "domain:default/domain-08",
+          "label": "domain:default/domain-08",
+          "nodes": 423
+        },
+        {
+          "ref": "domain:default/domain-09",
+          "label": "domain:default/domain-09",
+          "nodes": 393
+        },
+        {
+          "ref": "domain:default/domain-10",
+          "label": "domain:default/domain-10",
+          "nodes": 300
+        },
+        {
+          "ref": "domain:default/domain-11",
+          "label": "domain:default/domain-11",
+          "nodes": 328
+        },
+        {
+          "ref": "domain:default/domain-12",
+          "label": "domain:default/domain-12",
+          "nodes": 233
+        },
+        {
+          "ref": "domain:default/domain-13",
+          "label": "domain:default/domain-13",
+          "nodes": 281
+        },
+        {
+          "ref": "domain:default/domain-14",
+          "label": "domain:default/domain-14",
+          "nodes": 349
+        },
+        {
+          "ref": "domain:default/domain-15",
+          "label": "domain:default/domain-15",
+          "nodes": 270
+        },
+        {
+          "ref": "domain:default/domain-16",
+          "label": "domain:default/domain-16",
+          "nodes": 282
+        },
+        {
+          "ref": "domain:default/domain-17",
+          "label": "domain:default/domain-17",
+          "nodes": 251
+        },
+        {
+          "ref": "domain:default/domain-18",
+          "label": "domain:default/domain-18",
+          "nodes": 210
+        },
+        {
+          "ref": "domain:default/domain-19",
+          "label": "domain:default/domain-19",
+          "nodes": 256
+        },
+        {
+          "ref": "domain:default/domain-20",
+          "label": "domain:default/domain-20",
+          "nodes": 199
+        },
+        {
+          "ref": null,
+          "label": "not declared",
+          "nodes": 1537
+        }
+      ],
+      "edges": [
+        {
+          "source": "domain:default/domain-01",
+          "target": null,
+          "edges": 671
+        },
+        {
+          "source": "domain:default/domain-02",
+          "target": "domain:default/domain-01",
+          "edges": 219
+        },
+        {
+          "source": "domain:default/domain-02",
+          "target": null,
+          "edges": 419
+        },
+        {
+          "source": "domain:default/domain-03",
+          "target": "domain:default/domain-01",
+          "edges": 190
+        },
+        {
+          "source": "domain:default/domain-03",
+          "target": "domain:default/domain-02",
+          "edges": 36
+        },
+        {
+          "source": "domain:default/domain-03",
+          "target": null,
+          "edges": 320
+        },
+        {
+          "source": "domain:default/domain-04",
+          "target": "domain:default/domain-01",
+          "edges": 190
+        },
+        {
+          "source": "domain:default/domain-04",
+          "target": "domain:default/domain-02",
+          "edges": 45
+        },
+        {
+          "source": "domain:default/domain-04",
+          "target": "domain:default/domain-03",
+          "edges": 23
+        },
+        {
+          "source": "domain:default/domain-04",
+          "target": null,
+          "edges": 322
+        },
+        {
+          "source": "domain:default/domain-05",
+          "target": "domain:default/domain-01",
+          "edges": 126
+        },
+        {
+          "source": "domain:default/domain-05",
+          "target": "domain:default/domain-02",
+          "edges": 36
+        },
+        {
+          "source": "domain:default/domain-05",
+          "target": "domain:default/domain-03",
+          "edges": 18
+        },
+        {
+          "source": "domain:default/domain-05",
+          "target": "domain:default/domain-04",
+          "edges": 8
+        },
+        {
+          "source": "domain:default/domain-05",
+          "target": null,
+          "edges": 242
+        },
+        {
+          "source": "domain:default/domain-06",
+          "target": "domain:default/domain-01",
+          "edges": 149
+        },
+        {
+          "source": "domain:default/domain-06",
+          "target": "domain:default/domain-02",
+          "edges": 41
+        },
+        {
+          "source": "domain:default/domain-06",
+          "target": "domain:default/domain-03",
+          "edges": 30
+        },
+        {
+          "source": "domain:default/domain-06",
+          "target": "domain:default/domain-04",
+          "edges": 19
+        },
+        {
+          "source": "domain:default/domain-06",
+          "target": "domain:default/domain-05",
+          "edges": 5
+        },
+        {
+          "source": "domain:default/domain-06",
+          "target": null,
+          "edges": 291
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": "domain:default/domain-01",
+          "edges": 110
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": "domain:default/domain-02",
+          "edges": 35
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": "domain:default/domain-03",
+          "edges": 15
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": "domain:default/domain-04",
+          "edges": 18
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": "domain:default/domain-05",
+          "edges": 6
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": "domain:default/domain-06",
+          "edges": 7
+        },
+        {
+          "source": "domain:default/domain-07",
+          "target": null,
+          "edges": 231
+        },
+        {
+          "source": "domain:default/domain-08",
+          "target": "domain:default/domain-01",
+          "edges": 118
+        },
+        {
+          "source": "domain:default/domain-08",
+          "target": "domain:default/domain-02",
+          "edges": 41
+        }
+      ]
+    },
+    "excludedNodes": 549,
+    "excludedEdges": 2119
+  }
+}

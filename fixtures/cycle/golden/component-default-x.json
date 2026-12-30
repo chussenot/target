@@ -1,0 +1,450 @@
+{
+  "target": {
+    "ref": "component:default/x",
+    "kind": "component",
+    "type": "service",
+    "name": "x",
+    "namespace": "default",
+    "title": null,
+    "owner": "group:default/team-cycle",
+    "system": "system:default/cycle",
+    "domain": null,
+    "lifecycle": "production",
+    "notDeclared": [
+      "domain"
+    ],
+    "platform": false,
+    "entityPage": {
+      "url": null,
+      "baseUrl": null,
+      "note": "No app base URL is configured: no link to the entity page."
+    }
+  },
+  "snapshot": {
+    "id": "8cc8b537d5d93e1d6f54ee3d837199f8053fca4fbe23be4d7817905d3e30c028",
+    "firstIngestedAt": "2026-01-01T00:00:00.000Z",
+    "toolVersion": "0.1.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "toolVersion": "0.1.0",
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "excludedNodes": 1,
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": [],
+    "edgeLimit": 10,
+    "neighborShareThreshold": 0.5
+  },
+  "why": [
+    {
+      "label": {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "rule": "A member of a reported cycle: a group of more than one node that require each other through declared dependencies. One component with APIs it provides is not reported.",
+        "evidence": {
+          "kind": "cycle",
+          "group": "cycle:component:default/x",
+          "size": 3,
+          "excludedTypeMembers": 0,
+          "throughMultiProviderApi": false
+        }
+      },
+      "supporting": {
+        "nodes": {
+          "count": 3,
+          "ids": [
+            "component:default/x",
+            "component:default/y",
+            "component:default/z"
+          ]
+        },
+        "systems": {
+          "count": 0,
+          "ids": []
+        },
+        "owners": {
+          "count": 0,
+          "ids": []
+        }
+      }
+    }
+  ],
+  "impact": {
+    "qualifier": "upper bound over declared dependencies",
+    "direct": {
+      "count": 2,
+      "ids": [
+        "component:default/in",
+        "component:default/z"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 3,
+      "entities": [
+        {
+          "ref": "component:default/in",
+          "kind": "component",
+          "system": "system:default/cycle",
+          "domain": null,
+          "owner": "group:default/team-cycle"
+        },
+        {
+          "ref": "component:default/y",
+          "kind": "component",
+          "system": "system:default/cycle",
+          "domain": null,
+          "owner": "group:default/team-cycle"
+        },
+        {
+          "ref": "component:default/z",
+          "kind": "component",
+          "system": "system:default/cycle",
+          "domain": null,
+          "owner": "group:default/team-cycle"
+        }
+      ]
+    },
+    "systems": {
+      "count": 1,
+      "ids": [
+        "system:default/cycle"
+      ]
+    },
+    "domains": {
+      "count": 0,
+      "ids": []
+    },
+    "owners": {
+      "count": 1,
+      "ids": [
+        "group:default/team-cycle"
+      ]
+    },
+    "byKind": {
+      "component": 3
+    },
+    "bySystem": {
+      "system:default/cycle": 3
+    },
+    "byDomain": {},
+    "byOwner": {
+      "group:default/team-cycle": 3
+    },
+    "undeclaredSystem": 0,
+    "undeclaredOwner": 0,
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "throughMultiProviderApi": []
+  },
+  "exposure": {
+    "direct": {
+      "count": 1,
+      "ids": [
+        "component:default/y"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 3,
+      "entities": [
+        {
+          "ref": "component:default/out",
+          "kind": "component",
+          "system": "system:default/cycle",
+          "domain": null,
+          "owner": "group:default/team-cycle"
+        },
+        {
+          "ref": "component:default/y",
+          "kind": "component",
+          "system": "system:default/cycle",
+          "domain": null,
+          "owner": "group:default/team-cycle"
+        },
+        {
+          "ref": "component:default/z",
+          "kind": "component",
+          "system": "system:default/cycle",
+          "domain": null,
+          "owner": "group:default/team-cycle"
+        }
+      ]
+    },
+    "sharedResources": {
+      "count": 0,
+      "ids": []
+    },
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "surfaces": {
+    "apis": [],
+    "resources": [],
+    "edges": {
+      "total": 3,
+      "limit": 10,
+      "listed": [
+        {
+          "source": "component:default/x",
+          "target": "component:default/y",
+          "direction": "outgoing",
+          "classes": [
+            "technical"
+          ],
+          "edgeIds": [
+            "component:default/x technical component:default/y"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0972222222222,
+            "beforeNormalization": 7.0,
+            "rank": 1
+          },
+          "labels": [
+            {
+              "id": "transit-point",
+              "displayText": "Transit point",
+              "rule": "Transit of declared dependency chains: the betweenness ranks in the top p percent of its population and is at least the transit floor before normalization; a node also has at least one dependent and one dependency.",
+              "evidence": {
+                "kind": "transit",
+                "betweenness": 0.0972222222222,
+                "beforeNormalization": 7.0,
+                "floor": 5,
+                "topPercent": 5,
+                "topRank": 1,
+                "rank": 1,
+                "population": 7,
+                "fanIn": null,
+                "fanOut": null,
+                "edgeIds": [
+                  "component:default/x technical component:default/y"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "source": "component:default/in",
+          "target": "component:default/x",
+          "direction": "incoming",
+          "classes": [
+            "technical"
+          ],
+          "edgeIds": [
+            "component:default/in technical component:default/x"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0555555555556,
+            "beforeNormalization": 4.0,
+            "rank": 3
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/z",
+          "target": "component:default/x",
+          "direction": "incoming",
+          "classes": [
+            "technical"
+          ],
+          "edgeIds": [
+            "component:default/z technical component:default/x"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0416666666667,
+            "beforeNormalization": 3.0,
+            "rank": 5
+          },
+          "labels": []
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "template": "cycle",
+      "text": "`component:default/x`, `component:default/y` and `component:default/z` require each other. Can any of them start alone?",
+      "parts": [
+        {
+          "id": "component:default/x"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "id": "component:default/y"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/z"
+        },
+        {
+          "text": " require each other. Can any of them start alone?"
+        }
+      ],
+      "ids": [
+        "component:default/x",
+        "component:default/y",
+        "component:default/z"
+      ]
+    },
+    {
+      "template": "mitigation",
+      "text": "`component:default/x` has 2 declared direct dependents: `component:default/in` and `component:default/z`. Which of them fail open, serve cached data or treat `component:default/x` as optional?",
+      "parts": [
+        {
+          "id": "component:default/x"
+        },
+        {
+          "text": " has 2 declared direct dependents: "
+        },
+        {
+          "id": "component:default/in"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/z"
+        },
+        {
+          "text": ". Which of them fail open, serve cached data or treat "
+        },
+        {
+          "id": "component:default/x"
+        },
+        {
+          "text": " as optional?"
+        }
+      ],
+      "ids": [
+        "component:default/in",
+        "component:default/x",
+        "component:default/z"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "runtime-redundancy",
+      "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production.",
+      "parts": [
+        {
+          "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "dependency-criticality",
+      "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required.",
+      "parts": [
+        {
+          "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "operation-usage",
+      "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations.",
+      "parts": [
+        {
+          "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "undeclared-dependencies",
+      "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger.",
+      "parts": [
+        {
+          "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger."
+        }
+      ],
+      "ids": []
+    }
+  ],
+  "confidence": {
+    "level": "high",
+    "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
+    "failedChecks": 0,
+    "ownerDeclared": {
+      "passed": true,
+      "declared": "group:default/team-cycle"
+    },
+    "systemDeclared": {
+      "passed": true,
+      "declared": "system:default/cycle"
+    },
+    "definitionsParsed": {
+      "passed": true,
+      "apis": {
+        "count": 0,
+        "ids": []
+      },
+      "notParsed": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "neighborsDeclaring": {
+      "passed": true,
+      "neighbors": {
+        "count": 3,
+        "ids": [
+          "component:default/in",
+          "component:default/y",
+          "component:default/z"
+        ]
+      },
+      "declaring": {
+        "count": 3,
+        "ids": [
+          "component:default/in",
+          "component:default/y",
+          "component:default/z"
+        ]
+      },
+      "threshold": 0.5
+    }
+  }
+}

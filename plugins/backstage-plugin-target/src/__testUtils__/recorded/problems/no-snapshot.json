@@ -1,0 +1,5 @@
+{
+  "type": "urn:target:problem:no-snapshot",
+  "title": "No snapshot is loaded yet",
+  "status": 503
+}
