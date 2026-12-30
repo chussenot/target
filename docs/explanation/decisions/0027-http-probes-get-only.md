@@ -58,8 +58,9 @@ package and the API, and no rule can tell it from a harmless one; `{{` anywhere 
 endpoint that needs a token says the endpoint cannot be probed in this iteration.
 
 **What the adapter writes.** For each probe of the proposal, two Litmus probes on
-the same URL. With several probes, every precondition is written before any hypothesis probe, so
-that no hypothesis probe runs while a precondition is still being checked:
+the same URL. With several probes, every precondition is written before any hypothesis probe, to
+keep a hypothesis probe from starting while a precondition is still checked, as the case
+`pair-before-two` showed. This order itself was not run with several probes:
 
 | Litmus probe | Mode | `stopOnFailure` | Role |
 |---|---|---|---|
