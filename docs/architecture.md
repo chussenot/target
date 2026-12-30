@@ -145,6 +145,15 @@ Edge classes: `technical`, `infrastructure`, `api-consumption`, `api-provision`,
 `ownership`, `unknown`. Relations of class `organisation` are recognized and not stored
 ([ADR 0016](adr/0016-relation-mapping-extensions.md)).
 
+Meta is written once, with the snapshot file, by the first ingest that produces a content. A
+later ingest of the same content gives the same id, leaves the file untouched and moves only the
+last-seen time, which the store keeps beside the snapshot. So `catalogUrl`, `ingestedAt` and
+`toolVersion` are those of the **first** ingest: after a fixture was ingested from its file, an
+ingest of the same entities from a catalog URL, or by a newer version of the tool, is not
+recorded in the snapshot. The coverage report says "Snapshot first ingested" and "Snapshot first
+read from" for that reason, and no output names the source of the latest ingest
+([R34](risks.md)).
+
 Identity ([ADR 0005](adr/0005-snapshot-files.md)): the id covers `content` only, serialized by
 RFC 8785 with set-like arrays sorted by a named key. `content` holds no floating-point value and
 no time. The type filter and thresholds are analysis configuration, printed in every output.

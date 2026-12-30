@@ -183,7 +183,7 @@ pub fn document(report: &CoverageReport, list_limit: usize) -> Document {
             vec![catalog(report.snapshot.first_ingested_at.clone())],
         ),
         (
-            "Snapshot read from".to_owned(),
+            "Snapshot first read from".to_owned(),
             vec![catalog(report.snapshot.catalog_url.clone())],
         ),
         (

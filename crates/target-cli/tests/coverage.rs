@@ -608,6 +608,57 @@ fn header_names_the_filter() {
 // ---------------------------------------------------------------------------------------
 
 /// Scenario: Every component type is listed.
+/// A snapshot is written once: it keeps the source of the first ingest that produced its
+/// content. A later ingest of the same content from another source leaves the file
+/// untouched, so the report says "first read from", never where the latest ingest read.
+#[test]
+fn the_source_is_the_one_of_the_first_ingest() {
+    let dir = TempDir::new();
+    let id = ingest(&dir.data_dir(), "star");
+    // The same content again, over HTTP this time.
+    let catalog = common::MockCatalog::start(common::MockConfig::serving(
+        common::fixture_entities("star"),
+    ));
+    let output = target()
+        .arg("ingest")
+        .args(["--catalog-url", &catalog.url()])
+        .arg("--data-dir")
+        .arg(dir.data_dir())
+        .env("TARGET_CATALOG_TOKEN", "a-token-of-the-test")
+        .output()
+        .expect("the binary runs");
+    let again = Run::of(output);
+    assert_eq!(again.code, Some(0), "stderr: {}", again.stderr);
+    assert!(again.stdout.starts_with(&format!("snapshot {id}\n")));
+    assert!(again.stdout.contains("status: already stored"));
+
+    let markdown = coverage(&dir.data_dir(), &["--format", "md"]);
+    let markdown = markdown.report();
+    assert!(
+        markdown.contains("- **Snapshot first read from:** `file`"),
+        "{markdown}"
+    );
+    assert!(!markdown.contains(&catalog.url()), "{markdown}");
+    let table = coverage(&dir.data_dir(), &[]);
+    let table = table.report();
+    let line = table
+        .lines()
+        .find(|line| line.starts_with("Snapshot first read from:"))
+        .unwrap_or_else(|| panic!("{table}"));
+    assert!(line.ends_with(" file"), "{line}");
+    assert_eq!(
+        string(&json_of(&dir), "/snapshot/catalogUrl"),
+        "file",
+        "the JSON holds the same source"
+    );
+}
+
+/// The JSON report of a data directory.
+fn json_of(dir: &TempDir) -> Value {
+    serde_json::from_str(coverage(&dir.data_dir(), &["--format", "json"]).report())
+        .expect("the output is JSON")
+}
+
 #[test]
 fn every_component_type_is_listed() {
     let report = json("library-pass-through");

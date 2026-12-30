@@ -2257,7 +2257,11 @@ export interface components {
          *     snapshot, leaves it out. Everything else is the same in both.
          */
         SnapshotInfo: {
-            /** @description The catalog the entities were read from, or `file`. */
+            /**
+             * @description The catalog the entities were read from by the first ingest that produced this
+             *     content, or `file`. A later ingest of the same content from another source leaves the
+             *     snapshot untouched and is not named here.
+             */
             catalogUrl: string;
             /** @description Whether the catalog was seen to change during the ingest. */
             drift: boolean;
@@ -2272,7 +2276,10 @@ export interface components {
              *     service only; absent from the output of a command.
              */
             lastSeenAt?: string;
-            /** @description The version of the tool that made the snapshot. */
+            /**
+             * @description The version of the tool that made the snapshot: the one of the first ingest that
+             *     produced this content.
+             */
             toolVersion: string;
         };
         /** @description The numbers of distinct declared systems, domains and owners among a set of dependents. */

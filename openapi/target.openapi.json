@@ -5816,7 +5816,7 @@
         "properties": {
           "catalogUrl": {
             "type": "string",
-            "description": "The catalog the entities were read from, or `file`."
+            "description": "The catalog the entities were read from by the first ingest that produced this\ncontent, or `file`. A later ingest of the same content from another source leaves the\nsnapshot untouched and is not named here."
           },
           "drift": {
             "type": "boolean",
@@ -5843,7 +5843,7 @@
           },
           "toolVersion": {
             "type": "string",
-            "description": "The version of the tool that made the snapshot."
+            "description": "The version of the tool that made the snapshot: the one of the first ingest that\nproduced this content."
           }
         },
         "additionalProperties": false

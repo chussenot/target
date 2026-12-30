@@ -48,9 +48,12 @@ pub struct SnapshotInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub last_seen_at: Option<String>,
-    /// The version of the tool that made the snapshot.
+    /// The version of the tool that made the snapshot: the one of the first ingest that
+    /// produced this content.
     pub tool_version: String,
-    /// The catalog the entities were read from, or `file`.
+    /// The catalog the entities were read from by the first ingest that produced this
+    /// content, or `file`. A later ingest of the same content from another source leaves the
+    /// snapshot untouched and is not named here.
     pub catalog_url: String,
     /// The entity kinds the ingest read in full.
     pub kinds_ingested: Vec<String>,
