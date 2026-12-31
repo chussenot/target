@@ -22,6 +22,8 @@ Backstage has had the plugin: copying the package into another repository, and t
 - A [running service](run-the-service.md) that the Backstage **backend** can reach, and its `TARGET_API_TOKEN`.
 - Agreement that every caller allowed reads the **whole graph** and every stored proposal, whatever its permissions
   in the catalog ([ADR 0008](../explanation/decisions/0008-service-token-visibility.md)).
+- Agreement that the **address of your catalog** reaches the agent, and the provider of its model: every answer but
+  that of `list-results` holds it, in `snapshot.catalogUrl`. No setting leaves it out.
 - `curl` and `jq`, for the check.
 
 ## Read the static tokens you already have
