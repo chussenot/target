@@ -3,7 +3,7 @@ title: "ADR 0020: Proposals are files in a directory the service only reads, and
 description: "Confirms change brief §5.3 and prices how the directory reaches the container."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0020: Proposals are files in a directory the service only reads, and TARGET records no approval
@@ -20,8 +20,8 @@ Evidence: [Workload hints and downloads](../studies/workload-hints-and-downloads
 proxy": a `GET` through the Backstage proxy returns YAML, JSON and binary bodies byte for
 byte, and a request without the bearer token gets 401. The deployment as built
 ([architecture](../architecture.md) §9): one replica, a read-only root filesystem, one
-writable data directory, two secrets. Not run: any of the three ways below of bringing a
-directory into the pod.
+writable data directory, two secrets. Of the three ways below of bringing a
+directory into the pod, a ConfigMap and a volume were run on kind on 2026-12-31; git-sync was not.
 
 ## Decision
 
@@ -45,7 +45,7 @@ Confirm §5.3, option 1.
 - The command line writes files only where the caller says: `proposal draft` to standard
   output, `proposal export -o <dir>`, `result attach` beside the proposal it was given.
 
-How the directory reaches the container is the operator's choice and is not built:
+How the directory reaches the container is the operator's choice, and TARGET builds none of the three:
 
 | Way | Price |
 |---|---|
@@ -70,6 +70,6 @@ How the directory reaches the container is the operator's choice and is not buil
   directory and the repository behind it need the protection the snapshot volume needs
   ([risks](../risks.md), R42).
 - `deploy/kubernetes` gains an optional read-only mount and no sidecar. The smoke test covers
-  the mount when the capability ships.
+  the mount.
 - Acceptance point 10, "the service saw `GET` only", stays true by construction: no route is
   added for another method.

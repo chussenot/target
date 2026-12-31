@@ -263,7 +263,7 @@ minutes. Status of the package: exported, run once on kind; not yet run by the o
 | Run | Must | Recorded |
 |---|---|---|
 | Two replicas | the engine applied has no status and starts nothing; once active, a pod is deleted, the verdict is `Pass` and the result reads `supports` | |
-| One replica, the package applied again | the pod is deleted and the result attaches | its reading, whatever it is |
+| One replica, the package applied again | the engine applied has no status or `stopped`, and starts nothing; once active, the pod is deleted and the result attaches | its reading, whatever it is |
 | The engine of the second run started again, the Service of the workload with no pod behind it | the precondition fails, no pod is deleted, the result reads `inconclusive`, and `status.history.targets` no longer names what the second run deleted | the counters, which add up over the runs of one engine |
 
 What it observed: [Litmus confirmations](../explanation/studies/litmus-confirmations.md#the-full-run).

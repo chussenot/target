@@ -3,7 +3,7 @@ title: "ADR 0018: Two new crates carry the boundary, and the contract crate owns
 description: "Confirms change brief §5.1 and decides its open point: canonical JSON moves to the contract crate and the core re-exports it."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0018: Two new crates carry the boundary, and the contract crate owns canonical JSON
@@ -21,8 +21,8 @@ Evidence: [Proposal contract mechanics](../studies/proposal-contract-mechanics.m
 and "Extra". The module `canonical_json` was compiled outside `target-core`, unchanged, with
 serde, serde_json and thiserror, and its 14 tests pass there. A script over
 `cargo metadata --no-deps` caught the eleven ways the spike broke the rule; `cargo tree` missed
-three of them and `cargo deny` cannot state the rule as written. Not run: the root workspace
-with the module moved.
+three of them and `cargo deny` cannot state the rule as written. The spike did not
+move the module in the root workspace; task 1.2 did, with every fixture and golden file unchanged.
 
 ## Decision
 
@@ -76,4 +76,4 @@ Confirm §5.1.
   development dependency and never in the binary.
 - Acceptance point 7 shows `cargo tree -p target-litmus --all-features --target all` without
   `target-core`, and the script's verdict.
-- The table of crates in [the architecture](../architecture.md) changes when the crates exist.
+- The table of crates is in [the architecture](../architecture.md) §2.

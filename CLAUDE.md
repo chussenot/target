@@ -27,6 +27,16 @@ Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extend
 - Operations inherit their API's position. Do not rank them.
 - Same snapshot and tool version give byte-identical output.
 
+Of the change ([ADR 0017](docs/explanation/decisions/0017-litmus-resources-as-files.md)):
+
+- TARGET executes nothing: no cluster connection, no kubeconfig, nothing that applies, starts,
+  schedules, stops or approves. The service answers `GET` only and never writes a proposal.
+- Structural evidence (declared) and experimental evidence (observed once) are never merged: a
+  result changes no label, no rank and no dossier.
+- An outcome `supports` or `contradicts` a hypothesis, or is `inconclusive`. Never "proves".
+- Until task 6.6 closes, say of the Litmus package exactly:
+  "exported, run once on kind; not yet run by the operator". Datadog stays excluded in every form.
+
 ## Commands
 
 | Command | Does |
@@ -38,12 +48,16 @@ Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extend
 | `mise run kind -- up` | the kind cluster (`docs/reference/harness.md`) |
 | `mise run fixtures` | checks every fixture against its `expected.json` |
 | `mise run live-test` | ingest and coverage against the Backstage test application |
-| `mise run e2e` | the plugin in Chromium through the Backstage proxy to `target serve`; about 40 s, not part of `check` |
+| `mise run e2e` | the plugin in Chromium through the Backstage proxy to `target serve`; about a minute, not part of `check` |
 | `mise run openapi` | rewrites `openapi/target.openapi.json` from the handlers; `check` only compares |
+| `mise run schema` | rewrites `schemas/resilience-experiment-proposal.schema.json` from the types of the contract; `check` only compares |
+| `mise run litmus -- up` | the pinned Litmus on a kind cluster of its own, for the harness only; `-- down` deletes it |
+| `mise run litmus-run` | an exported package run by the pinned Litmus on a throwaway kind cluster; about six minutes, not part of `check` |
 | `mise run smoke` | the image and the manifests of `deploy/kubernetes` on the kind cluster: `/readyz`, a restart on the same volume, nothing written outside the data directory; about a minute once the image is built, not part of `check` |
 | `mise run install` | builds `target` in release and installs it into `~/.cargo/bin` |
 | `mise run bench` | time, peak memory and output size of every command at 10,000 entities |
 | `mise run demo` | the eleven acceptance points of brief §15 on fixtures, then the service and the plugin until Ctrl-C; `-- --no-serve` stops before the service |
+| `mise run demo-proposals` | the eleven acceptance points of the change brief §14 on fixtures; points 10 and 11 only with `-- --plugin` and `-- --kind` |
 
 ## Rules
 
@@ -63,8 +77,8 @@ Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extend
 ## Work items
 
 - The active change is `experiment-proposals`; its plan is
-  `openspec/changes/experiment-proposals/tasks.md`, and nothing of it starts before Gate 3
-  approves. The MVP plan is archived under `openspec/changes/archive/2026-12-30-target-mvp/`, and its
+  `openspec/changes/experiment-proposals/tasks.md`. Gate 3 approved it on 2026-12-30; Slices 1 to 5
+  are built, Slice 6 is under way and ends at the experiment gate, task 6.6. The MVP plan is archived under `openspec/changes/archive/2026-12-30-target-mvp/`, and its
   specs are the baseline in `openspec/specs/`: a behaviour change goes in a delta under
   `openspec/changes/experiment-proposals/specs/`. Every task is one bead, `tgt-xp-<task>`
   (`tgt-xp-3.4` is task 3.4; `tgt-<task>` are the closed beads of the MVP): `bd ready`,

@@ -157,8 +157,10 @@ ended_after() {
     k get chaosresult "$engine-pod-delete" --output json | jq -e '.status.experimentStatus.verdict != "Awaited"' >/dev/null
 }
 
-# apply: the package as the README says, then the one change this cluster needs.
+# apply STATUS: the package as the README says, then the one change this cluster needs. The status
+# of the engine after 10 s matches STATUS.
 apply() {
+  local status
   readme Apply 3 "$work/package"
   # The node has no network, and Kubernetes asks a registry at every start under `Always`. The
   # file of the package stays as it is: the object on this cluster is changed after the apply.
@@ -168,7 +170,8 @@ apply() {
   [ "$(sed 's/  */ /g' "$work/changed")" = "$(printf -- '- imagePullPolicy: IfNotPresent\n+ imagePullPolicy: Always')" ] ||
     fail "the cluster holds the fault file of the package but for the pull policy" "$(cat "$work/changed")"
   sleep 10
-  [ -z "$(k get chaosengine "$engine" --output jsonpath='{.status}')" ] || fail "the engine applied has no status"
+  status="$(k get chaosengine "$engine" --output jsonpath='{.status.engineStatus}')"
+  [[ "$status" =~ ^($1)$ ]] || fail "the engine applied is not started, its status is one of: '$1'" "$status"
   [ -z "$(k get pods --selector chaosUID --output name)$(k get chaosresults --output name)" ] || fail "no experiment pod and no result after the apply"
 }
 
@@ -237,7 +240,7 @@ ok "the cluster accepts the golden packages as a server-side dry run"
 
 echo "run 1: two replicas"
 replicas_are 2 || fail "the workload has two replicas"
-apply
+apply ""
 ok "applied, the engine has no status, and there is no experiment pod and no result after 10 s"
 pods_before="$(pods)"
 run two-replicas 2
@@ -254,7 +257,10 @@ k delete chaosresult "$engine-pod-delete" >/dev/null
 k delete jobs,pods --selector chaosUID >/dev/null
 k scale deployment/hub-selector --replicas=1 >/dev/null
 wait_until "the workload has one replica" replicas_are 1
-apply
+# The operator ends the deletion of an engine by writing `stopped` on the engine of that name
+# (chaosengine_controller.go of 3.33.0, reconcileForDelete), at times on the one just applied.
+# With `engineState: stop` it then does nothing: no pod and no result, as after the first apply.
+apply "|stopped"
 pods_before="$(pods)"
 run one-replica 1
 [ "$(pods)" != "$pods_before" ] || fail "the one pod was deleted"

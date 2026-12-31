@@ -3,7 +3,7 @@ title: Count the workload hints
 description: Run one read-only command on a snapshot of your own catalog to count the labelled targets that declare Kubernetes annotations, and share the counts, which name nothing.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Count the workload hints
@@ -12,8 +12,9 @@ A step that needs you and your catalog, like [the data gate](take-the-data-gate.
 experiment proposal can read a workload selector from the catalog only when the entity declares
 the Kubernetes annotations
 ([change brief](../explanation/brief-experiment-proposals.md), §4.3). Nobody knows how often a
-real catalog does: the anonymous fixture `real-catalog` kept no annotation. This count says it,
-before anything is designed on it (§12, Phase 1).
+real catalog does: the anonymous fixture `real-catalog` kept no annotation. This count says it:
+it is still asked of the operator, and could reopen how hints are read
+([ADR 0024](../explanation/decisions/0024-workload-hints-from-raw.md)).
 
 The command is a research script, `scripts/count-workload-hints.py`, not a part of `target`.
 It reads the snapshot file and runs `target targets` for the labels. It writes nothing, and it

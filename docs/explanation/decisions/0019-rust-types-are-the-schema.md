@@ -3,7 +3,7 @@ title: "ADR 0019: The Rust types are the schema, rendered by schemars, and the c
 description: "Confirms change brief §5.2, with a new dependency, four rules on the types the study found, and a decision on how the OpenAPI document describes a proposal."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0019: The Rust types are the schema, rendered by schemars, and the contract holds no float
@@ -74,10 +74,10 @@ are JSON Schema 2020-12, so the schemars definitions are **spliced into it as JS
 `components.schemas`, with `#/$defs/` rewritten, after utoipa has built the rest. The contract
 types do not derive `utoipa::ToSchema`. A test asserts that the spliced definitions equal
 those of the schema file. The plugin's types keep coming from the OpenAPI document. The
-fallback, had the splice failed: the route documents an opaque object that names the schema
+way back, had the splice failed: the route documents an opaque object that names the schema
 file, and the plugin's proposal types are generated from that file.
 
-Run by task 5.1, on 2026-12-30: the splice holds and the fallback is not used. The schema is
+Run by task 5.1, on 2026-12-30: the splice holds and the way back is not used. The schema is
 `Proposal` and each definition takes that name as a prefix (`ProposalOrigin`), because `Sample`
 and `LabelId` already name other types of the API. openapi-typescript 7.13.0 makes literal types
 of a `const` and a discriminated union of a `oneOf` with a `const` tag; no type is `unknown`, and
@@ -103,6 +103,6 @@ the plugin compiles with them.
 - A proposal carries the betweenness of its origin as text. Comparing origins
   ([ADR 0021](0021-lifecycle-computed-id-and-digest.md)) compares that text.
 - `mise run schema` joins the tasks; [Change the HTTP API](../../how-to/change-the-http-api.md)
-  gains the step when the capability ships.
+  has the step.
 - serde-saphyr now writes as well as reads, which raises the cost of R11
   ([risks](../risks.md), R45).

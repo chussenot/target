@@ -3,7 +3,7 @@ title: "ADR 0026: The contract is target.internal/v1alpha1, and the source of a 
 description: "Decides the two points change brief §0 and §6 leave to an ADR, and renames the Target section of §6, since target already has a meaning."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0026: The contract is target.internal/v1alpha1, and the source of a field sits in a separate resolution section
@@ -94,8 +94,8 @@ Resolution:
   no `CompleteProposal` exists for such a document.
 - Gate 3 kept `target.internal` (decision 5). The recommendation was a domain the operator
   owns, if there is one: none is known to the author, so the choice was made firm by the
-  author of the packet, not by the operator. Until task 1.2 lands, a domain the operator
-  names changes only the three strings and the label prefix, at no cost. After a package has
-  been exported, the group is costly to change.
+  author of the packet, not by the operator. The contract is built with it. Another
+  domain changes the three strings and the label prefix, and every file already written with them: it
+  is costly once a package has been exported.
 - The reference pages of the contract use "workload" for the section and keep "target" for
   the entity.

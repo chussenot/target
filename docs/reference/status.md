@@ -18,10 +18,11 @@ the contract of a proposal, its generation, its export, the results and the stat
 are built, with five commands, `target proposal draft`, `validate`, `export` and `status` and
 `target result attach`, and four routes, `/api/v1/proposal`, `proposals`, `proposal/package` and
 `results`: the dossier panel of the plugin shows the draft, the stored proposals, their packages and their results. The manifests
-take a proposals directory, optional and mounted read-only. See "Experiment proposals, Phases 0 to 3" below.
+take a proposals directory, optional and mounted read-only. The Litmus package:
+exported, run once on kind; not yet run by the operator. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
-(`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
+(`mise run hints-count`), which Slice 2 was built without (R39); and the experiment gate, task 6.6, at the end
 of the plan.
 
 **The MVP is finished:** Stage F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
@@ -51,12 +52,12 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | Gate 2 | passed by instruction, review findings resolved |
 | E Implementation | Slice 1 done, the data gate included: `ingest`, `coverage`. Slice 2 done: `targets`, `whatif`, `diff`, `dossier`, the generated catalogs and `mise run bench`. Slice 3 done: `target serve`, every endpoint of brief §9 and the OpenAPI document. Slice 4 done: the plugin, its two views, and `mise run e2e`. Used step by step in the [tutorials](../tutorials/index.md) |
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R60, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
+| Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), the architecture, risks R35 to R61, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3, since run. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | under way. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). 3.11, the reference of the export and [Export a proposal and hand over the package](../how-to/export-a-proposal.md), whose path a test runs. 4.5, the comparison of an origin with the label recomputed on a snapshot, in `target-core`. 4.1 to 4.4, the result document, the reading of a run, `target result attach` and the reader of a proposals directory. 4.6 to 4.8, `target proposal status`, the tests that a proposals directory changes no report and no stored file, their [reference](experiment-proposals.md#the-three-facts) and [Attach the result of a run](../how-to/attach-a-result.md). 5.1 and 5.3, the schema of a proposal in the OpenAPI document and the route of a draft. 5.6, the draft in the Experiments section of the plugin. 5.2, 5.4 and 5.5, the routes of the stored proposals, of a package and of the results. 5.7 and 5.8, the stored proposals, the packages and the results in the plugin; 5.10 and 5.11, the optional mount of a proposals directory and the how-tos. 5.9, the Experiments section in Chromium through the Backstage proxy. 6.1, the full run on kind; 6.2, the demo of the eleven acceptance points. In progress: 6.3 |
+| Change "experiment proposals", Phase 4 | under way. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). 3.11, the reference of the export and [Export a proposal and hand over the package](../how-to/export-a-proposal.md), whose path a test runs. 4.5, the comparison of an origin with the label recomputed on a snapshot, in `target-core`. 4.1 to 4.4, the result document, the reading of a run, `target result attach` and the reader of a proposals directory. 4.6 to 4.8, `target proposal status`, the tests that a proposals directory changes no report and no stored file, their [reference](experiment-proposals.md#the-three-facts) and [Attach the result of a run](../how-to/attach-a-result.md). 5.1 and 5.3, the schema of a proposal in the OpenAPI document and the route of a draft. 5.6, the draft in the Experiments section of the plugin. 5.2, 5.4 and 5.5, the routes of the stored proposals, of a package and of the results. 5.7 and 5.8, the stored proposals, the packages and the results in the plugin; 5.10 and 5.11, the optional mount of a proposals directory and the how-tos. 5.9, the Experiments section in Chromium through the Backstage proxy. 6.1, the full run on kind; 6.2, the demo of the eleven acceptance points. 6.3 and 6.4, the documentation. In progress: 6.5 |
 
 Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1`, `tgt-xp-2`,
-`tgt-xp-3`, `tgt-xp-4` and `tgt-xp-5`, Slices 1 to 5, whole, are closed, with `tgt-xp-6.1` and `tgt-xp-6.2`, and 5 are open. `bd ready` gives
+`tgt-xp-3`, `tgt-xp-4` and `tgt-xp-5`, Slices 1 to 5, whole, are closed, with `tgt-xp-6.1` to `tgt-xp-6.4`, and 3 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -73,7 +74,8 @@ review read:
 | `mise run check` | passes: commits, front matter, shellcheck, OpenSpec, format, clippy with `-D warnings`, tests, `cargo deny`, the plugin and the test application |
 | `mise run demo -- --no-serve` | 10 points of brief §15 `ok`, point 10 `not run`, exit 0. Point 1 reads a fixture from the mock catalog three entities to a page: 16 requests a run, every one but the first of each pass with a cursor |
 | `mise run demo` | 10 points `ok` and point 10 `proxy`, not `ok`: through the proxy of the test application, `401` without a credential, `404` to a `POST`, the service saw `GET` only, and the page of the plugin answers. The demo draws no view, and the two views were not looked at by a person in that run |
-| `mise run e2e` | 13 tests pass in Chromium, through the proxy, against a real `target serve` |
+| `mise run e2e` | 13 tests pass in Chromium, through the proxy, against a real `target serve`. On 2026-12-31, with four more for the Experiments section, it passes as point 10 of the demo below |
+| `mise run demo-proposals -- --plugin --kind` | on 2026-12-31: points 1 to 10 `ok`, point 11 `FAIL`, exit 1. In the second of its three Litmus runs, the engine just applied already had a status, `engineStatus: stopped`, where the test expects none. `mise run litmus-run` alone, right after, passed whole. The operator had written the end of the deletion on the engine of the same name just applied again, which starts nothing. The test now accepts that status there, and still wants no pod and no result ([Litmus confirmations](../explanation/studies/litmus-confirmations.md#the-full-run)) |
 | `mise run live-test` | 21 checks pass against the catalog backend of the test application (Backstage 1.58.0, SQLite) |
 | `mise run fixtures` | passes, the oracle in Python included, on fourteen shape fixtures |
 | the full-size test, `cargo test --release -p target-cli --test generated_large -- --ignored` | passes in 41 s: the invariants of brief §11 at 10,000 entities. `mise run check` runs the same checks at 2,000 entities; the full size is in no task and not in CI |
@@ -126,8 +128,9 @@ Done:
   the count of workload hints, `mise run hints-count`
   ([Count the workload hints](../how-to/count-workload-hints.md)), which since the review also
   counts the declared label selectors by shape.
-- Phase 2: [architecture](../explanation/architecture.md) §12, ADRs 0017 to 0028,
-  **approved** at Gate 3, 0022 to 0025 and 0027 subject to task 3.3, since run, and risks R35 to R50.
+- Phase 2: the design, since moved into the sections of the [architecture](../explanation/architecture.md)
+  it changed, ADRs 0017 to 0028, **approved** at Gate 3, 0022 to 0025 and 0027 subject to task 3.3,
+  since run, and risks R35 to R50. The register now ends at R61.
 - Phase 3: the change `experiment-proposals`: four new capabilities, `http-api` and
   `topology-visualization` modified; 54 tasks, each one bead (`tgt-xp-…`). The delta prepared
   on `graph-analytics` was removed at the gate.
@@ -139,8 +142,7 @@ Done:
   termination left out of the fault; a draft for an API under a label other than `shared-api`,
   a draft for a Resource under `shared-resource` and a refusal as YAML over HTTP removed from
   the first iteration ([reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome"). The
-  README, `CLAUDE.md` and the boundaries of the architecture are unchanged: they state what is
-  built.
+  README, `CLAUDE.md` and the boundaries of the architecture followed on 2026-12-31, once it was built.
 
 Run, in the spikes, on throwaway kind clusters and outside the repository's workspace:
 
@@ -161,7 +163,7 @@ Not run, by anyone:
   five commands, the routes and the views were run on the fixtures only, and reviewed by nobody but
   their authors: no draft was made from the real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
-  still asked, before Slice 2.
+  still asked.
 - **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
   plan, the ADRs and the build brief were reviewed by nobody.
 - **Ran, output not kept**, and not run again: the experiment log of the run with
@@ -169,11 +171,11 @@ Not run, by anyone:
 - A `Fail` with every probe passed: not obtained by task 3.3, and unreachable as the source is
   read. Not run either: the reduced Role on a StatefulSet or a DaemonSet, two engines on one
   selector, `labelMatchMode: intersection` in an experiment.
-- The move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
-  crate; a download in a browser; any GitOps controller (R50, R48).
+- Any GitOps controller (R50, R48).
+- The package on a cluster other than the kind clusters of the harness.
 - git-sync as a way of bringing a proposals directory to the container (R42). The ConfigMap is run by
   `mise run smoke`; a volume was run once by hand, on kind.
-- The Mermaid diagrams of architecture §12 in a browser. CI on this tree: nothing was pushed.
+- The Mermaid diagrams of the architecture in a browser.
 
 **The version.** The workspace is at 0.2.0, the latest tag, and `target --version` prints
 `target 0.2.0` (task 1.11; Gate 3, decision 15; R59). The golden dossiers and the recorded
@@ -197,12 +199,9 @@ task with its manifest and its output, on Litmus 3.33.0 and a kind cluster, 2026
 | `litmus-export` | the refusal of the two other kinds no longer says that no run covered them; a new requirement, the README on disruption budgets |
 | `execution-results` | the shape of `stopped-outside`, and "no probe failed" in place of "no probe evaluated" |
 
-**Two questions for the gate, not decided** (the evidence is in the study):
-
-- Decision 2: a run stopped by a failed hypothesis probe can have deleted nothing, and the row
-  still reads `contradicts`. Proposed: `inconclusive` when `status.history.targets` is absent.
-- Decision 13: `statefulset` and `daemonset` were run and passed. Proposed: export them, with a
-  README sentence saying "one pod" of a StatefulSet can be its primary.
+It raised two questions, settled in the [Gate 3 packet](../explanation/reviews/gate-3.md): a run that
+deleted nothing reads `inconclusive` (decision 2), and `deployment` stays the only workload kind
+exported (decision 13), although the two others were run and passed.
 
 ## Slice 2, as it stands
 
@@ -264,8 +263,7 @@ task with its manifest and its output, on Litmus 3.33.0 and a kind cluster, 2026
 - Both views state the snapshot and the excluded types, stay on one snapshot, and say in text
   when the service is unavailable, refuses the credentials or no longer holds the snapshot.
 - Held by component tests on recorded answers of `target serve` (`mise run plugin`, in `check`)
-  and by `mise run e2e`: Chromium, the proxy and `target serve`, all real, 13 tests in about
-  40 s, in CI after the live test ([harness.md](harness.md), "End-to-end browser test").
+  and by `mise run e2e`: Chromium, the proxy and `target serve`, all real, in about a minute, in CI after the live test ([harness.md](harness.md), "End-to-end browser test").
 - The API gained, for the plugin: `listLimit` on the dossier, the facets and the bounded groups
   of a targets page ([architecture.md](../explanation/architecture.md), section 7).
 - Not held in a browser: a refresh while a view is open (the service loses a snapshot in the
@@ -338,12 +336,16 @@ Each is a row of [risks.md](../explanation/risks.md), checked in the code on 202
 ## Documentation
 
 On 2026-12-30, after the a2p model: every page of `docs/` is in one of the four Diátaxis sections.
-Six tutorials on fixtures, how-to guides for users, operators and contributors, a reference page
+Seven tutorials on fixtures, the last from a label to the result of a recorded run, how-to guides for users, operators and contributors, a reference page
 per interface, and the explanation pages that existed before. `mise run check-docs` holds the
 layout and the front matter, and `mise run docs-build` builds the site, strictly
 ([Write documentation](../how-to/write-documentation.md)). Not done and not verified:
 
 - Nobody but its author is recorded as having followed a tutorial or a guide.
+- On 2026-12-31 the commands of the seventh tutorial, of the three guides on proposals and results and of
+  the proposal section of the [command line](cli.md) were run as written, and their output compared. Not
+  run: `mise run hints-count` on a real catalog, and the commands that apply, start, stop and export on a
+  cluster of the operator.
 - The guides for a real catalog, a real Backstage and a real cluster were run on the stand-ins of
   this repository only; each says so.
 - The workflow `docs.yml` never ran on a runner, and GitHub Pages is not enabled: the site was

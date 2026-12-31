@@ -3,7 +3,7 @@
 ## Context
 
 The design was produced in Phase 2 of `docs/explanation/brief-experiment-proposals.md` (the
-change brief) and is not repeated here: `docs/explanation/architecture.md` §12 is the design,
+change brief) and is not repeated here: `docs/explanation/architecture.md` describes it as built,
 and each decision is an ADR in `docs/explanation/decisions/`, 0017 to 0028. Gate 3 approved
 the twelve on 2026-12-30, by the operator's instruction to follow the recommendations of the
 packet: 0017 to 0021, 0026 and 0028 outright, 0022 to 0025 and 0027 subject to task 3.3
@@ -271,7 +271,7 @@ a row above or a line here.
 
 ## Risks / Trade-offs
 
-See `docs/explanation/risks.md`, R35 to R59. Those that shape the task order: R36 (the CRD
+See `docs/explanation/risks.md`, R35 to R61. Those that shape the task order: R36 (the CRD
 schemas are half open), R44 (620 MB of images) and R53 (the probe pair was never run as a
 pair) put the Litmus harness and the confirmation on kind right after the gate, before a line
 of the contract and before a golden file exists; R50 (the OpenAPI splice and the moved module

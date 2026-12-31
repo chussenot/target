@@ -3,7 +3,7 @@ title: Exit status
 description: The exit statuses of target and what each says about standard output, standard error and the stored files.
 audience: users
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Exit status
@@ -35,6 +35,9 @@ Seven cases to know:
   `1` for a refusal: nothing was written. The reading of the result does not change the status.
 - `target serve` ends with `0` after SIGTERM or SIGINT, and with `1` when it cannot start. A
   refresh that fails does not end it.
+
+A refusal to draft is `0` and a refusal to export or to attach is `1`: the first is the answer of the
+command, the others leave out a file that was asked for.
 
 The messages: [Troubleshoot](../how-to/troubleshoot.md). In a script:
 [Use the output in scripts](../how-to/use-the-output-in-scripts.md#stop-on-a-failure).
