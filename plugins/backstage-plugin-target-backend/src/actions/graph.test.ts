@@ -88,6 +88,12 @@ describe('get-neighbourhood', () => {
     expect(documented(NEIGHBOURHOOD, 'limit').maximum).toBe(500);
   });
 
+  it('says which way an edge and a failure go', async () => {
+    expect(await tools(() => SOURCE).description('get-neighbourhood')).toContain(
+      '`source` requires `target`, so that a failure travels from `target` to `source`',
+    );
+  });
+
   it('warns that a full answer can hide every dependent', async () => {
     const words = await tools(() => SOURCE).description('get-neighbourhood');
 
@@ -113,6 +119,12 @@ describe('find-path', () => {
     expect(client.mock.calls).toEqual([
       ['/api/v1/graph/path', { from: FROM, to: TO }],
     ]);
+  });
+
+  it('says which way a chain and a failure go', async () => {
+    expect(await tools(() => ({})).description('find-path')).toContain(
+      'one shortest chain from `from` to `to`, each requiring the next, and `edgeIds`. A failure would travel the other way, from `to` to `from`.',
+    );
   });
 
   it('never shortens a path: one over the budget is withheld', async () => {

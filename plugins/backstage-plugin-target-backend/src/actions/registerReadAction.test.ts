@@ -8,6 +8,7 @@ import { acceptedBy, tools } from '../__testUtils__/tools';
 import { cutLists } from './reduction';
 import { registerReadAction } from './registerReadAction';
 
+const OLDER = 'b'.repeat(64);
 const ANSWER = {
   toolVersion: '0.3.1',
   snapshot: { id: 'a'.repeat(64) },
@@ -79,6 +80,24 @@ describe('registerReadAction', () => {
     }
 
     expect(client).not.toHaveBeenCalled();
+  });
+
+  // Spec "Snapshot named and pinned". Every action that takes one, none by hand.
+  it('sends the snapshot the caller names, on each registered action that takes it', async () => {
+    const { call, client, registered } = tools(() => ({}));
+    const pinned = (await registered()).filter(
+      ({ schema }) => 'snapshot' in (schema.input as any).properties,
+    );
+    expect(pinned).toHaveLength(9);
+
+    for (const { name } of pinned) {
+      client.mockClear();
+      // The empty answer of the stand-in can make the action fail after it has asked.
+      await call(name, { ...acceptedBy(name), snapshot: OLDER }).catch(
+        () => undefined,
+      );
+      expect([name, client.mock.calls[0][1].snapshot]).toEqual([name, OLDER]);
+    }
   });
 
   it('asks the route its query, gives the reduced answer and logs no parameter', async () => {
