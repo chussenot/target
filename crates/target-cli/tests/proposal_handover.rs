@@ -1,6 +1,7 @@
-//! The path of the how-to "Export a proposal and hand over the package"
-//! (`docs/how-to/export-a-proposal.md`): a draft made by `target-core`, completed by a person,
-//! is one `target-litmus` exports. The two crates do not know each other, so nothing else holds
+//! The path of the how-tos "Complete a draft and store it"
+//! (`docs/how-to/complete-a-draft-and-store-it.md`) and "Export a proposal and hand over the
+//! package" (`docs/how-to/export-a-proposal.md`): a draft made by `target-core`, completed by a
+//! person, is one `target-litmus` exports. The two crates do not know each other, so nothing else holds
 //! the version of Litmus one writes to the version the other exports for.
 
 use std::fs;

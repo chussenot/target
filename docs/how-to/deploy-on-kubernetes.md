@@ -3,7 +3,7 @@ title: Deploy on Kubernetes
 description: Build the image, write an overlay on the kustomize base, bring the Secret from your secret store, and know what was not tested before you deploy.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Deploy on Kubernetes
@@ -48,6 +48,9 @@ kubectl --namespace <yours> rollout status deployment/target
 
 The rollout ends when `/readyz` answers `200`, so when a snapshot is served. No overlay for a
 real cluster was applied here: the smoke test applies its own, on kind.
+
+To serve stored experiment proposals too, which is optional:
+[Bring a proposals directory to the service](bring-a-proposals-directory-to-the-service.md).
 
 Then configure the proxy of your Backstage towards the Service:
 [Install the plugin in your Backstage](install-the-plugin.md).
