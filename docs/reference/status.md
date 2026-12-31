@@ -21,6 +21,11 @@ are built, with five commands, `target proposal draft`, `validate`, `export` and
 take a proposals directory, optional and mounted read-only. The Litmus package:
 exported, run once on kind; not yet run by the operator. See "Experiment proposals, Phases 0 to 3" below.
 
+**A second change is open, [tools for agents](../explanation/brief-mcp.md)** (`agent-tools`), started on
+2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029
+to 0033, `proposed`, risks R64 to R71, one spec, a plan of 15 tasks and their beads `tgt-mcp-*`. It stops at
+[Gate 4](../explanation/reviews/gate-4.md). No production code.
+
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), which Slice 2 was built without (R39); and the experiment gate, task 6.6, at the end
 of the plan.

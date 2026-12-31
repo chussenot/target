@@ -7,8 +7,9 @@ updated: 2026-12-29
 
 # TARGET
 
-Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extended by the change brief
-[docs/explanation/brief-experiment-proposals.md](docs/explanation/brief-experiment-proposals.md). Read both and
+Source of intent: [docs/explanation/brief.md](docs/explanation/brief.md), extended by the change briefs
+[docs/explanation/brief-experiment-proposals.md](docs/explanation/brief-experiment-proposals.md) and
+[docs/explanation/brief-mcp.md](docs/explanation/brief-mcp.md). Read the three and
 [docs/reference/status.md](docs/reference/status.md) at the start of every session. When evidence contradicts the brief, follow §12.4.
 
 ## Invariants (brief §3)
@@ -83,6 +84,9 @@ Of the change ([ADR 0017](docs/explanation/decisions/0017-litmus-resources-as-fi
   `openspec/changes/experiment-proposals/specs/`. Every task is one bead, `tgt-xp-<task>`
   (`tgt-xp-3.4` is task 3.4; `tgt-<task>` are the closed beads of the MVP): `bd ready`,
   `bd show <id>`, `bd update <id> --claim`, `bd close <id>`. `bd prime` prints the workflow.
+- A second change is open, `agent-tools`: design only, in `openspec/changes/agent-tools/`, beads
+  `tgt-mcp-<task>`. Nothing of it is built before Gate 4 is answered
+  ([docs/explanation/reviews/gate-4.md](docs/explanation/reviews/gate-4.md)), task 1.1.
 - Work on beads in the order of the plan. Close a bead only when its acceptance criteria are
   met and `mise run check` passes, then tick its task in `tasks.md`.
 - `.beads/issues.jsonl` is the committed export. A new clone rebuilds the database with
