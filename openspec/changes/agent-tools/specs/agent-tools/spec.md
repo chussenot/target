@@ -22,7 +22,7 @@ A tool SHALL answer with the content of its route for the same parameters, apart
 
 #### Scenario: Parity on fixtures
 - **WHEN** each tool and its route are called with the same parameters on `shared-database`, `bridge` and `cycle`
-- **THEN** each value of the tool's answer, `cut` and `listLimit` aside, is at the same place in the route's answer, but the entry a list of unread files keeps under "Nothing cut silently"
+- **THEN** each value of the tool's answer, `cut` and `listLimit` aside, is at the same place in the route's answer, but the entry a list of unread files keeps under "No size given that is not known"
 
 ### Requirement: Credentials required
 A call without valid credentials SHALL be refused. A tool MUST NOT take an identity from its parameters.
@@ -89,12 +89,6 @@ An answer SHALL hold at most 30,000 characters of compact JSON, counted once. A 
 ### Requirement: Nothing cut silently
 An answer with a shortened list SHALL give the exact size of the whole list, whether the service or the plugin shortened it, and name the parameter that gives more. When the budget and not the caller set the limit, the answer MUST say so. The fields a tool always leaves out SHALL be named in its description.
 
-One list has no exact size when the service may have shortened it: the unread files of `target.list-proposals`, past 1,000. The answer SHALL then give the size known as `atLeast`, never as `total`, and keep the last entry of the service, which says how many files come after it.
-
-#### Scenario: More unread files than the service lists
-- **WHEN** `target.list-proposals` shortens a list of 1,001 unread files or more
-- **THEN** `cut` gives `atLeast` and no `total`, and the last entry returned is the last of the service
-
 #### Scenario: Long list
 - **WHEN** `target.simulate-removal` removes the target with the highest fan-in of `real-catalog`
 - **THEN** the answer gives the exact number of direct dependents beside the number returned
@@ -106,6 +100,13 @@ One list has no exact size when the service may have shortened it: the unread fi
 #### Scenario: Next page
 - **WHEN** `target.list-targets` returns fewer rows than match
 - **THEN** the answer gives the number matched and the cursor of the next page, and following the cursors gives every target once
+
+### Requirement: No size given that is not known
+The service may shorten the list of unread files that `target.list-proposals` reads, past 1,000 files. As an exception to "Nothing cut silently", the answer SHALL then give the size it knows as `atLeast`, never as `total`, and keep the last entry of the service, which says how many files come after it.
+
+#### Scenario: More unread files than the service lists
+- **WHEN** `target.list-proposals` shortens a list of 1,001 unread files or more
+- **THEN** `cut` gives `atLeast` and no `total`, and the last entry returned is the last of the service
 
 ### Requirement: Strict parameters
 A tool SHALL refuse an unknown parameter, an entity ref that is not `kind:namespace/name`, a value outside an enumeration and a number outside its bounds, before the service is called. Every parameter MUST have a description. The enumerations and bounds MUST be those of the HTTP API or narrower.
