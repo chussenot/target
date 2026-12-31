@@ -3,7 +3,7 @@ title: HTTP API
 description: "What target serve answers: the routes, their parameters, the tokens, the refresh, and where the contract is."
 audience: users, contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # HTTP API
@@ -92,6 +92,9 @@ in it.
 | the directory cannot be read | `500`, with the reason in the log; drafts are answered |
 | a file cannot be read | it is under `unread` in `proposals`, with its reasons, and breaks no other |
 | several files have the id | `404`: none of them is served. `proposals` lists them under `duplicates` |
+
+To bring the directory to a service on Kubernetes:
+[Bring a proposals directory to the service](../how-to/bring-a-proposals-directory-to-the-service.md).
 
 The package holds the bytes `target proposal export` writes for the same file and the same allowed
 environments, as text in one JSON document

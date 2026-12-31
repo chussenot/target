@@ -1,0 +1,32 @@
+# Test only: the second deployment of `scripts/smoke.sh` (docs/reference/harness.md, "Deployment
+# smoke test"): that of deploy/smoke, plus the optional proposals directory of
+# deploy/kubernetes/proposals and the environment its complete proposal names. The script makes
+# the ConfigMap `target-proposals` from fixtures/directories/stored.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: target-smoke
+resources:
+  - ../smoke
+components:
+  - ../kubernetes/proposals
+# deploy/smoke starts none: here the catalog already runs, and must go on.
+replicas:
+  - name: mock-catalog
+    count: 1
+patches:
+  - target:
+      kind: Deployment
+      name: target
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: target
+      spec:
+        template:
+          spec:
+            containers:
+              - name: target
+                env:
+                  - name: TARGET_ALLOWED_ENVIRONMENTS
+                    value: kind-test

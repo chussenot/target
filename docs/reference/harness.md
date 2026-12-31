@@ -57,7 +57,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
-| `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
+| `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume, the optional proposals directory mounted read-only and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
 | `litmus` | `scripts/litmus.sh`, test only: `mise run litmus -- up` creates the kind cluster `target-litmus` and installs the pinned Litmus on it, `down` deletes it ([below](#litmus-on-a-cluster-of-its-own)); needs Docker; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `scripts/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
@@ -173,12 +173,16 @@ and applies `deploy/smoke` to the namespace `target-smoke`: the manifests of
 `deploy/kubernetes` unchanged, plus a stand-in catalog, the image tags, the stand-in as
 `TARGET_CATALOG_URL` and a refresh every two seconds. The Secret is made by the script, with
 two tokens generated for the run, given to `kubectl` on its standard input and never printed.
+Once these manifests are checked, it applies `deploy/smoke-proposals`: the same, plus the optional
+[proposals directory](kubernetes-manifests.md#the-proposals-directory), a ConfigMap made from
+`fixtures/directories/stored`, and the environment `kind-test` allowed.
 
 The service gets its snapshot as it does in production, by reading a catalog: the stand-in is
 the mock catalog of the integration tests, serving `fixtures/backstage/star` from a ConfigMap. The volume
 is not seeded.
 
-One line per check. The scenarios are those of spec `http-api`, "Single read-only container":
+One line per check. The scenarios are those of spec `http-api`, "Single read-only container" and,
+for the proposals directory, "Directory mounted read-only":
 
 | Check | Shows |
 |---|---|
@@ -189,18 +193,24 @@ One line per check. The scenarios are those of spec `http-api`, "Single read-onl
 | The catalog stopped and the pod deleted: the new pod, on the same volume, answers `/readyz` 200 and the same `snapshot.id`, read from the volume | the same scenario: the restart |
 | Every file the container sees outside `/data`, `/proc` and `/sys`, listed from the node with size, time and digest before the first ingest and after an ingest, a refresh and one request to every route of the OpenAPI document: the two listings are equal, and `/data` holds files | "Nothing written outside the data directory": every file created or changed lies under the data directory |
 | The same listings, equal too, on a second pod of the same image and arguments whose root filesystem is writable; no refusal in the log | the same scenario: no write to the root filesystem was attempted and refused. A refused write leaves nothing to list; on a writable root it would have left a file or changed a directory |
+| `/api/v1/proposals` answers an empty list that says no directory is configured, and the draft route answers | the manifests as they are, without a proposals directory |
+| `/proposals` is mounted read-only; a write in it, tried from the node as root, gives "Read-only file system"; the Deployment has one container and no service account | "Directory mounted read-only": the pod cannot write in the directory, and the mount brings nothing else |
+| The two stored proposals and the unreadable file are listed, the package of `complete` has the bytes of its golden one, its two results are served; eleven requests for proposals, packages, results and a draft get the same answers from a second pod that has the same files in a directory it may write to | the same scenario: every answer is the one given with a writable mount |
+| The listing of every file outside `/data`, `/proposals` included, is the same before and after one request to every route, in both pods; no refusal in the log | the same scenario: no write to the directory was attempted and refused |
 | The tokens occur in no pod log, no output of the run and no file of the data directory; no manifest declares a Secret | the tokens are neither logged nor stored nor committed |
 
 Requests go through `kubectl port-forward` to the pod, on a local port kubectl chooses.
 
 It removes what it made on every exit, failure and interrupt included: the port-forwards by
-their process ids, the namespace, its two images from the node, and the cluster when it
+their process ids, the namespace, its two images and its copy of the proposals directory from the
+node, and the cluster when it
 created it; a node it found stopped is stopped again. The two images stay in Docker on the
 machine, as build products. `SMOKE_KEEP=1` keeps the namespace, the cluster and the temporary
 directory with the logs; the test refuses to run while the namespace of a kept run exists.
 `SMOKE_TIMEOUT` (seconds, default 180) bounds each wait.
 
-It does not cover: whether the NetworkPolicy is enforced (the cluster has no pod to connect
+It does not cover: how long a change of the ConfigMap takes to reach the pod, a proposals
+directory from another volume, whether the NetworkPolicy is enforced (the cluster has no pod to connect
 from, and requests through a port-forward are not subject to it), a catalog over HTTPS, a
 volume other than the local-path volume of kind, a node of another architecture, and a write
 the service would attempt and undo without changing the time of a directory.

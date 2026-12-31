@@ -3,7 +3,7 @@ title: Attach the result of a run
 description: From the two files somebody exported after a run to a result file beside the proposal, read with its limits.
 audience: users
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Attach the result of a run
@@ -29,7 +29,7 @@ The steps use fixtures and run from the root of the repository. With a run of yo
 1. Put a proposal in a proposals directory, and take the two exported files:
 
    ```sh
-   mkdir proposals
+   mkdir -p proposals
    cp fixtures/proposals/complete.yaml proposals/hub-selector.yaml
    cp fixtures/litmus/pass.yaml chaosresult.yaml
    cp fixtures/litmus/engine-complete.yaml chaosengine-after.yaml

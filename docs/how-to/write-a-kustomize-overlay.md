@@ -3,7 +3,7 @@ title: Write a kustomize overlay
 description: Adapt the kustomize base to your cluster with your image, catalog, network rule, volume and resources.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Write a kustomize overlay
@@ -156,6 +156,10 @@ And under `patches`:
                 configMap:
                   name: catalog-ca
 ```
+
+## With a proposals directory
+
+Optional: [Bring a proposals directory to the service](bring-a-proposals-directory-to-the-service.md).
 
 ## Check it worked
 

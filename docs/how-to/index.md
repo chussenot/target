@@ -3,7 +3,7 @@ title: How-to guides
 description: The steps for one task each, grouped by what you want to get done.
 audience: users, contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # How-to guides
@@ -42,7 +42,8 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 
 ## Propose an experiment
 
-- [Export a proposal and hand over the package](export-a-proposal.md): draft, supply the missing facts, validate, export, and what to give to whom
+- [Complete a draft and store it](complete-a-draft-and-store-it.md): from the command or the plugin to a validated file under review
+- [Export a proposal and hand over the package](export-a-proposal.md): from a complete proposal, and what to give to whom
 - [Attach the result of a run](attach-a-result.md): from the two exported files to a result beside the proposal, and what its reading does and does not say
 
 ## Serve and integrate
@@ -55,6 +56,7 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 
 - [Deploy on Kubernetes](deploy-on-kubernetes.md): the image, the overlay, the Secret, and what is known before you deploy
 - [Write a kustomize overlay](write-a-kustomize-overlay.md): your image, catalog, network rule, volume and resources
+- [Bring a proposals directory to the service](bring-a-proposals-directory-to-the-service.md): a ConfigMap, a volume or git-sync, their prices, and how old the files are
 - [Read the service logs](read-the-service-logs.md): why the snapshot does not change, and one request traced
 - [Troubleshoot](troubleshoot.md): by message, symptom or problem type
 
