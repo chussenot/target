@@ -1,14 +1,14 @@
 ---
 title: Run the integration tests
-description: Run the live test, the browser test and the smoke test, which mise run check leaves out, and read a failure.
+description: Run the live test, the browser test, the smoke test and the Litmus run, which mise run check leaves out, and read a failure.
 audience: contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Run the integration tests
 
-Three tests start real services, so `mise run check` leaves them out. Run the one your change
+Four tests start real services, so `mise run check` leaves them out. Run the one your change
 touches:
 
 | You changed | Run | Takes |
@@ -16,9 +16,10 @@ touches:
 | the catalog client, the normalization, the coverage | `mise run live-test` | about 30 s |
 | the plugin, the HTTP API, the proxy | `mise run e2e` | about 40 s |
 | the image, the manifests, what the service writes | `mise run smoke` | about a minute once the image is built, several minutes before |
+| the export for Litmus, the reading of a result, the pinned Litmus | `mise run litmus-run` | about six minutes |
 
 Each builds what it needs, prints one line per check, stops at the first that fails, and stops
-what it started when it ends. CI runs the first two. **Nobody runs the smoke test for you.**
+what it started when it ends. CI runs the first two. **Nobody runs the other two for you.**
 
 ## Live test
 
@@ -88,6 +89,19 @@ kubectl --context kind-target delete namespace target-smoke
 The test refuses to start while the namespace of a kept run is there. `SMOKE_TIMEOUT`, in
 seconds, bounds each wait.
 
+## Litmus run
+
+An exported package under the pinned Litmus, on a kind cluster the test creates and deletes.
+
+1. Start Docker. When `mise run litmus -- up` made a cluster, remove it: `mise run litmus -- down`.
+2. Run it, and keep the ChaosResults, the engines and the logs if you want to read them:
+
+   ```bash
+   mise run litmus-run -- --output litmus-run-files
+   ```
+
+The run on one replica passes whatever its reading is: read it in the output.
+
 ## When a port is taken
 
 `something already listens on http://127.0.0.1:7007` means that another Backstage runs, often
@@ -96,4 +110,5 @@ stops what it did not start.
 
 What each test checks, line by line: [live test](../reference/harness.md#live-test),
 [browser test](../reference/harness.md#end-to-end-browser-test),
-[smoke test](../reference/harness.md#deployment-smoke-test).
+[smoke test](../reference/harness.md#deployment-smoke-test),
+[Litmus run](../reference/harness.md#full-run-of-a-package).

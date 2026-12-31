@@ -46,7 +46,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `check-docs` | `scripts/check-docs.sh`: every Markdown file has front matter that is valid YAML, with `title` and `description` as plain strings, and every page of `docs/` and the README an `audience`; the parser comes through uv, from PyPI the first time; every page of `docs/` is in one of the four Diátaxis sections; `nav` in `mkdocs.yml` and the files agree, both ways | `ci`, `docs` |
 | `docs-build` | the strict MkDocs build into `site/`: a dead link, a stale anchor or a `nav` entry without a page fails; needs PyPI the first time, for the theme; not part of `check` | `docs` |
 | `docs-serve` | the site on `127.0.0.1:8000`, with live reload | |
-| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh`, `crate-deps_test.sh`, the self-test of `crate-deps.sh`, `vendor_test.sh`, which recomputes the SHA-256 of the files of Litmus carried in `crates/target-litmus/vendor/`, and `litmus_test.sh`, the refusals of `scripts/litmus.sh` against stand-ins for kind, docker and kubectl | `ci` |
+| `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh`, `crate-deps_test.sh`, the self-test of `crate-deps.sh`, `vendor_test.sh`, which recomputes the SHA-256 of the files of Litmus carried in `crates/target-litmus/vendor/`, `litmus_test.sh`, against stand-ins for kind, docker and kubectl: the refusals of `scripts/litmus.sh` and `scripts/litmus_run.sh`, and that the full run removes its cluster when it fails or is interrupted; and `demo_proposals_test.sh`, the lines and the exit status of `scripts/demo_proposals.sh` | `ci` |
 | `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
 | `rust` | `scripts/crate-deps.sh`: which crate of TARGET each crate may depend on, in any kind of dependency ([ADR 0018](../explanation/decisions/0018-contract-and-adapter-crates.md)); then `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
 | `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
@@ -59,6 +59,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
 | `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume, the optional proposals directory mounted read-only and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
 | `litmus` | `scripts/litmus.sh`, test only: `mise run litmus -- up` creates the kind cluster `target-litmus` and installs the pinned Litmus on it, `down` deletes it ([below](#litmus-on-a-cluster-of-its-own)); needs Docker; not part of `check` | |
+| `litmus-run` | `scripts/litmus_run.sh`, test only: creates that cluster, runs an exported package on it three times, attaches the results and deletes the cluster ([below](#full-run-of-a-package)); needs Docker; about six minutes; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `scripts/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
 | `openapi` | writes `openapi/target.openapi.json`, the committed copy of the OpenAPI document, from the handlers of `target serve`; `rust` only compares the two and fails when they differ (`crates/target-cli/tests/serve_openapi.rs`); not part of `check` | |
@@ -66,6 +67,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `install` | `cargo install --locked --path crates/target-cli`: builds `target` in release and copies it into Cargo's bin directory (`~/.cargo/bin`, or `$CARGO_INSTALL_ROOT/bin`), over an installed copy; not part of `check` | |
 | `bench` | builds in release, generates `generated-large` (10,000 entities, 40,000 declared relations; `fixtures/README.md`) and prints the wall time, the peak memory and the output size of `ingest`, `coverage`, `targets` on one thread and on all, one `dossier`, one `whatif` with and without betweenness, and `diff`; the steps of the snapshot load and the parts of the analysis; the time to ready, the request latencies (median, 95th percentile) and the resident memory of `target serve`; then all of it but `diff` again on `generated-dense`, one large cycle; one line per measure (`crates/target-cli/examples/bench.rs`). The recorded run is `docs/explanation/studies/performance-baseline.md`; not part of `check`, and no threshold | |
 | `demo` | `scripts/demo.sh`: builds `target`, runs ingest, coverage, targets, dossier, what-if and diff on fixtures read from their files, checks each exit status and output, and prints one line per acceptance point of brief §15; then starts `target serve` and the test Backstage with tokens made for the run, checks the proxy, prints the URL and waits for Ctrl-C. `mise run demo -- --no-serve` (or `DEMO_NO_SERVE=1`) stops before the service: under a second after the build, no Node, no port. It stops what it started on every exit and writes in a temporary directory only, build directories apart. The service part needs `mise run backstage` done once; not part of `check` | `ci.yml`, with `--no-serve` |
+| `demo-proposals` | `scripts/demo_proposals.sh`: the eleven acceptance points of the change brief §14 on fixtures, one line each; points 10 and 11 on request ([below](#demo-of-the-experiment-proposals)); not part of `check` | `ci.yml`, points 1 to 9 |
 | `hints-count` | `scripts/count-workload-hints.py`, a research script of the change brief ([experiment proposals](../explanation/brief-experiment-proposals.md), §12 Phase 1): on one snapshot of a data directory, counts the labelled targets whose catalog entity declares the Kubernetes annotations, per label and kind, and prints counts only; it runs the installed `target targets` for the labels, reads `raw` of the snapshot file for the annotations and writes nothing; needs `target` on the path and the `python3` of the machine; arguments after `--` go to the script: [Count the workload hints](../how-to/count-workload-hints.md); not part of `check` | |
 
 `CARGO_TARGET_DIR` points outside the repository (`~/.cache/target-tool/cargo`) when
@@ -76,12 +78,12 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `demo-proposals`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
 | `docs.yml` | `check-docs` and `docs-build` on every pull request; on `main`, the site to GitHub Pages, and only when Pages is enabled ([Write documentation](../how-to/write-documentation.md#publishing)) |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
 
-`mise run smoke` is in no workflow: it was run in a cloud session only, and nothing here shows
+`mise run smoke` and `mise run litmus-run` are in no workflow: they were run in a cloud session only, and nothing here shows
 that `scripts/kind.sh` and the image build behave the same on a GitHub runner ([R30](../explanation/risks.md)).
 Neither is `mise run bench`, nor the full-size test of `generated-large`
 (`cargo test --release -p target-cli --test generated_large -- --ignored`): `rust` runs its
@@ -247,6 +249,59 @@ nothing else. It is a test harness: TARGET installs, applies and starts nothing
 
 The runs of [Litmus confirmations](../explanation/studies/litmus-confirmations.md) use it.
 Remove the cluster when you are done: it holds about 3 GB of disk.
+
+#### Full run of a package
+
+```bash
+mise run litmus-run                    # -- --output DIR keeps the files of the three runs
+```
+
+`scripts/litmus_run.sh` creates the cluster above, runs on it the package `target` exports for
+`fixtures/proposals/complete.yaml`, attaches what Litmus wrote, and deletes the cluster. About six
+minutes. Status of the package: exported, run once on kind; not yet run by the operator.
+
+| Run | Must | Recorded |
+|---|---|---|
+| Two replicas | the engine applied has no status and starts nothing; once active, a pod is deleted, the verdict is `Pass` and the result reads `supports` | |
+| One replica, the package applied again | the pod is deleted and the result attaches | its reading, whatever it is |
+| The engine of the second run started again, the Service of the workload with no pod behind it | the precondition fails, no pod is deleted, the result reads `inconclusive`, and `status.history.targets` no longer names what the second run deleted | the counters, which add up over the runs of one engine |
+
+What it observed: [Litmus confirmations](../explanation/studies/litmus-confirmations.md#the-full-run).
+
+- **The harness executes, the product does not.** Every `kubectl` command that applies, starts or
+  exports is read from the `README.md` of the package and run as written, on the kubeconfig and the
+  context of the harness. `target` runs with an empty environment and in a network namespace with no
+  route: the script first checks that the API server answers itself, and that a request from where `target`
+  runs is refused.
+- **One change on the cluster.** The fault file of the package says `imagePullPolicy: Always`, and the
+  node has no network. After the apply, the script sets the field to `IfNotPresent` on the
+  ChaosExperiment of the cluster, and checks that nothing else differs from the file. The package is not
+  changed.
+- **Its own cluster only.** It refuses to start when `target-litmus` exists, that of
+  `mise run litmus -- up` included. It deletes its cluster when it succeeds, fails or is interrupted.
+  A signal sent to the script alone is acted on when the command in progress ends.
+
+`LITMUS_RUN_TIMEOUT` (seconds, default 300) bounds each wait. `unshare --net` needs root or user
+namespaces.
+
+## Demo of the experiment proposals
+
+```bash
+mise run demo-proposals                         # points 1 to 9: files alone, some seconds after the build
+mise run demo-proposals -- --plugin --kind      # points 10 and 11 too
+```
+
+The eleven acceptance points of the [change brief](../explanation/brief-experiment-proposals.md#14-acceptance),
+on fixtures. The summary has one line per point: `ok`, `FAIL` or `not run`. A point that fails does not stop
+the others, and makes the exit status 1. A point that was not asked for is `not run`, never `ok`.
+
+| Points | Need | Run |
+|---|---|---|
+| 1 to 9 | cargo and jq | `target` on files; the CRD validation of `crates/target-litmus/tests/crd.rs`; the dependency tree of the adapter |
+| 10, `--plugin` | `mise run backstage` done once, Chromium, the two ports of the [browser test](#end-to-end-browser-test) | `mise run plugin`, then `mise run e2e`. The line says whether a browser test of the Experiments section passed, or its component tests alone |
+| 11, `--kind` | Docker | `mise run litmus-run` |
+
+`DEMO_KEEP=1` keeps the temporary directory.
 
 ## Backstage test application
 

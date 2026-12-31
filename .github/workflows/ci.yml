@@ -39,6 +39,9 @@ jobs:
       # catalog `rust` built: docs/how-to/run-the-demo.md. A few seconds. Point 1 ingests a fixture from the
       # mock catalog, on a loopback port, three entities to a page.
       - run: mise run demo -- --no-serve
+      # The acceptance points of the change brief §14 that need no cluster and no browser, 1 to 9:
+      # docs/reference/harness.md, "Demo of the experiment proposals". Points 10 and 11 print `not run`.
+      - run: mise run demo-proposals
 
   backstage:
     # `mise run backstage` runs the plugin's gates (generated types, types, lint, component
