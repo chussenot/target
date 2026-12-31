@@ -60,6 +60,25 @@ async function answerOf(client: Client, name: string, args: Record<string, unkno
 }
 
 /**
+ * Two answers read at the same refresh. The service reads the catalog again twice a second, and
+ * `snapshot.lastSeenAt` moves each time: a pair read on both sides of a refresh is read again, so
+ * that the comparison leaves no field out.
+ */
+async function atOneRefresh<A, B>(
+  one: () => Promise<A>,
+  other: () => Promise<B>,
+  lastSeen: (answer: any) => unknown = answer => (answer.document ?? answer).snapshot?.lastSeenAt,
+): Promise<[A, B]> {
+  for (let attempt = 1; ; attempt += 1) {
+    const pair: [A, B] = [await one(), await other()];
+    if (lastSeen(pair[0]) === lastSeen(pair[1])) {
+      return pair;
+    }
+    assert.ok(attempt < 10, 'no two answers at one refresh in 10 attempts');
+  }
+}
+
+/**
  * One call and the answer of its route. Every value of the tool is at its place in the route, and
  * the total of each list that was cut is the one the route gives.
  */
@@ -70,8 +89,10 @@ async function sameAsRoute(
   route: string,
   parameters: Record<string, unknown> = args,
 ) {
-  const answer = await answerOf(client, name, args);
-  const whole = (await fromService(routeOf(route, parameters))) as any;
+  const [answer, whole] = await atOneRefresh(
+    () => answerOf(client, name, args),
+    () => fromService(routeOf(route, parameters)) as Promise<any>,
+  );
   assert.deepEqual(misplaced(answer.document, whole), [], name);
   for (const { path: place, returned, total } of answer.cut ?? []) {
     const list = at(whole, place);
@@ -150,9 +171,8 @@ test('Anonymous call', async () => {
 // "Static token restricted to the plugins it needs".
 test('Token of an agent', async () => {
   const client = await connect(settings.tokens.agent);
-  const { isError, text, answer } = await call(client, 'target.get-snapshot');
-  assert.equal(isError, false, text);
-  assert.deepEqual(answer, await fromService('/api/v1/snapshots'));
+  const { document, whole } = await sameAsRoute(client, 'target.get-snapshot', {}, '/api/v1/snapshots');
+  assert.deepEqual(document, whole);
   await client.close();
 
   const catalog = await fetch(`${settings.backendUrl}/api/catalog/entities`, {
@@ -184,10 +204,11 @@ test('Two callers', async () => {
   const user = await connect(await signIn());
   const agent = await connect(settings.tokens.agent);
   const args = { ref: 'component:default/hub-selector' };
-  assert.deepEqual(
-    await answerOf(user, 'target.get-dossier', args),
-    await answerOf(agent, 'target.get-dossier', args),
+  const [ofUser, ofAgent] = await atOneRefresh(
+    () => answerOf(user, 'target.get-dossier', args),
+    () => answerOf(agent, 'target.get-dossier', args),
   );
+  assert.deepEqual(ofUser, ofAgent);
   await user.close();
   await agent.close();
 });
@@ -231,8 +252,8 @@ test('Stored proposal `complete`, served alone', async () => {
   assert.equal(document.data.proposals[0].completeness.outcome, 'complete');
   assert.deepEqual(document.data.duplicates, []);
 
-  const stored = await answerOf(client, 'target.get-proposal', { id: COMPLETE });
-  assert.deepEqual(stored.document, await fromService(`/api/v1/proposal?id=${COMPLETE}`));
+  const stored = await sameAsRoute(client, 'target.get-proposal', { id: COMPLETE }, '/api/v1/proposal');
+  assert.deepEqual(stored.document, stored.whole);
   assert.equal(stored.document.data.proposal.id, COMPLETE);
 
   const results = await answerOf(client, 'target.list-results', { proposal: COMPLETE });
@@ -414,22 +435,19 @@ test('Neighbourhood and path on linear-chain and bridge', async () => {
   for (const [fixture, ref, from, to] of cases) {
     await serveSnapshot(fixture);
     for (const direction of ['dependents', 'dependencies', 'both']) {
-      const { document, cut } = await answerOf(client, 'target.get-neighbourhood', {
-        ref,
-        direction,
-        depth: 2,
-      });
-      assert.deepEqual(
-        document,
-        await fromService(
-          `/api/v1/graph/neighborhood?ref=${ref}&direction=${direction}&depth=2&limit=100`,
-        ),
+      const { document, cut, whole } = await sameAsRoute(
+        client,
+        'target.get-neighbourhood',
+        { ref, direction, depth: 2 },
+        '/api/v1/graph/neighborhood',
+        { ref, direction, depth: 2, limit: 100 },
       );
+      assert.deepEqual(document, whole);
       assert.equal(document.data.truncatedBy.includes('limit'), false);
       assert.deepEqual(cut, []);
     }
-    const { document } = await answerOf(client, 'target.find-path', { from, to });
-    assert.deepEqual(document, await fromService(`/api/v1/graph/path?from=${from}&to=${to}`));
+    const { document, whole } = await sameAsRoute(client, 'target.find-path', { from, to }, '/api/v1/graph/path');
+    assert.deepEqual(document, whole);
     assert.equal(document.data.found, true);
     const back = await answerOf(client, 'target.find-path', { from: to, to: from });
     assert.equal(back.document.data.found, false);
