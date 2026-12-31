@@ -119,7 +119,7 @@ ignored and counts for no target.
 
 **A result file is consistent with itself, and that is all that is checked**, decided on 2026-12-31. A
 reader refuses a file whose reading its own verdict and probes deny, and one whose explanation holds a
-line TARGET never writes: both would be shown as the words of TARGET. It refuses `supports` and
+line TARGET never writes for that reading: both would be shown as the words of TARGET. It refuses `supports` and
 `contradicts` beside an `errorOutput` too. The first version read `contradicts` from some errored runs; it
 recorded the error beside it, so these files are refused, and the run is attached again. A file that does not
 record the error of its run cannot be told apart from a sound one. A sentence that is replaced stays

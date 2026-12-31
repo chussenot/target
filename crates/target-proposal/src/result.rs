@@ -325,7 +325,7 @@ impl ExperimentResult {
             Some(_) => {}
         }
         for (index, line) in self.explanation.iter().enumerate().skip(1) {
-            if !explanation::is_line(line) {
+            if !explanation::is_line(self.reading, line) {
                 add(format!("explanation[{index}]"), Problem::NotALine);
             }
         }
@@ -374,7 +374,9 @@ impl ExperimentResult {
             Reading::Supports => {
                 readable
                     && self.verdict == "Pass"
-                    && !self.probes.is_empty()
+                    && with(ProbeOutcomeRole::Hypothesis, "Passed")
+                        .next()
+                        .is_some()
                     && self.probes.iter().all(|probe| probe.verdict == "Passed")
             }
             Reading::Contradicts => {

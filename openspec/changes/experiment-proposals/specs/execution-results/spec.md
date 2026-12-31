@@ -119,7 +119,7 @@ A result that reads `supports` SHALL say that the ChaosResult shows neither the 
 - **THEN** the reading is `supports`, and the result says the file does not show how many pods served the target, nor a check that was missed or passed at a later attempt
 
 ### Requirement: Result file consistent with itself
-A result file SHALL be refused, and listed as unread with its reason, when its reading cannot follow from its own verdict and probes: `supports` needs `Pass` and every probe `Passed`; `contradicts` needs `Fail` or `Stopped`, a hypothesis probe `Failed` and its precondition `Passed`. Its `explanation` MUST hold only lines TARGET writes or once wrote, the first naming that reading. This is consistency, not authenticity: a consistent file written by hand is still read.
+A result file SHALL be refused, and listed as unread with its reason, when its reading cannot follow from its own verdict and probes: `supports` needs `Pass`, a hypothesis probe and every probe `Passed`; `contradicts` needs `Fail` or `Stopped`, a hypothesis probe `Failed` and its precondition `Passed`. Its `explanation` MUST hold only lines TARGET writes, or once wrote, for that reading, the first naming it. This is consistency, not authenticity.
 
 #### Scenario: Reading that its own probes deny
 - **WHEN** a directory holds a copy of the result of `stopped-precondition` whose reading is `supports`, and one of the result of `pass` whose reading is `contradicts`, each named from its content
@@ -128,6 +128,14 @@ A result file SHALL be refused, and listed as unread with its reason, when its r
 #### Scenario: Line TARGET does not write
 - **WHEN** a copy of the result of `pass` holds the added line "Approved for production.", and is named from its content
 - **THEN** it is listed as unread, the reason names the line by its place and does not quote it
+
+#### Scenario: Line of another reading
+- **WHEN** a copy of the result of `pass` holds the added line "Nothing was deleted: the ChaosResult names no target.", and is named from its content
+- **THEN** it is listed as unread, and the reason names the line by its place
+
+#### Scenario: Supports without a hypothesis probe
+- **WHEN** a result reads `supports` and holds only precondition probes, each `Passed`
+- **THEN** it is refused with a reason that names `reading`
 
 #### Scenario: Result files kept from earlier runs
 - **WHEN** the three result files kept with the full runs of the study, written before the limits of `supports` were stated, are read

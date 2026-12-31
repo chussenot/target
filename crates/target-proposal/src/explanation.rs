@@ -67,27 +67,26 @@ pub fn outcome(reading: Reading) -> &'static str {
     }
 }
 
-/// Whether a text is a line that follows the first one, of today or of an older version.
+/// Whether a text is a line that follows the first one in a result of this reading, of today or of
+/// an older version.
 #[must_use]
-pub fn is_line(text: &str) -> bool {
-    [
-        ENDED_WITH_AN_ERROR,
-        UNKNOWN_VERDICT,
-        UNKNOWN_PROBE,
-        PROBE_AWAITED,
-        UNKNOWN_PROBE_VERDICT,
-        REPEATED_PROBE,
-        MISSING_PROBE,
-        PRECONDITION_FAILED,
-        STOPPED_FROM_OUTSIDE,
-        NO_COMBINATION,
-        EVERY_PROBE_PASSED,
-        HYPOTHESIS_FAILED,
-        ORDER_NOT_SHOWN,
-        PODS_NOT_SHOWN,
-        NOTHING_DELETED,
-        WORKLOADS_TO_CHECK,
-        MORE_WORKLOADS,
-    ]
-    .contains(&text)
+pub fn is_line(reading: Reading, text: &str) -> bool {
+    let of_the_reading: &[&str] = match reading {
+        Reading::Supports => &[EVERY_PROBE_PASSED, PODS_NOT_SHOWN],
+        Reading::Contradicts => &[HYPOTHESIS_FAILED, ORDER_NOT_SHOWN],
+        Reading::Inconclusive => &[
+            ENDED_WITH_AN_ERROR,
+            UNKNOWN_VERDICT,
+            UNKNOWN_PROBE,
+            PROBE_AWAITED,
+            UNKNOWN_PROBE_VERDICT,
+            REPEATED_PROBE,
+            MISSING_PROBE,
+            PRECONDITION_FAILED,
+            STOPPED_FROM_OUTSIDE,
+            NO_COMBINATION,
+            NOTHING_DELETED,
+        ],
+    };
+    of_the_reading.contains(&text) || [WORKLOADS_TO_CHECK, MORE_WORKLOADS].contains(&text)
 }

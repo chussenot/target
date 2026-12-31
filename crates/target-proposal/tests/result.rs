@@ -160,7 +160,7 @@ fn a_result_without_workloads_reads() {
     assert!(!result.to_yaml().expect("YAML").contains("workloads"));
 }
 
-const WHY: &str = "A hypothesis probe failed during the run, after its precondition had passed.";
+const WHY: &str = "Every probe passed, from before the first deletion to the end of the run.";
 
 /// The document with this reading, verdict and probes, each a name, a role and a verdict.
 fn run(reading: &str, verdict: &str, probes: &[(&str, &str, &str)]) -> Value {
@@ -197,6 +197,7 @@ fn reading_that_its_own_probes_deny() {
         ("Error", &both),
         ("Pass", &failed),
         ("Pass", &[pre("Passed"), hyp("N/A")]),
+        ("Pass", &[pre("Passed")]),
         ("Pass", &[pre("Passed"), hyp("Passed"), added("Passed")]),
         ("Pass", &[]),
     ] {
@@ -344,6 +345,46 @@ fn hostile_text_reads_back() {
                 Ok(&result),
                 "{text:?} at {pointer}:\n{yaml}"
             );
+        }
+    }
+}
+
+/// A line belongs to the readings TARGET writes it for: beside another it would be a false word.
+#[test]
+fn line_of_another_reading() {
+    use target_proposal::explanation as line;
+    let probes = [
+        ("pre-a", "precondition", "Passed"),
+        ("hyp-a", "hypothesis", "Failed"),
+    ];
+    let passed = [probes[0], ("hyp-a", "hypothesis", "Passed")];
+    let documents = [
+        run("supports", "Pass", &passed),
+        run("contradicts", "Fail", &probes),
+        run("inconclusive", "Stopped", &probes),
+    ];
+    let lines = [
+        (line::EVERY_PROBE_PASSED, [true, false, false]),
+        (line::PODS_NOT_SHOWN, [true, false, false]),
+        (line::HYPOTHESIS_FAILED, [false, true, false]),
+        (line::ORDER_NOT_SHOWN, [false, true, false]),
+        (line::WORKLOADS_TO_CHECK, [true, true, true]),
+        (line::MORE_WORKLOADS, [true, true, true]),
+        (line::NOTHING_DELETED, [false, false, true]),
+        (line::ENDED_WITH_AN_ERROR, [false, false, true]),
+        (line::PRECONDITION_FAILED, [false, false, true]),
+        (line::NO_COMBINATION, [false, false, true]),
+    ];
+    for (text, taken) in lines {
+        for (document, taken) in documents.iter().zip(taken) {
+            let mut document = document.clone();
+            let explanation = document["explanation"].as_array_mut().expect("a list");
+            explanation.push(json!(text));
+            if taken {
+                read(&document).expect(text);
+            } else {
+                assert_eq!(fields(&document), ["explanation[1]"], "{text}");
+            }
         }
     }
 }
