@@ -102,7 +102,7 @@ fn list_limit_of(params: &Params) -> Result<usize, Problem> {
 
 /// Why no dossier was made, in the words of the service: what the client sent is repeated
 /// bounded and escaped, and the snapshot id is in no detail.
-fn refused(error: &DossierError) -> Problem {
+pub(super) fn refused(error: &DossierError) -> Problem {
     match error {
         DossierError::NotFound { entity_ref, .. } => Problem::new(ProblemKind::NotFound)
             .with_detail(format!(

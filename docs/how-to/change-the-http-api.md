@@ -26,6 +26,7 @@ as an added requirement, or as a modified one with its whole new text.
    | To change | Edit |
    |---|---|
    | a field of a response | the type in `crates/target-core/src/dto/`; its doc comment becomes the description |
+   | a field of a proposal | the type in `crates/target-proposal/src/contract.rs`, then `mise run schema`: the document takes the definitions of that schema |
    | a parameter or a route | the handler in `crates/target-cli/src/serve/routes/`, with its `#[utoipa::path]` |
    | a new route, also | `paths(...)` in `crates/target-cli/src/serve/openapi.rs`, and a request in `sample` of `crates/target-cli/tests/serve_openapi.rs` |
 

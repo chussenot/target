@@ -35,6 +35,7 @@ The service answers `GET` only.
 | `/api/v1/graph/overview` | the dependency projection aggregated by system and by domain | bearer |
 | `/api/v1/graph/neighborhood` | the neighbourhood of one node of the dependency projection | bearer |
 | `/api/v1/graph/path` | the shortest declared dependency path from one node to another | bearer |
+| `/api/v1/proposal` | the [draft of an experiment proposal](experiment-proposals.md) for one target, or the refusal | bearer |
 | `/api/v1/openapi.json` | the OpenAPI document of the service | bearer |
 
 ## Parameters
@@ -60,6 +61,14 @@ All are query parameters. One the service does not know is ignored, not refused.
 | | `direction` | `dependents`, `dependencies` or `both`, the default |
 | | `classes` | the [edge classes](glossary.md#edge-classes) to follow: the four of projection D, by default |
 | `/api/v1/graph/path` | `from`, `to` | the entity ref that requires, and the one required. Required |
+| `/api/v1/proposal` | `ref`, `edge` | an entity ref, or an edge id, `source class target`. Exactly one of the two, once |
+| | `label` | the [label](labels.md) the draft is for; without it, the one [`target proposal draft`](cli.md#target-proposal-draft) chooses |
+| | `format` | `json`, by default, or `yaml` |
+
+A draft that is refused is an answer, `200` with `data.outcome` `refusal`, and always JSON. With
+`format=yaml` a draft is the proposal alone, as `application/yaml`. The header `X-Target-Snapshot`
+names its snapshot to a direct client; the Backstage proxy removes it, and the proposal holds the
+same id in `origin.snapshotId`.
 
 `target dossier --format json` prints whole lists: `listLimit` is of the HTTP API only.
 

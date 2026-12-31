@@ -6,7 +6,9 @@
 //!
 //! A handler describes itself with `#[utoipa::path]`: its parameters, their limits, its
 //! response and the problems it can answer. [`ApiDoc`] names the handlers; the schemas come
-//! from the types the handlers serialize. Nothing here repeats a field of a response.
+//! from the types the handlers serialize. Nothing here repeats a field of a response. The
+//! schemas of a proposal are the exception: they are those of its published JSON Schema, which
+//! [`super::splice`] adds.
 //!
 //! The document is the same bytes for the same build: maps are sorted, and it holds neither
 //! a time nor the address of the service.
@@ -22,7 +24,8 @@ use utoipa::openapi::{ContentBuilder, OpenApi as Document, Ref, RefOr};
 use utoipa::{IntoParams, IntoResponses, Modify, OpenApi};
 
 use super::problem::{self, PROBLEM_JSON};
-use super::routes::{coverage, dossier, graph, openapi, snapshots, targets, whatif};
+use super::routes::{coverage, dossier, graph, openapi, proposal, snapshots, targets, whatif};
+use super::splice;
 
 /// The name of the security scheme of the document.
 pub const BEARER: &str = "bearer";
@@ -51,6 +54,7 @@ pub const BEARER: &str = "bearer";
         graph::path,
         graph::overview,
         whatif::compute,
+        proposal::read,
         openapi::read,
     ),
     components(schemas(problem::Document)),
@@ -59,6 +63,7 @@ pub const BEARER: &str = "bearer";
         (name = "snapshots", description = "What the data directory stores, and how two stored snapshots differ."),
         (name = "analysis", description = "What is computed from one snapshot: coverage, targets, dossiers and what-if results."),
         (name = "graph", description = "The dependency projection of one snapshot, as the Topology Explorer reads it."),
+        (name = "proposals", description = "Experiment proposals for a target. TARGET drafts one and runs none."),
         (name = "contract", description = "This document."),
     ),
     modifiers(&Bearer)
@@ -88,7 +93,8 @@ impl Modify for Bearer {
     }
 }
 
-/// The document.
+/// The document the handlers and the response types give, without the schemas of a proposal:
+/// [`document_json`] adds them ([`splice`]).
 #[must_use]
 pub fn document() -> Document {
     ApiDoc::openapi()
@@ -99,8 +105,8 @@ pub fn document() -> Document {
 #[must_use]
 pub fn document_json() -> &'static str {
     static JSON: LazyLock<String> = LazyLock::new(|| {
-        // A tree of strings, numbers and maps with string keys: nothing to fail on.
-        let mut text = serde_json::to_string_pretty(&document()).unwrap_or_default();
+        // Trees of strings, numbers and maps with string keys: nothing to fail on.
+        let mut text = splice::with_the_proposal(&document()).unwrap_or_default();
         text.push('\n');
         text
     });
