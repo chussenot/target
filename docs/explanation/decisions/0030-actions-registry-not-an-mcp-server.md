@@ -2,7 +2,7 @@
 title: "ADR 0030: Register actions with Backstage, build no MCP server"
 description: "Confirms change brief §4 on Backstage 1.58.0."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-31
 ---
 

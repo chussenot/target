@@ -23,12 +23,14 @@ exported, run once on kind; not yet run by the operator. See "Experiment proposa
 
 **A second change is open, [tools for agents](../explanation/brief-mcp.md)** (`agent-tools`), started on
 2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029
-to 0033, `proposed`, risks R64 to R71, one spec, a plan of 15 tasks and their beads `tgt-mcp-*`. It stops at
-[Gate 4](../explanation/reviews/gate-4.md). No production code.
+to 0033, risks R64 to R71, two delta specs, a plan of 15 tasks and their beads `tgt-mcp-*`.
+[Gate 4](../explanation/reviews/gate-4.md) approved it on 2026-12-31, by the operator's instruction that the author decide on
+its recommendations. No production code yet: the next task is 1.2.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), which Slice 2 was built without (R39); and the experiment gate, task 6.6, at the end
-of the plan.
+of the plan. And, before the plugin of the tools for agents is installed on an instance, the reading of its
+`backend.auth.externalAccess` ([Gate 4](../explanation/reviews/gate-4.md), decision 2).
 
 **The MVP is finished:** Stage F, MVP verification. Slice 5: the demo (`tgt-5.1`), the performance baseline
 (`tgt-5.2`), the image, the manifests and their smoke test (`tgt-5.3`) and the documentation

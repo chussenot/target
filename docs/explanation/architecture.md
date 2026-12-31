@@ -1,6 +1,6 @@
 ---
 title: TARGET architecture
-description: Context, boundaries, components, data flow, canonical schema, metric catalogue, API contract, security model, deployment and the documents of an experiment proposal. Approved at Gates 1 and 3, then kept in step with what was built.
+description: Context, boundaries, components, data flow, canonical schema, metric catalogue, API contract, security model, deployment and the documents of an experiment proposal. Approved at Gates 1, 3 and 4, then kept in step with what was built.
 audience: contributors
 status: approved
 updated: 2026-12-31
@@ -10,7 +10,8 @@ updated: 2026-12-31
 
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)), and at Gate 3 on
 2026-12-30 for the experiment proposals ([the gate packet](reviews/gate-3.md)). The sections say
-what is built, except section 13, proposed for [Gate 4](reviews/gate-4.md). Intent is in [the brief](brief.md) and [the change brief](brief-experiment-proposals.md);
+what is built, except [section 13](#13-tools-for-agents-approved-at-gate-4-not-built), which [Gate 4](reviews/gate-4.md) approved on
+2026-12-31 and which is not built. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
 evidence is in [studies](studies/index.md); each decision has an [ADR](decisions/index.md). Where this
 document and a brief differ, the difference is an ADR and is listed in a gate packet. Risks are in
 [risks.md](risks.md).
@@ -598,10 +599,10 @@ name. It keeps the verdict as Litmus gave it and adds a reading:
 Structural and experimental evidence are separate types, separate documents and separate blocks in the
 plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
 
-## 13. Tools for agents (proposed)
+## 13. Tools for agents (approved at Gate 4, not built)
 
-Proposed for [Gate 4](reviews/gate-4.md); nothing here is built. Source of intent:
-[the change brief](brief-mcp.md). Evidence: [the study](studies/actions-registry-and-mcp.md).
+**Nothing in this section is built.** It is the design of [the change brief](brief-mcp.md), as
+[Gate 4](reviews/gate-4.md) approved it on 2026-12-31. Evidence: [the study](studies/actions-registry-and-mcp.md).
 
 ```mermaid
 flowchart LR
@@ -615,7 +616,7 @@ flowchart LR
 |---|---|---|
 | Backend plugin | Registers actions; no route of its own, no analysis, no MCP code | [ADR 0029](decisions/0029-agent-backend-plugin.md), [ADR 0030](decisions/0030-actions-registry-not-an-mcp-server.md) |
 | Client | One function over `fetch`, typed by a second generation from the OpenAPI document | [ADR 0031](decisions/0031-second-generation-of-types.md) |
-| Access | A user needs `target.analysis.read`; a static token needs its restriction to `target`; both read the whole graph | [ADR 0032](decisions/0032-agent-authorization.md) |
+| Access | A user needs `target.analysis.read`; a static token needs its restriction to `target`; both read the whole graph. The permission closes the tools, not the proxy | [ADR 0032](decisions/0032-agent-authorization.md) |
 | Answers | One route per action; fields dropped by a fixed list, lists cut with exact totals, 30,000 characters or withheld | [ADR 0033](decisions/0033-agent-actions-and-answers.md) |
 
 | Answer of the service | What the caller gets |

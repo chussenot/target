@@ -16,6 +16,9 @@ them on 2026-12-30, by the operator's instruction to follow the recommendations 
 subject to task 3.3, the confirmation on the kind cluster. That run is done
 ([Litmus confirmations](../studies/litmus-confirmations.md)): each of the five says in its first
 lines what it confirmed and what it amended.
+0029 to 0033 belong to [the change brief for agents](../brief-mcp.md). Gate 4 approved them on
+2026-12-31, by the operator's instruction that the author decide on the recommendations of the
+[packet](../reviews/gate-4.md), and added an amendment to 0003 and to 0008.
 
 | ADR | Decision | About the brief | Status |
 |---|---|---|---|
@@ -47,8 +50,8 @@ lines what it confirmed and what it amended.
 | [0026](0026-contract-identity-and-resolution-section.md) | The contract is `target.internal/v1alpha1`, and the source of a field sits in a separate resolution section | Decides change brief §0 and §6; renames the Target section of §6; narrows §4.3. | Approved |
 | [0027](0027-http-probes-get-only.md) | Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis | Confirms change brief §4.6 and corrects its reason. | Approved. The pair is confirmed by task 3.3; amended on how soon a failed probe stops the run |
 | [0028](0028-package-as-one-json-document.md) | A package travels over GET as one JSON document of files and hashes, and the plugin gets a section, not a third view | Decides the routes of change brief §10; keeps ADR 0007. | Approved |
-| [0029](0029-agent-backend-plugin.md) | A backend plugin for agents, beside the proxy | Amends ADR 0003. | Proposed |
-| [0030](0030-actions-registry-not-an-mcp-server.md) | Register actions with Backstage, build no MCP server | Confirms change brief "tools for agents" §4. | Proposed |
-| [0031](0031-second-generation-of-types.md) | The backend plugin generates its own types from the OpenAPI document | Decides the open point of its §5.1. | Proposed |
-| [0032](0032-agent-authorization.md) | One read permission for users, a plugin restriction for static tokens, and no filtering | Refines its §5.4; keeps ADR 0008. | Proposed |
-| [0033](0033-agent-actions-and-answers.md) | Ten actions, one per route, with answers under one budget | Confirms its §5.3, defines the reduction of §5.5, raises one gap. | Proposed |
+| [0029](0029-agent-backend-plugin.md) | A backend plugin for agents, beside the proxy | Amends ADR 0003. | Approved |
+| [0030](0030-actions-registry-not-an-mcp-server.md) | Register actions with Backstage, build no MCP server | Confirms change brief "tools for agents" §4. | Approved |
+| [0031](0031-second-generation-of-types.md) | The backend plugin generates its own types from the OpenAPI document | Decides the open point of its §5.1. | Approved |
+| [0032](0032-agent-authorization.md) | One read permission for users, a plugin restriction for static tokens, and no filtering | Refines its §5.4; keeps ADR 0008. | Approved |
+| [0033](0033-agent-actions-and-answers.md) | Ten actions, one per route, with answers under one budget | Confirms its §5.3, defines the reduction of §5.5, raises one gap. | Approved |

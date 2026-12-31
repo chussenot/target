@@ -2,7 +2,7 @@
 title: "ADR 0029: A backend plugin for agents, beside the proxy"
 description: "Amends ADR 0003: a Backstage backend plugin appears, for agents only."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-31
 ---
 
@@ -19,7 +19,7 @@ Add `plugins/backstage-plugin-target-backend`, plugin id `target`. It registers 
 own. The frontend plugin keeps the proxy. The plugin reads `target.baseUrl` and `target.token` from the
 Backstage configuration; a schema marks the token secret, so it never reaches the browser.
 
-On approval, ADR 0003 gets an amendment that links here.
+ADR 0003 carries the amendment of [Gate 4](../reviews/gate-4.md), which links here.
 
 ## Alternatives
 

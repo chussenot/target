@@ -3,7 +3,7 @@ title: "ADR 0003: Frontend plugin through the proxy backend"
 description: "Confirms brief §4.3."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0003: Frontend plugin through the proxy backend
@@ -28,3 +28,11 @@ Confirm §4.3; the proxy snippet is correct as written. Refused methods return *
 
 `serve` must answer its own health probes: the proxy refuses HEAD. With no `TARGET_API_TOKEN`,
 `serve` starts only when bound to localhost.
+
+## Amendment (Gate 4, 2026-12-31)
+
+A backend plugin now stands beside the proxy, for agents only
+([ADR 0029](0029-agent-backend-plugin.md)): actions can only be registered by one. It takes the
+second alternative above for the tools, and leaves the frontend on the proxy. The price named
+above for the proxy stands: it checks no permission. So the permission of the new plugin closes
+the tools and not the graph ([ADR 0032](0032-agent-authorization.md)).

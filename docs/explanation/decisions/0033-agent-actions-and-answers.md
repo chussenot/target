@@ -2,7 +2,7 @@
 title: "ADR 0033: Ten actions, one per route, with answers under one budget"
 description: "Confirms the list of change brief §5.3, defines the reduction of §5.5 and raises one gap."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-31
 ---
 
@@ -16,7 +16,9 @@ As served, five of the ten answers exceed the budget on `real-catalog`, one of t
 
 **The ten actions of the change brief**, unchanged: each question of its §1 has a path, none needs an eleventh.
 
-**Budget:** 30,000 characters of compact JSON, counted on one copy of the answer.
+**Budget:** 30,000 characters of compact JSON, counted on one copy of the answer. [Gate 4](../reviews/gate-4.md)
+accepted it as provisional: if Claude Code counts both copies, it becomes 15,000 and the sizes are measured again
+before the reduction is built.
 
 **What is left out, always,** and named in the description. `list-targets`: `facets`, `groups`, and `rule` and `evidence` of
 each label. `get-dossier`: `parts` and `ids` of a question or an unknown, which repeat its `text`. Nothing elsewhere.
@@ -42,6 +44,7 @@ Nothing is recomputed, reordered or summarized.
 **One gap, for the gate:** `GET /api/v1/graph/neighborhood` gets an optional `limit`, 1 to 500, default 500. Cutting
 nodes outside the service would leave edges without ends and wrong `hiddenNeighbors`. The action asks for 100, which is about 27,000
 characters. If the gate refuses, the action keeps `depth`, `direction` and `classes`, and a neighbourhood over budget is withheld.
+Gate 4 approved the gap on 2026-12-31. A `limit` outside 1 to 500 is refused with `400`, as `depth` is.
 
 **The output schema** of the registry is an open object: the types come from the OpenAPI document, the MCP backend does not
 send the schema, and a second description by hand would drift.
@@ -61,4 +64,4 @@ send the schema, and a second description by hand would drift.
 - `get-coverage` gives every count and the first entities of each list. The whole lists stay in `target coverage`.
 - `list-results` names no snapshot: its route depends on none. Acceptance point 3 of the change brief is read with that exception.
 - The generated types of both plugins change with the OpenAPI document; no code of the frontend does.
-- `http-api` gets one modified requirement, "Neighborhood cap and truncation marker", if the gate approves the gap.
+- `http-api` gets one modified requirement, "Neighborhood cap and truncation marker": its delta is in the change, and task 2.1 builds it.

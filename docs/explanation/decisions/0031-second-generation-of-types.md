@@ -2,7 +2,7 @@
 title: "ADR 0031: The backend plugin generates its own types from the OpenAPI document"
 description: "Decides the open point of change brief §5.1."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-31
 ---
 

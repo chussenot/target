@@ -2,7 +2,7 @@
 title: "ADR 0032: One read permission for users, a plugin restriction for static tokens, and no filtering"
 description: "Refines change brief §5.4 with what the pinned version does; keeps the limit of ADR 0008."
 audience: contributors
-status: proposed
+status: approved
 updated: 2026-12-31
 ---
 
@@ -12,7 +12,8 @@ updated: 2026-12-31
 
 Measured ([the study](../studies/actions-registry-and-mcp.md), questions 3 and 4): the permission framework is asked about users and never about services.
 Over MCP a static token arrives as `plugin:mcp-actions`, its subject lost, and a token restricted by permission name
-gets no tool at all. The proxy of the frontend answers every authenticated caller, whatever the policy says.
+gets no tool at all. The proxy of the frontend never asks the policy: it answers every signed-in user, and refuses a
+token only when its restrictions leave `proxy` out.
 
 ## Decision
 
@@ -25,14 +26,15 @@ gets no tool at all. The proxy of the frontend answers every authenticated calle
   documentation gives one form: restricted to `mcp-actions` and `target`, without a permission name.
 - For production the documentation recommends the sign-in of a user, and presents a static token as a grant of
   the whole graph to whoever holds it.
-- No filtering by entity: every caller allowed reads the whole graph ([ADR 0008](0008-service-token-visibility.md)).
+- No filtering by entity: every caller allowed reads the whole graph ([ADR 0008](0008-service-token-visibility.md)),
+  stored proposals included: [Gate 4](../reviews/gate-4.md), decisions 1 and 3.
 
 ## Alternatives
 
 | Option | Price |
 |---|---|
 | Policy for users, restriction for tokens (chosen) | A policy that denies does not stop a static token |
-| Refuse service principals | Can be built: an action sees the type of its caller (run). Every caller is a named user; no agent without a browser sign-in, and the test application cannot run the tools with a static token. It closes nothing: the same token reads the graph through the proxy |
+| Refuse service principals | Can be built: an action sees the type of its caller (run). Every caller is a named user; no agent without a browser sign-in, and the test application cannot run the tools with a static token. It stops the token restricted for agents, which the change brief provides for and the proxy refuses, and leaves the token without restrictions its proxy |
 | Filter by the catalog permissions of the caller | Changes what every count means; outside this change |
 
 ## Consequences
@@ -41,8 +43,8 @@ gets no tool at all. The proxy of the frontend answers every authenticated calle
 - The plugin cannot log which agent called with a static token. The audit events of the MCP Actions backend
   hold the subject and the tool. The plugin logs the principal it sees, the action, the snapshot and the duration.
 - **A static token without restrictions gets the tools the day the plugin is installed, and so does every other backend
-  plugin of the instance** (run on 2026-12-31). The policy is asked about neither. For the token this opens nothing: it
-  already reads the service through the proxy. The how-to asks the operator to read `backend.auth.externalAccess` first.
+  plugin of the instance** (run on 2026-12-31). The policy is asked about neither. Where the frontend plugin is
+  installed this opens nothing to the token: the proxy already answers it. The how-to asks the operator to read `backend.auth.externalAccess` first.
 - A call the registry refuses, for the permission or a parameter, never reaches the plugin: only the audit of the MCP
   backend records it, and a refused call made directly to the registry endpoint is not in that audit.
 - **The permission decides who uses the tools, not who reads the graph.** The proxy path of the frontend is not gated
