@@ -71,14 +71,8 @@ can move without the others.
   dependency on the target, is enough: the population was 19 in the proposal and is 20 now. On a living
   catalog that is the usual case for `fan-in-hub` and `transit-point`, and
   whether the two should count is still to be settled ([risks](risks.md), R60).
-- **A result is one observation.** `supports` and `contradicts` are about one hypothesis, one run and one
-  environment. `contradicts` says that a probe failed during the run and not why. Neither touches the
-  label: a "Potential SPOF" is a reading of what the catalog declares, and a run does not change what it
-  declares.
-- **`supports` is about continuity of service, not about a second pod.** It says that no check failed. A
-  workload of one pod whose replacement answers in time gives the same file, and a short outage can fall
-  between two checks ([risks](risks.md), R61). How many pods were ready is known only to whoever counted
-  them before the start.
+- **A result is one observation, and touches no label.** What each reading means, and why it stays beside
+  the label: [Two kinds of evidence](two-kinds-of-evidence.md).
 - **A result of another version stays visible.** A changed title is enough to make one. Compare the two
   versions of the file before you decide that the run still speaks of the one stored.
 

@@ -157,6 +157,7 @@ nav:
   - Explanation:
       - explanation/index.md
       - How to read what TARGET says: explanation/reading-the-output.md
+      - Two kinds of evidence: explanation/two-kinds-of-evidence.md
       - The brief: explanation/brief.md
       - "Change brief: experiment proposals": explanation/brief-experiment-proposals.md
       - Architecture: explanation/architecture.md
