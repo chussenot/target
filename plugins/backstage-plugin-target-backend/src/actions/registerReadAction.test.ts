@@ -4,6 +4,7 @@ import {
 } from '@backstage/backend-test-utils';
 import { actionsRegistryServiceMock } from '@backstage/backend-test-utils/alpha';
 import { AuthorizeResult } from '@backstage/plugin-permission-common';
+import { acceptedBy, tools } from '../__testUtils__/tools';
 import { cutLists } from './reduction';
 import { registerReadAction } from './registerReadAction';
 
@@ -62,6 +63,22 @@ describe('registerReadAction', () => {
       'TARGET action failed',
       expect.objectContaining({ reason: 'not-allowed' }),
     );
+  });
+
+  // The second gate, should the registry stop asking. Every action there is, none by hand.
+  it('refuses a denied user on each registered action, and sends no request', async () => {
+    const { call, client, names } = tools(() => ({}), AuthorizeResult.DENY);
+    const registered = await names();
+    expect(registered).toHaveLength(10);
+
+    for (const name of registered) {
+      await expect(call(name, acceptedBy(name))).rejects.toMatchObject({
+        name: 'NotAllowedError',
+        message: expect.stringContaining('target.analysis.read'),
+      });
+    }
+
+    expect(client).not.toHaveBeenCalled();
   });
 
   it('asks the route its query, gives the reduced answer and logs no parameter', async () => {

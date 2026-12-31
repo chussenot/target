@@ -39,8 +39,30 @@ export function documented(route: string, parameter: string): any {
   ).schema;
 }
 
+const SOME_REF = 'resource:default/db';
+
+/**
+ * Parameters an action accepts, for the tests that call every one there is: those of an action
+ * that is not here are none, which it refuses when it needs some.
+ */
+const ACCEPTED: Record<string, object> = {
+  'get-dossier': { ref: SOME_REF },
+  'get-neighbourhood': { ref: SOME_REF },
+  'find-path': { from: 'component:default/o1', to: SOME_REF },
+  'simulate-removal': { remove: [SOME_REF] },
+  'get-proposal': { ref: SOME_REF },
+  'list-results': { proposal: 'tgt-hub-selector-97126965a5' },
+};
+
+export function acceptedBy(action: string): object {
+  return ACCEPTED[action] ?? {};
+}
+
 /** Every action of the plugin over a client that answers what the test says. */
-export function tools(answer: (route: string, query: any) => unknown) {
+export function tools(
+  answer: (route: string, query: any) => unknown,
+  result: AuthorizeResult.ALLOW | AuthorizeResult.DENY = AuthorizeResult.ALLOW,
+) {
   const logger = mockServices.logger.mock();
   const registry = actionsRegistryServiceMock({ logger });
   const client = jest.fn(async (route: string, query: any) =>
@@ -48,7 +70,7 @@ export function tools(answer: (route: string, query: any) => unknown) {
   );
   registerActions({
     registry,
-    permissions: mockServices.permissions({ result: AuthorizeResult.ALLOW }),
+    permissions: mockServices.permissions({ result }),
     client: client as any,
   });
   const credentials = mockCredentials.user();
@@ -63,6 +85,11 @@ export function tools(answer: (route: string, query: any) => unknown) {
         credentials,
       });
       return output;
+    },
+    /** The name of every action registered. */
+    async names(): Promise<string[]> {
+      const { actions } = await registry.list();
+      return actions.map(({ name }) => name);
     },
     async description(name: string): Promise<string> {
       const { actions } = await registry.list();
