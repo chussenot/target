@@ -51,4 +51,4 @@ lines what it confirmed and what it amended.
 | [0030](0030-actions-registry-not-an-mcp-server.md) | Register actions with Backstage, build no MCP server | Confirms change brief "tools for agents" §4. | Proposed |
 | [0031](0031-second-generation-of-types.md) | The backend plugin generates its own types from the OpenAPI document | Decides the open point of its §5.1. | Proposed |
 | [0032](0032-agent-authorization.md) | One read permission for users, a plugin restriction for static tokens, and no filtering | Refines its §5.4; keeps ADR 0008. | Proposed |
-| [0033](0033-agent-actions-and-answers.md) | Ten actions, one per route, with answers cut by one rule | Confirms its §5.3, defines the reduction of §5.5, raises one gap. | Proposed |
+| [0033](0033-agent-actions-and-answers.md) | Ten actions, one per route, with answers under one budget | Confirms its §5.3, defines the reduction of §5.5, raises one gap. | Proposed |

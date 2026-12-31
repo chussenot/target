@@ -1,16 +1,16 @@
 ---
-title: "ADR 0033: Ten actions, one per route, with answers cut by one rule"
+title: "ADR 0033: Ten actions, one per route, with answers under one budget"
 description: "Confirms the list of change brief §5.3, defines the reduction of §5.5 and raises one gap."
 audience: contributors
 status: proposed
 updated: 2026-12-31
 ---
 
-# ADR 0033: Ten actions, one per route, with answers cut by one rule
+# ADR 0033: Ten actions, one per route, with answers under one budget
 
 ## Context
 
-As served, five of the ten answers exceed the budget on `real-catalog`, one of them 22 times ([the study](../studies/actions-registry-and-mcp.md), sizes).
+As served, five of the ten answers exceed the budget on `real-catalog`, one of them by 22 times ([the study](../studies/actions-registry-and-mcp.md), sizes).
 
 ## Decision
 
@@ -18,19 +18,30 @@ As served, five of the ten answers exceed the budget on `real-catalog`, one of t
 
 **Budget:** 30,000 characters of compact JSON, counted on one copy of the answer.
 
-**Three steps, in one function:**
+**What is left out, always,** and named in the description. `list-targets`: `facets`, `groups`, and `rule` and `evidence` of
+each label. `get-dossier`: `parts` and `ids` of a question or an unknown, which repeat its `text`. Nothing elsewhere.
 
-1. Drop fields, a fixed list per action, named in its description. `list-targets`: `facets`, `groups`, and
-   `rule` and `evidence` of each label. `get-dossier`: `parts` and `ids` of a question or an unknown, which
-   repeat its `text`. Nothing elsewhere.
-2. Cut every list to `listLimit`, default 10. While the answer is over budget, halve the limit.
-3. Add `cut`: for each list, its path, the number returned and the total; and the `listLimit` applied.
+**What is cut,** by who knows the whole list, so that a total is never the length of a part:
 
-Nothing is recomputed, reordered or summarized. `list-targets` pages with `limit`, default 10 and at most 25, and the
-cursor of its route. Where the budget and not the caller lowered `listLimit`, the answer says so, since asking for more will not help.
+| Action | Rule |
+|---|---|
+| `list-targets` | rows are never cut. `limit` goes to the route, default 10, at most 25, with its cursor. Over budget, the route is asked again with half the rows |
+| `get-dossier` | `listLimit`, 1 to 100, default 10, goes to the route, which gives the exact count beside each list. The plugin cuts `surfaces.apis` and `surfaces.resources` only, which come whole. Over budget, asked again with half |
+| `get-coverage`, `simulate-removal`, `list-proposals`, `list-results` | the route gives whole lists; the plugin cuts each to `listLimit`, halved while over budget |
+| `get-neighbourhood` | `limit` of the route, below |
+| `get-snapshot`, `find-path`, `get-proposal` | never cut: half a path or half a proposal is wrong |
+
+The answer carries the limit applied, whether the budget lowered it, and `cut`: for each list the plugin cut, its
+path, the number returned and the total.
+
+**What still does not fit is withheld:** an error gives the size, and the route and command that give it whole. Expected
+for a stored proposal of more than 30,000 characters, and for a service older than the plugin.
+
+Nothing is recomputed, reordered or summarized.
 
 **One gap, for the gate:** `GET /api/v1/graph/neighborhood` gets an optional `limit`, 1 to 500, default 500. Cutting
-nodes outside the service would leave edges without ends and wrong `hiddenNeighbors`. The action asks for 100.
+nodes outside the service would leave edges without ends and wrong `hiddenNeighbors`. The action asks for 100, which is about 27,000
+characters. If the gate refuses, the action keeps `depth`, `direction` and `classes`, and a neighbourhood over budget is withheld.
 
 **The output schema** of the registry is an open object: the types come from the OpenAPI document, the MCP backend does not
 send the schema, and a second description by hand would drift.
@@ -39,8 +50,9 @@ send the schema, and a second description by hand would drift.
 
 | Option | Price |
 |---|---|
-| Fixed drops, one cut, one route parameter (chosen) | The whole list of dependents of a hub cannot be read through the tools: the count is exact, the names are not all there |
+| Fixed drops, cuts by whoever holds the whole list, one route parameter (chosen) | The whole list of dependents of a hub cannot be read through the tools: the count is exact, the names are not all there |
 | A budget of 50,000 characters | More in one answer; past the size at which Claude Code warns |
+| One cut for every list of every answer | Simplest. Drafted first and rejected by the independent review: it gave the length of a list the service had already cut as its total, skipped rows between pages and broke paths |
 | Cut the neighbourhood in TypeScript | No change of the service; graph logic outside it, against change brief §1 |
 | Leave the neighbourhood uncut | No change of the service; 126,210 characters for a hub, over four times the budget |
 
@@ -48,4 +60,5 @@ send the schema, and a second description by hand would drift.
 
 - `get-coverage` gives every count and the first entities of each list. The whole lists stay in `target coverage`.
 - `list-results` names no snapshot: its route depends on none. Acceptance point 3 of the change brief is read with that exception.
+- The generated types of both plugins change with the OpenAPI document; no code of the frontend does.
 - `http-api` gets one modified requirement, "Neighborhood cap and truncation marker", if the gate approves the gap.

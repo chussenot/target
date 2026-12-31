@@ -13,8 +13,8 @@ parentheses, the requirements of `agent-tools` it implements. Nothing starts bef
 
 ## 2. Slice 2: reading the analysis
 
-- [ ] 2.1 Only if Gate 4 approves the gap: write the delta on `http-api`, then add `limit` to `graph/neighborhood`, 1 to 500, default 500 (`http-api`: "Neighborhood cap and truncation marker"); verify an answer without `limit` keeps its bytes, a capped one has no edge without both ends and right `hiddenNeighbors`, and `mise run openapi` leaves no difference
-- [ ] 2.2 Implement the reduction: dropped fields, the cut of lists, the halving and the record of what was cut ("Budget of an answer", "Nothing cut silently"); verify the scenarios, and a test that every value kept is at its place in the source
+- [ ] 2.1 Only if Gate 4 approves the gap: write the delta on `http-api`, then add `limit` to `graph/neighborhood`, 1 to 500, default 500 (`http-api`: "Neighborhood cap and truncation marker"); verify an answer without `limit` keeps its bytes, a capped one has no edge without both ends and right `hiddenNeighbors`, `mise run openapi` leaves no difference, and the generated types of both plugins are regenerated. If the gate refuses the gap, close this bead as not done
+- [ ] 2.2 Implement the reduction of ADR 0033: dropped fields, the cut of whole lists, the halving, the record of what was cut and the withheld answer ("Budget of an answer", "Nothing cut silently"); verify the scenarios, a test that every value kept is at its place in the source, and one that no total is the length of a list the service cut
 - [ ] 2.3 Register `get-coverage` and `list-targets` ("Descriptions carry the reading rules", "Nothing cut silently", "Catalog text stays data"); verify the scenarios and that a page and its cursor give every target once on `star`
 - [ ] 2.4 Register `get-dossier` ("Descriptions carry the reading rules", "Budget of an answer"); verify on the largest hubs of `real-catalog`
 - [ ] 2.5 Register `get-neighbourhood` and `find-path` ("One tool reads one route", "Strict parameters"); verify the scenarios on `bridge` and `linear-chain`
@@ -22,11 +22,11 @@ parentheses, the requirements of `agent-tools` it implements. Nothing starts bef
 ## 3. Slice 3: what-if and proposals
 
 - [ ] 3.1 Register `simulate-removal` ("Errors that say what to do", "Descriptions carry the reading rules"); verify a busy service gives the delay and one request, and a removal on `shared-database` equals its route
-- [ ] 3.2 Register `list-proposals`, `get-proposal` and `list-results` ("One tool reads one route", "Snapshot named and pinned"); verify with the stored proposal `complete`, a draft, a refusal and a service without a proposals directory
+- [ ] 3.2 Register `list-proposals`, `get-proposal` and `list-results` ("One tool reads one route", "Snapshot named and pinned"); verify with the stored proposal `complete` served alone, one over the budget, a draft, a refusal and a service without a proposals directory
 
 ## 4. Slice 4: verification
 
-- [ ] 4.1 Extend `mise run mcp-test` to parity on fixtures, the budget on `real-catalog`, the token cases and the workflow ("Ten read-only tools", "One tool reads one route", "Budget of an answer", "Whole graph for every allowed caller", "Questions answered by a workflow"); verify the scenarios of the five, run by the task
+- [ ] 4.1 Extend `mise run mcp-test` to parity on fixtures, the budget on `real-catalog`, the token cases, the workflow, and a denied user on each of the ten, by a unit test over every registered action ("Ten read-only tools", "Credentials required", "Read permission of a user", "One tool reads one route", "Budget of an answer", "Whole graph for every allowed caller", "Questions answered by a workflow"); verify the scenarios of the seven
 - [ ] 4.2 Write the reference page of the tools, and generate it from the registered schemas if that is cheap; verify each parameter and error of the page against the registered actions, and `mise run docs-build`
-- [ ] 4.3 Write the how-to that installs, configures and connects an agent, and update the security model, the page of the plugin, README, `CLAUDE.md`, status and the glossary ("Static token restricted to the plugins it needs", "Whole graph for every allowed caller"); verify the client configuration shown was run against the test application, and the page says what a static token grants
+- [ ] 4.3 Write the how-to that installs, configures and connects an agent, and update the security model, the page of the plugin, README, `CLAUDE.md`, status and the glossary ("Static token restricted to the plugins it needs", "Whole graph for every allowed caller"); verify the client configuration shown was run against the test application, and the page says what a static token grants, asks to read `backend.auth.externalAccess` before installing, and says where refused calls are recorded
 - [ ] 4.4 Independent review of the change against `docs/explanation/brief-mcp.md` §11, reading every action for analysis in TypeScript; verify each finding is resolved or recorded in `docs/explanation/reviews`

@@ -16,8 +16,11 @@ The eight questions of [the change brief](../brief-mcp.md) §10, and the two sus
 
 Read the installed packages, then ran a backend with three actions of a plugin `target` behind the
 MCP Actions backend, called by the client of the MCP SDK as four principals, in five configurations.
-Measured the routes of `target serve` 0.3.1 on `real-catalog`, on 28 hubs. Code:
+Measured the routes of `target serve` 0.3.1 on `real-catalog`, on 166 hubs. Code:
 [`spikes/mcp-actions`](../../../spikes/mcp-actions/README.md).
+
+§2 of the change brief was checked against the repository at `3f68d19`: it holds, with one addition.
+The five exceptions to the envelope: a dossier has no `data`, and `results` names no snapshot.
 
 Versions: `backend-defaults` 0.20.0, `backend-plugin-api` 1.12.1, `plugin-mcp-actions-backend` 0.2.5,
 `plugin-permission-node` 0.11.7, MCP SDK 1.32.3, protocol 2025-11-25.
@@ -86,21 +89,28 @@ covered: a dot in a tool name, and which of the two copies of an answer is count
 **8. Audit (run).** The MCP backend records an audit event per call with the subject of the token and the
 tool name. `coreServices.auditor` and the logger are available to the plugin.
 
-**Sizes, in characters of compact JSON.** "Reduced" drops fields, then cuts every list to one limit and
-records path, returned and total, halving the limit until the answer is under 30,000.
+**Sizes, in characters of compact JSON.** "Reduced" is the rule of
+[ADR 0033](../decisions/0033-agent-actions-and-answers.md), under 30,000 characters.
 
 | Action | Largest, as served | Largest, reduced |
 |---|---:|---:|
-| `get-coverage` | 681,331 | 18,472 |
-| `list-targets`, 10 rows | 43,039 | 11,102 |
-| `list-targets`, 25 rows | 84,475 | 25,916 |
-| `get-dossier` | 58,945 | 29,497 |
+| `get-coverage` | 681,331 | 18,431 |
+| `list-targets`, 10 rows | 54,933 | 12,624 |
+| `list-targets`, 25 rows | 113,523 | 28,107 |
+| `get-dossier` | 58,945 | 29,114, with `listLimit` down to 2 |
 | `simulate-removal` | 97,239 | 6,885 |
 | `get-neighbourhood` | 126,210 | needs the service |
 | `get-proposal`, draft or refusal | 5,692 | not needed |
+| `find-path`, 15 nodes | 2,596 | not needed |
+| `get-snapshot` | 803 | not needed |
+| `list-proposals`, one stored | 1,386 | lists cut |
+
+A stored proposal can hold 262,144 bytes: the independent review stored a valid one that was answered in 87,700.
+A dossier cuts most of its lists itself and puts the exact count beside them, but returns
+`surfaces.apis` and `surfaces.resources` whole: three hubs of 166 stay over 30,000 at `listLimit=1`.
 
 In a dossier, 23,197 characters are one question whose `parts` and `ids` repeat its `text`. In a page of
-targets, `facets` take 12,637. A neighbourhood is about 264 characters an element, so 100 elements fit.
+targets, `facets` take 12,637. A neighbourhood is at most 269 characters an element, so 100 elements fit.
 
 `q` of `targets` finds no System. No question of §1 needs that: rows carry `system`, `domain` and
 `owner`, and the catalog plugin registers `query-catalog-entities` for looking up an entity.
@@ -108,8 +118,9 @@ targets, `facets` take 12,637. A neighbourhood is about 264 characters an elemen
 ## Answer
 
 Option 1 of the brief holds: no MCP code in TARGET. Two assumptions of the brief do not: a static token
-is outside the permission policy, and the plugin cannot name the agent behind one. Nine actions fit
-the budget by dropping and cutting; the neighbourhood needs one parameter on its route.
+is outside the permission policy, and the plugin cannot name the agent behind one. What was measured
+fits the budget by dropping and cutting, except the neighbourhood, which needs one parameter on its
+route, and a large stored proposal, which is withheld.
 
 ## Confidence
 

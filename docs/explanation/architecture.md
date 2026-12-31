@@ -10,7 +10,7 @@ updated: 2026-12-31
 
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)), and at Gate 3 on
 2026-12-30 for the experiment proposals ([the gate packet](reviews/gate-3.md)). The sections say
-what is built. Intent is in [the brief](brief.md) and [the change brief](brief-experiment-proposals.md);
+what is built, except section 13, proposed for [Gate 4](reviews/gate-4.md). Intent is in [the brief](brief.md) and [the change brief](brief-experiment-proposals.md);
 evidence is in [studies](studies/index.md); each decision has an [ADR](decisions/index.md). Where this
 document and a brief differ, the difference is an ADR and is listed in a gate packet. Risks are in
 [risks.md](risks.md).
@@ -616,7 +616,7 @@ flowchart LR
 | Backend plugin | Registers actions; no route of its own, no analysis, no MCP code | [ADR 0029](decisions/0029-agent-backend-plugin.md), [ADR 0030](decisions/0030-actions-registry-not-an-mcp-server.md) |
 | Client | One function over `fetch`, typed by a second generation from the OpenAPI document | [ADR 0031](decisions/0031-second-generation-of-types.md) |
 | Access | A user needs `target.analysis.read`; a static token needs its restriction to `target`; both read the whole graph | [ADR 0032](decisions/0032-agent-authorization.md) |
-| Answers | One route per action; fields dropped by a fixed list, lists cut with their totals, 30,000 characters | [ADR 0033](decisions/0033-agent-actions-and-answers.md) |
+| Answers | One route per action; fields dropped by a fixed list, lists cut with exact totals, 30,000 characters or withheld | [ADR 0033](decisions/0033-agent-actions-and-answers.md) |
 
 | Answer of the service | What the caller gets |
 |---|---|
@@ -625,4 +625,5 @@ flowchart LR
 | `snapshot-not-held`, `cursor-gone` | `NotFoundError`: start again from `get-snapshot` |
 | `busy` | `ServiceUnavailableError`: wait the seconds of `Retry-After` |
 | `timeout`, `no-snapshot`, no answer in time, service down | `ServiceUnavailableError`: stop or try later, without the address |
+| An answer over the budget that cannot be cut | `InputError`: the size, and where to read it whole |
 | `unauthorized`, `internal`, anything else | `ServiceUnavailableError`: stop, the operator must look; the reason is in the log of the plugin |

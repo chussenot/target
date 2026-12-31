@@ -2,7 +2,7 @@
 
 Let an AI agent read the structural analysis of TARGET through the tools of a Backstage instance, under the identity and permissions of that instance, without computing anything outside the service.
 
-Conventions used by the scenarios: a "tool" is an action of the plugin `target` as an MCP client lists it. The fixtures are those of `fixtures/backstage`; `complete` is the stored proposal of `fixtures/proposals`. "The route" of a tool is the HTTP route of `http-api` it reads. "Refused" means the call returns an error and nothing of the analysis.
+Conventions used by the scenarios: a "tool" is an action of the plugin `target` as an MCP client lists it. The fixtures are those of `fixtures/backstage`; `complete` is the proposal of `fixtures/proposals/complete.yaml`, served from a directory that holds it alone. "The route" of a tool is the HTTP route of `http-api` it reads. "Refused" means the call returns an error and nothing of the analysis.
 
 ## ADDED Requirements
 
@@ -64,7 +64,7 @@ Every allowed caller SHALL get the same answer for the same parameters and snaps
 Every answer SHALL carry the id and the ingestion time of its snapshot, except that of `list-results`, whose route depends on none. Every other tool MUST accept an optional `snapshot`. An id the service no longer holds SHALL be an error that says to start again from `get-snapshot`.
 
 #### Scenario: Pinned across a refresh
-- **WHEN** an agent passes the id it first received after the service has taken one newer snapshot
+- **WHEN** an agent passes the id of `workload-hints` after the service has refreshed to `workload-hints-changed`
 - **THEN** the answer is that of the first snapshot
 
 #### Scenario: Snapshot gone
@@ -72,22 +72,34 @@ Every answer SHALL carry the id and the ingestion time of its snapshot, except t
 - **THEN** the error names `get-snapshot` as the place to start again
 
 ### Requirement: Budget of an answer
-An answer SHALL hold at most 30,000 characters of compact JSON, counted once. When a list does not fit, it MUST be shortened and never replaced by a sentence.
+An answer SHALL hold at most 30,000 characters of compact JSON, counted once. A list that does not fit MUST be shortened, never replaced by a sentence. A path and a proposal MUST NOT be shortened. An answer that still does not fit SHALL be an error that gives its size and where to read it whole.
 
 #### Scenario: Largest hubs of a real catalog
 - **WHEN** each tool is called on the targets with the highest fan-in, fan-out, blast radius and exposure of `real-catalog`
 - **THEN** each answer is under the budget
 
+#### Scenario: Stored proposal over the budget
+- **WHEN** `target.get-proposal` asks for a stored proposal of more than 30,000 characters
+- **THEN** the call is an error that gives the size and the route that holds the proposal
+
+#### Scenario: Long path
+- **WHEN** `target.find-path` joins two entities of `real-catalog` at distance 14
+- **THEN** the answer holds the 15 nodes and the 14 edges
+
 ### Requirement: Nothing cut silently
-An answer with a shortened list SHALL say, for each, where it is, how many entries it returns and how many there are, and which parameter gives more. When the budget and not the caller set the limit, the answer MUST say so. The fields a tool always leaves out SHALL be named in its description.
+An answer with a shortened list SHALL give the exact size of the whole list, whether the service or the plugin shortened it, and name the parameter that gives more. When the budget and not the caller set the limit, the answer MUST say so. The fields a tool always leaves out SHALL be named in its description.
 
 #### Scenario: Long list
 - **WHEN** `target.simulate-removal` removes the target with the highest fan-in of `real-catalog`
 - **THEN** the answer gives the exact number of direct dependents beside the number returned
 
+#### Scenario: List the service shortened
+- **WHEN** `target.get-dossier` is asked for the target of `real-catalog` with 93 transitive dependents and `listLimit` 10
+- **THEN** the answer gives 93 as their number, and never 10 or 20
+
 #### Scenario: Next page
 - **WHEN** `target.list-targets` returns fewer rows than match
-- **THEN** the answer gives the number matched and the cursor of the next page
+- **THEN** the answer gives the number matched and the cursor of the next page, and following the cursors gives every target once
 
 ### Requirement: Strict parameters
 A tool SHALL refuse an unknown parameter, an entity ref that is not `kind:namespace/name`, a value outside an enumeration and a number outside its bounds, before the service is called. Every parameter MUST have a description. The enumerations and bounds MUST be those of the HTTP API or narrower.
@@ -104,7 +116,7 @@ The description of a tool SHALL say what it answers, what it returns, what it do
 - **THEN** `simulate-removal` says that nothing is removed anywhere and that it is not a forecast of an outage, and `get-proposal` says that TARGET drafts and never runs an experiment
 
 ### Requirement: Errors that say what to do
-An error SHALL say whether to refine the call, to wait or to stop. A service that is busy MUST give the delay to wait. No error SHALL hold a stack trace, an address or a token, and no call MUST be retried on the agent's behalf.
+An error of a tool SHALL say whether to refine the call, to wait or to stop; the refusal of a caller without the permission is worded by the instance. A service that is busy MUST give the delay to wait. No error SHALL hold a stack trace, an address or a token, and no call MUST be retried on the agent's behalf.
 
 #### Scenario: Unknown entity
 - **WHEN** `target.get-dossier` is called with `component:default/nope` on `star`
@@ -126,7 +138,7 @@ A title, an entity name or an operation name of the catalog SHALL appear in an a
 - **THEN** the title is the value of the field `title` and appears nowhere else in the answer
 
 ### Requirement: Each call is logged
-Each call SHALL leave one record with the principal as the plugin sees it, the tool, the snapshot and the duration. The record MUST NOT hold a token or the value of a parameter other than the snapshot.
+Each call that reaches a tool SHALL leave one record with the principal as the plugin sees it, the tool, the snapshot and the duration. The record MUST NOT hold a token or the value of a parameter other than the snapshot. The documentation SHALL say where the instance records the calls it refuses itself.
 
 #### Scenario: Record of a call
 - **WHEN** a user calls `target.list-targets` with a text filter

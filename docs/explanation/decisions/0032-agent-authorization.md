@@ -40,4 +40,8 @@ gets no tool at all.
 - With `permission.enabled: false` every authenticated user may read. The how-to says so.
 - The plugin cannot log which agent called with a static token. The audit events of the MCP Actions backend
   hold the subject and the tool. The plugin logs the principal it sees, the action, the snapshot and the duration.
+- **Installing the plugin opens the whole graph to every existing static token without restrictions**, and to other backend
+  plugins (reasoned from "services are never asked", not run). The how-to asks the operator to read `backend.auth.externalAccess` first.
+- A call the registry refuses, for the permission or a parameter, never reaches the plugin: only the audit of the MCP
+  backend records it, and a refused call made directly to the registry endpoint is not in that audit.
 - The proxy path of the frontend is not gated by this permission: denying it does not hide the interface.
