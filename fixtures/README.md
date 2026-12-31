@@ -452,26 +452,33 @@ What this fixture cannot hold, and where it is tested instead (`crates/target-co
 ## `real-catalog`
 
 Not a shape fixture, and not written by hand: the catalog of a real organisation, as its
-Backstage returned it, made anonymous by `scripts/anonymise.py`. It holds what no drawn
-shape has: the degrees, the depth, the kinds and the omissions of a catalog people maintain.
+Backstage returned it, made anonymous and reduced to what `target ingest` makes a snapshot of
+by `scripts/anonymise.py`. It holds what no drawn shape has: the degrees, the depth and the
+omissions of a catalog people maintain.
 
 ```sh
 uv run --no-project --with pyyaml python -I scripts/anonymise.py "$DUMP" fixtures/backstage/real-catalog
+uv run --no-project --with pyyaml python -I scripts/anonymise.py --reduce fixtures/backstage/real-catalog
 ```
 
-`$DUMP` is a directory of one YAML file per entity. The script writes both files, so here
-`expected.json` proves only that the two agree and that the rules of every fixture hold: the
-relations are sorted, lower case and carried on both sides.
+`$DUMP` is a directory of one YAML file per entity. The second form applies the same rules to
+the fixture that exists, once. The script writes both files, so here `expected.json` proves
+only that the two agree and that the rules of every fixture hold: the relations are sorted,
+lower case and carried on both sides.
 
 | Kept | Replaced or dropped |
 |---|---|
-| the kind, `spec.type` and `spec.lifecycle` of every entity | every name, by `<type>-<number>`, numbered in the order of a hash of the original ref |
-| every relation, and the `spec` declarations of owner, system, domain, dependencies, APIs, parents and members | every namespace, by `default`; every apiVersion, by `backstage.io/v1alpha1` |
-| the kinds `target` does not ingest (`Repository`, `Location`, `AiResource`, `Template`) | titles, descriptions, annotations, links, tags, user profiles and every other `spec` field |
-| the dangling targets, as `missing-<number>` | API definitions: the one-operation OpenAPI text for the type `openapi`, nothing for the others |
+| the entities an ingest makes a node of: every Component, API, Resource, System, Domain and Group, and the Users one of them is owned by | every other entity, and every relation toward one |
+| between them, the five relation pairs `target` stores: `dependsOn` and `dependencyOf`, `consumesApi` and `apiConsumedBy`, `providesApi` and `apiProvidedBy`, `partOf` and `hasPart`, `ownedBy` and `ownerOf` | every other relation type |
+| the dangling targets of those relations, as `missing-<number>` | every name, by `<kind>-<number>`, numbered per kind in the order of a hash of the ref it had |
+| of `spec`: `lifecycle`, and the declarations of owner, system, domain, dependencies and APIs | every other `spec` field; every namespace, by `default`; every apiVersion, by `backstage.io/v1alpha1` |
+| a type that is a well-known value of Backstage's descriptor format and that `target` reads: `service`, `website`, `library`; `openapi`, `asyncapi`, `graphql`, `grpc`; `database`; `team` | every other type, by `<kind>-type-<n>`, where n is the rank of the value by number of entities within its kind: entities of one type keep one token |
+| API definitions: the one-operation OpenAPI text for the type `openapi` | titles, descriptions, annotations, links, tags, profiles, and the definitions of the other types |
 
-10,790 entities, 55,670 relations, 183 dangling targets. `target ingest` makes of it 6,524 nodes
-and 17,526 edges, with 468 findings.
+6,524 entities, 35,420 relations, 121 dangling targets. `target ingest` makes of it 6,524 nodes
+and 17,518 edges, with 411 findings. A test (`real_catalog_holds_only_what_an_ingest_keeps`, in
+`crates/target-cli/tests/ingest.rs`) fails when the fixture holds an entity an ingest makes no
+node of, or a relation `target` does not store.
 
 ## `generated-large`
 
