@@ -1,0 +1,16 @@
+{
+  "toolVersion": "0.2.0",
+  "data": {
+    "outcome": "refusal",
+    "proposalId": "tgt-hub-selector-97126965a5",
+    "proposalDigest": "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c",
+    "reason": "environment-not-allowed",
+    "explanation": "the environment `kind-test` is not allowed by whoever exports: their list is empty",
+    "reasons": [
+      {
+        "field": "workload.environment",
+        "message": "the environment `kind-test` is not allowed by whoever exports: their list is empty"
+      }
+    ]
+  }
+}

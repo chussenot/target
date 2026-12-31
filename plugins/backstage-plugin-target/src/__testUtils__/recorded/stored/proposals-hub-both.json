@@ -1,0 +1,53 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+    "firstIngestedAt": "2026-12-31T00:30:48.454Z",
+    "lastSeenAt": "2026-12-31T00:30:48.454Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "proposals": [],
+    "resultsWithoutProposal": [],
+    "duplicates": [],
+    "unread": [
+      {
+        "file": "broken.yaml",
+        "reasons": [
+          {
+            "field": "",
+            "message": "the document cannot be read: not valid YAML, at line 4 column 6"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -18,6 +18,8 @@ port="${RECORD_PORT:-8791}"
 api="http://127.0.0.1:$port"
 # Not a secret: the service of this script listens on loopback and stops with it.
 export TARGET_API_TOKEN="record-token-not-a-secret"
+# What the services below are given is written below, and nowhere else.
+unset TARGET_PROPOSALS_DIR TARGET_ALLOWED_ENVIRONMENTS
 auth="Authorization: Bearer $TARGET_API_TOKEN"
 
 work="$(mktemp -d)"
@@ -35,21 +37,24 @@ cargo build --locked --quiet -p target-cli
 target_dir="$(cargo metadata --locked --format-version 1 --no-deps | jq -r '.target_directory')"
 target="$target_dir/debug/target"
 
-# serve <data-dir>: the service on that directory, in the background.
+# serve <data-dir> [options of target serve]: the service on that directory, in the background.
 serve() {
+  local data="$1"
+  shift
   stop
-  "$target" serve --listen "127.0.0.1:$port" --data-dir "$1" 2>"$work/serve.log" &
+  "$target" serve --listen "127.0.0.1:$port" --data-dir "$data" "$@" 2>"$work/serve.log" &
   serve_pid=$!
   until curl -fsS "$api/healthz" >/dev/null 2>&1; do sleep 0.1; done
 }
 
-# serve_fixture <fixture>: ingests one fixture into a directory of its own and serves it.
+# serve_fixture <fixture> [options of target serve]: ingests one fixture into a directory of its
+# own and serves it.
 serve_fixture() {
   local data="$work/$1"
   if [[ ! -d "$data" ]]; then
     "$target" ingest --from-file "$repo/fixtures/backstage/$1" --data-dir "$data" >/dev/null
   fi
-  serve "$data"
+  serve "$data" "${@:2}"
   until curl -fsS "$api/readyz" >/dev/null 2>&1; do sleep 0.1; done
 }
 
@@ -153,6 +158,30 @@ record workload-hints proposal-hub-selector "/api/v1/proposal?ref=component:defa
 record workload-hints proposal-hub-selector-fan-in-hub "/api/v1/proposal?ref=component:default/hub-selector&label=fan-in-hub"
 record_text workload-hints proposal-hub-selector.yaml.txt "/api/v1/proposal?ref=component:default/hub-selector&label=potential-spof&format=yaml"
 record workload-hints proposal-hub-name "/api/v1/proposal?ref=component:default/hub-name"
+
+# No proposals directory: the lists are empty, and say why.
+record no-directory proposals "/api/v1/proposals"
+record no-directory results "/api/v1/results?proposal=tgt-hub-selector-97126965a5"
+
+# The proposals directory `stored`, on the snapshot of workload-hints: a complete proposal with
+# two results, an incomplete one with none, and a file that cannot be read. No environment is
+# allowed at first, then `kind-test` is.
+complete="tgt-hub-selector-97126965a5"
+incomplete="tgt-hub-name-a041c74ddf"
+serve_fixture workload-hints --proposals-dir "$repo/fixtures/directories/stored"
+record stored package-environment-not-allowed "/api/v1/proposal/package?id=$complete"
+serve_fixture workload-hints --proposals-dir "$repo/fixtures/directories/stored" --allow-environment kind-test
+record stored proposals "/api/v1/proposals"
+record stored proposals-hub-selector "/api/v1/proposals?ref=component:default/hub-selector"
+record stored proposals-hub-both "/api/v1/proposals?ref=component:default/hub-both"
+record stored proposal-complete "/api/v1/proposal?id=$complete"
+record_text stored proposal-complete.yaml.txt "/api/v1/proposal?id=$complete&format=yaml"
+record stored proposal-incomplete "/api/v1/proposal?id=$incomplete"
+record stored results-complete "/api/v1/results?proposal=$complete"
+record stored results-incomplete "/api/v1/results?proposal=$incomplete"
+record stored package-complete "/api/v1/proposal/package?id=$complete"
+record stored package-incomplete "/api/v1/proposal/package?id=$incomplete"
+record problems proposal-not-stored "/api/v1/proposal?id=tgt-nope-0000000000"
 
 serve_fixture proposal-rows
 record proposal-rows targets "/api/v1/targets?limit=50"

@@ -1,0 +1,16 @@
+{
+  "toolVersion": "0.2.0",
+  "data": {
+    "outcome": "refusal",
+    "proposalId": "tgt-hub-name-a041c74ddf",
+    "proposalDigest": "e1090d9c86265062eb42eea7e5b7841495e6dc83f59bd9936285399efc6b9853",
+    "reason": "incomplete",
+    "explanation": "the proposal is incomplete: `workload.selector` is `inferred`: a person must supply it",
+    "reasons": [
+      {
+        "field": "workload.selector",
+        "message": "`workload.selector` is `inferred`: a person must supply it"
+      }
+    ]
+  }
+}

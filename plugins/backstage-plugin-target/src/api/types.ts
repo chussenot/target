@@ -62,10 +62,10 @@ export type WhatIf = Schemas['WhatIf'];
 export type ProposalResponse = Schemas['Envelope_DraftAnswer'];
 /**
  * A draft is asked for by the ref of a target. As JSON or as YAML by two methods: `format` is
- * theirs. The section of a target asks for no edge.
+ * theirs. The section of a target asks for no edge, and a stored proposal is asked for by its id.
  */
 export type ProposalRequest = Required<Pick<QueryOf<'getProposal'>, 'ref'>> &
-  Omit<QueryOf<'getProposal'>, 'ref' | 'edge' | 'format'>;
+  Omit<QueryOf<'getProposal'>, 'ref' | 'edge' | 'id' | 'format'>;
 export type Draft = Extract<ProposalResponse['data'], { outcome: 'draft' }>;
 export type DraftRefusal = Extract<ProposalResponse['data'], { outcome: 'refusal' }>;
 export type Proposal = Schemas['Proposal'];
