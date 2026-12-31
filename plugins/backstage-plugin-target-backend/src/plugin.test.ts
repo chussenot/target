@@ -247,6 +247,7 @@ describe('the plugin target', () => {
       'target:get-snapshot',
       'target:get-coverage',
       'target:list-targets',
+      'target:get-dossier',
     ]);
     for (const { description, attributes, schema } of actions) {
       expect(attributes).toEqual({

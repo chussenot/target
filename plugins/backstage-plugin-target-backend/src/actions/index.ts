@@ -1,4 +1,5 @@
 import { registerGetCoverage } from './getCoverage';
+import { registerGetDossier } from './getDossier';
 import { registerGetSnapshot } from './getSnapshot';
 import { registerListTargets } from './listTargets';
 import type { ReadActionServices } from './registerReadAction';
@@ -8,4 +9,5 @@ export function registerActions(services: ReadActionServices): void {
   registerGetSnapshot(services);
   registerGetCoverage(services);
   registerListTargets(services);
+  registerGetDossier(services);
 }
