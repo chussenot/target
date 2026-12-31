@@ -92,6 +92,7 @@ its clean-up, but for the last row:
 | `mise run demo-proposals -- --plugin --kind` | points 1 to 10 `ok`, point 11 `FAIL`, exit 1. In the second of its three Litmus runs, the engine just applied already had a status, `engineStatus: stopped`, where the test expects none. `mise run litmus-run` alone, right after, passed whole. The operator had written the end of the deletion on the engine of the same name just applied again, which starts nothing. The test now accepts that status there, and still wants no pod and no result ([Litmus confirmations](../explanation/studies/litmus-confirmations.md#the-full-run)) |
 | `scripts/litmus/attempts.sh` | 66 runs on a kind cluster made for it, of packages that differ in `attempts` alone. One replica read `supports` in 18 of 33, two replicas in 33 of 33 ([Litmus confirmations](../explanation/studies/litmus-confirmations.md#attempts-of-a-check)). After it, the default of a draft moved from 3 attempts to 1 ([ADR 0027](../explanation/decisions/0027-http-probes-get-only.md#amendment-one-attempt-a-check)) |
 | `mise run litmus-run`, with the README that follows the log and cleans up | 9 checks pass: the three runs read as before, and nothing of the package is left after its clean-up. Two attempts before it stopped at the third run, on a check of the script that looked for a line that run does not log. Not run whole by the script: a run that a failed hypothesis probe aborts, whose log was followed by hand |
+| `mise run litmus-run`, at 44590a3, the first run through the reader that shows the workloads | 9 checks pass. Two replicas and one replica read `supports`, and both results name the deployment `hub-selector`, whose pods were deleted; the second start reads `inconclusive`, deleted nothing and names none |
 
 On 2026-12-31 the product findings of the independent review of the change were corrected (task 6.5): the
 bounds of a reason, of a file and of a directory, an errored run read as `inconclusive`, the workloads
@@ -109,8 +110,11 @@ sound proposal beside them, in a release build on the shared machine of the sess
 | a list of 43,000 environments | 32.1 s, 5,672 MiB | 1.1 s, 159 MiB | 1.3 s, 313 MiB |
 
 The sound proposal, first by name, was listed in each. With 1,000 files of 16,700 bytes, which fill the 16 MiB
-too, the slowest took 4.3 s and the largest 627,696 kB (613 MiB), for an answer of 96 MB with the long unknown
-fields. The memory limit of the manifests is 1 GiB.
+too, the slowest took 4.3 s. The re-review of the same day found a larger answer: 129 unknown fields a file,
+of combining accents that are escaped, gave 119 MB each, and ten clients that read 15 bytes and wait held the
+service at 1,612 MiB, over the 1 GiB limit of the manifests. The reasons listed for a directory are bounded since.
+The same directory gives 1.4 MB and holds the service at 72 MiB with ten such clients, and a quick client beside them
+is answered in 0.3 s. With ten of them, the long titles hold 221 MiB and the long lists of environments 361 MiB.
 
 Not verified, by anyone, anywhere in this repository:
 
