@@ -1,0 +1,33 @@
+app: {title: spike, baseUrl: http://localhost:18472}
+backend:
+  baseUrl: http://localhost:18472
+  listen: 127.0.0.1:18472
+  database: {client: better-sqlite3, connection: ':memory:'}
+  auditor: {}
+  actions:
+    pluginSources: [target]
+  auth:
+    externalAccess:
+      - type: static
+        options: {token: agent-token-0123456789, subject: agents}
+        accessRestrictions: [{plugin: mcp-actions}, {plugin: target}]
+      - type: static
+        options: {token: mcponly-token-0123456789, subject: mcponly}
+        accessRestrictions: [{plugin: mcp-actions}]
+      - type: static
+        options: {token: wrongperm-token-0123456789, subject: wrongperm}
+        accessRestrictions: [{plugin: mcp-actions}, {plugin: target, permission: catalog.entity.read}]
+      - type: static
+        options: {token: other-token-0123456789, subject: other}
+        accessRestrictions: [{plugin: catalog}]
+auth:
+  environment: development
+  providers: {guest: {dangerouslyAllowOutsideDevelopment: true}}
+permission: {enabled: true}
+mcpActions:
+  servers:
+    target:
+      name: TARGET
+      description: Every caller reads the whole graph.
+      instructions: Start from get-snapshot.
+      filter: {include: [{id: 'target:*'}]}

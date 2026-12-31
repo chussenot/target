@@ -24,7 +24,7 @@ A blank cell means "use the default". Ask only when a blank blocks you.
 | Who may read TARGET through MCP | | every authenticated principal the instance's permission policy allows (§5.4) |
 | Budget of one tool response | | 10,000 tokens, the size at which Claude Code warns; measured in characters as a stand-in |
 | npm scope of the new package | | `@internal`, as the frontend plugin |
-| When to start | now, decided on 2027-01-01: Phases 1 to 3, up to the design gate, while `experiment-proposals` keeps its last task, 6.6, open | after the change `experiment-proposals` is archived |
+| When to start | now, decided on 2026-12-31: Phases 1 to 3, up to the design gate, while `experiment-proposals` keeps its last task, 6.6, open | after the change `experiment-proposals` is archived |
 | Design gate (§9) | | on |
 
 ## 1. Intent

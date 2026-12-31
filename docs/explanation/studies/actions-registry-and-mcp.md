@@ -1,0 +1,125 @@
+---
+title: "Actions Registry and MCP"
+description: "Phase 1 of the agent-tools change: how Backstage 1.58.0 registers actions, serves them over MCP and authorizes the caller, and how large the answers of TARGET are for an agent."
+audience: contributors
+status: complete
+updated: 2026-12-31
+---
+
+# Actions Registry and MCP
+
+## Question
+
+The eight questions of [the change brief](../brief-mcp.md) §10, and the two suspects of its §6.
+
+## Method
+
+Read the installed packages, then ran a backend with three actions of a plugin `target` behind the
+MCP Actions backend, called by the client of the MCP SDK as four principals, in five configurations.
+Measured the routes of `target serve` 0.3.1 on `real-catalog`, on 28 hubs. Code:
+[`spikes/mcp-actions`](../../../spikes/mcp-actions/README.md).
+
+Versions: `backend-defaults` 0.20.0, `backend-plugin-api` 1.12.1, `plugin-mcp-actions-backend` 0.2.5,
+`plugin-permission-node` 0.11.7, MCP SDK 1.32.3, protocol 2025-11-25.
+
+## Evidence
+
+**1. The registry (read, run).** `actionsRegistryServiceRef`, from `backend-plugin-api/alpha`.
+
+- An action receives `input`, `secrets`, `credentials` and `logger`, and nothing else: **no
+  cancellation signal**.
+- Attributes: `readOnly`, `destructive`, `idempotent`. Destructive is the default unless `readOnly`.
+- `visibilityPermission` hides an action from the list **and** refuses its call, with
+  `NotFoundError`. So the registry does enforce that permission, against Appendix A of the brief.
+- Schemas are zod v3. The input is validated, a strict object refuses unknown keys. An output schema is
+  required and validated, but the MCP backend does not send it to the client.
+
+**2. The MCP Actions backend (run).** `/api/mcp-actions/v1`, and `/v1/<key>` per entry of
+`mcpActions.servers`, each with a name, a description, instructions and a filter on action ids.
+
+- Streamable HTTP, stateless; `GET` and `DELETE` answer 405.
+- Tools are named `target.<action>` by default. Attributes become the MCP annotations.
+- **Each answer is sent twice**, as text and as `structuredContent`: 60,000 characters gave 120,084.
+- Nine error classes of `@backstage/errors` reach the caller as `Name: message`. Any other error gives
+  a JSON-RPC error, "Request failed with 500", without its message.
+- A plugin missing from `backend.actions.pluginSources`, or one that refuses, gives an empty list and
+  a warning in the log.
+
+**3 and 4. Who calls (run).**
+
+| Caller | What the action sees | Decided by |
+|---|---|---|
+| User signed in (guest) | the user, with `plugin:mcp-actions` as actor | the permission policy |
+| Static token | `plugin:mcp-actions`; **the subject of the token is lost** | the token's restrictions only |
+| No credentials | not reached: 401 | the MCP backend |
+
+| Case | Result |
+|---|---|
+| Policy denies, user | gated tools absent, call answers "not found" |
+| Policy denies, static token | **allowed**: the policy is never asked about a service |
+| Token restricted to `mcp-actions` and `target` | tools served |
+| Token restricted to `mcp-actions` only | no tool |
+| Token restricted to `target` with a permission name | no tool over MCP: such a grant "cannot be delegated" |
+| `permission.enabled: false` | every authenticated user allowed |
+| Permissions on, no policy module | the backend does not start |
+
+The registry is also an HTTP endpoint of the plugin, `/api/target/.backstage/actions/v1`: the same
+credentials call the actions there without MCP, under the same checks. Stack traces appear in 401
+bodies in development, not with `NODE_ENV=production`.
+
+Sign-in of an MCP client needs `auth.clientIdMetadataDocuments` or `auth.staticClients`, and the
+frontend plugin `@backstage/plugin-auth` (read, not run). The test application can exercise a static
+token, and a user token taken from the guest provider; not the sign-in of a client.
+
+**5. Other callers (read).** The scaffolder backend 4.3.2 and the actions module of the Backstage
+command line 0.1.6 use the same service. Other callers exist at the pin; none was run.
+
+**6. Tests (read).** `actionsRegistryServiceMock` calls an action with chosen credentials;
+`startTestBackend` with its factory gives the real registry over HTTP.
+
+**7. Claude Code (its documentation, read).** `claude mcp add --transport http <name> <url> --header
+"Authorization: Bearer ..."`, or `.mcp.json` with `${VAR}` in `headers`; `claude mcp login` signs in.
+It warns above 10,000 tokens, limits at 25,000 (`MAX_MCP_OUTPUT_TOKENS`), and saves a text result over
+50,000 characters to a file. Descriptions and server instructions are cut at 4,096 characters. Not
+covered: a dot in a tool name, and which of the two copies of an answer is counted.
+
+**8. Audit (run).** The MCP backend records an audit event per call with the subject of the token and the
+tool name. `coreServices.auditor` and the logger are available to the plugin.
+
+**Sizes, in characters of compact JSON.** "Reduced" drops fields, then cuts every list to one limit and
+records path, returned and total, halving the limit until the answer is under 30,000.
+
+| Action | Largest, as served | Largest, reduced |
+|---|---:|---:|
+| `get-coverage` | 681,331 | 18,472 |
+| `list-targets`, 10 rows | 43,039 | 11,102 |
+| `list-targets`, 25 rows | 84,475 | 25,916 |
+| `get-dossier` | 58,945 | 29,497 |
+| `simulate-removal` | 97,239 | 6,885 |
+| `get-neighbourhood` | 126,210 | needs the service |
+| `get-proposal`, draft or refusal | 5,692 | not needed |
+
+In a dossier, 23,197 characters are one question whose `parts` and `ids` repeat its `text`. In a page of
+targets, `facets` take 12,637. A neighbourhood is about 264 characters an element, so 100 elements fit.
+
+`q` of `targets` finds no System. No question of §1 needs that: rows carry `system`, `domain` and
+`owner`, and the catalog plugin registers `query-catalog-entities` for looking up an entity.
+
+## Answer
+
+Option 1 of the brief holds: no MCP code in TARGET. Two assumptions of the brief do not: a static token
+is outside the permission policy, and the plugin cannot name the agent behind one. Nine actions fit
+the budget by dropping and cutting; the neighbourhood needs one parameter on its route.
+
+## Confidence
+
+High on what was run. Medium on Claude Code: read only, no client was connected. No token was
+counted: 30,000 characters stands for 10,000 tokens at 3 characters a token, an assumption.
+
+## Effect on the design
+
+- §5.4: "a principal without the permission is refused" holds for users. For a static token the
+  grant is its restriction to `target` ([ADR 0032](../decisions/0032-agent-authorization.md)).
+- §5.5: a parameter `limit` on the neighbourhood route ([ADR 0033](../decisions/0033-agent-actions-and-answers.md)).
+  `list-results` names no snapshot, because its route depends on none.
+- §5.7: no cancellation at the pin, a timeout only. The principal is in the audit events of the MCP backend.
