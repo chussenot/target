@@ -19,13 +19,13 @@ import {
   type TargetClient,
 } from '../client';
 import { targetAnalysisReadPermission } from '../permissions';
-import { asSnapshotId } from './parameters';
+import { asSnapshotId, strictParameters } from './parameters';
 
 /** The schema library as the registry hands it to an action: this package depends on none. */
 export type Zod = Parameters<
   ActionsRegistryActionOptions<any, any>['schema']['input']
 >[0];
-type InputSchema = ReturnType<Zod['object']>;
+export type InputSchema = ReturnType<Zod['object']>;
 
 type Output = Record<string, unknown>;
 
@@ -74,8 +74,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
     // The registry hides the action from a user without it, and refuses the call.
     visibilityPermission: targetAnalysisReadPermission,
     schema: {
-      input: z =>
-        parameters(z).strict('Refine the call: it has an unknown parameter.'),
+      input: z => strictParameters(z, name, parameters(z)),
       // The types come from the OpenAPI document, and MCP does not send this schema (ADR 0033).
       output: z => z.object({}).passthrough(),
     },

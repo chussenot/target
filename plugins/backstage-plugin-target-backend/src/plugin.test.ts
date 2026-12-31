@@ -162,6 +162,26 @@ describe('the plugin target', () => {
     expect(service.seen).toHaveLength(0);
   });
 
+  it('Invalid values: the name of an unknown parameter, plain and bounded', async () => {
+    await start(AuthorizeResult.ALLOW);
+    const name = `a"\n<b>${'x'.repeat(500)}`;
+
+    const { status, body } = await invoke('get-snapshot', {
+      [name]: 1,
+      second: 2,
+      third: 3,
+      fourth: 4,
+    });
+
+    expect(status).toBe(400);
+    expect(body.error.message).toContain(
+      `\`a???b?${'x'.repeat(34)}\`, \`second\`, \`third\` and 1 more`,
+    );
+    expect(body.error.message).not.toContain('x'.repeat(35));
+    expect(body.error.message).not.toContain('<b>');
+    expect(service.seen).toHaveLength(0);
+  });
+
   // Spec "Each call is logged". The filter of the scenario comes with `list-targets`.
   it('Record of a call', async () => {
     await start(AuthorizeResult.ALLOW);
