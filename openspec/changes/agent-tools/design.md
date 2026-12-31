@@ -53,8 +53,8 @@ The gate was answered on 2026-12-31 (`docs/explanation/reviews/gate-4.md`, "Outc
 
 - The gap is approved: a delta on `http-api` holds the optional `limit`, and task 2.1 builds it. A value outside 1 to
   500 is refused with `400`, as `depth` is.
-- The budget is provisional until task 1.4. If Claude Code counts both copies of an answer, it becomes 15,000
-  characters and the sizes of ADR 0033 are measured again before task 2.2.
+- The budget is confirmed at 30,000 characters by task 1.4. That is about 13,300 tokens on the answer measured, not
+  10,000. The size at which Claude Code cuts an answer was not reached, so the margin is not known.
 - The permission closes the tools, not the proxy: a user the policy denies still reads the service through the
   interface. The how-to and the security model say so.
 - An instance leaves `target:list-proposals`, `target:get-proposal` and `target:list-results` out with
@@ -72,4 +72,5 @@ the gate approved the gap, and it can start beside 1.2. 2.3, 2.5, 3.1 and 3.2 ca
 
 ## Open Questions
 
-- Which of the two copies of an answer Claude Code counts, and whether it accepts a dot in a tool name: task 1.4.
+- Settled by task 1.4 (study, 7b): Claude Code gives the model one copy of an answer, and shows the dot of a tool name as `_`.
+- Still open: from which size it cuts an answer or saves it to a file. 29,883 characters arrived whole.

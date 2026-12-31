@@ -17,8 +17,9 @@ As served, five of the ten answers exceed the budget on `real-catalog`, one of t
 **The ten actions of the change brief**, unchanged: each question of its §1 has a path, none needs an eleventh.
 
 **Budget:** 30,000 characters of compact JSON, counted on one copy of the answer. [Gate 4](../reviews/gate-4.md)
-accepted it as provisional: if Claude Code counts both copies, it becomes 15,000 and the sizes are measured again
-before the reduction is built.
+accepted it as provisional; task 1.4 confirmed it. Claude Code 2.1.358 gives the model one copy, and an answer of 29,883
+characters arrived whole ([the study](../studies/actions-registry-and-mcp.md), 7b). It cost 13,230 tokens, 2.26 characters a
+token: more than the 10,000 the budget was meant to stand for, and about half of the 25,000 at which the client limits.
 
 **What is left out, always,** and named in the description. `list-targets`: `facets`, `groups`, and `rule` and `evidence` of
 each label. `get-dossier`: `parts` and `ids` of a question or an unknown, which repeat its `text`. Nothing elsewhere.
@@ -54,7 +55,7 @@ send the schema, and a second description by hand would drift.
 | Option | Price |
 |---|---|
 | Fixed drops, cuts by whoever holds the whole list, one route parameter (chosen) | The whole list of dependents of a hub cannot be read through the tools: the count is exact, the names are not all there |
-| A budget of 50,000 characters | More in one answer; past the size at which Claude Code warns |
+| A budget of 50,000 characters | More in one answer; about 22,000 tokens, near the 25,000 at which Claude Code limits, and at the 50,000 characters past which it saves to a file |
 | One cut for every list of every answer | Simplest. Drafted first and rejected by the independent review: it gave the length of a list the service had already cut as its total, skipped rows between pages and broke paths |
 | Cut the neighbourhood in TypeScript | No change of the service; graph logic outside it, against change brief §1 |
 | Leave the neighbourhood uncut | No change of the service; 126,210 characters for a hub, over four times the budget |

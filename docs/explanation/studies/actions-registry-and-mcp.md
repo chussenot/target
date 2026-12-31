@@ -123,18 +123,29 @@ It warns above 10,000 tokens, limits at 25,000 (`MAX_MCP_OUTPUT_TOKENS`), and sa
 50,000 characters to a file. Descriptions and server instructions are cut at 4,096 characters. Not
 covered: a dot in a tool name, and which of the two copies of an answer is counted.
 
-**7b. Claude Code 2.1.358, connected (run once, 2026-12-31, task 1.4).** To the server `target` of the test
+**7b. Claude Code 2.1.358, connected (run, 2026-12-31, task 1.4).** To the server `target` of the test
 application, with a static token restricted to `mcp-actions` and `target`, in front of a stand-in for
-the service whose answer had a known size: 2,032 characters of compact JSON.
+the service whose answer had a known size. A first run: 2,032 characters of compact JSON.
 
 - The tool `target.get-snapshot` is `mcp__target__target_get-snapshot` for the model: the dot becomes `_`.
 - The model received **one copy**: the `tool_result` was one string of 2,032 characters. The backend had
   sent the answer twice, in `content` and in `structuredContent`; the client kept both in its own record.
-- The next request added 661 tokens, the call included: about 3 characters a token on this answer, a
-  list of entity references.
-- **Not observed: the size at which it warns or saves to a file, and which copies that check counts.** The answer was
-  far under it, and one run was made. The code in the binary is compiled: only its messages could be
-  read ("Large MCP response", "exceeds maximum allowed tokens"), not the computation.
+- The next request added 661 tokens, the call included.
+
+A second answer, of **29,883 characters**: 25 recorded rows of `targets` without `rule` and `evidence`,
+a marker in its first field and one in its last.
+
+- **It arrived whole**, as one copy, identical to what was sent; the model gave back both markers. No
+  file, no cut, and no warning to the model, on stderr or in the debug log.
+- The next request added **13,230 tokens**, the call included: **2.26 characters a token**, not 3. So 30,000 characters
+  are about 13,300 tokens, past the 10,000 at which the documentation says it warns, and about half of the
+  25,000 at which it limits.
+- Two copies would be about 26,000 tokens, over that limit, and the answer passed: this suggests that the
+  check counts one copy. It does not prove it: how the client estimates tokens was not seen.
+- **Not observed:** the size at which an answer is cut or saved to a file, so the margin above 30,000; and the
+  warning at 10,000 tokens, which an interactive session may show. A run meant for 45,000 characters sent the
+  29,883 again, by a mistake of the test, with the same result. The code in the binary is compiled: only its
+  messages could be read ("Large MCP response", "exceeds maximum allowed tokens"), not the computation.
 
 **8. Audit (run).** The MCP backend records an audit event per call with the subject of the token and the
 tool name. `coreServices.auditor` and the logger are available to the plugin.
@@ -176,9 +187,9 @@ route, and a large stored proposal, which is withheld.
 
 ## Confidence
 
-High on what was run, one copy to the model included. Medium on the limits of Claude Code: they are read in
-its documentation, and no answer near them was sent. 30,000 characters stands for 10,000 tokens at 3
-characters a token: one answer of 2,032 characters agrees, which does not settle it for the others.
+High on what was run: one copy to the model, and 29,883 characters whole. Medium on the limits of Claude
+Code: they are read in its documentation, and none was reached. 2.26 characters a token is one answer,
+with one model; text with more prose and fewer ids has more characters a token.
 
 ## Effect on the design
 
