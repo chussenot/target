@@ -28,7 +28,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 repo="$(dirname "$here")"
 proposals="$repo/fixtures/proposals"
 hub="component:default/hub-selector"
-stored_result="tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml" # the golden result of fixtures/litmus/pass.yaml
+stored_result="tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml" # the golden result of fixtures/litmus/pass.yaml
 
 work=""
 said=""       # the file where the point being run says what it saw
