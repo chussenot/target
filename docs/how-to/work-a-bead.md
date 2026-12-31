@@ -11,7 +11,9 @@ updated: 2026-12-30
 A bead is one task of [the plan](../../openspec/changes/experiment-proposals/tasks.md) of the active
 change, `experiment-proposals`, under the same number: `tgt-xp-3.4` is its task 3.4. The 49
 beads `tgt-1` to `tgt-5.4` are those of the MVP, all closed; its plan is
-[archived](../../openspec/changes/archive/2026-12-30-target-mvp/tasks.md).
+[archived](../../openspec/changes/archive/2026-12-30-target-mvp/tasks.md). The beads
+`tgt-mcp-<task>` are those of [a second open change](../../openspec/changes/agent-tools/tasks.md), `agent-tools`:
+the steps are the same, in its own files.
 
 ## Before you start
 

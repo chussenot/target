@@ -26,6 +26,7 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [Litmus confirmations](litmus-confirmations.md) | Task 3.3 of the experiment-proposals change: the probe pair as exported, a failure before the first deletion, tunables, verdicts, the disruption budget and the reduced permissions, run on Litmus 3.33.0 with every output kept. |
 | [Proposal contract mechanics](proposal-contract-mechanics.md) | Questions 10 to 12 of the change brief §13 and the sharing of canonical JSON (§5.1): writing YAML with serde-saphyr 3.2.0, generating the JSON Schema, enforcing the crate dependency rule in check. |
 | [Workload hints and downloads](workload-hints-and-downloads.md) | What the Kubernetes annotations mean on Backstage 1.58.0 and the rule that reads them, what a snapshot keeps of them in `raw`, and how a package is downloaded through the proxy over GET. |
+| [Actions Registry and MCP](actions-registry-and-mcp.md) | Phase 1 of the agent-tools change: how Backstage 1.58.0 registers actions, serves them over MCP and authorizes the caller, and how large the answers of TARGET are for an agent. |
 
 The raw runs of the performance baseline are committed beside its page, in
 `performance-baseline/`: [`bench.txt`](performance-baseline/bench.txt) is the recorded run,

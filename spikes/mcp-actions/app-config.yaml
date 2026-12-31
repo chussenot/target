@@ -1,0 +1,50 @@
+# Spike only. The tokens are made up and open nothing.
+app: {title: spike, baseUrl: http://localhost:18472}
+backend:
+  baseUrl: http://localhost:18472
+  listen: 127.0.0.1:18472
+  database: {client: better-sqlite3, connection: ':memory:'}
+  auditor: {}
+  actions:
+    pluginSources: [target]
+    filter:
+      exclude: [{id: 'target:excluded'}]
+  auth:
+    externalAccess:
+      - type: static
+        options: {token: agent-token-0123456789, subject: agents}
+        accessRestrictions: [{plugin: mcp-actions}, {plugin: target}]
+      - type: static
+        options: {token: unrestricted-token-0123456789, subject: unrestricted}
+      - type: static
+        options: {token: mcponly-token-0123456789, subject: mcponly}
+        accessRestrictions: [{plugin: mcp-actions}]
+      - type: static
+        options: {token: byname-token-0123456789, subject: byname}
+        accessRestrictions: [{plugin: mcp-actions}, {plugin: target, permission: target.analysis.read}]
+      - type: static
+        options: {token: proxyonly-token-0123456789, subject: proxyonly}
+        accessRestrictions: [{plugin: proxy}]
+      - type: static
+        options: {token: other-token-0123456789, subject: other}
+        accessRestrictions: [{plugin: catalog}]
+auth:
+  environment: development
+  providers: {guest: {dangerouslyAllowOutsideDevelopment: true}}
+permission: {enabled: true}
+mcpActions:
+  servers:
+    target:
+      name: TARGET
+      description: Every caller reads the whole graph.
+      instructions: Start from get-snapshot.
+      filter: {include: [{id: 'target:*'}]}
+# The path of the frontend plugin, as backstage/app-config.yaml has it: `target serve` on 18471.
+proxy:
+  endpoints:
+    '/target':
+      target: http://127.0.0.1:18471
+      credentials: require
+      allowedMethods: ['GET']
+      headers:
+        Authorization: Bearer spike-token
