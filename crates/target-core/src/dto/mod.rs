@@ -13,7 +13,7 @@
 //! read by the users of the API, and the wording rules hold in it; two types of one name
 //! need `#[schema(as = ...)]`, since a schema is stored under the name of its type; a member
 //! that is always written, `null` included, is marked `#[schema(required)]`, and one that is
-//! left out when absent `#[schema(nullable = false)]`.
+//! left out when absent `#[schema(nullable = false)]`. The exceptions are in [`proposal`].
 
 use std::collections::BTreeMap;
 

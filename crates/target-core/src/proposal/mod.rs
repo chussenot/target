@@ -21,8 +21,8 @@ mod probe;
 mod tests;
 
 pub use comparison::{HINTS_NOT_COMPARED, compare_origin};
-pub use decision::{Decision, DecisionError, DraftBasis, decide};
+pub use decision::{Decision, DecisionError, DraftBasis, decide, is_edge_id};
 pub use draft::{LITMUS_VERSION, answer, report};
 pub use hints::{RULE_CLUSTER, RULE_ENTITY_NAME, WorkloadHints, workload_hints};
-pub use origin::{OriginError, origin};
+pub use origin::{OriginError, origin, target_label};
 pub use probe::PROBE_URL;

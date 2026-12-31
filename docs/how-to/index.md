@@ -43,6 +43,7 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 ## Propose an experiment
 
 - [Export a proposal and hand over the package](export-a-proposal.md): draft, supply the missing facts, validate, export, and what to give to whom
+- [Attach the result of a run](attach-a-result.md): from the two exported files to a result beside the proposal, and what its reading does and does not say
 
 ## Serve and integrate
 

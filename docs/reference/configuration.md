@@ -24,15 +24,15 @@ They have no flag, are never printed and are never stored.
 
 | Flag | Variable | Default | Read by |
 |---|---|---|---|
-| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions`, `proposal validate` and `proposal export` |
+| `--data-dir` | `TARGET_DATA_DIR` | `data` | all but `completions`, `proposal validate`, `proposal export` and `result attach` |
 | `--catalog-url` | `TARGET_CATALOG_URL` | none | `ingest`, `serve` |
 | `--app-base-url` | `TARGET_APP_BASE_URL` | none | `dossier`, `serve` |
 | `--retention` | | 30 | `ingest`, `serve` |
-| `--threads` | | the parallelism available | `targets`, `dossier`, `whatif`, `proposal draft`, `serve` |
+| `--threads` | | the parallelism available | `targets`, `dossier`, `whatif`, `proposal draft`, `proposal status`, `serve` |
 
 ## Analysis
 
-Read by `coverage`, `targets`, `dossier`, `whatif`, `proposal draft` and `serve`.
+Read by `coverage`, `targets`, `dossier`, `whatif`, `proposal draft`, `proposal status` and `serve`.
 
 | Flag | Default |
 |---|---|
@@ -56,6 +56,16 @@ Read by `proposal export`.
 | `--allow-environment` | `TARGET_ALLOWED_ENVIRONMENTS`, names separated by commas | none: no environment is allowed, and every export is refused |
 
 `--to` and `--output` have no default and must be given.
+
+## Stored proposals
+
+Read by `proposal status`.
+
+| Argument | Variable | Default |
+|---|---|---|
+| `<DIR>`, the proposals directory | `TARGET_PROPOSALS_DIR` | none: one of the two must be given |
+
+At most 1,000 files are read, each of at most 262,144 bytes.
 
 ## Output
 

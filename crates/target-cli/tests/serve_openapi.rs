@@ -8,6 +8,7 @@
 //! | OpenAPI document matches the handlers | `served_document_equals_the_committed_copy`, `document_lists_the_served_routes_only`, and `a_route_that_is_not_documented_and_a_path_that_is_not_served_are_both_found` |
 //! | Bearer token authentication | `the_document_is_behind_the_token` |
 //! | Problem JSON errors | `problem_responses_are_documented_where_they_are_returned` |
+//! | Proposal schema in the OpenAPI document | `one_description_of_the_proposal` and `the_splice_changes_nothing_else` |
 //!
 //! The contract, beyond the scenarios:
 //!
@@ -47,11 +48,13 @@ use target_core::dto::coverage::Coverage;
 use target_core::dto::diff::DiffReport;
 use target_core::dto::dossier::Dossier;
 use target_core::dto::graph::{Neighborhood, Overview, PathResult};
+use target_core::dto::proposal::DraftAnswer;
 use target_core::dto::snapshots::SnapshotEntry;
-use target_core::dto::targets::TargetsPage;
+use target_core::dto::targets::{LabelId, TargetsPage};
 use target_core::dto::whatif::WhatIf;
 use target_core::graph::{MAX_DEPTH, MAX_ELEMENTS};
 use target_core::whatif::MAX_REMOVALS;
+use target_proposal::Proposal;
 use utoipa::ToSchema;
 
 use serve_support::{Answer, Served, encoded, fixture_dir, get_with_token, request, send};
@@ -66,13 +69,14 @@ const TOKEN: &str = "a-token-of-the-contract-tests";
 const OPENAPI: &str = "/api/v1/openapi.json";
 
 /// The routes of spec `http-api`, "Read-only GET endpoint set", under `/api/v1`.
-const ENDPOINT_SET: [&str; 10] = [
+const ENDPOINT_SET: [&str; 11] = [
     "/api/v1/coverage",
     "/api/v1/dossier",
     "/api/v1/graph/neighborhood",
     "/api/v1/graph/overview",
     "/api/v1/graph/path",
     "/api/v1/openapi.json",
+    "/api/v1/proposal",
     "/api/v1/snapshots",
     "/api/v1/snapshots/diff",
     "/api/v1/targets",
@@ -156,7 +160,7 @@ fn sample(served: &Served, path: &str) -> Vec<(String, String)> {
         | "/api/v1/openapi.json"
         | "/api/v1/snapshots"
         | "/api/v1/targets" => Vec::new(),
-        "/api/v1/dossier" | "/api/v1/graph/neighborhood" => {
+        "/api/v1/dossier" | "/api/v1/graph/neighborhood" | "/api/v1/proposal" => {
             vec![("ref", "component:default/d".to_owned())]
         }
         "/api/v1/graph/path" => vec![
@@ -387,6 +391,20 @@ impl<'a> Validator<'a> {
                         }
                     }
                 }
+                "const" => {
+                    if value != rule {
+                        out.errors.push(format!("{at}: {value} is not {rule}"));
+                    }
+                }
+                "minItems" => {
+                    let least = rule.as_u64().expect("a count");
+                    if value
+                        .as_array()
+                        .is_some_and(|items| (items.len() as u64) < least)
+                    {
+                        out.errors.push(format!("{at}: fewer than {least} items"));
+                    }
+                }
                 "maxItems" => {
                     let most = rule.as_u64().expect("a count");
                     if value
@@ -425,6 +443,8 @@ impl<'a> Validator<'a> {
                         }
                     }
                 }
+                // Held by the tests of the published schema, in `target-proposal`.
+                "pattern" if within.0 == "ProposalProbe" => {}
                 "pattern" => {
                     assert_eq!(
                         rule, "^[0-9a-f]{64}$",
@@ -691,6 +711,83 @@ fn a_route_that_is_not_documented_and_a_path_that_is_not_served_are_both_found()
 }
 
 // ---------------------------------------------------------------------------------------
+// Requirement: Proposal schema in the OpenAPI document
+// ---------------------------------------------------------------------------------------
+
+/// The committed JSON Schema of a proposal.
+fn published_schema() -> Value {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../schemas/resilience-experiment-proposal.schema.json");
+    serde_json::from_str(&fs::read_to_string(path).expect("the committed schema")).expect("JSON")
+}
+
+/// The schemas of the document that no derive gives: those of the proposal.
+fn spliced_schemas(document: &Value) -> BTreeMap<String, Value> {
+    let derived = target_cli::serve::openapi::document()
+        .components
+        .expect("the components")
+        .schemas;
+    document["components"]["schemas"]
+        .as_object()
+        .expect("the schemas")
+        .iter()
+        .filter(|(name, _)| !derived.contains_key(*name))
+        .map(|(name, schema)| (name.clone(), schema.clone()))
+        .collect()
+}
+
+/// The definitions of a JSON Schema file, named and referred to as the document does.
+fn as_components(schema: &Value) -> BTreeMap<String, Value> {
+    let text = schema
+        .to_string()
+        .replace("#/$defs/", "#/components/schemas/Proposal");
+    let mut root: Value = serde_json::from_str(&text).expect("JSON");
+    let root_members = root.as_object_mut().expect("a schema");
+    root_members.remove("$schema").expect("a dialect");
+    let definitions = root_members.remove("$defs").expect("the definitions");
+    let mut all: BTreeMap<String, Value> = definitions
+        .as_object()
+        .expect("the definitions")
+        .iter()
+        .map(|(name, definition)| (format!("Proposal{name}"), definition.clone()))
+        .collect();
+    all.insert("Proposal".to_owned(), root);
+    all
+}
+
+#[test]
+fn one_description_of_the_proposal() {
+    let spliced = spliced_schemas(&document());
+    let published = published_schema();
+    assert_eq!(spliced, as_components(&published));
+
+    // Once a field changes in one and not in the other, they are no longer equal.
+    let mut renamed = published.clone();
+    renamed["properties"]["surprise"] = json!({"type": "string"});
+    assert_ne!(spliced, as_components(&renamed));
+    let mut retyped = published;
+    retyped["$defs"]["Origin"]["properties"]["snapshotId"]["type"] = json!("integer");
+    assert_ne!(spliced, as_components(&retyped));
+}
+
+/// The document is what the handlers and the response types give, and the schemas of the
+/// proposal beside them: none takes the name of another type.
+#[test]
+fn the_splice_changes_nothing_else() {
+    let mut document = document();
+    let spliced = spliced_schemas(&document);
+    assert_eq!(spliced.len(), as_components(&published_schema()).len());
+    let schemas = document["components"]["schemas"]
+        .as_object_mut()
+        .expect("the schemas");
+    schemas.retain(|name, _| !spliced.contains_key(name));
+    assert_eq!(
+        document,
+        serde_json::to_value(target_cli::serve::openapi::document()).expect("JSON")
+    );
+}
+
+// ---------------------------------------------------------------------------------------
 // Requirement: Bearer token authentication
 // ---------------------------------------------------------------------------------------
 
@@ -759,6 +856,31 @@ fn fixture_names() -> Vec<String> {
     names
 }
 
+/// The schema of a proposal.
+const PROPOSAL_REF: &str = "#/components/schemas/Proposal";
+
+/// The valid proposals of `fixtures/proposals`, each by its file name.
+fn proposal_fixtures() -> BTreeMap<String, Value> {
+    let directory = fixture_dir("star").join("../../proposals");
+    let proposals: BTreeMap<String, Value> = fs::read_dir(directory)
+        .expect("the proposal fixtures")
+        .map(|entry| entry.expect("an entry").path())
+        .filter(|path| path.is_file())
+        .filter_map(|path| {
+            let text = fs::read_to_string(&path).expect("a file");
+            // JSON is YAML.
+            let proposal = Proposal::from_yaml(&text).ok()?;
+            proposal.validate().ok()?;
+            Some((
+                path.file_name()?.to_string_lossy().into_owned(),
+                serde_json::to_value(proposal).expect("JSON"),
+            ))
+        })
+        .collect();
+    assert!(proposals.len() > 10, "{:?}", proposals.keys());
+    proposals
+}
+
 /// The component schemas no response of `every_endpoint_answers_what_its_schema_documents`
 /// is held to, and why. The test fails when this list is not exactly what it leaves out.
 const NOT_EXERCISED: [(&str, &str); 2] = [
@@ -775,12 +897,20 @@ const NOT_EXERCISED: [(&str, &str); 2] = [
 
 /// The alternatives of a `oneOf` no response of the fixtures matches: the schema, where in
 /// it, the position of the alternative, and what it is.
-const ALTERNATIVES_NOT_EXERCISED: [(&str, &str, usize, &str); 1] = [(
-    "Diff",
-    "/schemaVersion",
-    0,
-    "a SchemaVersionChange in place of null: see NOT_EXERCISED",
-)];
+const ALTERNATIVES_NOT_EXERCISED: [(&str, &str, usize, &str); 2] = [
+    (
+        "Diff",
+        "/schemaVersion",
+        0,
+        "a SchemaVersionChange in place of null: see NOT_EXERCISED",
+    ),
+    (
+        "ProposalFaultScope",
+        "",
+        1,
+        "a share of the pods: no draft asks for it, and no proposal file of the fixtures",
+    ),
+];
 
 #[tokio::test]
 async fn every_endpoint_answers_what_its_schema_documents() {
@@ -839,6 +969,37 @@ async fn every_endpoint_answers_what_its_schema_documents() {
             assert!(markdown.header("x-target-snapshot").is_some());
             assert!(documented["headers"]["X-Target-Snapshot"].is_object());
 
+            // The draft or the refusal under every label, carried or not, and by default.
+            for label in LabelId::ALL
+                .iter()
+                .map(|label| format!("&label={}", label.id()))
+                .chain([String::new()])
+            {
+                let draft = served
+                    .get(&format!("/api/v1/proposal?ref={asked}{label}"))
+                    .await;
+                seen.merge(hold(&document, "/api/v1/proposal", &draft, &what));
+                // The envelope writes the answer in full: here is its own schema.
+                let answer = json!({"$ref": "#/components/schemas/DraftAnswer"});
+                let outcome = Validator::new(&document).validate(&answer, &draft.json()["data"]);
+                assert!(outcome.errors.is_empty(), "{what}: {:?}", outcome.errors);
+                seen.merge(outcome);
+                if draft.json()["data"]["outcome"] != "draft" {
+                    continue;
+                }
+                let yaml = served
+                    .get(&format!("/api/v1/proposal?ref={asked}{label}&format=yaml"))
+                    .await;
+                assert_eq!(yaml.status, 200, "{what}");
+                let documented = &operation(&document, "/api/v1/proposal")["responses"]["200"];
+                assert_eq!(
+                    documented["content"][media_type(&yaml)]["schema"]["type"],
+                    "string"
+                );
+                assert!(yaml.header("x-target-snapshot").is_some());
+                assert!(documented["headers"]["X-Target-Snapshot"].is_object());
+            }
+
             for depth in [1, MAX_DEPTH] {
                 let neighborhood = served
                     .get(&format!(
@@ -888,6 +1049,10 @@ async fn every_endpoint_answers_what_its_schema_documents() {
                 ))
                 .await;
             seen.merge(hold(&document, "/api/v1/whatif", &whatif, edge));
+            let refusal = served
+                .get(&format!("/api/v1/proposal?edge={}", encoded(edge)))
+                .await;
+            seen.merge(hold(&document, "/api/v1/proposal", &refusal, edge));
         }
     }
 
@@ -903,6 +1068,13 @@ async fn every_endpoint_answers_what_its_schema_documents() {
                 .await;
             seen.merge(hold(&document, "/api/v1/snapshots/diff", &diff, "a diff"));
         }
+    }
+
+    // The proposal files of the fixtures: a draft holds only some shapes of a proposal.
+    for (name, proposal) in proposal_fixtures() {
+        let outcome = Validator::new(&document).validate(&json!({"$ref": PROPOSAL_REF}), &proposal);
+        assert!(outcome.errors.is_empty(), "{name}: {:?}", outcome.errors);
+        seen.merge(outcome);
     }
 
     // The document itself: JSON, and an OpenAPI document by its first member.
@@ -1170,6 +1342,7 @@ async fn problem_responses_are_documented_where_they_are_returned() {
                 ("to", "component:default/nope"),
             ],
         ),
+        ("/api/v1/proposal", vec![("ref", "component:default/nope")]),
         ("/api/v1/whatif", vec![("remove", "component:default/nope")]),
         (
             "/api/v1/whatif",
@@ -1264,11 +1437,13 @@ async fn every_required_parameter_is_required() {
             assert_eq!(refused["parameter"], name, "{path}");
         }
         // And nothing else is: the sample gives the required parameters only, bar the
-        // what-if, which requires one removal of either sort.
+        // what-if, which requires one removal of either sort, and the draft of a proposal,
+        // which requires a ref or an edge.
         for (given, _) in &valid {
             let documented = parameter(&document, &path, given);
             assert!(
-                documented["required"] == true || path == "/api/v1/whatif",
+                documented["required"] == true
+                    || ["/api/v1/proposal", "/api/v1/whatif"].contains(&path.as_str()),
                 "{path}: `{given}`"
             );
         }
@@ -1337,6 +1512,8 @@ async fn every_documented_value_of_a_parameter_is_accepted_and_no_other() {
             "/api/v1/dossier format",
             "/api/v1/graph/neighborhood classes",
             "/api/v1/graph/neighborhood direction",
+            "/api/v1/proposal format",
+            "/api/v1/proposal label",
             "/api/v1/targets label",
             "/api/v1/targets sort",
             "/api/v1/whatif recomputeBetweenness",
@@ -1609,6 +1786,7 @@ fn no_two_types_share_a_schema_name() {
     <Envelope<PathResult> as ToSchema>::schemas(&mut collected);
     <Envelope<Overview> as ToSchema>::schemas(&mut collected);
     <Envelope<WhatIf> as ToSchema>::schemas(&mut collected);
+    <Envelope<DraftAnswer> as ToSchema>::schemas(&mut collected);
     assert!(collected.len() > 100, "the schemas are collected");
 
     let mut by_name: BTreeMap<String, Value> = BTreeMap::new();
@@ -1700,7 +1878,12 @@ fn the_document_keeps_the_wording_rules() {
     assert!(said(
         document["info"]["description"].as_str().expect("text")
     ));
-    for path in ["/api/v1/targets", "/api/v1/dossier", "/api/v1/whatif"] {
+    for path in [
+        "/api/v1/targets",
+        "/api/v1/dossier",
+        "/api/v1/whatif",
+        "/api/v1/proposal",
+    ] {
         let description = operation(&document, path)["description"]
             .as_str()
             .expect("a description");

@@ -215,7 +215,7 @@ fn a_ref_that_is_not_a_target_fails_as_for_the_dossier() {
 }
 
 /// One ref, and no option that names several targets. The routes of the service that speak of a
-/// proposal, once there are some, are held to the same.
+/// proposal are held to the same.
 #[test]
 fn no_bulk_form() {
     let dir = TempDir::new();

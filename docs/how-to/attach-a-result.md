@@ -1,0 +1,115 @@
+---
+title: Attach the result of a run
+description: From the two files somebody exported after a run to a result file beside the proposal, read with its limits.
+audience: users
+status: active
+updated: 2026-12-30
+---
+
+# Attach the result of a run
+
+Somebody ran the package of a proposal and exported two files. Turn them into one result file beside
+the proposal, and read what it does and does not say.
+
+**TARGET reads files and talks to no cluster.** It cannot tell a file Litmus wrote from one written by
+hand: the review of the change that adds the result is the only control.
+
+## Before you start
+
+- The `target` binary on your path: [Install and build](install-and-build.md).
+- The proposal, exactly as it was when the package was exported:
+  [Export a proposal and hand over the package](export-a-proposal.md).
+- The two files the README of the package exports once the run has ended: the ChaosResult and the
+  ChaosEngine. They are exported before the engine is started again, which overwrites the ChaosResult.
+
+The steps use fixtures and run from the root of the repository. With a run of your own, skip step 1.
+
+## Steps
+
+1. Put a proposal in a proposals directory, and take the two exported files:
+
+   ```sh
+   mkdir proposals
+   cp fixtures/proposals/complete.yaml proposals/hub-selector.yaml
+   cp fixtures/litmus/pass.yaml chaosresult.yaml
+   cp fixtures/litmus/engine-complete.yaml chaosengine-after.yaml
+   ```
+
+2. Attach the run:
+
+   ```sh
+   target result attach proposals/hub-selector.yaml --from chaosresult.yaml --engine chaosengine-after.yaml
+   ```
+
+   ```text
+   attached: proposals/tgt-hub-selector-97126965a5.c41f94281a0b.result.yaml
+   reading: supports
+   time of the run: 2026-12-30T21:45:22Z, from the ChaosEngine
+
+   The outcome supports the hypothesis. It was observed once, in one environment.
+   Every probe passed, from before the first deletion to the end of the run.
+   A result changes no label, no rank and no dossier.
+   ```
+
+   Without the ChaosEngine file, leave `--engine` out: the time of the run is then `not known`.
+
+3. Read the reading with its limit:
+
+   | Reading | It says | It does not say |
+   |---|---|---|
+   | `supports` | every probe passed while pods were deleted, once, in one environment | that it holds in another environment, under another load, or for the loss of the whole service. The label stays "Potential SPOF" |
+   | `contradicts` | a hypothesis probe failed during the run, after its precondition had passed | that the deletion caused it: the ChaosResult does not show whether the probe failed before or after the first deletion. Look at the logs of the run and of the target |
+   | `inconclusive` | nothing about the hypothesis. The lines below the reading say why | that the target answered, or that it did not. Correct what stopped the run, and run it again |
+
+4. Ingest the catalog, and ask the status of the directory:
+
+   ```sh
+   target ingest --from-file fixtures/backstage/workload-hints/entities.yaml --data-dir ./target-data
+   target proposal status proposals --data-dir ./target-data
+   ```
+
+   The table has one row for each proposal:
+
+   ```text
+   File               Target                          Label           Completeness  Origin   Results
+   -----------------  ------------------------------  --------------  ------------  -------  --------
+   hub-selector.yaml  component:default/hub-selector  Potential SPOF  complete      current  supports
+   ```
+
+   Completeness, origin and results are three facts. A result says nothing of the origin, and an
+   origin that reads `changed` says nothing against the result:
+   [How to read what TARGET says](../explanation/reading-the-output.md#the-status-of-a-stored-proposal).
+
+5. Put the result file under review with the proposal, as you received it. An edited result is no
+   longer read: its name follows from what it holds.
+
+## Check it worked
+
+The directory holds the proposal and one result:
+
+```sh
+ls proposals
+```
+
+```text
+hub-selector.yaml
+tgt-hub-selector-97126965a5.c41f94281a0b.result.yaml
+```
+
+Run step 2 again: the first line starts with `already attached`, and no file changes.
+
+## What commonly goes wrong
+
+A refusal writes nothing.
+
+| Message | Do |
+|---|---|
+| `belongs to another version of this proposal` | The proposal changed after the export. Attach the run to the file as it was exported, from the history of your repository, then bring the result file beside the current one: the status shows it as of another version |
+| `belongs to another proposal` | Give the proposal whose engine the message names |
+| `the run is not finished` | Wait for the end of the run, and export the ChaosResult again |
+| `the file is not a ChaosResult` | Give the ChaosResult to `--from`, and the ChaosEngine to `--engine` |
+| `an engine created again under the same name` | The ChaosEngine is of a later run. Leave `--engine` out |
+| `the name of the file does not follow from what it holds`, in the status | The result was edited or renamed. Attach the exported file again |
+
+The options: [Command line](../reference/cli.md#target-result-attach). The document and the whole
+reading table: [Experiment proposals](../reference/experiment-proposals.md#results).

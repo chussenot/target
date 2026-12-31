@@ -14,6 +14,7 @@ pub mod attach;
 pub mod directory;
 pub mod export;
 mod staging;
+pub mod status;
 
 pub use staging::FileError;
 
@@ -58,7 +59,7 @@ pub enum ValidationReport {
 }
 
 /// Whether a valid proposal is complete.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum CompletenessName {
     /// It can be exported.
@@ -67,8 +68,19 @@ pub enum CompletenessName {
     Incomplete,
 }
 
+impl CompletenessName {
+    /// The word a report writes.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Complete => "complete",
+            Self::Incomplete => "incomplete",
+        }
+    }
+}
+
 /// A reason: a field, and a sentence that names it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, utoipa::ToSchema)]
 pub struct ReportReason {
     /// The path of the field. Empty for the whole document.
     pub field: String,
@@ -196,10 +208,7 @@ impl ValidationReport {
                 approval,
                 ..
             } => {
-                let completeness = match completeness {
-                    CompletenessName::Complete => "complete",
-                    CompletenessName::Incomplete => "incomplete",
-                };
+                let completeness = completeness.name();
                 let mut text = format!("valid, {completeness}\nid:     {id}\ndigest: {digest}\n\n");
                 if !reasons.is_empty() {
                     let _ = writeln!(text, "To complete it, {}:", counted(reasons));

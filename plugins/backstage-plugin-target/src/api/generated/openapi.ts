@@ -146,6 +146,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The draft of an experiment proposal for one target.
+         * @description A draft is a proposal a person completes: the question the label asks, the workload and
+         *     the probe as far as the catalog declares them, and where each of these facts comes from.
+         *     It is incomplete by design, it is stored nowhere, and TARGET runs no experiment. Every
+         *     blast radius it repeats is an upper bound over declared dependencies.
+         *
+         *     `data.outcome` is `draft` or `refusal`. A refusal is an answer and not an error: most
+         *     labels, and every dependency edge, give one, with a stable reason. The document
+         *     `target proposal draft --format json` prints. With `format=yaml` the body of a draft is
+         *     the proposal alone, the bytes the command prints, and the snapshot id travels in
+         *     `X-Target-Snapshot`; it is also the `origin.snapshotId` of the proposal. A refusal stays
+         *     JSON.
+         */
+        get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/snapshots": {
         parameters: {
             query?: never;
@@ -779,6 +809,42 @@ export interface components {
             /** @description Its declared providers, by ref. */
             providers: components["schemas"]["Ids"];
         };
+        /** @description The answer to a request for a draft: `outcome` says which. */
+        DraftAnswer: {
+            /** @description The digest of the proposal: the SHA-256 of its canonical JSON. */
+            digest: string;
+            /** @description The label asked, or the one chosen when none was. */
+            label: components["schemas"]["LabelId"];
+            /**
+             * @description The other labels of the target that would also give a draft, the first by default
+             *     first.
+             */
+            otherLabels: components["schemas"]["LabelId"][];
+            /** @enum {string} */
+            outcome: "draft";
+            /** @description The proposal: valid, and incomplete. */
+            proposal: components["schemas"]["Proposal"];
+        } | {
+            /** @description The dependency edge asked, by its id. Absent when a target was asked. */
+            edgeId?: string;
+            /** @description The reason in words. */
+            explanation: string;
+            /** @description The other ids the reason cites, sorted: the declared providers of an API. */
+            ids: string[];
+            /** @description The label asked, or the one chosen when none was. Absent when neither is. */
+            label?: components["schemas"]["LabelId"];
+            /** @enum {string} */
+            outcome: "refusal";
+            /** @description The stable identifier of the reason. */
+            reason: components["schemas"]["DraftRefusalReason"];
+            /** @description The target asked. Absent when an edge was asked. */
+            targetRef?: string;
+        };
+        /**
+         * @description Why no draft is given. The identifiers are stable.
+         * @enum {string}
+         */
+        DraftRefusalReason: "multi-provider-api" | "api-without-provider" | "resource-without-hints" | "edge-target" | "cycle-member" | "label-not-supported" | "label-not-carried" | "no-label";
         /**
          * @description What a stored edge means. Which classes are dependencies is decided by the projections.
          * @enum {string}
@@ -950,6 +1016,46 @@ export interface components {
                 relations: components["schemas"]["Relations"];
                 /** @description What the type filter excludes, one item per configured type, ordered by type. */
                 typeFilter: components["schemas"]["ExcludedType"][];
+            };
+            /** @description The snapshot the response was read from. */
+            snapshot: components["schemas"]["SnapshotInfo"];
+            /** @description The version of the tool that computed the response. */
+            toolVersion: string;
+        };
+        /** @description One response: where it was read from, how it was computed, and what it says. */
+        Envelope_DraftAnswer: {
+            /** @description The analysis configuration in force. */
+            analysis: components["schemas"]["AnalysisInfo"];
+            /** @description The answer to a request for a draft: `outcome` says which. */
+            data: {
+                /** @description The digest of the proposal: the SHA-256 of its canonical JSON. */
+                digest: string;
+                /** @description The label asked, or the one chosen when none was. */
+                label: components["schemas"]["LabelId"];
+                /**
+                 * @description The other labels of the target that would also give a draft, the first by default
+                 *     first.
+                 */
+                otherLabels: components["schemas"]["LabelId"][];
+                /** @enum {string} */
+                outcome: "draft";
+                /** @description The proposal: valid, and incomplete. */
+                proposal: components["schemas"]["Proposal"];
+            } | {
+                /** @description The dependency edge asked, by its id. Absent when a target was asked. */
+                edgeId?: string;
+                /** @description The reason in words. */
+                explanation: string;
+                /** @description The other ids the reason cites, sorted: the declared providers of an API. */
+                ids: string[];
+                /** @description The label asked, or the one chosen when none was. Absent when neither is. */
+                label?: components["schemas"]["LabelId"];
+                /** @enum {string} */
+                outcome: "refusal";
+                /** @description The stable identifier of the reason. */
+                reason: components["schemas"]["DraftRefusalReason"];
+                /** @description The target asked. Absent when an edge was asked. */
+                targetRef?: string;
             };
             /** @description The snapshot the response was read from. */
             snapshot: components["schemas"]["SnapshotInfo"];
@@ -2029,6 +2135,424 @@ export interface components {
              */
             type: string;
         };
+        /**
+         * ResilienceExperimentProposal
+         * @description An experiment proposal: a question about one target, and everything needed to ask it.
+         *
+         *     This schema states the shape of the document. `target proposal validate` checks more: the
+         *     id, the agreement of the values with `resolution`, and the completeness.
+         */
+        Proposal: {
+            /** @description The version of the contract. */
+            apiVersion: components["schemas"]["ProposalApiVersion"];
+            /** @description What a reviewer needs to know, in words. */
+            description: string;
+            /** @description What the executor needs. */
+            executionRequirements: components["schemas"]["ProposalExecutionRequirements"];
+            /** @description What is done to the workload. */
+            fault: components["schemas"]["ProposalFault"];
+            /** @description What the experiment asks. */
+            hypothesis: components["schemas"]["ProposalHypothesis"];
+            /** @description The id of the question the proposal asks: the same on every snapshot. */
+            id: string;
+            /** @description What the document is. */
+            kind: components["schemas"]["ProposalDocumentKind"];
+            /** @description Where the proposal comes from. */
+            origin: components["schemas"]["ProposalOrigin"];
+            /** @description The owner of the target, by ref, when one is declared. */
+            owner?: string;
+            /** @description Where each fact about the world comes from: one entry per fact. */
+            resolution: components["schemas"]["ProposalResolutionEntry"][];
+            /** @description What the executor is asked to respect. */
+            safety: components["schemas"]["ProposalSafety"];
+            /** @description The team that follows the proposal, when a person names one. */
+            team?: string;
+            /** @description One line for people. */
+            title: string;
+            /** @description What is observed. */
+            validation: components["schemas"]["ProposalValidation"];
+            /** @description What a person says runs the target. */
+            workload: components["schemas"]["ProposalWorkload"];
+        };
+        /** @description The analysis configuration a label depends on. */
+        ProposalAnalysisConfiguration: {
+            /** @description The component types excluded from the dependency projection, sorted. */
+            excludedTypes: string[];
+            /** @description The thresholds of the labels. */
+            thresholds: components["schemas"]["ProposalThresholds"];
+        };
+        /** @description An annotation of a catalog entity. */
+        ProposalAnnotation: {
+            /** @description The key. */
+            key: string;
+            /** @description The text, as written. */
+            text: string;
+        };
+        /** @description The version of the contract. */
+        ProposalApiVersion: "target.internal/v1alpha1";
+        /** @description The kind of a proposal document. */
+        ProposalDocumentKind: "ResilienceExperimentProposal";
+        /** @description Which dossier states the origin. The address of a service is not known to the contract. */
+        ProposalDossierPointer: {
+            /** @description The snapshot of the dossier. */
+            snapshotId: string;
+            /** @description The target of the dossier, by ref. */
+            targetRef: string;
+        };
+        /** @description What the executor needs. No credential. */
+        ProposalExecutionRequirements: {
+            /** @description What the cluster must already have. */
+            cluster: string[];
+            /** @description The mode of Litmus. */
+            litmusMode: components["schemas"]["ProposalLitmusMode"];
+            /** @description The version of Litmus. */
+            litmusVersion: string;
+        };
+        /** @description What is done to the workload. A deletion is never forced: there is no parameter for it. */
+        ProposalFault: {
+            /**
+             * Format: uint16
+             * @description How long the fault lasts, in whole seconds.
+             */
+            durationSeconds: number;
+            /**
+             * Format: uint16
+             * @description The time between two rounds of deletion, in whole seconds: at most the duration.
+             */
+            intervalSeconds: number;
+            /** @description The kind of fault. */
+            kind: components["schemas"]["ProposalFaultKind"];
+            /** @description The pods each round deletes. */
+            scope: components["schemas"]["ProposalFaultScope"];
+        };
+        /** @description The kinds of fault. */
+        ProposalFaultKind: "pod-delete";
+        /** @description The pods a round of deletion takes. */
+        ProposalFaultScope: {
+            /** @constant */
+            kind: "one-pod";
+        } | {
+            /** @constant */
+            kind: "percent";
+            /**
+             * Format: uint8
+             * @description The share, in whole percents.
+             */
+            percent: number;
+        };
+        /** @description What the experiment asks, and what would answer it. */
+        ProposalHypothesis: {
+            /** @description The observations that would contradict it. */
+            contradictedBy: string[];
+            /** @description What is expected to be seen. */
+            expectedBehaviour: string;
+            /** @description The kind of question. */
+            kind: components["schemas"]["ProposalHypothesisKind"];
+            /** @description The hypothesis, in words. */
+            statement: string;
+            /** @description The observations that would support it. */
+            supportedBy: string[];
+        };
+        /** @description The kinds of hypothesis. */
+        ProposalHypothesisKind: "replica-tolerance";
+        /**
+         * @description The evidence of a label: the values the dossier prints for it, as integers and text.
+         *     `kind` says which rule it supports.
+         */
+        ProposalLabelEvidence: {
+            /**
+             * Format: uint64
+             * @description The floor the count reaches.
+             */
+            floor: number;
+            /** @description The nodes counted, by ref. */
+            ids: components["schemas"]["ProposalSample"];
+            /** @constant */
+            kind: "rank";
+            /** @description What is counted. */
+            metric: string;
+            /**
+             * Format: uint64
+             * @description The size of the population.
+             */
+            population: number;
+            /**
+             * Format: uint64
+             * @description The rank of the target.
+             */
+            rank: number;
+            /**
+             * Format: uint8
+             * @description `p`.
+             */
+            topPercent: number;
+            /**
+             * Format: uint64
+             * @description The last rank inside the top `p` percent of the population.
+             */
+            topRank: number;
+            /**
+             * Format: uint64
+             * @description The count.
+             */
+            value: number;
+        } | {
+            /** @description The betweenness before normalization, as the decimal text the dossier prints. */
+            beforeNormalization: string;
+            /** @description The normalized betweenness, as the decimal text the dossier prints. */
+            betweenness: string;
+            /**
+             * Format: uint64
+             * @description The fan-in of the target.
+             */
+            fanIn: number;
+            /**
+             * Format: uint64
+             * @description The fan-out of the target.
+             */
+            fanOut: number;
+            /**
+             * Format: uint64
+             * @description The transit floor.
+             */
+            floor: number;
+            /** @constant */
+            kind: "transit";
+            /**
+             * Format: uint64
+             * @description The size of the population.
+             */
+            population: number;
+            /**
+             * Format: uint64
+             * @description The rank of the target.
+             */
+            rank: number;
+            /**
+             * Format: uint8
+             * @description `p`.
+             */
+            topPercent: number;
+            /**
+             * Format: uint64
+             * @description The last rank inside the top `p` percent of the population.
+             */
+            topRank: number;
+        } | {
+            /** @description The declared consumers, by ref. */
+            ids: components["schemas"]["ProposalSample"];
+            /** @constant */
+            kind: "sharing";
+            /** @description The distinct declared owners of the consumers, by ref. */
+            owners: components["schemas"]["ProposalSample"];
+            /**
+             * @description The id of the `api-provision` edge from the API to its single declared provider, whose
+             *     workload the proposal describes.
+             */
+            provisionEdgeId: string;
+            /** @description The distinct declared systems of the consumers, by ref. */
+            systems: components["schemas"]["ProposalSample"];
+        } | {
+            /**
+             * Format: uint64
+             * @description The potential-SPOF floor.
+             */
+            floor: number;
+            /** @constant */
+            kind: "blastRadius";
+            /** @description The distinct declared owners of the transitive dependents, by ref. */
+            owners: components["schemas"]["ProposalSample"];
+            /** @description What the count is: an upper bound over declared dependencies. */
+            qualifier: string;
+            /** @description The distinct declared systems of the transitive dependents, by ref. */
+            systems: components["schemas"]["ProposalSample"];
+            /** @description The multi-provider APIs inside the blast radius, by ref. */
+            throughMultiProviderApi: components["schemas"]["ProposalSample"];
+            /**
+             * Format: uint64
+             * @description The count of the blast radius.
+             */
+            value: number;
+        };
+        /** @description The labels a proposal can come from: those about being required. */
+        ProposalLabelId: "fan-in-hub" | "potential-spof" | "shared-api" | "transit-point";
+        /** @description The modes of Litmus. */
+        ProposalLitmusMode: "operator";
+        /** @description Where a proposal comes from: a label of one target on one snapshot. */
+        ProposalOrigin: {
+            /** @description The analysis configuration it was computed under. */
+            analysis: components["schemas"]["ProposalAnalysisConfiguration"];
+            /** @description The dossier the origin was copied from. */
+            dossier: components["schemas"]["ProposalDossierPointer"];
+            /** @description The evidence of the label, as the dossier prints it. */
+            evidence: components["schemas"]["ProposalLabelEvidence"];
+            /** @description The label. */
+            labelId: components["schemas"]["ProposalLabelId"];
+            /** @description The snapshot the label was computed on. */
+            snapshotId: string;
+            /** @description The target that carries the label, by ref. */
+            targetRef: string;
+            /** @description The version of the tool that computed it. */
+            toolVersion: string;
+        };
+        /** @description One HTTP request, repeated: it observes one entity and carries no header. */
+        ProposalProbe: {
+            /**
+             * Format: uint8
+             * @description How many times a request is tried before the probe fails.
+             */
+            attempts: number;
+            /**
+             * Format: uint16
+             * @description The status that counts as an answer.
+             */
+            expectedStatus: number;
+            /**
+             * Format: uint16
+             * @description The time between two requests, in whole seconds.
+             */
+            intervalSeconds: number;
+            /** @description The method of the request. */
+            method: components["schemas"]["ProposalProbeMethod"];
+            /** @description The name of the probe, unique in the proposal. */
+            name: string;
+            /** @description The entity the probe observes, by ref. */
+            observes: string;
+            /**
+             * Format: uint16
+             * @description How long one request may take, in whole seconds.
+             */
+            timeoutSeconds: number;
+            /**
+             * @description The URL: `http` or `https`, with a host, and with no user information, query, fragment or
+             *     `{{`. Absent until a person supplies it.
+             */
+            url?: string;
+        };
+        /** @description The method of a probe: always `GET`. */
+        ProposalProbeMethod: "GET";
+        /** @description The recovery observation. */
+        ProposalRecovery: {
+            /**
+             * Format: uint16
+             * @description The whole seconds within which the pods must be running again.
+             */
+            withinSeconds: number;
+        };
+        /** @description Where one fact about the world comes from. */
+        ProposalResolutionEntry: {
+            /** @description What the rule read and what it says of it. */
+            evidence?: components["schemas"]["ProposalResolutionEvidence"];
+            /**
+             * @description The path of the fact in the document, as the reader writes a path:
+             *     `workload.selector`, `validation.probes[0].url`.
+             */
+            field: string;
+            /** @description The rule that produced the entry, when one did. */
+            rule?: string;
+            /** @description Where the fact comes from. */
+            source: components["schemas"]["ProposalSource"];
+            /** @description The guessed value, for an inferred fact only: a guess is never among the values. */
+            suggestion?: string;
+        };
+        /** @description What a rule read, and what it says of it. */
+        ProposalResolutionEvidence: {
+            /** @description The annotation of the catalog entity, copied as written. */
+            annotation?: components["schemas"]["ProposalAnnotation"];
+            /**
+             * @description For the URL of a probe: the paths of the declared `GET` operations that need no
+             *     parameter.
+             */
+            pathCandidates?: string[];
+            /** @description The reasoning, one sentence each. */
+            reasoning?: string[];
+        };
+        /**
+         * @description What the executor is asked to respect. These are declarations: TARGET records no approval
+         *     and enforces none.
+         */
+        ProposalSafety: {
+            /** @description When to stop the experiment. */
+            abortConditions: string[];
+            /** @description The environments the experiment is meant for. */
+            allowedEnvironments: string[];
+            /** @description Whether the executor is asked to have the experiment approved. */
+            approvalRequired: boolean;
+            /** @description What must hold before it starts. Nothing checks it. */
+            constraints: string[];
+            /** @description What the service account must be allowed to do. */
+            permissions: string[];
+        };
+        /** @description A list of ids as the evidence of a label gives it: its exact size and its first ids. */
+        ProposalSample: {
+            /** @description The first ids of the whole list, sorted. */
+            sample: string[];
+            /**
+             * Format: uint64
+             * @description The number of ids of the whole list.
+             */
+            total: number;
+        };
+        /** @description The four sources of a fact. */
+        ProposalSource: "declared" | "supplied" | "inferred" | "missing";
+        /** @description The thresholds of the labels. */
+        ProposalThresholds: {
+            /**
+             * Format: uint64
+             * @description The fan-in floor.
+             */
+            fanInFloor: number;
+            /**
+             * Format: uint64
+             * @description The fan-out floor.
+             */
+            fanOutFloor: number;
+            /**
+             * Format: uint64
+             * @description The potential-SPOF floor.
+             */
+            potentialSpofFloor: number;
+            /**
+             * Format: uint64
+             * @description `s`, the separated floor.
+             */
+            separatedFloor: number;
+            /**
+             * Format: uint8
+             * @description `p`, the top percent of a rank-based label.
+             */
+            topPercent: number;
+            /**
+             * Format: uint64
+             * @description The transit floor.
+             */
+            transitFloor: number;
+        };
+        /** @description What is observed during the experiment. */
+        ProposalValidation: {
+            /** @description The probes. */
+            probes: components["schemas"]["ProposalProbe"][];
+            /** @description The recovery observation. */
+            recovery: components["schemas"]["ProposalRecovery"];
+        };
+        /**
+         * @description What a person says runs the target. A fact that is not known is absent, and its entry of
+         *     `resolution` says why.
+         */
+        ProposalWorkload: {
+            /** @description The environment the experiment is meant for. */
+            environment?: string;
+            /** @description The kind of workload. */
+            kind?: components["schemas"]["ProposalWorkloadKind"];
+            /** @description The Kubernetes namespace. */
+            namespace?: string;
+            /** @description The label selector of the pods, as written. */
+            selector?: string;
+            /** @description The name of the service account the experiment runs as. */
+            serviceAccount?: string;
+        };
+        /** @description The kinds of workload. */
+        ProposalWorkloadKind: "deployment" | "statefulset" | "daemonset";
         /**
          * @description One investigation question: a fixed template filled with ids and counts of the dossier.
          *     It names no tool and no experiment.
@@ -3309,6 +3833,127 @@ export interface operations {
                 headers: {
                     /** @description Always `Bearer`. */
                     "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state. */
+            405: {
+                headers: {
+                    /** @description Always `GET`. */
+                    Allow?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request carries a body. The service reads none. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service failed. The reason is in its log, never in the response. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before asking again. Present when too many computations are running. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getProposal: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The entity ref of the target the draft is for: a Component, an API or a Resource of
+                 *     the dependency projection. Give `ref` or `edge`, and not both.
+                 * @example component:default/orders
+                 */
+                ref?: string;
+                /**
+                 * @description The id of a declared dependency edge, `source class target` as every response writes
+                 *     it. No draft is given for an edge: the answer is a refusal that says why. Give `ref`
+                 *     or `edge`, and not both.
+                 */
+                edge?: string;
+                /**
+                 * @description The label the draft is for. Without the parameter: the first the target carries of
+                 *     `potential-spof`, `fan-in-hub` and `transit-point`; `shared-api` for an API.
+                 */
+                label?: "cluster-coupling" | "cycle-member" | "fan-in-hub" | "fan-out-hub" | "potential-spof" | "shared-api" | "shared-resource" | "transit-point";
+                /**
+                 * @description The form of a draft: the JSON document, or the proposal alone as YAML. A refusal is
+                 *     JSON in both. Without the parameter: `json`.
+                 */
+                format?: "json" | "yaml";
+                /**
+                 * @description The id of the snapshot to answer from: 64 lower-case hexadecimal characters, never
+                 *     `latest` and never a path. The service holds the snapshot it serves and the one it
+                 *     served before. Without the parameter the served snapshot answers.
+                 */
+                snapshot?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft or the refusal: JSON by default, in the envelope of its snapshot. With `format=yaml` a draft is the text of a YAML document of the schema `Proposal`, and a refusal is JSON. */
+            200: {
+                headers: {
+                    /** @description The id of the snapshot the draft was made from. Present with a YAML body, which has no envelope to carry it. */
+                    "X-Target-Snapshot"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_DraftAnswer"];
+                    "application/yaml": string;
+                };
+            };
+            /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists. */
+            401: {
+                headers: {
+                    /** @description Always `Bearer`. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service does not hold the snapshot `snapshot` names, or the snapshot holds no such entity, edge or stored snapshot. The `type` says which. */
+            404: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

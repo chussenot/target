@@ -12,8 +12,8 @@
 //! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`,
 //! `TARGET_APP_BASE_URL` for the entity page link of a dossier, for an ingest from a
 //! catalog only, `TARGET_CATALOG_TOKEN`, for `proposal export` only,
-//! `TARGET_ALLOWED_ENVIRONMENTS` and, for `serve` only, `TARGET_API_TOKEN`. A token has no
-//! flag.
+//! `TARGET_ALLOWED_ENVIRONMENTS`, for `proposal status` only, `TARGET_PROPOSALS_DIR` and, for
+//! `serve` only, `TARGET_API_TOKEN`. A token has no flag.
 
 use std::env;
 use std::io::{self, Write};
@@ -42,6 +42,7 @@ use target_litmus::ExportConfiguration;
 
 use crate::draft::{self, ProposalDraftArgs};
 use crate::proposal::attach::{self, ResultArgs, ResultCommand};
+use crate::proposal::status::{self, ProposalStatusArgs};
 use crate::proposal::{self, export};
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
@@ -63,6 +64,9 @@ pub const APP_BASE_URL_ENV: &str = "TARGET_APP_BASE_URL";
 /// The environment variable that lists the environments whoever exports allows, separated by
 /// commas, when `--allow-environment` is not given.
 pub const ALLOWED_ENVIRONMENTS_ENV: &str = "TARGET_ALLOWED_ENVIRONMENTS";
+
+/// The environment variable that names the proposals directory when none is given.
+pub const PROPOSALS_DIR_ENV: &str = "TARGET_PROPOSALS_DIR";
 
 /// The exit status of a command that failed.
 pub const EXIT_FAILURE: u8 = 1;
@@ -290,6 +294,21 @@ pub enum ProposalCommand {
     /// not hold fails as not found.
     #[command(after_help = EXIT_STATUS_HELP)]
     Draft(ProposalDraftArgs),
+
+    /// Say, of each stored proposal, whether it is complete, whether its origin still holds,
+    /// and what its results are.
+    ///
+    /// Three separate facts, computed each time and stored nowhere. Completeness is read from
+    /// the file. The origin compares the label the proposal comes from with the one the snapshot
+    /// gives under the analysis configuration asked: `current`, `changed`, `gone`, or `unknown`
+    /// when nothing was ingested. The results are the files `target result attach` wrote, each
+    /// for this version of the proposal or for another. A result changes no label.
+    ///
+    /// The directory is read and never written. The files are the `.yaml` and `.json` ones
+    /// directly in it; one that cannot be read is listed with its reason, and the status is
+    /// still 0. The same directory, snapshot and configuration give the same bytes.
+    #[command(after_help = EXIT_STATUS_HELP)]
+    Status(ProposalStatusArgs),
 }
 
 /// The arguments of `target proposal validate`.
@@ -1145,6 +1164,10 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, stderr: &mut dyn Write) -> ExitCod
             ProposalCommand::Validate(args) => run_proposal_validate(args, stdout, stderr),
             ProposalCommand::Export(args) => run_proposal_export(args, stdout, stderr),
             ProposalCommand::Draft(args) => draft::run(args, stdout, stderr),
+            ProposalCommand::Status(args) => {
+                let environment = env::var_os(PROPOSALS_DIR_ENV);
+                status::run(args, environment.as_deref(), stdout, stderr)
+            }
         },
         Command::Result(args) => match &args.command {
             ResultCommand::Attach(args) => attach::run(args, stdout, stderr),

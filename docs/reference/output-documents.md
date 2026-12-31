@@ -19,6 +19,7 @@ every field, is in [`openapi/target.openapi.json`](../../openapi/target.openapi.
 | `dossier` | `/api/v1/dossier` | `Dossier` |
 | `whatif` | `/api/v1/whatif` | `Envelope_WhatIf` |
 | `diff` | `/api/v1/snapshots/diff` | `DiffReport` |
+| `proposal draft` | `/api/v1/proposal` | `Envelope_DraftAnswer` |
 | | `/api/v1/snapshots` | `Envelope_Vec_SnapshotEntry` |
 | | `/api/v1/graph/overview` | `Envelope_Overview` |
 | | `/api/v1/graph/neighborhood` | `Envelope_Neighborhood` |
@@ -26,7 +27,7 @@ every field, is in [`openapi/target.openapi.json`](../../openapi/target.openapi.
 
 ## The envelope
 
-`coverage`, `targets` and `whatif` have the same four members:
+`coverage`, `targets`, `whatif` and `proposal draft` have the same four members:
 
 | Member | Holds |
 |---|---|
@@ -98,8 +99,8 @@ Members: `toolVersion`, `from`, `to` and `data`, which has `sameSnapshot`, `sche
 
 ## Proposal draft
 
-`target proposal draft --format json` prints [the envelope](#the-envelope). No route returns it yet,
-and it is not in the OpenAPI document. `data`, when `outcome` is `draft`:
+`target proposal draft --format json` prints [the envelope](#the-envelope), and
+`/api/v1/proposal` answers the same document. `data`, when `outcome` is `draft`:
 
 | Field | Holds |
 |---|---|
@@ -107,7 +108,7 @@ and it is not in the OpenAPI document. `data`, when `outcome` is `draft`:
 | `label` | the id of the label the draft is for |
 | `otherLabels` | the ids of the other labels of the target that also give a draft |
 | `digest` | the digest of the proposal |
-| `proposal` | the [proposal](experiment-proposals.md), the document the YAML output holds |
+| `proposal` | the [proposal](experiment-proposals.md), the document the YAML output holds: the schema `Proposal` |
 
 When `outcome` is `refusal`:
 
@@ -120,7 +121,45 @@ When `outcome` is `refusal`:
 | `ids` | the declared providers of the API, for `multi-provider-api`; empty for every other reason |
 
 `snapshot.firstIngestedAt` is the age of the workload hints; the proposal holds no time. The YAML
-output of a refusal is `data` alone.
+output of a refusal is `data` alone; over HTTP a refusal is JSON whatever the format.
+
+## Proposal status
+
+`target proposal status --format json` prints [the envelope](#the-envelope). Where nothing was ingested
+it has neither `snapshot` nor `analysis`: `toolVersion` and `data` alone. No route returns it yet, and it
+is not in the OpenAPI document. `data`:
+
+| Member | Holds |
+|---|---|
+| `proposals` | the stored proposals, sorted by id |
+| `resultsWithoutProposal` | the results whose `proposalId` no listed proposal has |
+| `duplicates` | the ids several files have: `id`, `files` |
+| `unread` | the files that could not be read: `file`, `reasons` |
+
+A row of `proposals`:
+
+| Field | Holds |
+|---|---|
+| `file`, `id`, `digest`, `title`, `targetRef`, `labelId` | which proposal it is |
+| `completeness` | `outcome`, `complete` or `incomplete`, and `reasons`, each a `field` and a `message` |
+| `origin` | `outcome`, `current`, `changed`, `gone` or `unknown`; `proposalSnapshotId`; `servedSnapshotId`, absent without a snapshot; `differences`, each a `field`, the value in the `proposal`, the value `now` and an `explanation`; `notCompared`, the limit to show beside it |
+| `results` | the results: those of this version first, then by file name. An empty list when there is none |
+
+A result:
+
+| Field | Holds |
+|---|---|
+| `file` | the name of the result file |
+| `proposalId`, `proposalDigest` | the version that was run |
+| `version` | `this`, or `another` when the digest is not the one of the stored file. Absent under `resultsWithoutProposal` |
+| `reading` | `supports`, `contradicts` or `inconclusive` |
+| `summary` | the reading in a sentence. It names the environment of the proposal for a result of this version |
+| `explanation` | the sentences of the result file |
+| `verdict` | as Litmus gave it |
+| `time` | `kind`: `chaosEngine`, with `at`, or `notKnown` |
+
+No member is a word for the whole proposal. The texts are those of the files, as they are: show them
+as text.
 
 ## Proposal validation
 

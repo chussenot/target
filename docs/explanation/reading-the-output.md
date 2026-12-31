@@ -1,6 +1,6 @@
 ---
 title: How to read what TARGET says
-description: Why every output says declared, upper bound and Potential SPOF, why there is no score, what the catalog cannot tell, and how to read the draft of an experiment proposal.
+description: Why every output says declared, upper bound and Potential SPOF, why there is no score, what the catalog cannot tell, and how to read the draft of an experiment proposal and the status of a stored one.
 audience: everyone
 status: active
 updated: 2026-12-30
@@ -54,6 +54,31 @@ nothing itself.
 Which labels give a draft, the reason ids and the rule of each hint:
 [Experiment proposals](../reference/experiment-proposals.md#drafts). Why hints are read this way:
 [ADR 0024](decisions/0024-workload-hints-from-raw.md).
+
+## The status of a stored proposal
+
+`target proposal status` gives three facts and no conclusion. They are read from three places, and each
+can move without the others.
+
+- **The three are not steps.** A complete proposal can have an origin that changed, and a result can be
+  of a version that is no longer the one stored. TARGET does not know whether anybody agreed to a
+  proposal or ran it: it knows a file, a snapshot and the results that were attached.
+- **`current` is about the label.** The Kubernetes annotations the proposal copied are not compared: the
+  namespace may have moved. Read them again before an export.
+- **`changed` is a reason to read the differences, not to discard the proposal.** A label that is gone or
+  a blast radius (an upper bound) that moved is about the target. A rank or a population that moved may
+  be about the rest of the catalog: with `fan-in-hub`, one component added anywhere, with no declared
+  dependency on the target, is enough: the population was 19 in the proposal and is 20 now. On a living
+  catalog that is the usual case for `fan-in-hub` and `transit-point`, and
+  whether the two should count is still to be settled ([risks](risks.md), R60).
+- **A result is one observation.** `supports` and `contradicts` are about one hypothesis, one run and one
+  environment. `contradicts` says that a probe failed during the run and not why. Neither touches the
+  label: a "Potential SPOF" is a reading of what the catalog declares, and a run does not change what it
+  declares.
+- **A result of another version stays visible.** A changed title is enough to make one. Compare the two
+  versions of the file before you decide that the run still speaks of the one stored.
+
+What each value means: [Experiment proposals](../reference/experiment-proposals.md#the-three-facts).
 
 ## Where the rules come from
 

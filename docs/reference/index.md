@@ -22,7 +22,7 @@ updated: 2026-12-30
 - [Metrics](metrics.md): the dimensions of a target and their fields
 - [Labels](labels.md): the rule, threshold and evidence of each
 - [Output documents](output-documents.md): the JSON of each command and route
-- [Experiment proposals](experiment-proposals.md): the proposal document, the sources of its facts, what makes it invalid or incomplete, and the package exported from it
+- [Experiment proposals](experiment-proposals.md): the proposal document, the sources of its facts, what makes it invalid or incomplete, the package exported from it, the result of a run, and the three facts of a stored proposal
 - [Snapshot store](snapshot-store.md): the data directory, the snapshot file and its id
 - [Glossary](glossary.md): the words of the output, the edge classes, the finding kinds
 

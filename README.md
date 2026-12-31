@@ -47,7 +47,8 @@ the ranking dimensions. Each of these words, and the rules behind them:
   no integration with Toxiproxy or Chaos Mesh. TARGET computes hypothetical removals in memory
   (`target whatif`), drafts experiment proposals, and writes a complete one as files for
   LitmusChaos, stopped ([how](docs/how-to/export-a-proposal.md)). Somebody else applies and
-  starts them: TARGET talks to no cluster. The Litmus package: exported, run once on kind; not
+  starts them, and can bring the result back as a file
+  ([how](docs/how-to/attach-a-result.md)): TARGET talks to no cluster. The Litmus package: exported, run once on kind; not
   yet run by the operator.
 - **Not in the MVP:** a database, per-user permissions, write endpoints, notifications, trend
   dashboards, multi-tenancy. TARGET reads the catalog with a service token, so every signed-in

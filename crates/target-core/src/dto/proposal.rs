@@ -4,13 +4,20 @@
 //!
 //! The proposal is a type of `target-proposal`, whose JSON Schema is the authority
 //! (`docs/explanation/decisions/0019-rust-types-are-the-schema.md`): it derives no
-//! `utoipa::ToSchema`, so [`DraftAnswer`] and [`Draft`] derive none either until a route
-//! returns them.
+//! `utoipa::ToSchema`. [`Draft`] refers to it by the name [`PROPOSAL_SCHEMA`], under which the
+//! service copies that schema into the OpenAPI document.
 
 use serde::{Deserialize, Serialize};
 use target_proposal::Proposal;
+use utoipa::openapi::schema::{ObjectBuilder, OneOfBuilder, RefBuilder, Schema, Type};
+use utoipa::openapi::{Ref, RefOr};
+use utoipa::{PartialSchema, ToSchema};
 
 use super::targets::LabelId;
+
+/// The name of the schema of a proposal in the OpenAPI document. Its definitions are named
+/// after it: `ProposalOrigin`.
+pub const PROPOSAL_SCHEMA: &str = "Proposal";
 
 /// The answer to a request for a draft: `outcome` says which.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,8 +29,52 @@ pub enum DraftAnswer {
     Refusal(Refusal),
 }
 
+/// Written by hand: `outcome` stands among the members of a closed object, and the derive would
+/// hold that object and one with `outcome` alone to the same value, which nothing satisfies.
+impl PartialSchema for DraftAnswer {
+    fn schema() -> RefOr<Schema> {
+        OneOfBuilder::new()
+            .description(Some(
+                "The answer to a request for a draft: `outcome` says which.",
+            ))
+            .item(with_outcome::<Draft>("draft"))
+            .item(with_outcome::<Refusal>("refusal"))
+            .into()
+    }
+}
+
+impl ToSchema for DraftAnswer {
+    fn schemas(schemas: &mut Vec<(String, RefOr<Schema>)>) {
+        Draft::schemas(schemas);
+        Refusal::schemas(schemas);
+    }
+}
+
+/// The object of `T`, with the member that says it is this outcome.
+fn with_outcome<T: PartialSchema>(outcome: &str) -> RefOr<Schema> {
+    let mut schema = T::schema();
+    if let RefOr::T(Schema::Object(object)) = &mut schema {
+        object.required.insert(0, "outcome".to_owned());
+        object.properties.insert(
+            "outcome".to_owned(),
+            ObjectBuilder::new()
+                .schema_type(Type::String)
+                .enum_values(Some([outcome]))
+                .into(),
+        );
+    }
+    schema
+}
+
+fn proposal_schema() -> Ref {
+    RefBuilder::new()
+        .ref_location_from_schema_name(PROPOSAL_SCHEMA)
+        .description(Some("The proposal: valid, and incomplete."))
+        .build()
+}
+
 /// A draft and the label it is for. It is stored nowhere.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Draft {
     /// The label asked, or the one chosen when none was.
@@ -34,6 +85,7 @@ pub struct Draft {
     /// The digest of the proposal: the SHA-256 of its canonical JSON.
     pub digest: String,
     /// The proposal: valid, and incomplete.
+    #[schema(schema_with = proposal_schema)]
     pub proposal: Proposal,
 }
 
@@ -52,6 +104,7 @@ pub struct Draft {
     utoipa::ToSchema,
 )]
 #[serde(rename_all = "kebab-case")]
+#[schema(as = DraftRefusalReason)]
 pub enum RefusalReason {
     /// The API has several declared providers.
     MultiProviderApi,

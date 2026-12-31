@@ -35,7 +35,8 @@ pub enum OriginError {
 }
 
 /// The label of the analysis a label of the contract is.
-pub(super) const fn target_label(label: LabelId) -> TargetLabel {
+#[must_use]
+pub const fn target_label(label: LabelId) -> TargetLabel {
     match label {
         LabelId::FanInHub => TargetLabel::FanInHub,
         LabelId::PotentialSpof => TargetLabel::PotentialSpof,
