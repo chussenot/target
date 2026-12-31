@@ -405,6 +405,13 @@ the test runner of Node, and named after the scenarios of the spec `agent-tools`
 | Token without the plugin | a token restricted to `mcp-actions` alone sees no tool, and a call sends no request |
 | Snapshot gone | the error names `get-snapshot`, and not the address of the service |
 | Pinned across a refresh | the first snapshot still answers once the catalog has changed |
+| Next page | following the cursors of `list-targets` gives every target of `star` once, in the order of the route |
+| Unknown entity | the error says that the entity is not in the snapshot |
+| Neighbourhood and path on linear-chain and bridge | both equal their route, in each direction, and a path is found one way only |
+| List the service shortened, in an answer the budget lowered | on `real-catalog`: a dossier halved from 10 to 5 that still gives 93 dependents, the coverage with the exact total of a cut list, a page of 25 rows |
+| Long path | on `real-catalog`: the 15 nodes and the 14 edges |
+
+Every answer is checked to be under the 30,000 characters.
 
 The backend listens on `127.0.0.1:7017` (`MCP_BACKEND_PORT`), `target serve` on `127.0.0.1:8797`
 (`MCP_TARGET_PORT`) and the mock catalog on a port the system gives: it runs beside `mise run e2e`.

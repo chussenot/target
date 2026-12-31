@@ -123,7 +123,7 @@ tokens=(-e "$TARGET_API_TOKEN" -e "$TARGET_CATALOG_TOKEN" -e "$TARGET_AGENT_TOKE
 built="$(cd "$repo" && cargo metadata --locked --format-version 1 --no-deps | jq -r '.target_directory')/debug"
 
 mkdir -p "$work/logs" "$work/data" "$work/catalogs"
-for fixture in workload-hints workload-hints-changed; do
+for fixture in workload-hints workload-hints-changed star linear-chain bridge real-catalog; do
   cp "$repo/fixtures/backstage/$fixture/entities.yaml" "$work/catalogs/$fixture.yaml"
 done
 

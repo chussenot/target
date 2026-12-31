@@ -601,8 +601,9 @@ plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
 
 ## 13. Tools for agents (approved at Gate 4, not built)
 
-**Built so far:** the backend plugin, its client, the permission and `get-snapshot`, served by the test
-application. The nine other actions, the reduction and the budget are not. This is the design of [the change brief](brief-mcp.md), as
+**Built so far:** the backend plugin, its client, the permission, the budget with its reduction, and six
+actions: `get-snapshot`, `get-coverage`, `list-targets`, `get-dossier`, `get-neighbourhood` and `find-path`, served by
+the test application. The what-if and the three actions on proposals are not. This is the design of [the change brief](brief-mcp.md), as
 [Gate 4](reviews/gate-4.md) approved it on 2026-12-31. Evidence: [the study](studies/actions-registry-and-mcp.md).
 
 ```mermaid

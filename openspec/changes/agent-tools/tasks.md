@@ -14,10 +14,10 @@ parentheses, the requirements of `agent-tools` it implements. Gate 4 approved th
 ## 2. Slice 2: reading the analysis
 
 - [x] 2.1 Add `limit` to `graph/neighborhood`, 1 to 500, default 500 (`http-api`: "Neighborhood cap and truncation marker", approved at Gate 4); verify its scenarios, that an answer without `limit` keeps the bytes it had, that `mise run openapi` leaves no difference, and that the generated types are regenerated in every plugin that holds them
-- [ ] 2.2 Implement the reduction of ADR 0033: dropped fields, the cut of whole lists, the halving, the record of what was cut and the withheld answer ("Budget of an answer", "Nothing cut silently"); verify the scenarios, a test that every value kept is at its place in the source, and one that no total is the length of a list the service cut
-- [ ] 2.3 Register `get-coverage` and `list-targets` ("Descriptions carry the reading rules", "Nothing cut silently", "Catalog text stays data"); verify the scenarios and that a page and its cursor give every target once on `star`
-- [ ] 2.4 Register `get-dossier` ("Descriptions carry the reading rules", "Budget of an answer"); verify on the largest hubs of `real-catalog`
-- [ ] 2.5 Register `get-neighbourhood` and `find-path` ("One tool reads one route", "Strict parameters"); verify the scenarios on `bridge` and `linear-chain`
+- [x] 2.2 Implement the reduction of ADR 0033: dropped fields, the cut of whole lists, the halving, the record of what was cut and the withheld answer ("Budget of an answer", "Nothing cut silently"); verify the scenarios, a test that every value kept is at its place in the source, and one that no total is the length of a list the service cut
+- [x] 2.3 Register `get-coverage` and `list-targets` ("Descriptions carry the reading rules", "Nothing cut silently", "Catalog text stays data"); verify the scenarios and that a page and its cursor give every target once on `star`
+- [x] 2.4 Register `get-dossier` ("Descriptions carry the reading rules", "Budget of an answer"); verify on the largest hubs of `real-catalog`
+- [x] 2.5 Register `get-neighbourhood` and `find-path` ("One tool reads one route", "Strict parameters"); verify the scenarios on `bridge` and `linear-chain`
 
 ## 3. Slice 3: what-if and proposals
 

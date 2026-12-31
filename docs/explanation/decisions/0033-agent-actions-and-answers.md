@@ -62,6 +62,10 @@ send the schema, and a second description by hand would drift.
 
 ## Consequences
 
+- A dossier can still be withheld. The largest hub of `generated-large`, 10,000 synthetic entities, holds about 62,900 characters at
+  a `listLimit` of 1, about 30,000 of them in `unknowns`, where a sentence of the service names every API with several
+  providers. Cutting that sentence would hide what the reader must not miss, so the refusal stands. None of the 166 largest hubs of
+  `real-catalog` is withheld. If a real catalog meets it, the service shortens that sentence, not the plugin.
 - `get-coverage` gives every count and the first entities of each list. The whole lists stay in `target coverage`.
 - `list-results` names no snapshot: its route depends on none. Acceptance point 3 of the change brief is read with that exception.
 - The generated types of both plugins change with the OpenAPI document; no code of the frontend does.

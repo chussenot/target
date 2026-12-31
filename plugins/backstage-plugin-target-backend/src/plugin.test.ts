@@ -245,6 +245,11 @@ describe('the plugin target', () => {
 
     expect(actions.map(({ id }: { id: string }) => id)).toEqual([
       'target:get-snapshot',
+      'target:get-coverage',
+      'target:list-targets',
+      'target:get-dossier',
+      'target:get-neighbourhood',
+      'target:find-path',
     ]);
     for (const { description, attributes, schema } of actions) {
       expect(attributes).toEqual({
@@ -261,7 +266,7 @@ describe('the plugin target', () => {
       }
       const words = JSON.stringify([description, schema.input]);
       expect(words).not.toMatch(/\b(scor|sever|risk)/i);
-      expect(words).not.toMatch(/redundan|alternative path|fall-?back/i);
+      expect(words).not.toMatch(/redundan|alternative path|fall-?back|\bproves?\b/i);
       expect(words).not.toMatch(/(?<!Potential )SPOF/);
     }
   });
