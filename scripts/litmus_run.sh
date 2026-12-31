@@ -7,9 +7,10 @@
 #
 # The harness executes; the product does not. This script creates the cluster `target-litmus`
 # (scripts/litmus.sh up), applies the package, starts its engine and exports what Litmus wrote,
-# with the commands of the README of the package, as a person would. `target` exports and
-# attaches, each time in a network namespace of its own with an empty environment: it has no
-# kubeconfig and no route to the cluster, which is checked with the address of the API server.
+# with the commands of the README of the package, as a person would, the log followed and the
+# clean-up included. `target` exports and attaches, each time in a network namespace of its own with
+# an empty environment: it has no kubeconfig and no route to the cluster, which is checked with the
+# address of the API server.
 #
 # Three runs of one package, the one of fixtures/proposals/complete.yaml:
 #
@@ -49,7 +50,7 @@ case "${1:-}" in
     fi
     ;;
   *)
-    sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac
@@ -119,18 +120,55 @@ curl_bin="$(command -v curl)"
 alone() { env -i HOME="$work/empty-home" "$unshare_bin" --map-root-user --net -- "$@"; }
 product() { alone "$target_bin" "$@"; }
 
-# readme SECTION COUNT DIRECTORY: runs, in DIRECTORY, the kubectl commands the README of the
-# package gives under a heading, and fails when it does not give COUNT of them.
-readme() {
-  local command commands=()
+# commands_of SECTION COUNT: sets `commands`, the kubectl commands the README of the package gives
+# under a heading, and fails when it does not give COUNT of them.
+commands=()
+commands_of() {
   mapfile -t commands < <(awk -v heading="## $1" '/^## /{in_it = ($0 == heading)} in_it && /^kubectl /' "$work/package/README.md")
   [ "${#commands[@]}" = "$2" ] || fail "the README gives $2 commands under $1" "${commands[@]}"
+}
+
+# as_written COMMAND DIRECTORY: runs a command of the README as it is, in DIRECTORY: nothing but
+# kubectl, one command, at most a file to write. What it prints is in $work/last-command.
+as_written() {
+  [[ "$1" =~ ^kubectl\ (get|apply|patch|logs|delete)\ [^\;\&\|\`\$\<]*$ ]] || fail "a command of the README is one kubectl command" "$1"
+  (cd "$2" && eval "$1") >"$work/last-command" 2>"$work/last-error" || fail "a command of the README succeeds" "$1" "$(cat "$work/last-error")"
+}
+
+# readme SECTION COUNT DIRECTORY: runs the COUNT commands of a section, in DIRECTORY.
+readme() {
+  local command
+  commands_of "$1" "$2"
   for command in "${commands[@]}"; do
-    # They are run as written: nothing but kubectl, one command, at most a file to write.
-    [[ "$command" =~ ^kubectl\ (get|apply|patch)\ [^\;\&\|\`\$\<]*$ ]] || fail "a command of the README is one kubectl command" "$command"
     echo "     \$ $command"
-    (cd "$3" && eval "$command") >"$work/last-command" || fail "a command of the README succeeds" "$command"
+    as_written "$command" "$3"
   done
+}
+
+# What a person looks for in what a command prints, as the README says it.
+shows_a_running_pod() { as_written "$1" "$work" && [ "$(awk '$3 == "Running"' "$work/last-command" | wc -l)" = 1 ]; }
+shows_the_end() { as_written "$1" "$work" && grep -E '^(completed|stopped) .' "$work/last-command" | grep -qv Awaited; }
+
+# follow DIRECTORY: the section "Follow the run", the log written to DIRECTORY.
+follow() {
+  commands_of "Follow the run" 3
+  printf '     $ %s\n' "${commands[@]}"
+  wait_until "the list of the README shows one pod of the experiment running" shows_a_running_pod "${commands[0]}"
+  as_written "${commands[1]}" "$1"
+  wait_until "the status of the README says that the run has ended" shows_the_end "${commands[2]}"
+}
+
+# clean_up: that section, after which nothing of the package is left and the workload is.
+nothing_left() {
+  [ -z "$(k get chaosengines,chaosresults,chaosexperiments,jobs --output name)" ] &&
+    [ -z "$(k get pods --selector '!pod-template-hash' --output name)" ]
+}
+clean_up() {
+  local workload
+  workload="$(pods)"
+  readme "Clean up" 5 "$work"
+  wait_until "nothing of the package is left" nothing_left
+  [ "$(pods)" = "$workload" ] || fail "the pods of the workload are those of before the clean-up"
 }
 
 # wait_until WHAT COMMAND...: polls once a second, $timeout seconds at most.
@@ -147,8 +185,7 @@ pods() { k get pods --selector app=hub-selector --output json | jq -r '[.items[]
 replicas_are() { [ "$(pods | wc -w)" = "$1" ] && k rollout status deployment/hub-selector --timeout=1s >/dev/null 2>&1; }
 # The pod of the last run the engine names; empty before the first.
 last_run() { k get chaosengine "$engine" --output jsonpath='{.status.experiments[0].experimentPod}'; }
-started_after() { [ "$(last_run)" != "$1" ] && [ "$(k get pod "$(last_run)" --output jsonpath='{.status.containerStatuses[0].started}' 2>/dev/null)" = true ]; }
-# A run after the one of the pod $1 has ended, and its result is written.
+# A run after the one of the pod $1 has ended, and its result is written: what the exported files need.
 ended_after() {
   k get chaosengine "$engine" --output json | jq -e --arg before "$1" '
     .status.engineStatus as $status | .status.experiments[0] as $run
@@ -185,11 +222,9 @@ run() {
   ready="$(awk 'NR > 1 { split($2, of, "/"); if ($3 == "Running" && of[1] > 0 && of[1] == of[2]) n++ } END { print n + 0 }' "$work/last-command")"
   [ "$ready" = "$2" ] || fail "the README's list of pods shows $2 ready" "$(cat "$work/last-command")"
   readme Start 1 "$work/package"
-  wait_until "the experiment starts" started_after "$before"
-  # Until the pod ends: an aborted run deletes it, and its log with it.
-  k logs --timestamps --follow --request-timeout="${timeout}s" "$(last_run)" >"$directory/experiment.log" 2>/dev/null || true
-  wait_until "the run ends" ended_after "$before"
-  sleep 2 # the last write of the result
+  follow "$directory"
+  ended_after "$before" || fail "the run has ended when the README says so" "$(k get chaosengine "$engine" --output yaml)"
+  head -n 1 "$directory/experiment.log" | grep -q 'Experiment Name: pod-delete' || fail "the log of the experiment is in the file, from its first line" "$(cat "$directory/experiment.log")"
   readme "Export the result" 2 "$directory"
   after="$(ls "$work/proposals")"
   product result attach "$work/proposals/complete.yaml" --from "$directory/chaosresult.yaml" \
@@ -247,14 +282,14 @@ run two-replicas 2
 [ "$(pods)" != "$pods_before" ] || fail "a pod was deleted"
 [ "$(jq -r .status.experimentStatus.verdict <<<"$result")" = Pass ] && [ "$reading" = supports ] ||
   fail "two replicas: the verdict is Pass and the reading supports" "$(cat "$work/runs/two-replicas/attach.txt")"
+grep -q 'Killing the following pods' "$work/runs/two-replicas/experiment.log" || fail "the log holds the time of a deletion"
 ok "two replicas: a pod was deleted, the verdict is Pass and the result reads supports"
 
 # --- Run 2: one replica ----------------------------------------------------------------------
 
 echo "run 2: one replica, the package applied again"
-k delete chaosengine "$engine" >/dev/null
-k delete chaosresult "$engine-pod-delete" >/dev/null
-k delete jobs,pods --selector chaosUID >/dev/null
+clean_up
+ok "cleaned up as the README says: nothing of the package is left, and the workload keeps its pods"
 k scale deployment/hub-selector --replicas=1 >/dev/null
 wait_until "the workload has one replica" replicas_are 1
 # The operator ends the deletion of an engine by writing `stopped` on the engine of that name
@@ -278,10 +313,14 @@ run second-start 1
 jq -e '.status.probeStatuses | any(.name == "pre-hub-selector" and .status.verdict == "Failed")' <<<"$result" >/dev/null ||
   fail "the precondition failed"
 [ "$reading" = inconclusive ] || fail "a failed precondition reads inconclusive" "$reading"
+grep -q 'pre-hub-selector.* probe has been Failed' "$work/runs/second-start/experiment.log" || fail "the log followed holds the failed probe"
 jq -e '.status.history | has("targets") | not' <<<"$result" >/dev/null ||
   fail "status.history.targets does not name what an earlier run deleted" \
     "it does: a run that deletes nothing can then be read as one that did, and spec execution-results needs a rule" "$result"
 ok "second start: the precondition failed, nothing was deleted, the result reads inconclusive, and status.history.targets is absent"
+
+clean_up
+ok "cleaned up again, after a run that deleted nothing"
 
 [ "$(find "$work/proposals" -name '*.result.yaml' | wc -l)" = 3 ] || fail "three results stand beside the proposal"
 if [ -n "$output" ]; then
