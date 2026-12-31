@@ -99,9 +99,11 @@ Under the policy that denies, only the row of the user differs. The two policies
 in all, each time about the user, never about a token or a plugin. The fifth action, left out by the
 configuration, is in no list.
 
-- **A token without restrictions gets the tools, and gains nothing by them**: it already reads every
-  route of the service through the proxy, as a user the policy denies does. The permission decides
-  who uses the tools, not who reads the graph.
+- **A token without restrictions gets the tools, and gains nothing by them** where the proxy endpoint is
+  configured: it already reads every route of the service there, as a user the policy denies does.
+  The permission decides who uses the tools, not who reads the graph.
+- A token restricted to `mcp-actions` and `target` is the opposite case: the proxy refuses it, so the
+  tools are its only way to the graph.
 - Another backend plugin of the instance lists and calls the actions as `plugin:<its id>`, under either policy.
 - An action sees the type of its caller. One written to answer users only refused both static tokens
   with `NotAllowedError` and answered the user.
@@ -154,7 +156,8 @@ targets, `facets` take 12,637. A neighbourhood is at most 269 characters an elem
 
 Option 1 of the brief holds: no MCP code in TARGET. Two assumptions of the brief do not: a static token
 is outside the permission policy, and the plugin cannot name the agent behind one. The permission
-closes the tools and not the graph: the proxy answers every authenticated caller. What was measured
+closes the tools and not the graph: the proxy answers every signed-in user, and every token whose
+restrictions do not leave it out. What was measured
 fits the budget by dropping and cutting, except the neighbourhood, which needs one parameter on its
 route, and a large stored proposal, which is withheld.
 
@@ -167,7 +170,8 @@ counted: 30,000 characters stands for 10,000 tokens at 3 characters a token, an 
 
 - §5.4: "a principal without the permission is refused" holds for users. For a static token the
   grant is its restriction to `target` ([ADR 0032](../decisions/0032-agent-authorization.md)). Refusing a
-  caller that is not a user can be built, and would close nothing the proxy leaves open.
+  caller that is not a user can be built: it would stop the token restricted for agents, and leave the
+  token without restrictions its proxy.
 - An instance that does not want agents to read stored proposals leaves the three actions out by
   configuration: nothing to build.
 - §5.5: a parameter `limit` on the neighbourhood route ([ADR 0033](../decisions/0033-agent-actions-and-answers.md)).
