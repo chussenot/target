@@ -104,6 +104,16 @@ echo "kubectl $* KUBECONFIG=${KUBECONFIG:-}" >>"$CALLS"
 [ -z "${SLOW:-}" ] || { touch "$FAKE/slow"; sleep 2; }
 SH
 printf '#!/usr/bin/env bash\nif [ "$1" = metadata ]; then echo "{\\"target_directory\\":\\"$FAKE\\"}"; fi\n' >"$work/run-bin/cargo"
+# The network namespace is not what this test is about, and a machine can forbid it, as the CI runners
+# do: the stand-in runs the command as it is. The real one is checked by each full run, against the API server.
+# It is called with an empty environment, so its paths are written in it.
+cat >"$work/run-bin/unshare" <<SH
+#!/usr/bin/env bash
+[ ! -e "$work/fake/no-namespace" ] || { echo "unshare: write failed /proc/self/uid_map: Operation not permitted" >&2; exit 1; }
+[ "\$1 \$2 \$3" = "--map-root-user --net --" ] || { echo "unshare \$*" >>"$work/fake/unshare.bad"; exit 1; }
+shift 3
+exec "\$@"
+SH
 chmod +x "$work/run-bin/"*
 mkdir -p "$work/fake/debug"
 printf '#!/bin/sh\necho target 0\n' >"$work/fake/debug/target"
@@ -128,6 +138,7 @@ left_nothing() {
     echo "litmus_test: the full run, $1: a call names another kubeconfig or context" >&2
     exit 1
   fi
+  [ ! -e "$work/fake/unshare.bad" ] || { echo "litmus_test: the full run, $1: $(cat "$work/fake/unshare.bad")" >&2; exit 1; }
   [ -z "$(ls "$work/tmp")" ] || { echo "litmus_test: the full run, $1: left files" >&2; exit 1; }
 }
 rm -f "$state/kubeconfig" "$state/node"
@@ -140,6 +151,14 @@ full_run
   { echo "litmus_test: the full run took a cluster it did not create: $output" >&2; exit 1; }
 
 echo other >"$work/fake/clusters"
+# `target` cannot be cut from the network: refused, before a cluster is created.
+touch "$work/fake/no-namespace"
+full_run
+rm "$work/fake/no-namespace"
+[ "$status" = 1 ] && [[ "$output" == *"needs user namespaces"* ]] && ! grep -q '^kind create' "$work/calls" ||
+  { echo "litmus_test: the full run went on without a network namespace: $output" >&2; exit 1; }
+left_nothing "no network namespace"
+
 for step in create install; do
   full_run FAIL_AT="$step"
   [ "$status" != 0 ] && grep -q '^kind create cluster' "$work/calls" || { echo "litmus_test: the full run did not fail at $step: $output" >&2; exit 1; }
