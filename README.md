@@ -68,7 +68,7 @@ the ranking dimensions. Each of these words, and the rules behind them:
 
 ## Status
 
-Version 0.2.0: the MVP of the brief, tagged here, and since then the experiment proposals,
+Version 0.3.0: the MVP of the brief, tagged here, and since then the experiment proposals,
 built and not through their last gate. It is published nowhere, and the crates carry no
 licence. The image is built here and pushed nowhere. The data gate, the first
 run on a real catalog, was taken on 2026-12-30: continue. What is done, what was verified and how, and what was not:

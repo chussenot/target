@@ -29,7 +29,7 @@ target --version
 ```
 
 ```text
-target 0.2.0
+target 0.3.0
 ```
 
 ## 1. Gather the files

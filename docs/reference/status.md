@@ -213,12 +213,13 @@ Not run, by anyone:
   `mise run smoke`; a volume was run once by hand, on kind.
 - The Mermaid diagrams of the architecture in a browser.
 
-**The version.** The workspace is at 0.2.0, the latest tag, and `target --version` prints
-`target 0.2.0` (task 1.11; Gate 3, decision 15; R59). The golden dossiers and the recorded
-answers of the plugin were written again by their own commands: only the tool version and, in
-the recordings, the ingestion times differ. The binary built at the tags `v0.1.0` and `v0.2.0`
-says 0.1.0 in both cases: the tags changed no version. `cog bump` still does not write
-`Cargo.toml`, so the next tag needs the same edit.
+**The version.** The workspace is at 0.3.0, the latest tag, and `target --version` prints
+`target 0.3.0` (task 1.11; Gate 3, decision 15; R59). The golden files were written again by their own tests: only the tool version differs. The
+recorded answers of the plugin and the hand-written proposals of `fixtures/proposals` still
+say 0.2.0, the version they were made at. The binary built at the tags `v0.1.0` and `v0.2.0`
+says 0.1.0 in both cases, and the one built at `v0.3.0` says 0.2.0: those tags changed no
+version. From the next tag on, `cog bump` sets the version before it commits
+(`scripts/set_version.sh`, a pre-bump hook of `cog.toml`); that hook was not yet run by a bump.
 
 ### What the runs of task 3.3 changed
 

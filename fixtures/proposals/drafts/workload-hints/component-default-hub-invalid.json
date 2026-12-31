@@ -1,9 +1,9 @@
 {
-  "toolVersion": "0.2.0",
+  "toolVersion": "0.3.0",
   "snapshot": {
     "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
     "firstIngestedAt": "2026-01-01T00:00:00.000Z",
-    "toolVersion": "0.2.0",
+    "toolVersion": "0.3.0",
     "catalogUrl": "file",
     "kindsIngested": [
       "api",
@@ -37,7 +37,7 @@
     "outcome": "draft",
     "label": "potential-spof",
     "otherLabels": [],
-    "digest": "442102aa87a56926b5ff598c6e0183c5321a7ceb02c51586629e2e369608e351",
+    "digest": "14f7222d6a4ac8fcd85d866454b1e1a5d0519c0ba12e1a686caed696ebbae00a",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -47,7 +47,7 @@
       "owner": "group:default/team-web",
       "origin": {
         "snapshotId": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
-        "toolVersion": "0.2.0",
+        "toolVersion": "0.3.0",
         "analysis": {
           "excludedTypes": [
             "library"

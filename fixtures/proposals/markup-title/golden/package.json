@@ -3,7 +3,7 @@
   "kind": "LitmusPackage",
   "proposalId": "tgt-hub-selector-97126965a5",
   "proposalDigest": "46cce5213481bbb0052ab074bd8582a5f57d451f37548c88daa3d747343b39e0",
-  "toolVersion": "0.2.0",
+  "toolVersion": "0.3.0",
   "litmusVersion": "3.33.0",
   "litmusMode": "operator",
   "environment": "kind-test",
@@ -14,7 +14,7 @@
     },
     {
       "path": "manifests/chaosengine.yaml",
-      "sha256": "86fd26379c229013ab4a24a66700beb83d5645abdc1c8f25ee8b763c527024a2"
+      "sha256": "d24d5e2c1c9813bf1b73278a5cc5a22d49605961062f2cb24ecaa310ff79f2a4"
     },
     {
       "path": "manifests/chaosexperiment-pod-delete.yaml",

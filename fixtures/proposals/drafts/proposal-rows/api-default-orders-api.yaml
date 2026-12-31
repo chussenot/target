@@ -6,7 +6,7 @@ description: "Draft made by TARGET for `api:default/orders-api` under the label 
 owner: group:default/team-web
 origin:
   snapshotId: a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013
-  toolVersion: "0.2.0"
+  toolVersion: "0.3.0"
   analysis:
     excludedTypes:
     - library

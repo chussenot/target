@@ -6,7 +6,7 @@ description: "Draft made by TARGET for `component:default/hub-name` under the la
 owner: group:default/team-web
 origin:
   snapshotId: 77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491
-  toolVersion: "0.2.0"
+  toolVersion: "0.3.0"
   analysis:
     excludedTypes:
     - library
