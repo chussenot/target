@@ -171,7 +171,7 @@ mod hypothesis_and_defaults_of_a_draft {
             assert_eq!(probe.expected_status, 200);
             assert_eq!(probe.timeout_seconds, 2);
             assert_eq!(probe.interval_seconds, 2);
-            assert_eq!(probe.attempts, 3);
+            assert_eq!(probe.attempts, 1);
             assert_eq!(proposal.validation.recovery.within_seconds, 180);
             assert!(proposal.safety.approval_required);
         }

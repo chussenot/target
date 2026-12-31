@@ -157,7 +157,7 @@ environments; kind `deployment`; service account `litmus-runner`; one probe at
 |---|---|
 | `complete-json` | nothing: the same document as JSON |
 | `complete-retitled` | its title: same id, another digest |
-| `draft-as-generated` | the four facts no catalog holds are `missing` |
+| `draft-as-generated` | the four facts no catalog holds are `missing`, and a check is one attempt |
 | `one-inferred` | it is the draft of `hub-name`, completed but for its selector, still `inferred` |
 | `environment-unlisted` | environment `prd-eu`, not in its own list |
 | `selector-set-based`, `selector-multi` | the completed drafts of `hub-set` and `hub-multi` |

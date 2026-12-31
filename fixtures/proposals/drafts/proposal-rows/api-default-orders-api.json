@@ -37,7 +37,7 @@
     "outcome": "draft",
     "label": "shared-api",
     "otherLabels": [],
-    "digest": "0d94366a1bb47e26d5095f32f84149d1277c8fd00c1b9a6cb0b2da83cf6344dc",
+    "digest": "c8c997739de1014211684424319df0c529b85f7a867d398308d74967e9421b15",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -125,7 +125,7 @@
             "expectedStatus": 200,
             "timeoutSeconds": 2,
             "intervalSeconds": 2,
-            "attempts": 3
+            "attempts": 1
           }
         ],
         "recovery": {

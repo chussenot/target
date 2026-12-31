@@ -30,7 +30,9 @@ const ROUND_INTERVAL_SECONDS: u16 = 10;
 const EXPECTED_STATUS: u16 = 200;
 const REQUEST_TIMEOUT_SECONDS: u16 = 2;
 const REQUEST_INTERVAL_SECONDS: u16 = 2;
-const REQUEST_ATTEMPTS: u8 = 3;
+/// One: a check that got no answer is not hidden by the next attempt
+/// (`docs/explanation/decisions/0027-http-probes-get-only.md`).
+const REQUEST_ATTEMPTS: u8 = 1;
 const RECOVERY_SECONDS: u16 = 180;
 
 /// The answer for `asked` as [`decide`] gives it, with the proposal of a draft written.

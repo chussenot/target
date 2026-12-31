@@ -2,7 +2,7 @@
 title: The set proposals
 description: The proposal files the tests of the experiment proposal contract read, what each one differs by from complete, what validation says of it, the golden packages of those the export takes, and the golden drafts.
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # The set `proposals`
@@ -32,7 +32,7 @@ output prints them.
 | `complete` | | complete |
 | `complete-json` | nothing: the same document as JSON, with the same digest | complete |
 | `complete-retitled` | its title: the same id, another digest | complete |
-| `draft-as-generated` | the environment, the workload kind, the service account and the probe URL are `missing`, and no environment is allowed yet | incomplete, four reasons |
+| `draft-as-generated` | the environment, the workload kind, the service account and the probe URL are `missing`, no environment is allowed yet, and a check is one attempt, the default of a draft: `complete` keeps the 3 it was completed with | incomplete, four reasons |
 | `one-inferred` | it is the draft of `hub-name`, completed but for its selector, still `inferred` | incomplete, one reason |
 | `environment-unlisted` | its environment, `prd-eu`, is not in its own list | incomplete, one reason |
 | `selector-set-based`, `selector-multi` | they are the drafts of `hub-set` and `hub-multi`, completed: selectors the export will refuse | complete |

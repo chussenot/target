@@ -37,7 +37,7 @@
     "outcome": "draft",
     "label": "transit-point",
     "otherLabels": [],
-    "digest": "4ae7f7bca717c5a685017551def21148c5238c713d6ced430a79f299f9fffb70",
+    "digest": "3e2b38e3d6dda5ec3fe6ac1afe374a66985f411ce048cb914c28fb42985df5b7",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -109,7 +109,7 @@
             "expectedStatus": 200,
             "timeoutSeconds": 2,
             "intervalSeconds": 2,
-            "attempts": 3
+            "attempts": 1
           }
         ],
         "recovery": {
