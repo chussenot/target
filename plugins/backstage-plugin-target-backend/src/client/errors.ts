@@ -1,5 +1,6 @@
 import {
   InputError,
+  NotAllowedError,
   NotFoundError,
   ServiceUnavailableError,
 } from '@backstage/errors';
@@ -152,6 +153,21 @@ export function errorOfProblem(
 /** The error of an answer that is not one of the service. */
 export function unusableAnswer(reason: string): Error {
   return withReason(unavailableUntilRepaired(), reason);
+}
+
+/** The error of a caller the policy does not allow. */
+export function notAllowed(permission: string): Error {
+  return withReason(
+    new NotAllowedError(
+      `Stop: reading TARGET through the tools needs the permission \`${permission}\`.`,
+    ),
+    'not-allowed',
+  );
+}
+
+/** The error given in place of one nobody foresaw. */
+export function unexpected(): Error {
+  return withReason(unavailableUntilRepaired(), 'unexpected');
 }
 
 /** The error of a call that got no whole answer in time. */

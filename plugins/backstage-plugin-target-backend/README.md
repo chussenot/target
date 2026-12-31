@@ -1,6 +1,6 @@
 ---
 title: backstage-plugin-target-backend
-description: The Backstage backend plugin of TARGET for agents, its configuration, its client of the service with its errors, and how to work on it.
+description: The Backstage backend plugin of TARGET for agents, its configuration, its actions, its client of the service with its errors, and how to work on it.
 status: draft
 updated: 2026-12-31
 ---
@@ -12,8 +12,7 @@ reaches through the MCP Actions backend of a Backstage instance, for the release
 `backstage/backstage.json`. The requirements are the spec `agent-tools` of the change
 `agent-tools`; the decisions are ADR 0029 to 0033.
 
-**It registers no action yet**: the package exports nothing. What exists is the configuration and
-the client the actions will call.
+**It is not finished**: it registers `get-snapshot` alone, of the ten actions of the spec.
 
 ## Configuration
 
@@ -25,6 +24,21 @@ target:
 
 `config.d.ts` marks the token secret: neither key reaches the browser. The proxy endpoint of the
 [frontend plugin](../backstage-plugin-target/README.md) names the same service: the two are set apart.
+
+## The actions
+
+`registerReadAction` is the only function that registers one, so all of them:
+
+- are marked read-only, and refuse an unknown parameter by its name before the service is called;
+- are closed to a user without the permission `target.analysis.read`, which the package exports
+  as `targetAnalysisReadPermission` for a policy. The registry checks it, and the function a
+  second time. The policy is never asked about a static token ([ADR 0032](../../docs/explanation/decisions/0032-agent-authorization.md));
+- leave one record in the log of the plugin for each call that reaches them: the action, the
+  principal, the snapshot, the duration, and the reason of a failure. No other parameter is logged.
+
+To add one: a file in `src/actions/` that gives a name, a title, a description, the parameters,
+the route with its query, and what is kept of the answer; a line in `src/actions/index.ts`.
+`src/plugin.test.ts` then checks its description and its parameters with the others.
 
 ## The client
 
@@ -51,6 +65,8 @@ code for the log of the plugin.
 | Path | Holds |
 |---|---|
 | `config.d.ts`, `src/config.ts` | the schema of the configuration, and its reader |
+| `src/plugin.ts`, `src/permissions.ts` | the plugin, and its one permission |
+| `src/actions/` | `registerReadAction.ts`, the parameters actions share, and one file per action |
 | `src/client/generated/openapi.ts` | the types of every API document, generated: never edited |
 | `src/client/types.ts` | the routes the client reads, their queries and answers. No shape is written by hand |
 | `src/client/client.ts`, `errors.ts` | the client, and its table of errors |
