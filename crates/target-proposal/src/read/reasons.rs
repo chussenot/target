@@ -13,11 +13,25 @@ pub const MAX_REASONS: usize = 100;
 pub(crate) struct Reasons {
     found: Vec<Reason>,
     full: bool,
+    another_fault: bool,
 }
 
 impl Reasons {
+    /// An empty list. Of `another_fault` it takes the kind alone: another fault has other
+    /// parameters, and what is wrong is the fault.
+    pub(super) fn beside_the_fault(another_fault: bool) -> Self {
+        Self {
+            another_fault,
+            ..Self::default()
+        }
+    }
+
     /// Takes a reason, unless the list is full.
     pub(crate) fn push(&mut self, reason: Reason) {
+        if self.another_fault && reason.field.starts_with("fault.") && reason.field != "fault.kind"
+        {
+            return;
+        }
         if self.found.len() < MAX_REASONS {
             self.found.push(reason);
         } else {
@@ -40,11 +54,6 @@ impl Reasons {
 
     pub(crate) fn iter(&self) -> std::slice::Iter<'_, Reason> {
         self.found.iter()
-    }
-
-    /// Drops the reasons `keep` refuses. A list that was full stays full.
-    pub(crate) fn retain(&mut self, keep: impl FnMut(&Reason) -> bool) {
-        self.found.retain(keep);
     }
 
     /// The reasons as a caller gets them, with the last entry when there are more.

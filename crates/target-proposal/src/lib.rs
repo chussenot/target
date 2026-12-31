@@ -21,6 +21,7 @@ mod package;
 mod read;
 mod result;
 mod schema;
+mod text;
 mod validation;
 mod write;
 
@@ -42,6 +43,7 @@ pub use result::{
     RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime, RunWorkload,
 };
 pub use schema::{result_schema_json, schema_json};
+pub use text::shown;
 pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;

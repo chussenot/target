@@ -133,15 +133,7 @@ const fn kind_name(kind: WorkloadKind) -> &'static str {
 
 /// Text of a document as a refusal shows it: on one line, and cut when long.
 pub(crate) fn shown(text: &str) -> String {
-    let mut shown: String = text
-        .chars()
-        .take(LONGEST_SHOWN)
-        .flat_map(char::escape_debug)
-        .collect();
-    if text.chars().nth(LONGEST_SHOWN).is_some() {
-        shown.push('…');
-    }
-    shown
+    target_proposal::shown(text, LONGEST_SHOWN)
 }
 
 fn joined(reasons: &[impl ToString]) -> String {

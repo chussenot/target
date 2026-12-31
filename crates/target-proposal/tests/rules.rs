@@ -253,6 +253,19 @@ fn another_fault() {
     }
 }
 
+/// However many parameters it has: the list they filled is not full once they are left out.
+#[test]
+fn another_fault_with_a_hundred_parameters() {
+    for count in [99, 100, 101, 5_000] {
+        let mut fault = json!({"kind": "network-latency"});
+        for index in 0..count {
+            fault[format!("latency{index:04}")] = json!(1);
+        }
+        let reason = only(reasons_with("/fault", fault));
+        assert_eq!(reason, reason_of("fault-unknown"), "{count}");
+    }
+}
+
 // ---------------------------------------------------------------------------------------
 // Probe rules
 // ---------------------------------------------------------------------------------------

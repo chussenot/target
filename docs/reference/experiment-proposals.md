@@ -194,7 +194,8 @@ Also refused, though they may look harmless:
 At most 100 reasons are given, and one last entry says when there are more: the defects of the shape
 in the order of the file, then the rules the document breaks. A rule is judged when every value it reads could be read, so correcting the
 shape can bring another reason. When the kind of the fault is not known, nothing else is said of
-the fault. A reason never quotes a URL nor a value of the wrong type.
+the fault. A reason never quotes a URL nor a value of the wrong type. A text of
+the document is cut in it at 64 characters, and at 256 bytes once escaped.
 
 A secret in the path of a probe URL cannot be recognised, and is not refused: do not write one there.
 
@@ -307,10 +308,14 @@ The files are untrusted. Each of these is listed with its reason and is neither 
 - a result whose name does not follow from what it holds: it was edited or renamed;
 - a result whose reading cannot follow from its own verdict and probes, that reads `supports` or
   `contradicts` beside an `errorOutput`, or whose explanation holds a line
-  that TARGET does not write. A file that agrees with itself is read, whoever wrote it.
+  that TARGET does not write for that reading. A file that agrees with itself is read, whoever wrote it.
 
 Of the files these two bounds leave aside, 1,000 are listed by name, then one entry that says how many
 come after it.
+
+A file is listed with at most 10 reasons, then an entry that says when it has more; `target proposal
+validate` gives up to 100. The reasons of all the files together take at most 1 MiB: from the first file
+whose reasons do not fit, one fixed reason stands for those of each.
 
 Two proposals with one id are listed as duplicates, and neither as a proposal: one directory holds one
 version of a proposal.

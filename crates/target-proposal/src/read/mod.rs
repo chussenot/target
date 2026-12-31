@@ -6,10 +6,11 @@ use std::cell::RefCell;
 use std::fmt;
 
 use serde::Deserialize;
-use serde::de::DeserializeOwned;
+use serde::de::value::StrDeserializer;
+use serde::de::{DeserializeOwned, IntoDeserializer};
 use serde_json::Value;
 
-use crate::contract::{FaultScope, LabelEvidence, Proposal, Source};
+use crate::contract::{FaultKind, FaultScope, LabelEvidence, Proposal, Source};
 use crate::result::RunTime;
 use crate::validation;
 
@@ -193,7 +194,7 @@ pub enum Problem {
     #[error("is not the sentence that says the reading of the file")]
     NotTheOutcome,
     /// A line of the explanation of a result is of somebody else.
-    #[error("is not a sentence TARGET writes in a result")]
+    #[error("is not a sentence TARGET writes in a result of this reading")]
     NotALine,
     /// There are more probes than a proposal may have.
     #[error("holds more than the {most} probes a proposal may have")]
@@ -309,11 +310,14 @@ pub fn untrusted_json(text: &str) -> Result<Value, ReadError> {
 pub(crate) fn shape<T: DeserializeOwned>(
     text: &str,
 ) -> Result<(Result<T, Reason>, Reasons), ReadError> {
-    Ok(shape_of(&from_bounded_yaml::<Tree>(text)?))
+    Ok(shape_of(
+        &from_bounded_yaml::<Tree>(text)?,
+        Reasons::default(),
+    ))
 }
 
-fn shape_of<T: DeserializeOwned>(tree: &Tree) -> (Result<T, Reason>, Reasons) {
-    let refused = RefCell::new(Reasons::default());
+fn shape_of<T: DeserializeOwned>(tree: &Tree, found: Reasons) -> (Result<T, Reason>, Reasons) {
+    let refused = RefCell::new(found);
     let value = T::deserialize(Reader::new(tree, &refused));
     (value, refused.into_inner())
 }
@@ -386,35 +390,40 @@ fn yaml_refusal(error: &serde_saphyr::Error) -> String {
 /// that cannot be read is replaced, and what replaces it is never judged. The reading stops when
 /// the list is full, and no rule is judged then.
 fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
-    let (proposal, mut reasons) = shape_of::<Proposal>(tree);
+    let found = Reasons::beside_the_fault(is_another_fault(tree));
+    let (proposal, mut reasons) = shape_of::<Proposal>(tree, found);
     match proposal {
         Ok(proposal) if reasons.is_empty() => Ok(proposal),
         Ok(proposal) => {
             let fillers = validation::Fillers::of(&reasons);
-            only_the_fault(&mut reasons);
             if !reasons.is_full() {
                 validation::judge_beside(&proposal, &fillers, &mut reasons);
             }
             Err(ReadError::Invalid(reasons.given()))
         }
-        // The reading stopped: the reader gives every type a value until then.
+        // The reading stopped: the reader gives every type a value until then. A full list takes
+        // nothing more.
         Err(reason) => {
-            only_the_fault(&mut reasons);
             reasons.push(reason);
             Err(ReadError::Invalid(reasons.given()))
         }
     }
 }
 
-/// Another fault has other parameters: what is wrong is the fault.
-fn only_the_fault(reasons: &mut Reasons) {
-    if reasons.iter().any(is_another_fault) {
-        reasons.retain(|reason| is_another_fault(reason) || !reason.field.starts_with("fault."));
+/// Whether the document names a fault, and not the one of the contract, once.
+fn is_another_fault(tree: &Tree) -> bool {
+    let Some(Tree::Map(members)) = tree.get("fault") else {
+        return false;
+    };
+    let mut kinds = members.iter().filter(|(key, _)| key == "kind");
+    match (kinds.next(), kinds.next()) {
+        (None, _) => false,
+        (Some((_, Tree::Text(kind))), None) => {
+            let kind: StrDeserializer<'_, Reason> = kind.as_str().into_deserializer();
+            FaultKind::deserialize(kind).is_err()
+        }
+        _ => true,
     }
-}
-
-fn is_another_fault(reason: &Reason) -> bool {
-    reason.field == "fault.kind" && reason.problem != Problem::MissingField
 }
 
 /// A tagged enum of the contract, by its path, as a value its type reads.

@@ -325,6 +325,21 @@ fn a_document_gives_a_hundred_reasons_at_most() {
     }
 }
 
+/// Escapes are longer than what they stand for: the bound is on what is written.
+#[test]
+fn text_that_grows_when_it_is_escaped() {
+    let mut document = complete_value();
+    document["\u{300}".repeat(61)] = json!(1);
+    let [reason] = reasons(&document).try_into().expect("one");
+    assert!(reason.field.len() <= 256 + '…'.len_utf8(), "{reason}");
+    assert_eq!(reason.field, format!("{}…", "\\u{300}".repeat(36)));
+    // What needs no escape is cut by its characters alone.
+    let mut document = complete_value();
+    document["\u{1f600}".repeat(64)] = json!(1);
+    let [reason] = reasons(&document).try_into().expect("one");
+    assert_eq!(reason.field, "\u{1f600}".repeat(64));
+}
+
 /// 27 KB of defects took four seconds and gave 10 MB: the reading stops, and nothing is judged
 /// beside a list that is full.
 #[test]

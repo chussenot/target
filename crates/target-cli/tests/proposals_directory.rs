@@ -192,13 +192,69 @@ fn directory_of_files_with_thousands_of_defects() {
     assert_eq!(found.unread.len(), 30);
     let mut bytes = 0;
     for unread in &found.unread {
-        assert_eq!(unread.reasons.len(), 101, "{}", unread.file);
+        assert_eq!(unread.reasons.len(), 11, "{}", unread.file);
         let (last, listed) = unread.reasons.split_last().expect("reasons");
-        assert!(last.message.contains("more defects than the 100 reasons"));
+        assert!(last.message.contains("more defects than the 10 reasons"));
         assert!(listed.iter().all(|reason| !reason.message.contains("more")));
         bytes += serde_json::to_string(&unread.reasons).expect("JSON").len();
     }
-    assert!(bytes < 1_000_000, "{bytes}");
+    assert!(bytes < 100_000, "{bytes}");
+}
+
+/// Ten defects are ten reasons; one more is one entry.
+#[test]
+fn ten_reasons_of_a_file_and_one_more() {
+    let scratch = Scratch::new();
+    for count in [10, 11] {
+        let unknown: Vec<String> = (0..count).map(|n| format!("\"x{n}\": 0")).collect();
+        let path = fixtures().join("proposals/complete-json.json");
+        let text = fs::read_to_string(path).expect("the fixture");
+        let text = text.replacen('{', &format!("{{{},", unknown.join(",")), 1);
+        scratch.write(&format!("{count}.json"), &text);
+    }
+    let found = read(&scratch.0);
+    let [ten, eleven] = found.unread.as_slice() else {
+        panic!("{:?}", found.unread);
+    };
+    assert_eq!(ten.reasons.len(), 10);
+    assert_eq!(eleven.reasons.len(), 11);
+    assert_eq!(eleven.reasons[..10], ten.reasons);
+    assert_eq!(eleven.reasons[10].field, "");
+}
+
+/// The reasons of a whole directory are bounded, and every file is listed all the same.
+#[test]
+fn reasons_that_would_fill_the_answer() {
+    let scratch = Scratch::new();
+    let accents = "\u{300}".repeat(58);
+    let unknown: Vec<String> = (0..129).map(|n| format!("\"{accents}{n:03}\":0")).collect();
+    let text = format!("{{{}}}", unknown.join(","));
+    for index in 0..MAX_FILES {
+        scratch.write(&format!("{index:04}.json"), &text);
+    }
+    let found = read(&scratch.0);
+    assert_eq!(found.unread.len(), MAX_FILES);
+    assert_eq!(found.unread[0].reasons.len(), 11);
+    let reasons = found.unread.iter().flat_map(|unread| &unread.reasons);
+    let bytes: usize = reasons
+        .map(|reason| reason.field.len() + reason.message.len())
+        .sum();
+    assert!(bytes < 1_300_000, "{bytes}");
+    let cut = found
+        .unread
+        .iter()
+        .position(|unread| unread.reasons.len() == 1)
+        .expect("a file without its reasons");
+    assert!(cut > 100, "{cut}");
+    for unread in &found.unread[cut..] {
+        assert!(reason(&found, &unread.file).contains("its reasons are not listed"));
+    }
+    let answer: usize = found
+        .unread
+        .iter()
+        .map(|unread| serde_json::to_string(&unread.reasons).expect("JSON").len())
+        .sum();
+    assert!(answer < 2_500_000, "{answer}");
 }
 
 /// The first 1,000 names are read, whatever they hold, and the others listed.

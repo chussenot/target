@@ -31,7 +31,7 @@ pub(super) enum Tree {
 
 impl Tree {
     /// The value of a key of a mapping.
-    fn get(&self, key: &str) -> Option<&Self> {
+    pub(super) fn get(&self, key: &str) -> Option<&Self> {
         match self {
             Self::Map(members) => members
                 .iter()
@@ -141,18 +141,10 @@ fn joined(parent: &str, child: &str) -> String {
     }
 }
 
-/// Text of the document as a message shows it: on one line, and cut when long.
+/// Text of the document as a message shows it.
 pub(crate) fn shown(text: &str) -> String {
     const LONGEST: usize = 64;
-    let mut shown: String = text
-        .chars()
-        .take(LONGEST)
-        .flat_map(char::escape_debug)
-        .collect();
-    if text.chars().nth(LONGEST).is_some() {
-        shown.push('…');
-    }
-    shown
+    crate::text::shown(text, LONGEST)
 }
 
 /// The reader below refuses every document itself, with a path: serde has nothing to add.

@@ -32,6 +32,13 @@ pub const MAX_CONTENT_BYTES: u64 = 16 * 1024 * 1024;
 /// the others.
 pub const MAX_LEFT_LISTED: usize = 1_000;
 
+/// The most reasons listed for one unread file. When it has more, one last entry says so.
+pub const MAX_UNREAD_REASONS: usize = 10;
+
+/// The most bytes the reasons of the unread files take together, fields and messages. The first
+/// file whose reasons do not fit in what is left, and every one after it, is given a fixed one.
+pub const MAX_REASON_BYTES: usize = 1024 * 1024;
+
 /// What a proposals directory holds. Every file it reads is in one of the four lists, as is
 /// each it leaves aside up to [`MAX_LEFT_LISTED`], and the same directory always gives the same lists.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -165,6 +172,8 @@ pub fn read_directory(directory: &Path) -> Result<StoredProposals, DirectoryErro
             Err(reasons) => found.unread.push(UnreadFile { file, reasons }),
         }
     }
+    // Before what was left aside, whose reasons are short and in a bounded number.
+    shorten(&mut found.unread);
     beyond += left_aside.len().saturating_sub(MAX_LEFT_LISTED + 1);
     for (index, (file, bound)) in left_aside.into_iter().take(MAX_LEFT_LISTED + 1).enumerate() {
         let others = if index == MAX_LEFT_LISTED { beyond } else { 0 };
@@ -210,6 +219,26 @@ impl Bound {
         format!("the file was not read{after}: {why}")
     }
 }
+
+/// Keeps the reasons of the first files, as many as [`MAX_REASON_BYTES`] takes.
+fn shorten(unread: &mut [UnreadFile]) {
+    let mut left = Some(MAX_REASON_BYTES);
+    for file in unread {
+        let size: usize = file
+            .reasons
+            .iter()
+            .map(|reason| reason.field.len() + reason.message.len())
+            .sum();
+        left = left.and_then(|left| left.checked_sub(size));
+        if left.is_none() {
+            file.reasons = one(REASONS_LEFT_OUT);
+        }
+    }
+}
+
+const REASONS_LEFT_OUT: &str = "the file could not be read, and its reasons are not listed: those \
+                                of the files before it fill the list. `target proposal validate` \
+                                gives the reasons of one proposal";
 
 enum Document {
     Proposal(Box<StoredProposal>),
@@ -294,5 +323,17 @@ fn read_result(path: &Path, file: &str) -> Result<StoredResult, Vec<ReportReason
 }
 
 fn reported(reasons: Vec<target_proposal::Reason>) -> Vec<ReportReason> {
-    reasons.into_iter().map(ReportReason::from).collect()
+    let more = reasons.len() > MAX_UNREAD_REASONS;
+    let mut listed: Vec<ReportReason> = reasons
+        .into_iter()
+        .take(MAX_UNREAD_REASONS)
+        .map(ReportReason::from)
+        .collect();
+    if more {
+        listed.extend(one(format!(
+            "the document has more defects than the {MAX_UNREAD_REASONS} reasons listed here: \
+             correct these, then read the directory again"
+        )));
+    }
+    listed
 }
