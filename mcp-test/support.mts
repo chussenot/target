@@ -81,6 +81,8 @@ function logOf(name: string): string {
 
 let catalog: ChildProcess | undefined;
 let catalogs = 0;
+/** The fixture the catalog serves. */
+let current: string | undefined;
 /** Port 0 asks for a free one; the catalogs after the first take the same. */
 let catalogAddress = '127.0.0.1:0';
 
@@ -90,6 +92,7 @@ export async function serveCatalog(fixture: string): Promise<void> {
     await stop(catalog);
   }
   catalogs += 1;
+  current = fixture;
   const name = `catalog-${catalogs}`;
   catalog = start(
     name,
@@ -99,6 +102,21 @@ export async function serveCatalog(fixture: string): Promise<void> {
   );
   catalogAddress = await until(`the catalog ${fixture} listens`, async () =>
     logOf(name).match(/ on http:\/\/(127\.0\.0\.1:\d+), /)?.[1],
+  );
+}
+
+/** The same, unless it is served already, once the service answers from the snapshot of it. */
+export async function serveSnapshot(fixture: string): Promise<void> {
+  if (fixture === current) {
+    return;
+  }
+  const served = async () =>
+    ((await fromService('/api/v1/snapshots')) as { snapshot: { id: string } })
+      .snapshot.id;
+  const before = await served();
+  await serveCatalog(fixture);
+  await until(`the service serves ${fixture}`, async () =>
+    (await served()) !== before || undefined,
   );
 }
 
