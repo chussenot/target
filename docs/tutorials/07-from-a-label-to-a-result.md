@@ -221,12 +221,14 @@ target result attach proposals/hub-selector.yaml --from chaosresult.yaml --engin
 ```
 
 ```text
-attached: proposals/tgt-hub-selector-97126965a5.ae644542ab3c.result.yaml
+attached: proposals/tgt-hub-selector-97126965a5.671b43f20c31.result.yaml
 reading: supports
+Litmus selected: deployment hub-selector
 time of the run: 2026-12-30T21:45:22Z, from the ChaosEngine
 
 The outcome supports the hypothesis. It was observed once, in one environment.
 Every probe passed, from before the first deletion to the end of the run.
+A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with.
 The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result.
 A result changes no label, no rank and no dossier.
 ```
