@@ -42,9 +42,9 @@ Last in the dossier panel, for the selected target, on the snapshot of the view.
 | Draft | the label it is for and the other labels that give one; the hypothesis, the fault and the observation; each fact with its value, its [source](experiment-proposals.md#the-four-sources) and its evidence; the first ingest time of the snapshot, which is the age of the declared facts; the suggestions, apart from the values; what blocks an export | yes |
 | YAML | the bytes the API gives with `format=yaml`, to copy, and a link to the how-to | yes |
 | Refusal | that no experiment is proposed, the reason in words and its id. It is an answer, not an error | yes |
-| Stored proposals | those of the target, each with completeness, origin and results side by side; or that no proposals directory is configured | not yet |
-| Package | for a complete stored proposal, its files as text, to download one by one; or the refusal | not yet |
-| Results | each result in a block of its own: the reading, the verdict of Litmus, the probes, the time, and whether it was made for this version of the proposal | not yet |
+| Stored proposals | those of the target, each with completeness, origin and results side by side; or that no proposals directory is configured | yes |
+| Package | for a complete stored proposal, its files as text, to download one by one; or the refusal | yes |
+| Results | each result in a block of its own: the reading, the verdict of Litmus, the probes, the time, and whether it was made for this version of the proposal | yes |
 
 - No control saves, completes, approves, applies or starts anything: a draft is
   [completed in a file](../how-to/complete-a-draft-and-store-it.md), outside the plugin.

@@ -284,7 +284,7 @@ describe('ExperimentsSection', () => {
       const yaml = within(screen.getByTestId('target-experiments-yaml'));
       expect(yaml.getByRole('link', { name: HOW_TO })).toHaveAttribute(
         'href',
-        expect.stringMatching(/\/how-to\/export-a-proposal\/$/),
+        expect.stringMatching(/\/how-to\/complete-a-draft-and-store-it\/$/),
       );
       // The snapshot is the one the proposal names. The recorded answer has no header.
       expect(yaml.getByTestId('target-experiments-yaml-snapshot')).toHaveTextContent(
