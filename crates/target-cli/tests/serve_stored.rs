@@ -10,7 +10,7 @@
 //! | Stored proposals list endpoint | `stored_directory`, `filter_by_target`, `unknown_ref_in_the_filter`, `stored_proposal_whose_target_left_the_snapshot`, and `a_filter_keeps_what_is_not_a_proposal`, `the_list_is_answered_from_the_pinned_snapshot` |
 //! | Stored proposal endpoint | `stored_proposal_by_id`, `unknown_id`, `ambiguous_request`, and `an_id_is_never_a_path`, `an_id_several_files_have_is_not_served` |
 //! | Proposal as YAML over HTTP | `yaml_of_a_stored_proposal` |
-//! | Proposals directory is optional and only read | `no_directory_configured`, `directory_mounted_read_only`, `file_added_while_serving`, and `a_directory_that_cannot_be_read_is_a_failure_of_the_service` |
+//! | Proposals directory is optional and only read | `no_directory_configured`, `directory_mounted_read_only`, `file_added_while_serving`, and `the_directory_and_the_environments_given_at_start`, `a_directory_that_cannot_be_read_is_a_failure_of_the_service` |
 //! | Envelope exceptions | `package_and_results_carry_no_snapshot` |
 //! | Package endpoint | `package_of_the_complete_fixture`, `hashes_in_the_document`, `unknown_id_of_a_package`, and `package_equals_what_the_command_writes` |
 //! | Refusal answered with 200 and a typed body | `refused_package`, and `a_refused_package_names_each_field_it_concerns` |
@@ -30,7 +30,8 @@ use serde_json::{Value, json};
 use target_proposal::{ExperimentResult, Proposal};
 
 use serve_support::{
-    LogBuffer, Served, TempDir, assert_one_document, encoded, files, request, send, stored_dir,
+    LogBuffer, Served, Service, TempDir, assert_one_document, encoded, files, request, send,
+    stored_dir,
 };
 
 const HUB: &str = "component:default/hub-selector";
@@ -133,10 +134,16 @@ async fn write_method_refused_on_the_proposal_routes() {
     let directory = Directory::copy_of("stored");
     let served = Served::storing(&["workload-hints"], &directory.path(), &["kind-test"]);
     let before = files(&directory.path());
-    for method in ["POST", "PUT", "PATCH", "DELETE"] {
+    for method in [
+        "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "TRACE", "PROPFIND",
+    ] {
         for uri in every_request() {
             let answer = send(&served.app, request(method, &uri, &[])).await;
-            answer.assert_problem(405);
+            assert_eq!(answer.status, 405, "{method} {uri}");
+            if method != "HEAD" {
+                // The answer to a `HEAD` has no body.
+                answer.assert_problem(405);
+            }
             assert_eq!(answer.header("allow"), Some("GET"), "{method} {uri}");
         }
     }
@@ -479,6 +486,39 @@ async fn directory_mounted_read_only() {
             .iter()
             .all(|record| record["level"] != "ERROR")
     );
+}
+
+/// The options and the variables of the binary reach the routes, and its log names no file.
+#[test]
+fn the_directory_and_the_environments_given_at_start() {
+    let scratch = TempDir::new();
+    scratch.ingest_fixture("workload-hints", 1);
+    let directory = stored_dir("stored");
+    let directory = directory.to_str().expect("UTF-8");
+    let flags = [
+        "--proposals-dir",
+        directory,
+        "--allow-environment",
+        "kind-test",
+    ];
+    let variables = [
+        ("TARGET_PROPOSALS_DIR", directory),
+        ("TARGET_ALLOWED_ENVIRONMENTS", "staging,kind-test"),
+    ];
+    for (arguments, environment) in [(&flags[..], &[][..]), (&[][..], &variables[..])] {
+        let mut service = Service::start(&scratch.data_dir(), arguments, environment);
+        let listening =
+            service.wait_for_record("listening", |record| record["message"] == "listening");
+        assert_eq!(listening["proposals_directory"], true);
+        service.wait_for_readiness(200);
+        let answer = service.get(&package_of(COMPLETE), &[]);
+        assert!(
+            answer.body.contains("\"outcome\":\"package\""),
+            "{}",
+            answer.body
+        );
+        assert!(!service.log().contains("complete.yaml"));
+    }
 }
 
 /// A result of a proposal, made from the golden one of `complete`.

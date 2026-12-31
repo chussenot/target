@@ -32,7 +32,7 @@ mod serve_support;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use axum::body::Body;
 use axum::http::Request;
@@ -799,6 +799,40 @@ fn one_description_of_the_proposal() {
 
 /// The document is what the handlers and the response types give, and the schemas of the
 /// proposal beside them: none takes the name of another type.
+#[tokio::test]
+async fn routes_documented() {
+    let served = chain().json(OPENAPI).await;
+    for (route, parameter) in [
+        ("/api/v1/proposals", "ref"),
+        ("/api/v1/proposal", "id"),
+        ("/api/v1/proposal/package", "id"),
+        ("/api/v1/results", "proposal"),
+    ] {
+        let methods: Vec<&String> = served["paths"][route]
+            .as_object()
+            .unwrap_or_else(|| panic!("{route} is documented"))
+            .keys()
+            .collect();
+        assert_eq!(methods, ["get"], "{route}");
+        assert!(
+            parameters(&served, route)
+                .iter()
+                .any(|documented| documented["name"] == parameter),
+            "{route}: `{parameter}`"
+        );
+    }
+}
+
+/// `docs/reference/http-api.md` names every route of the contract.
+#[test]
+fn the_reference_lists_every_route() {
+    let page = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/reference/http-api.md");
+    let page = fs::read_to_string(page).expect("the reference");
+    for route in ENDPOINT_SET {
+        assert!(page.contains(&format!("| `{route}` |")), "{route}");
+    }
+}
+
 #[test]
 fn one_description_of_a_result() {
     let mut spliced = spliced_schemas(&document());
