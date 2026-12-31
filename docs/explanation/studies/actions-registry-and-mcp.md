@@ -123,6 +123,19 @@ It warns above 10,000 tokens, limits at 25,000 (`MAX_MCP_OUTPUT_TOKENS`), and sa
 50,000 characters to a file. Descriptions and server instructions are cut at 4,096 characters. Not
 covered: a dot in a tool name, and which of the two copies of an answer is counted.
 
+**7b. Claude Code 2.1.358, connected (run once, 2026-12-31, task 1.4).** To the server `target` of the test
+application, with a static token restricted to `mcp-actions` and `target`, in front of a stand-in for
+the service whose answer had a known size: 2,032 characters of compact JSON.
+
+- The tool `target.get-snapshot` is `mcp__target__target_get-snapshot` for the model: the dot becomes `_`.
+- The model received **one copy**: the `tool_result` was one string of 2,032 characters. The backend had
+  sent the answer twice, in `content` and in `structuredContent`; the client kept both in its own record.
+- The next request added 661 tokens, the call included: about 3 characters a token on this answer, a
+  list of entity references.
+- **Not observed: the size at which it warns or saves to a file, and which copies that check counts.** The answer was
+  far under it, and one run was made. The code in the binary is compiled: only its messages could be
+  read ("Large MCP response", "exceeds maximum allowed tokens"), not the computation.
+
 **8. Audit (run).** The MCP backend records an audit event per call with the subject of the token and the
 tool name. `coreServices.auditor` and the logger are available to the plugin.
 
@@ -163,8 +176,9 @@ route, and a large stored proposal, which is withheld.
 
 ## Confidence
 
-High on what was run. Medium on Claude Code: read only, no client was connected. No token was
-counted: 30,000 characters stands for 10,000 tokens at 3 characters a token, an assumption.
+High on what was run, one copy to the model included. Medium on the limits of Claude Code: they are read in
+its documentation, and no answer near them was sent. 30,000 characters stands for 10,000 tokens at 3
+characters a token: one answer of 2,032 characters agrees, which does not settle it for the others.
 
 ## Effect on the design
 
