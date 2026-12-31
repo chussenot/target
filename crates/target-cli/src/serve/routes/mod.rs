@@ -11,6 +11,9 @@
 //! | `/api/v1/graph/neighborhood`, `/api/v1/graph/path`, `/api/v1/graph/overview` | [`graph`] |
 //! | `/api/v1/whatif` | [`whatif`] |
 //! | `/api/v1/proposal` | [`proposal`] |
+//! | `/api/v1/proposal/package` | [`package`] |
+//! | `/api/v1/proposals` | [`proposals`] |
+//! | `/api/v1/results` | [`results`] |
 //! | `/api/v1/openapi.json` | [`openapi`] |
 //!
 //! A resource module exposes `pub fn routes() -> Routes` with its `GET` routes, written
@@ -35,7 +38,10 @@ pub mod dossier;
 pub mod graph;
 pub mod health;
 pub mod openapi;
+pub mod package;
 pub mod proposal;
+pub mod proposals;
+pub mod results;
 pub mod snapshots;
 pub mod targets;
 pub mod whatif;
@@ -107,5 +113,8 @@ pub fn api_v1() -> Routes {
         .merge(graph::routes())
         .merge(whatif::routes())
         .merge(proposal::routes())
+        .merge(package::routes())
+        .merge(proposals::routes())
+        .merge(results::routes())
         .merge(openapi::routes())
 }

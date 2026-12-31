@@ -35,7 +35,10 @@ The service answers `GET` only.
 | `/api/v1/graph/overview` | the dependency projection aggregated by system and by domain | bearer |
 | `/api/v1/graph/neighborhood` | the neighbourhood of one node of the dependency projection | bearer |
 | `/api/v1/graph/path` | the shortest declared dependency path from one node to another | bearer |
-| `/api/v1/proposal` | the [draft of an experiment proposal](experiment-proposals.md) for one target, or the refusal | bearer |
+| `/api/v1/proposal` | the [draft of an experiment proposal](experiment-proposals.md) for one target, or the refusal; or one stored proposal | bearer |
+| `/api/v1/proposal/package` | the [package](experiment-proposals.md#the-package) of a complete stored proposal, or the refusal | bearer |
+| `/api/v1/proposals` | the stored proposals, each with its [three facts](experiment-proposals.md#the-three-facts) | bearer |
+| `/api/v1/results` | the [results](experiment-proposals.md#results) of one proposal | bearer |
 | `/api/v1/openapi.json` | the OpenAPI document of the service | bearer |
 
 ## Parameters
@@ -44,7 +47,7 @@ All are query parameters. One the service does not know is ignored, not refused.
 
 | Route | Parameter | Takes |
 |---|---|---|
-| every one but the diff and `/api/v1/openapi.json` | `snapshot` | the id of the snapshot to answer from, 64 digits, never `latest`: the one served, by default, or the one served before |
+| every one but the diff, the package, the results and `/api/v1/openapi.json` | `snapshot` | the id of the snapshot to answer from, 64 digits, never `latest`: the one served, by default, or the one served before |
 | `/api/v1/snapshots/diff` | `from`, `to` | two ids of the data directory. Required |
 | `/api/v1/targets` | `sort` | a [dimension](metrics.md), smallest first; with a leading `-`, greatest first. `-blast-radius` by default |
 | | `kind`, `system`, `domain`, `owner`, `label` | the filters of [`target targets`](cli.md#target-targets); repeatable |
@@ -61,16 +64,43 @@ All are query parameters. One the service does not know is ignored, not refused.
 | | `direction` | `dependents`, `dependencies` or `both`, the default |
 | | `classes` | the [edge classes](glossary.md#edge-classes) to follow: the four of projection D, by default |
 | `/api/v1/graph/path` | `from`, `to` | the entity ref that requires, and the one required. Required |
-| `/api/v1/proposal` | `ref`, `edge` | an entity ref, or an edge id, `source class target`. Exactly one of the two, once |
+| `/api/v1/proposal` | `ref`, `edge`, `id` | an entity ref; an edge id, `source class target`; the id of a stored proposal. Exactly one of the three, once |
 | | `label` | the [label](labels.md) the draft is for; without it, the one [`target proposal draft`](cli.md#target-proposal-draft) chooses |
 | | `format` | `json`, by default, or `yaml` |
+| `/api/v1/proposal/package` | `id` | the id of a stored proposal. Required |
+| `/api/v1/proposals` | `ref` | the entity ref of a target: only the proposals about it. The other lists stay whole |
+| `/api/v1/results` | `proposal` | the id of a proposal. Required. One that no result names gives an empty list |
 
 A draft that is refused is an answer, `200` with `data.outcome` `refusal`, and always JSON. With
 `format=yaml` a draft is the proposal alone, as `application/yaml`. The header `X-Target-Snapshot`
 names its snapshot to a direct client; the Backstage proxy removes it, and the proposal holds the
-same id in `origin.snapshotId`.
+same id in `origin.snapshotId`. For `id` the body is the stored proposal, and the header names the
+snapshot that answered.
 
 `target dossier --format json` prints whole lists: `listLimit` is of the HTTP API only.
+
+## Stored proposals
+
+The service reads the [proposals directory](experiment-proposals.md#the-proposals-directory) its
+operator names with [`--proposals-dir`](cli.md#target-serve), whole, at each request for a stored
+proposal, a package or a result: a file added or changed is seen without a restart. It never writes
+in it.
+
+| When | Answer |
+|---|---|
+| no directory is configured | `proposals` and `results` give empty lists and say so in `data.noDirectory`; `proposal?id=` and `proposal/package` give `404`; drafts are answered |
+| the directory cannot be read | `500`, with the reason in the log; drafts are answered |
+| a file cannot be read | it is under `unread` in `proposals`, with its reasons, and breaks no other |
+| several files have the id | `404`: none of them is served. `proposals` lists them under `duplicates` |
+
+The package holds the bytes `target proposal export` writes for the same file and the same allowed
+environments, as text in one JSON document
+([ADR 0028](../explanation/decisions/0028-package-as-one-json-document.md)). A refused one is an
+answer, `200` with `data.outcome` `refusal`. The environments are those of
+[`--allow-environment`](cli.md#target-serve), none by default: a request cannot name or add one. The
+service talks to no cluster.
+
+The package and the results depend on no snapshot, and name none.
 
 ## Access
 

@@ -1,12 +1,13 @@
 //! "Published JSON Schema equals the contract" of `experiment-proposal-contract`: the committed
 //! file is the one the types give, and a JSON Schema validator reading it refuses what
-//! validation refuses for its shape, its types, its ranges or an unknown field.
+//! validation refuses for its shape, its types, its ranges or an unknown field. The schema of a
+//! result, which the OpenAPI document of the service holds, is judged the same way.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use target_proposal::{Proposal, schema_json};
+use target_proposal::{ExperimentResult, Proposal, result_schema_json, schema_json};
 
 mod common;
 
@@ -259,4 +260,50 @@ fn what_the_schema_does_not_refuse() {
     let probe = document["validation"]["probes"][0].clone();
     document["validation"]["probes"] = json!([probe, probe]);
     assert!(!valid(&document) && schema.is_valid(&document));
+}
+
+/// Every golden result is one, and what reading a result refuses for its shape is not.
+#[test]
+fn the_schema_of_a_result_is_what_a_reader_takes() {
+    let schema: Value =
+        serde_json::from_str(&result_schema_json().expect("a schema")).expect("JSON");
+    jsonschema::meta::validate(&schema).expect("a schema of its draft");
+    let schema = jsonschema::draft202012::new(&schema).expect("a JSON Schema");
+
+    let runs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/litmus/results");
+    let mut golden = Vec::new();
+    for run in fs::read_dir(runs).expect("the golden results") {
+        for file in fs::read_dir(run.expect("an entry").path()).expect("a directory") {
+            let text = fs::read_to_string(file.expect("an entry").path()).expect("a file");
+            golden.push(serde_saphyr::from_str::<Value>(&text).expect("YAML"));
+        }
+    }
+    assert!(golden.len() >= 10, "the golden results are found");
+    for result in &golden {
+        assert!(schema.is_valid(result), "{result}");
+    }
+
+    let reads = |value: &Value| ExperimentResult::from_yaml(&value.to_string()).is_ok();
+    let result = &golden[0];
+    assert!(reads(result));
+    let digest = result["proposalDigest"].as_str().expect("a digest");
+    for (pointer, wrong) in [
+        ("/kind", json!("Pod")),
+        ("/reading", json!("proven")),
+        ("/proposalId", Value::Null),
+        ("/proposalDigest", json!(digest.to_uppercase())),
+        ("/proposalDigest", json!(&digest[1..])),
+        ("/original/sha256", json!(format!("{digest}\n"))),
+        ("/counters", json!({"passedRuns": -1})),
+        ("/time", json!({"kind": "yesterday"})),
+        ("/probes", json!([{"name": "x"}])),
+        ("/chaosResult/surprise", json!("x")),
+        ("/surprise", json!("x")),
+    ] {
+        let mut changed = result.clone();
+        let (parent, member) = pointer.rsplit_once('/').expect("a path");
+        changed.pointer_mut(parent).expect("the parent")[member] = wrong;
+        assert!(!schema.is_valid(&changed), "the schema takes {pointer}");
+        assert!(!reads(&changed), "the reader takes {pointer}");
+    }
 }

@@ -58,6 +58,22 @@ export type WhatIfResponse = Schemas['Envelope_WhatIf'];
 export type WhatIfRequest = QueryOf<'getWhatIf'>;
 export type WhatIf = Schemas['WhatIf'];
 
+/** A draft of an experiment proposal, or the refusal to give one: `data.outcome` says which. */
+export type ProposalResponse = Schemas['Envelope_DraftAnswer'];
+/**
+ * A draft is asked for by the ref of a target. As JSON or as YAML by two methods: `format` is
+ * theirs. The section of a target asks for no edge, and a stored proposal is asked for by its id.
+ */
+export type ProposalRequest = Required<Pick<QueryOf<'getProposal'>, 'ref'>> &
+  Omit<QueryOf<'getProposal'>, 'ref' | 'edge' | 'id' | 'format'>;
+export type Draft = Extract<ProposalResponse['data'], { outcome: 'draft' }>;
+export type DraftRefusal = Extract<ProposalResponse['data'], { outcome: 'refusal' }>;
+export type Proposal = Schemas['Proposal'];
+export type ProposalFault = Schemas['ProposalFault'];
+export type ProposalProbe = Schemas['ProposalProbe'];
+/** Where one fact of a proposal comes from: its source, its rule, its evidence. */
+export type ProposalResolutionEntry = Schemas['ProposalResolutionEntry'];
+
 /** What every JSON answer of the API carries beside its data. */
 export type Provenance = {
   snapshot: SnapshotInfo;

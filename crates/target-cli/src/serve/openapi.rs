@@ -23,8 +23,16 @@ use utoipa::openapi::security::{Http, HttpAuthScheme, SecurityScheme};
 use utoipa::openapi::{ContentBuilder, OpenApi as Document, Ref, RefOr};
 use utoipa::{IntoParams, IntoResponses, Modify, OpenApi};
 
+use target_core::dto::proposal::DraftAnswer;
+
 use super::problem::{self, PROBLEM_JSON};
-use super::routes::{coverage, dossier, graph, openapi, proposal, snapshots, targets, whatif};
+use super::routes::package::PackageAnswer;
+use super::routes::proposal::StoredProposalAnswer;
+use super::routes::results::ResultsAnswer;
+use super::routes::{
+    coverage, dossier, graph, openapi, package, proposal, proposals, results, snapshots, targets,
+    whatif,
+};
 use super::splice;
 
 /// The name of the security scheme of the document.
@@ -41,8 +49,8 @@ pub const BEARER: &str = "bearer";
                        and what-if results. Everything is read from declared dependencies: a \
                        blast radius is an upper bound over declared dependencies, never a \
                        measured impact. Every route answers GET only and reads no request \
-                       body. Entity refs, edge ids and snapshot ids travel as query \
-                       parameters. An error is an RFC 9457 problem document."
+                       body. Entity refs, edge ids, snapshot ids and proposal ids travel \
+                       as query parameters. An error is an RFC 9457 problem document."
     ),
     paths(
         snapshots::snapshots,
@@ -55,9 +63,14 @@ pub const BEARER: &str = "bearer";
         graph::overview,
         whatif::compute,
         proposal::read,
+        package::read,
+        proposals::list,
+        results::list,
         openapi::read,
     ),
-    components(schemas(problem::Document)),
+    // An alternative of an answer refers to its envelope, which holds its payload written in
+    // full: the payload is named here to have a schema of its own too.
+    components(schemas(problem::Document, DraftAnswer, StoredProposalAnswer, PackageAnswer, ResultsAnswer)),
     security(("bearer" = [])),
     tags(
         (name = "snapshots", description = "What the data directory stores, and how two stored snapshots differ."),
@@ -106,7 +119,7 @@ pub fn document() -> Document {
 pub fn document_json() -> &'static str {
     static JSON: LazyLock<String> = LazyLock::new(|| {
         // Trees of strings, numbers and maps with string keys: nothing to fail on.
-        let mut text = splice::with_the_proposal(&document()).unwrap_or_default();
+        let mut text = splice::with_the_contracts(&document()).unwrap_or_default();
         text.push('\n');
         text
     });
@@ -240,6 +253,37 @@ impl IntoResponses for Missing {
                  holds no such entity, edge or stored snapshot. The `type` says which.",
             )
             .build(),
+        )])
+    }
+}
+
+/// `404` of a route that also answers a stored proposal.
+#[derive(Debug)]
+pub struct MissingOrNotStored;
+
+impl IntoResponses for MissingOrNotStored {
+    fn responses() -> BTreeMap<String, RefOr<Response>> {
+        responses(vec![(
+            "404",
+            refusal(
+                "The service does not hold the snapshot `snapshot` names, or the snapshot \
+                 holds no such entity, edge or stored snapshot. The `type` says which. Or no \
+                 stored proposal is served under `id`.",
+            )
+            .build(),
+        )])
+    }
+}
+
+/// `404` of a route that reads a stored proposal and no snapshot.
+#[derive(Debug)]
+pub struct NotStored;
+
+impl IntoResponses for NotStored {
+    fn responses() -> BTreeMap<String, RefOr<Response>> {
+        responses(vec![(
+            "404",
+            refusal("No stored proposal is served under `id`.").build(),
         )])
     }
 }

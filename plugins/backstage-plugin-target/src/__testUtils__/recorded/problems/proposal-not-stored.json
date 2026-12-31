@@ -1,0 +1,6 @@
+{
+  "type": "urn:target:problem:proposal-not-stored",
+  "title": "No stored proposal has this id",
+  "status": 404,
+  "detail": "no stored file that can be read has the id `tgt-nope-0000000000`"
+}

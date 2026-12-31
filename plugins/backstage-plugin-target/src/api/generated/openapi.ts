@@ -166,8 +166,92 @@ export interface paths {
          *     the proposal alone, the bytes the command prints, and the snapshot id travels in
          *     `X-Target-Snapshot`; it is also the `origin.snapshotId` of the proposal. A refusal stays
          *     JSON.
+         *
+         *     With `id` the answer is the stored proposal of that id instead, whole, with its digest and
+         *     the three facts `/api/v1/proposals` lists; with `format=yaml`, the proposal alone.
          */
         get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposal/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The Litmus package of a complete stored proposal.
+         * @description The files `target proposal export` writes for the same file and the same allowed
+         *     environments, byte for byte, each with its path, its SHA-256 and its text. The engine among
+         *     them is stopped: somebody else reviews, applies and starts it. TARGET runs no experiment,
+         *     writes no file and builds no archive.
+         *
+         *     `data.outcome` is `package` or `refusal`. A refusal is an answer and not an error, with a
+         *     stable reason: the proposal is incomplete, say, or the operator of the service did not allow
+         *     its environment. No parameter allows one.
+         *
+         *     The answer depends on no snapshot and names none.
+         */
+        get: operations["getProposalPackage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The stored proposals, with their three facts.
+         * @description Each proposal of the proposals directory with its file, id, digest, title, target and label,
+         *     and three facts that are read separately: whether it is complete, whether the label it comes
+         *     from still holds on the snapshot, and its results. Nothing is stored: the directory is read
+         *     at each request and never written. The files that could not be read are listed apart, with
+         *     their reasons. The document `target proposal status --format json` prints.
+         *
+         *     The texts of a proposal are those of its file, which anybody who can write in the directory
+         *     wrote: show them as text.
+         */
+        get: operations["listProposals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The results of a stored proposal.
+         * @description Every result file of the proposals directory that names the id, whole, with whether it was
+         *     made for the version that is stored or for another one. Each is what one run gave, observed
+         *     once, in one environment, by somebody else than TARGET: it changes no label and no rank.
+         *
+         *     The answer depends on no snapshot and names none. The texts are those of the files, which
+         *     anybody who can write in the directory wrote: show them as text.
+         */
+        get: operations["listResults"];
         put?: never;
         post?: never;
         delete?: never;
@@ -475,6 +559,18 @@ export interface components {
             /** @description The id of the record. */
             id: string;
         };
+        /** @description Whether a proposal is complete. */
+        CompletenessFact: {
+            /** @description Complete or not. */
+            outcome: components["schemas"]["CompletenessName"];
+            /** @description What is left for a person. Empty when it is complete. */
+            reasons: components["schemas"]["ReportReason"][];
+        };
+        /**
+         * @description Whether a valid proposal is complete.
+         * @enum {string}
+         */
+        CompletenessName: "complete" | "incomplete";
         /**
          * @description How complete the catalog is around the target: a level derived from four pass/fail
          *     checks, each shown with its input. It describes what the catalog declares and is no
@@ -845,6 +941,13 @@ export interface components {
          * @enum {string}
          */
         DraftRefusalReason: "multi-provider-api" | "api-without-provider" | "resource-without-hints" | "edge-target" | "cycle-member" | "label-not-supported" | "label-not-carried" | "no-label";
+        /** @description An id that several files have. */
+        DuplicateEntry: {
+            /** @description The names of the files, sorted. */
+            files: string[];
+            /** @description The id. */
+            id: string;
+        };
         /**
          * @description What a stored edge means. Which classes are dependencies is decided by the projections.
          * @enum {string}
@@ -1159,6 +1262,61 @@ export interface components {
                 statement?: string;
                 /** @description The node the path ends at: the one required. */
                 to: string;
+            };
+            /** @description The snapshot the response was read from. */
+            snapshot: components["schemas"]["SnapshotInfo"];
+            /** @description The version of the tool that computed the response. */
+            toolVersion: string;
+        };
+        /** @description One response: where it was read from, how it was computed, and what it says. */
+        Envelope_ProposalsReport: {
+            /** @description The analysis configuration in force. */
+            analysis: components["schemas"]["AnalysisInfo"];
+            /** @description What a proposals directory holds, with the three facts of each proposal. */
+            data: {
+                /** @description The ids that several files have, sorted. None of these files is listed as a proposal. */
+                duplicates: components["schemas"]["DuplicateEntry"][];
+                /**
+                 * @description Says that no proposals directory is configured, which is why every list is empty. Absent
+                 *     when one is.
+                 */
+                noDirectory?: string;
+                /** @description The valid proposals, complete or not, sorted by id. */
+                proposals: components["schemas"]["ProposalEntry"][];
+                /**
+                 * @description The results whose proposal is not listed: no file has its id, or several have it.
+                 *     Sorted by file name.
+                 */
+                resultsWithoutProposal: components["schemas"]["ResultFact"][];
+                /** @description The files that could not be read, sorted by name. */
+                unread: components["schemas"]["UnreadEntry"][];
+            };
+            /** @description The snapshot the response was read from. */
+            snapshot: components["schemas"]["SnapshotInfo"];
+            /** @description The version of the tool that computed the response. */
+            toolVersion: string;
+        };
+        /** @description One response: where it was read from, how it was computed, and what it says. */
+        Envelope_StoredProposalAnswer: {
+            /** @description The analysis configuration in force. */
+            analysis: components["schemas"]["AnalysisInfo"];
+            /** @description A stored proposal: the document, and three facts that are read separately. */
+            data: {
+                /** @description Whether something is left for a person, from the file alone. */
+                completeness: components["schemas"]["CompletenessFact"];
+                /** @description Its digest: which version of it is stored. */
+                digest: string;
+                /** @description The name of its file. */
+                file: string;
+                /** @description Whether the label it comes from still holds, from the snapshot. */
+                origin: components["schemas"]["OriginFact"];
+                /** @description The proposal, as stored: valid, complete or not. */
+                proposal: components["schemas"]["Proposal"];
+                /**
+                 * @description Its results, from the result files: those of this version first, then by file name.
+                 *     Empty when there is none.
+                 */
+                results: components["schemas"]["ResultFact"][];
             };
             /** @description The snapshot the response was read from. */
             snapshot: components["schemas"]["SnapshotInfo"];
@@ -1488,6 +1646,117 @@ export interface components {
             entities: components["schemas"]["EntityRef"][];
             /** @description The configured type. Matched exactly. */
             type: string;
+        };
+        /**
+         * ExperimentResult
+         * @description The result of one run, bound to one version of a proposal.
+         */
+        ExperimentResult: {
+            /** @description The version of the contract. */
+            apiVersion: components["schemas"]["ExperimentResultApiVersion"];
+            /** @description Which `ChaosResult` it was. */
+            chaosResult: components["schemas"]["ExperimentResultChaosResultIdentity"];
+            /** @description The runs of the engine so far, this one included. */
+            counters: components["schemas"]["ExperimentResultCounters"];
+            /** @description What Litmus says of an error of the experiment itself. */
+            errorOutput?: components["schemas"]["ExperimentResultErrorOutput"];
+            /** @description The reading in words, with its limits. */
+            explanation: string[];
+            /** @description What the document is. */
+            kind: components["schemas"]["ExperimentResultResultKind"];
+            /** @description The file the result was made from. It is not copied. */
+            original: components["schemas"]["ExperimentResultOriginalFile"];
+            /** @description The phase, as Litmus gave it. */
+            phase: string;
+            /** @description Every probe, in the order of the original. */
+            probes: components["schemas"]["ExperimentResultProbeOutcome"][];
+            /** @description The whole digest of the proposal: which version of it was run. */
+            proposalDigest: string;
+            /** @description The id of the proposal. */
+            proposalId: string;
+            /** @description What the outcome says of the hypothesis. */
+            reading: components["schemas"]["ExperimentResultReading"];
+            /** @description When the run was. */
+            time: components["schemas"]["ExperimentResultRunTime"];
+            /** @description The verdict, as Litmus gave it. */
+            verdict: string;
+        };
+        /** @description The version of the contract. */
+        ExperimentResultApiVersion: "target.internal/v1alpha1";
+        /** @description The identifiers of a `ChaosResult`. */
+        ExperimentResultChaosResultIdentity: {
+            /** @description The uid of the engine, when the label is there. */
+            chaosUid?: string;
+            /** @description The job of the run, when the label is there: a run stopped after its start loses it. */
+            jobName?: string;
+            /** @description Its name. */
+            name: string;
+            /** @description Its namespace. */
+            namespace: string;
+            /** @description Its uid: the same for every run of one engine name. */
+            uid: string;
+        };
+        /**
+         * @description The counters of a `ChaosResult`: they add up over the runs of one engine. One the original does
+         *     not give is absent.
+         */
+        ExperimentResultCounters: {
+            /**
+             * Format: uint64
+             * @description Runs that failed.
+             */
+            failedRuns?: number;
+            /**
+             * Format: uint64
+             * @description Runs that passed.
+             */
+            passedRuns?: number;
+            /**
+             * Format: uint64
+             * @description Runs that were stopped.
+             */
+            stoppedRuns?: number;
+        };
+        /** @description What Litmus says of an error, without the URLs. */
+        ExperimentResultErrorOutput: {
+            /** @description Its code. */
+            errorCode?: string;
+            /** @description The reason. */
+            reason?: string;
+        };
+        /** @description The file a result was made from. */
+        ExperimentResultOriginalFile: {
+            /** @description Its name, without a directory. */
+            fileName: string;
+            /** @description The SHA-256 of its bytes, in lower-case hexadecimal. */
+            sha256: string;
+        };
+        /** @description What one probe of a run gave. */
+        ExperimentResultProbeOutcome: {
+            /** @description What Litmus says of it, without the URLs. */
+            description?: string;
+            /** @description The name Litmus knows it by. */
+            name: string;
+            /** @description What it was for. */
+            role: components["schemas"]["ExperimentResultProbeOutcomeRole"];
+            /** @description Its verdict, as Litmus gave it. */
+            verdict: string;
+        };
+        /** @description What a probe of a run was for. */
+        ExperimentResultProbeOutcomeRole: "precondition" | "hypothesis" | "unknown";
+        /** @description What an outcome says of a hypothesis: observed once, in one environment. */
+        ExperimentResultReading: "supports" | "contradicts" | "inconclusive";
+        /** @description The kind of a result document. */
+        ExperimentResultResultKind: "ResilienceExperimentResult";
+        /** @description When a run was. The time of the attachment is never recorded. */
+        ExperimentResultRunTime: {
+            /** @description The time, in UTC: `2026-01-31T12:00:00Z`. */
+            at: string;
+            /** @constant */
+            kind: "chaosEngine";
+        } | {
+            /** @constant */
+            kind: "notKnown";
         };
         /**
          * @description What the target itself requires. Nodes of an excluded type are in no list and in no
@@ -1995,6 +2264,46 @@ export interface components {
              */
             operations: components["schemas"]["Operation"][];
         };
+        /**
+         * @description One value of an origin that is no longer what the analysis gives. The texts come from a file
+         *     anybody can write: they are escaped, and cut when long.
+         */
+        OriginDifference: {
+            /** @description The difference in words. */
+            explanation: string;
+            /**
+             * @description The path of the value in the proposal, such as
+             *     `origin.analysis.thresholds.potentialSpofFloor`. `origin.labelId` when the target no
+             *     longer carries the label.
+             */
+            field: string;
+            /** @description The value now, in the same form. Absent when there is none. */
+            now?: string;
+            /** @description The value in the proposal. Of a list, the items the other side does not hold. */
+            proposal: string;
+        };
+        /**
+         * @description Whether the label a stored proposal comes from is still what the served snapshot gives, under
+         *     the analysis configuration in force (spec `execution-results`, "Origin comparison"). Computed
+         *     each time it is asked, and written nowhere.
+         */
+        OriginFact: {
+            /** @description Each difference, in the order of the contract. Empty but for `changed`. */
+            differences: components["schemas"]["OriginDifference"][];
+            /** @description What the comparison does not read, in words: to show wherever the fact is. */
+            notCompared: string;
+            /** @description What the comparison found. */
+            outcome: components["schemas"]["OriginOutcome"];
+            /** @description The snapshot the proposal says its label was computed on. */
+            proposalSnapshotId: string;
+            /** @description The snapshot the label was recomputed on. Absent when none is served. */
+            servedSnapshotId?: string;
+        };
+        /**
+         * @description What the comparison of an origin found.
+         * @enum {string}
+         */
+        OriginOutcome: "current" | "changed" | "gone" | "unknown";
         /** @description The dependency projection aggregated twice: by system and by domain. */
         Overview: {
             /**
@@ -2014,6 +2323,46 @@ export interface components {
              * @description The number of nodes of an excluded type: in no group.
              */
             excludedNodes: number;
+        };
+        /** @description The package of a proposal, or why there is none. */
+        PackageAnswer: {
+            /** @description The files, sorted by path. */
+            files: components["schemas"]["PackagedFile"][];
+            /** @description The version of Litmus the files are for. */
+            litmusVersion: string;
+            /** @enum {string} */
+            outcome: "package";
+            /** @description Its digest: which version of it the files are made from. */
+            proposalDigest: string;
+            /** @description The id of the proposal. */
+            proposalId: string;
+        } | {
+            /** @description The reason in words. */
+            explanation: string;
+            /** @enum {string} */
+            outcome: "refusal";
+            /** @description Its digest: which version of it is refused. */
+            proposalDigest: string;
+            /** @description The id of the proposal. */
+            proposalId: string;
+            /** @description The stable id of the reason. */
+            reason: components["schemas"]["PackageRefusalReason"];
+            /** @description The fields of the proposal it concerns, each with what is wrong. Never empty. */
+            reasons: components["schemas"]["ReportReason"][];
+        };
+        /**
+         * @description Why a proposal gives no package: the ids of `target proposal export`.
+         * @enum {string}
+         */
+        PackageRefusalReason: "invalid" | "incomplete" | "unsupported-fault" | "unsupported-parameter" | "environment-not-allowed" | "litmus-version-mismatch";
+        /** @description One file of a package. */
+        PackagedFile: {
+            /** @description Its path in the package, with `/` between its parts. */
+            path: string;
+            /** @description The SHA-256 of the UTF-8 bytes of `text`, in lower-case hexadecimal. */
+            sha256: string;
+            /** @description Its text, whole. */
+            text: string;
         };
         /**
          * @description The one parse status of a definition.
@@ -2188,6 +2537,8 @@ export interface components {
             /** @description The text, as written. */
             text: string;
         };
+        /** @description The JSON answers, for the OpenAPI document: what is asked says which. */
+        ProposalAnswer: components["schemas"]["Envelope_DraftAnswer"] | components["schemas"]["Envelope_StoredProposalAnswer"];
         /** @description The version of the contract. */
         ProposalApiVersion: "target.internal/v1alpha1";
         /** @description The kind of a proposal document. */
@@ -2198,6 +2549,30 @@ export interface components {
             snapshotId: string;
             /** @description The target of the dossier, by ref. */
             targetRef: string;
+        };
+        /** @description One stored proposal: which one it is, and three facts that are read separately. */
+        ProposalEntry: {
+            /** @description Whether something is left for a person, from the file alone. */
+            completeness: components["schemas"]["CompletenessFact"];
+            /** @description Its digest: which version of it is stored. */
+            digest: string;
+            /** @description The name of its file. */
+            file: string;
+            /** @description Its id. */
+            id: string;
+            /** @description The label it comes from. */
+            labelId: components["schemas"]["LabelId"];
+            /** @description Whether the label it comes from still holds, from the snapshot. */
+            origin: components["schemas"]["OriginFact"];
+            /**
+             * @description Its results, from the result files: those of this version first, then by file name.
+             *     Empty when there is none.
+             */
+            results: components["schemas"]["ResultFact"][];
+            /** @description The target of its origin. */
+            targetRef: string;
+            /** @description Its title. */
+            title: string;
         };
         /** @description What the executor needs. No credential. */
         ProposalExecutionRequirements: {
@@ -2553,6 +2928,25 @@ export interface components {
         };
         /** @description The kinds of workload. */
         ProposalWorkloadKind: "deployment" | "statefulset" | "daemonset";
+        /** @description What a proposals directory holds, with the three facts of each proposal. */
+        ProposalsReport: {
+            /** @description The ids that several files have, sorted. None of these files is listed as a proposal. */
+            duplicates: components["schemas"]["DuplicateEntry"][];
+            /**
+             * @description Says that no proposals directory is configured, which is why every list is empty. Absent
+             *     when one is.
+             */
+            noDirectory?: string;
+            /** @description The valid proposals, complete or not, sorted by id. */
+            proposals: components["schemas"]["ProposalEntry"][];
+            /**
+             * @description The results whose proposal is not listed: no file has its id, or several have it.
+             *     Sorted by file name.
+             */
+            resultsWithoutProposal: components["schemas"]["ResultFact"][];
+            /** @description The files that could not be read, sorted by name. */
+            unread: components["schemas"]["UnreadEntry"][];
+        };
         /**
          * @description One investigation question: a fixed template filled with ids and counts of the dossier.
          *     It names no tool and no experiment.
@@ -2575,6 +2969,11 @@ export interface components {
          * @enum {string}
          */
         QuestionTemplate: "api-consumers" | "shared-resource" | "cycle" | "mitigation";
+        /**
+         * @description What an outcome says of a hypothesis.
+         * @enum {string}
+         */
+        ReadingName: "supports" | "contradicts" | "inconclusive";
         /** @description The records of one sort that differ between two snapshots. */
         RecordChanges: {
             /** @description The ids present only in B, sorted. */
@@ -2651,6 +3050,13 @@ export interface components {
             /** @description The entity ref. */
             ref: string;
         };
+        /** @description A reason: a field, and a sentence that names it. */
+        ReportReason: {
+            /** @description The path of the field. Empty for the whole document. */
+            field: string;
+            /** @description What is wrong, in words. */
+            message: string;
+        };
         /** @description One resource surface. */
         ResourceSurface: {
             /**
@@ -2669,6 +3075,68 @@ export interface components {
             shared: boolean;
             /** @description The declared type of the Resource. Catalog text: untrusted. */
             type: string | null;
+        };
+        /** @description One result file: what one run gave, observed once, in one environment. It changes no label. */
+        ResultEntry: {
+            /** @description The name of the file. */
+            file: string;
+            /** @description The document of the file. */
+            result: components["schemas"]["ExperimentResult"];
+            /** @description The reading in a sentence. */
+            summary: string;
+            /**
+             * @description Whether the version that was run is the one stored. Absent when no stored proposal is
+             *     served under the id.
+             */
+            version?: components["schemas"]["ResultVersion"];
+        };
+        /** @description One result file: what one run gave, observed once, in one environment. It changes no label. */
+        ResultFact: {
+            /** @description Why it reads so, with its limits: the text of the file. */
+            explanation: string[];
+            /** @description The name of the file. */
+            file: string;
+            /** @description The digest of the version that was run. */
+            proposalDigest: string;
+            /** @description The id of the proposal it is of. */
+            proposalId: string;
+            /** @description What the outcome says of the hypothesis. */
+            reading: components["schemas"]["ReadingName"];
+            /** @description The reading in a sentence. */
+            summary: string;
+            /** @description When the run was. */
+            time: components["schemas"]["RunTimeFact"];
+            /** @description The verdict, as Litmus gave it. */
+            verdict: string;
+            /** @description Whether that is the version stored. Absent when the proposal is not listed. */
+            version?: components["schemas"]["ResultVersion"];
+        };
+        /**
+         * @description Which version of the stored proposal a result is of.
+         * @enum {string}
+         */
+        ResultVersion: "this" | "another";
+        /** @description The results of one proposal. */
+        ResultsAnswer: {
+            /**
+             * @description Says that no proposals directory is configured, which is why the list is empty. Absent
+             *     when one is.
+             */
+            noDirectory?: string;
+            /** @description The id asked. */
+            proposalId: string;
+            /** @description Its results: those of the version stored first, then by file name. */
+            results: components["schemas"]["ResultEntry"][];
+        };
+        /** @description When a run was. */
+        RunTimeFact: {
+            /** @description The time, in UTC. */
+            at: string;
+            /** @enum {string} */
+            kind: "chaosEngine";
+        } | {
+            /** @enum {string} */
+            kind: "notKnown";
         };
         /**
          * @description A list of ids too long to repeat on every row: its exact size and its first ids.
@@ -2823,6 +3291,24 @@ export interface components {
              * @description The distinct declared systems.
              */
             systems: number;
+        };
+        /** @description A stored proposal: the document, and three facts that are read separately. */
+        StoredProposalAnswer: {
+            /** @description Whether something is left for a person, from the file alone. */
+            completeness: components["schemas"]["CompletenessFact"];
+            /** @description Its digest: which version of it is stored. */
+            digest: string;
+            /** @description The name of its file. */
+            file: string;
+            /** @description Whether the label it comes from still holds, from the snapshot. */
+            origin: components["schemas"]["OriginFact"];
+            /** @description The proposal, as stored: valid, complete or not. */
+            proposal: components["schemas"]["Proposal"];
+            /**
+             * @description Its results, from the result files: those of this version first, then by file name.
+             *     Empty when there is none.
+             */
+            results: components["schemas"]["ResultFact"][];
         };
         /** @description The ids that support one label. A list the rule of the label does not read is empty. */
         Supporting: {
@@ -3148,6 +3634,13 @@ export interface components {
             /** @description The statement, each id between backticks. */
             text: string;
         };
+        /** @description A file that could not be read, or that is not what its name says. */
+        UnreadEntry: {
+            /** @description The name of the file. */
+            file: string;
+            /** @description Why. Never empty. */
+            reasons: components["schemas"]["ReportReason"][];
+        };
         /** @description One API whose status is neither `parsed` nor `partial`. */
         UnusableDefinition: {
             /** @description The detected format. */
@@ -3170,6 +3663,54 @@ export interface components {
              * @description The number of such APIs.
              */
             count: number;
+        };
+        /** @description One response that depends on no snapshot, and says so by naming none. */
+        VersionEnvelope_PackageAnswer: {
+            /** @description The package of a proposal, or why there is none. */
+            data: {
+                /** @description The files, sorted by path. */
+                files: components["schemas"]["PackagedFile"][];
+                /** @description The version of Litmus the files are for. */
+                litmusVersion: string;
+                /** @enum {string} */
+                outcome: "package";
+                /** @description Its digest: which version of it the files are made from. */
+                proposalDigest: string;
+                /** @description The id of the proposal. */
+                proposalId: string;
+            } | {
+                /** @description The reason in words. */
+                explanation: string;
+                /** @enum {string} */
+                outcome: "refusal";
+                /** @description Its digest: which version of it is refused. */
+                proposalDigest: string;
+                /** @description The id of the proposal. */
+                proposalId: string;
+                /** @description The stable id of the reason. */
+                reason: components["schemas"]["PackageRefusalReason"];
+                /** @description The fields of the proposal it concerns, each with what is wrong. Never empty. */
+                reasons: components["schemas"]["ReportReason"][];
+            };
+            /** @description The version of the tool that computed the response. */
+            toolVersion: string;
+        };
+        /** @description One response that depends on no snapshot, and says so by naming none. */
+        VersionEnvelope_ResultsAnswer: {
+            /** @description The results of one proposal. */
+            data: {
+                /**
+                 * @description Says that no proposals directory is configured, which is why the list is empty. Absent
+                 *     when one is.
+                 */
+                noDirectory?: string;
+                /** @description The id asked. */
+                proposalId: string;
+                /** @description Its results: those of the version stored first, then by file name. */
+                results: components["schemas"]["ResultEntry"][];
+            };
+            /** @description The version of the tool that computed the response. */
+            toolVersion: string;
         };
         /** @description One what-if. */
         WhatIf: {
@@ -3886,16 +4427,22 @@ export interface operations {
             query?: {
                 /**
                  * @description The entity ref of the target the draft is for: a Component, an API or a Resource of
-                 *     the dependency projection. Give `ref` or `edge`, and not both.
+                 *     the dependency projection. Give one of `ref`, `edge` and `id`.
                  * @example component:default/orders
                  */
                 ref?: string;
                 /**
                  * @description The id of a declared dependency edge, `source class target` as every response writes
-                 *     it. No draft is given for an edge: the answer is a refusal that says why. Give `ref`
-                 *     or `edge`, and not both.
+                 *     it. No draft is given for an edge: the answer is a refusal that says why. Give one
+                 *     of `ref`, `edge` and `id`.
                  */
                 edge?: string;
+                /**
+                 * @description The id of a stored proposal, as `/api/v1/proposals` lists it: the answer is that
+                 *     proposal, and no draft is made. Give one of `ref`, `edge` and `id`.
+                 * @example tgt-hub-selector-97126965a5
+                 */
+                id?: string;
                 /**
                  * @description The label the draft is for. Without the parameter: the first the target carries of
                  *     `potential-spof`, `fan-in-hub` and `transit-point`; `shared-api` for an API.
@@ -3919,16 +4466,215 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The draft or the refusal: JSON by default, in the envelope of its snapshot. With `format=yaml` a draft is the text of a YAML document of the schema `Proposal`, and a refusal is JSON. */
+            /** @description The draft or the refusal: JSON by default, in the envelope of its snapshot. With `format=yaml` a draft is the text of a YAML document of the schema `Proposal`, and a refusal is JSON. For `id`, the stored proposal in the same envelope, or its YAML. */
             200: {
                 headers: {
-                    /** @description The id of the snapshot the draft was made from. Present with a YAML body, which has no envelope to carry it. */
+                    /** @description The id of the snapshot the draft was made from. Present with a YAML body, which has no envelope to carry it. For a stored proposal, the snapshot that answered: its own is in `origin.snapshotId`. */
                     "X-Target-Snapshot"?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Envelope_DraftAnswer"];
+                    "application/json": components["schemas"]["ProposalAnswer"];
                     "application/yaml": string;
+                };
+            };
+            /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists. */
+            401: {
+                headers: {
+                    /** @description Always `Bearer`. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service does not hold the snapshot `snapshot` names, or the snapshot holds no such entity, edge or stored snapshot. The `type` says which. Or no stored proposal is served under `id`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state. */
+            405: {
+                headers: {
+                    /** @description Always `GET`. */
+                    Allow?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request carries a body. The service reads none. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service failed. The reason is in its log, never in the response. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before asking again. Present when too many computations are running. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getProposalPackage: {
+        parameters: {
+            query: {
+                /**
+                 * @description The id of a stored proposal, as `/api/v1/proposals` lists it. No parameter names an
+                 *     environment: the operator of the service allowed them at its start.
+                 * @example tgt-hub-selector-97126965a5
+                 */
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package, or the refusal, with the version of the tool and no snapshot. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionEnvelope_PackageAnswer"];
+                };
+            };
+            /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists. */
+            401: {
+                headers: {
+                    /** @description Always `Bearer`. */
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No stored proposal is served under `id`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state. */
+            405: {
+                headers: {
+                    /** @description Always `GET`. */
+                    Allow?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request carries a body. The service reads none. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service failed. The reason is in its log, never in the response. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before asking again. Present when too many computations are running. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listProposals: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Keeps the proposals whose origin names this entity ref, which must be in the snapshot.
+                 *     The other lists are kept whole: their files name no target. Without the parameter every
+                 *     stored proposal is listed, those whose target left the snapshot included.
+                 * @example component:default/orders
+                 */
+                ref?: string;
+                /**
+                 * @description The id of the snapshot to answer from: 64 lower-case hexadecimal characters, never
+                 *     `latest` and never a path. The service holds the snapshot it serves and the one it
+                 *     served before. Without the parameter the served snapshot answers.
+                 */
+                snapshot?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The stored proposals, sorted by id. Without a proposals directory every list is empty, and `data.noDirectory` says so. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ProposalsReport"];
                 };
             };
             /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */
@@ -3954,6 +4700,92 @@ export interface operations {
             /** @description The service does not hold the snapshot `snapshot` names, or the snapshot holds no such entity, edge or stored snapshot. The `type` says which. */
             404: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state. */
+            405: {
+                headers: {
+                    /** @description Always `GET`. */
+                    Allow?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request carries a body. The service reads none. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service failed. The reason is in its log, never in the response. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait before asking again. Present when too many computations are running. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listResults: {
+        parameters: {
+            query: {
+                /**
+                 * @description The id of a proposal. One that no result names, stored or not, gives an empty list.
+                 * @example tgt-hub-selector-97126965a5
+                 */
+                proposal: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The results, with the version of the tool and no snapshot. An id with no result gives an empty list. Without a proposals directory the list is empty, and `data.noDirectory` says so. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionEnvelope_ResultsAnswer"];
+                };
+            };
+            /** @description A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists. */
+            401: {
+                headers: {
+                    /** @description Always `Bearer`. */
+                    "WWW-Authenticate"?: string;
                     [name: string]: unknown;
                 };
                 content: {

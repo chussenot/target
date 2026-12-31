@@ -16,9 +16,8 @@ ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
 
 [§12](#12-experiment-proposals-approved-at-gate-3-built-in-part) is the exception: it describes the
 change of [the change brief](brief-experiment-proposals.md), which Gate 3 approved on
-2026-12-30 ([the gate packet](reviews/gate-3.md)) and of which three commands,
-`target proposal draft`, `validate` and `export`, and the draft at `/api/v1/proposal` are built,
-and no view.
+2026-12-30 ([the gate packet](reviews/gate-3.md)) and of which the five commands
+and the four routes are built, and of the view the draft.
 Sections 1 to 11 say nothing of it but the crates, and stay true until it ships.
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
@@ -385,9 +384,9 @@ flowchart TB
 **Of this section, the contract, the generation of a draft, the export, the results and the computed
 status are built:** the two new crates of §12.2, all of §12.4 to §12.7, the five commands of §12.8,
 `mise run schema` and `mise run litmus`
-([reference](../reference/experiment-proposals.md)). The route `/api/v1/proposal`
-answers a draft or a refusal. **Not built:** the stored proposals and the other three routes, the plugin
-section (§12.9) and the proposals directory of a deployment (§12.10). The rest is the design of
+([reference](../reference/experiment-proposals.md)). So are the four
+routes, over a proposals directory the service only reads. **Not built:** the stored proposals in the
+plugin section (§12.9) and the proposals directory of a deployment (§12.10). The rest is the design of
 [the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
 ([the gate packet](reviews/gate-3.md), "Outcome"). Its
 decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to

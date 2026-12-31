@@ -7,8 +7,10 @@
 //!
 //! The rules of the types are those of [`crate::Proposal`] (ADR 0019).
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::bounds;
 use crate::canonical_json::{CanonicalJsonError, sha256_hex, to_canonical_json};
 use crate::contract::ApiVersion;
 use crate::read::{self, Problem, ReadError, Reason, joined};
@@ -21,7 +23,7 @@ pub const RESULT_FILE_SUFFIX: &str = ".result.yaml";
 const NAME_CHARACTERS: usize = 12;
 
 /// The result of one run, bound to one version of a proposal.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExperimentResult {
     /// The version of the contract.
@@ -31,6 +33,7 @@ pub struct ExperimentResult {
     /// The id of the proposal.
     pub proposal_id: String,
     /// The whole digest of the proposal: which version of it was run.
+    #[schemars(regex(pattern = bounds::DIGEST_PATTERN))]
     pub proposal_digest: String,
     /// What the outcome says of the hypothesis.
     pub reading: Reading,
@@ -56,14 +59,14 @@ pub struct ExperimentResult {
 }
 
 /// The kind of a result document.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum ResultKind {
     /// The result of an experiment.
     ResilienceExperimentResult,
 }
 
 /// What an outcome says of a hypothesis: observed once, in one environment.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum Reading {
     /// Every probe passed while pods were deleted.
@@ -87,7 +90,7 @@ impl Reading {
 }
 
 /// When a run was. The time of the attachment is never recorded.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind")]
 pub enum RunTime {
     /// The last update time the `ChaosEngine` gives for the experiment.
@@ -111,7 +114,7 @@ impl RunTime {
 }
 
 /// What one probe of a run gave.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ProbeOutcome {
     /// The name Litmus knows it by.
@@ -126,7 +129,7 @@ pub struct ProbeOutcome {
 }
 
 /// What a probe of a run was for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum ProbeOutcomeRole {
     /// Checked once, before the fault.
@@ -138,7 +141,7 @@ pub enum ProbeOutcomeRole {
 }
 
 /// What Litmus says of an error, without the URLs.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ErrorOutput {
     /// Its code.
@@ -151,7 +154,7 @@ pub struct ErrorOutput {
 
 /// The counters of a `ChaosResult`: they add up over the runs of one engine. One the original does
 /// not give is absent.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Counters {
     /// Runs that passed.
@@ -166,7 +169,7 @@ pub struct Counters {
 }
 
 /// The identifiers of a `ChaosResult`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ChaosResultIdentity {
     /// Its name.
@@ -184,12 +187,13 @@ pub struct ChaosResultIdentity {
 }
 
 /// The file a result was made from.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct OriginalFile {
     /// Its name, without a directory.
     pub file_name: String,
     /// The SHA-256 of its bytes, in lower-case hexadecimal.
+    #[schemars(regex(pattern = bounds::DIGEST_PATTERN))]
     pub sha256: String,
 }
 

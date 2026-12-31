@@ -49,7 +49,7 @@ Read by `coverage`, `targets`, `dossier`, `whatif`, `proposal draft`, `proposal 
 
 ## Export of a proposal
 
-Read by `proposal export`.
+Read by `proposal export`, and by `serve` for the package route.
 
 | Flag | Variable | Default |
 |---|---|---|
@@ -59,11 +59,12 @@ Read by `proposal export`.
 
 ## Stored proposals
 
-Read by `proposal status`.
+Read by `proposal status` and `serve`.
 
-| Argument | Variable | Default |
+| Argument or flag | Variable | Default |
 |---|---|---|
-| `<DIR>`, the proposals directory | `TARGET_PROPOSALS_DIR` | none: one of the two must be given |
+| `<DIR>` of `proposal status` | `TARGET_PROPOSALS_DIR` | none: one of the two must be given |
+| `--proposals-dir` of `serve` | `TARGET_PROPOSALS_DIR` | none: no stored proposal is served |
 
 At most 1,000 files are read, each of at most 262,144 bytes.
 
@@ -95,7 +96,8 @@ At most 1,000 files are read, each of at most 262,144 bytes.
 | query | 128 parameters, 512 bytes a value |
 | page of targets | 50 rows by default, 500 at most |
 | removals of a what-if | 50 |
-| snapshot listings and diffs at once | 2 |
+| snapshot listings and diffs at once | 2; one more is answered `503` |
+| readings of the proposals directory at once | 2; one more waits |
 | time given to open connections at a stop | 10 s |
 
 ## Fixed behaviour of the catalog client

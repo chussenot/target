@@ -12,7 +12,8 @@ import {
 // The small pieces every section of the dossier and of the what-if is made of. Each renders
 // what it is given as React text: a string of the API is never read as markup.
 
-const cell: CSSProperties = {
+/** A cell of the tables of the panel. */
+export const cell: CSSProperties = {
   textAlign: 'left',
   verticalAlign: 'top',
   padding: 'var(--bui-space-1) var(--bui-space-3) var(--bui-space-1) 0',

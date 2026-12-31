@@ -13,6 +13,7 @@
 //! | [`ProblemKind::MethodNotAllowed`] | 405 | `urn:target:problem:method-not-allowed` |
 //! | [`ProblemKind::RouteNotFound`] | 404 | `urn:target:problem:route-not-found` |
 //! | [`ProblemKind::NotFound`] | 404 | `urn:target:problem:not-found` |
+//! | [`ProblemKind::ProposalNotStored`] | 404 | `urn:target:problem:proposal-not-stored` |
 //! | [`ProblemKind::SnapshotNotHeld`] | 404 | `urn:target:problem:snapshot-not-held` |
 //! | [`ProblemKind::CursorGone`] | 410 | `urn:target:problem:cursor-gone` |
 //! | [`ProblemKind::InvalidParameter`] | 400 | `urn:target:problem:invalid-parameter` |
@@ -41,6 +42,8 @@ pub enum ProblemKind {
     RouteNotFound,
     /// The snapshot holds no such entity or edge.
     NotFound,
+    /// No stored proposal is served under this id.
+    ProposalNotStored,
     /// The service does not hold the snapshot the request pins.
     SnapshotNotHeld,
     /// The cursor was issued for a snapshot the service no longer holds.
@@ -66,7 +69,10 @@ impl ProblemKind {
         match self {
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
             Self::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
-            Self::RouteNotFound | Self::NotFound | Self::SnapshotNotHeld => StatusCode::NOT_FOUND,
+            Self::RouteNotFound
+            | Self::NotFound
+            | Self::ProposalNotStored
+            | Self::SnapshotNotHeld => StatusCode::NOT_FOUND,
             Self::CursorGone => StatusCode::GONE,
             Self::InvalidParameter => StatusCode::BAD_REQUEST,
             Self::BodyRefused => StatusCode::PAYLOAD_TOO_LARGE,
@@ -84,6 +90,7 @@ impl ProblemKind {
             Self::MethodNotAllowed => "urn:target:problem:method-not-allowed",
             Self::RouteNotFound => "urn:target:problem:route-not-found",
             Self::NotFound => "urn:target:problem:not-found",
+            Self::ProposalNotStored => "urn:target:problem:proposal-not-stored",
             Self::SnapshotNotHeld => "urn:target:problem:snapshot-not-held",
             Self::CursorGone => "urn:target:problem:cursor-gone",
             Self::InvalidParameter => "urn:target:problem:invalid-parameter",
@@ -103,6 +110,7 @@ impl ProblemKind {
             Self::MethodNotAllowed => "Only GET is allowed",
             Self::RouteNotFound => "No such route",
             Self::NotFound => "Not in the snapshot",
+            Self::ProposalNotStored => "No stored proposal has this id",
             Self::SnapshotNotHeld => "The service does not hold this snapshot",
             Self::CursorGone => "The snapshot of this cursor is no longer held",
             Self::InvalidParameter => "A parameter is missing or invalid",
@@ -271,11 +279,12 @@ mod tests {
 
     use super::*;
 
-    const KINDS: [ProblemKind; 12] = [
+    const KINDS: [ProblemKind; 13] = [
         ProblemKind::Unauthorized,
         ProblemKind::MethodNotAllowed,
         ProblemKind::RouteNotFound,
         ProblemKind::NotFound,
+        ProblemKind::ProposalNotStored,
         ProblemKind::SnapshotNotHeld,
         ProblemKind::CursorGone,
         ProblemKind::InvalidParameter,

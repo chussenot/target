@@ -1,0 +1,5 @@
+{
+  "type": "urn:target:problem:route-not-found",
+  "title": "No such route",
+  "status": 404
+}

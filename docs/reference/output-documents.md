@@ -20,6 +20,10 @@ every field, is in [`openapi/target.openapi.json`](../../openapi/target.openapi.
 | `whatif` | `/api/v1/whatif` | `Envelope_WhatIf` |
 | `diff` | `/api/v1/snapshots/diff` | `DiffReport` |
 | `proposal draft` | `/api/v1/proposal` | `Envelope_DraftAnswer` |
+| | `/api/v1/proposal?id=` | `Envelope_StoredProposalAnswer` |
+| `proposal status` | `/api/v1/proposals` | `Envelope_ProposalsReport` |
+| | `/api/v1/proposal/package` | `VersionEnvelope_PackageAnswer` |
+| | `/api/v1/results` | `VersionEnvelope_ResultsAnswer` |
 | | `/api/v1/snapshots` | `Envelope_Vec_SnapshotEntry` |
 | | `/api/v1/graph/overview` | `Envelope_Overview` |
 | | `/api/v1/graph/neighborhood` | `Envelope_Neighborhood` |
@@ -27,7 +31,7 @@ every field, is in [`openapi/target.openapi.json`](../../openapi/target.openapi.
 
 ## The envelope
 
-`coverage`, `targets`, `whatif` and `proposal draft` have the same four members:
+`coverage`, `targets`, `whatif`, `proposal draft` and `proposal status` have the same four members:
 
 | Member | Holds |
 |---|---|
@@ -35,6 +39,9 @@ every field, is in [`openapi/target.openapi.json`](../../openapi/target.openapi.
 | `snapshot` | `id`, `firstIngestedAt`, `toolVersion`, `catalogUrl`, `kindsIngested`, `drift`; `lastSeenAt` over HTTP only |
 | `analysis` | `excludedTypes`, `excludedCounts`, `thresholds`, `platformEntities` |
 | `data` | the result |
+
+The [package](#package) and the [results](#results) depend on no snapshot: `toolVersion` and `data`
+alone.
 
 In `snapshot`, `catalogUrl` and `toolVersion` are those of the first ingest of that content.
 
@@ -125,9 +132,9 @@ output of a refusal is `data` alone; over HTTP a refusal is JSON whatever the fo
 
 ## Proposal status
 
-`target proposal status --format json` prints [the envelope](#the-envelope). Where nothing was ingested
-it has neither `snapshot` nor `analysis`: `toolVersion` and `data` alone. No route returns it yet, and it
-is not in the OpenAPI document. `data`:
+`target proposal status --format json` prints [the envelope](#the-envelope), and
+`/api/v1/proposals` answers the same document. Where nothing was ingested the command prints neither
+`snapshot` nor `analysis`: `toolVersion` and `data` alone. `data`:
 
 | Member | Holds |
 |---|---|
@@ -135,6 +142,7 @@ is not in the OpenAPI document. `data`:
 | `resultsWithoutProposal` | the results whose `proposalId` no listed proposal has |
 | `duplicates` | the ids several files have: `id`, `files` |
 | `unread` | the files that could not be read: `file`, `reasons` |
+| `noDirectory` | over HTTP only, when no proposals directory is configured: a sentence that says so |
 
 A row of `proposals`:
 
@@ -161,6 +169,43 @@ A result:
 No member is a word for the whole proposal. The texts are those of the files, as they are: show them
 as text.
 
+## Stored proposal
+
+`/api/v1/proposal?id=` answers [the envelope](#the-envelope). `data`: `file`, `digest`,
+`completeness`, `origin` and `results`, as in a row of [the status](#proposal-status), and `proposal`,
+the whole document.
+
+## Results
+
+`/api/v1/results`. `data`:
+
+| Member | Holds |
+|---|---|
+| `proposalId` | the id asked |
+| `results` | each a `file`, the `version` and the `summary` of [the status](#proposal-status), and `result`, the whole [result document](experiment-proposals.md#results): the schema `ExperimentResult`. In the order of the status |
+| `noDirectory` | when no proposals directory is configured: a sentence that says so |
+
+`version` is absent when no stored proposal is served under the id.
+
+## Package
+
+`/api/v1/proposal/package`. `data`, when `outcome` is `package`:
+
+| Member | Holds |
+|---|---|
+| `proposalId`, `proposalDigest` | the version of the proposal the files are made from |
+| `litmusVersion` | the version of Litmus they are for |
+| `files` | the four files, by path: each a `path`, its `sha256` and its `text` |
+
+When `outcome` is `refusal`:
+
+| Member | Holds |
+|---|---|
+| `proposalId`, `proposalDigest` | the version of the proposal that is refused |
+| `reason` | the [reason id](cli.md#target-proposal-export) of `target proposal export` |
+| `explanation` | the reason in words |
+| `reasons` | what it concerns: each a `field` of the proposal and a `message` |
+
 ## Proposal validation
 
 `target proposal validate --format json`. No route returns it, and it is not in the OpenAPI
@@ -177,8 +222,8 @@ document.
 ## Package manifest
 
 `package.json`, one of the four files `target proposal export` writes
-([The package](experiment-proposals.md#the-package)). It is not printed, no route returns it, and it
-is not in the OpenAPI document. It is no Kubernetes resource.
+([The package](experiment-proposals.md#the-package)). It is not printed. The package route returns
+it as the text of a file, so its members are not in the OpenAPI document. It is no Kubernetes resource.
 
 | Member | Holds |
 |---|---|

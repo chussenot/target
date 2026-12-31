@@ -3,6 +3,7 @@
 
 #![allow(dead_code)]
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -11,7 +12,7 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::{self, sleep};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use axum::Router;
 use axum::body::Body;
@@ -25,6 +26,7 @@ use target_cli::serve::state::Pinned;
 use target_cli::store::{FixedClock, SnapshotStore, Timestamp};
 use target_core::config::AnalysisConfig;
 use target_core::model::SnapshotId;
+use target_litmus::ExportConfiguration;
 use tower::ServiceExt;
 use tracing_subscriber::fmt::MakeWriter;
 
@@ -81,6 +83,31 @@ pub fn fixture_dir(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/backstage")
         .join(name)
+}
+
+/// A directory of `fixtures/directories`.
+pub fn stored_dir(name: &str) -> PathBuf {
+    fixture_dir("../directories").join(name)
+}
+
+/// Every file of a directory and below, with its bytes and the time it was last written.
+pub fn files(directory: &Path) -> BTreeMap<PathBuf, (Vec<u8>, SystemTime)> {
+    let mut files = BTreeMap::new();
+    let mut directories = vec![directory.to_path_buf()];
+    while let Some(directory) = directories.pop() {
+        for entry in fs::read_dir(directory).expect("a directory") {
+            let path = entry.expect("an entry").path();
+            let written = fs::metadata(&path)
+                .and_then(|metadata| metadata.modified())
+                .expect("a time");
+            if path.is_dir() {
+                directories.push(path);
+            } else {
+                files.insert(path.clone(), (fs::read(&path).expect("a file"), written));
+            }
+        }
+    }
+    files
 }
 
 /// The latest snapshot of the store, analysed under the default configuration.
@@ -264,10 +291,12 @@ pub fn serve_command(data_dir: &Path, arguments: &[&str], environment: &[(&str, 
         .arg("--data-dir")
         .arg(data_dir)
         .args(arguments)
+        .env_remove("TARGET_ALLOWED_ENVIRONMENTS")
         .env_remove("TARGET_API_TOKEN")
         .env_remove("TARGET_CATALOG_TOKEN")
         .env_remove("TARGET_CATALOG_URL")
         .env_remove("TARGET_DATA_DIR")
+        .env_remove("TARGET_PROPOSALS_DIR")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -494,6 +523,22 @@ impl Served {
         served
     }
 
+    /// The same, reading the stored proposals of `directory` and exporting for the environments
+    /// `allowed`.
+    pub fn storing(names: &[&str], directory: &Path, allowed: &[&str]) -> Self {
+        let mut served = Self::with(target_cli::serve::state::Settings {
+            proposals_dir: Some(directory.to_path_buf()),
+            export: ExportConfiguration {
+                allowed_environments: allowed.iter().map(|&name| name.to_owned()).collect(),
+            },
+            ..Default::default()
+        });
+        for name in names {
+            served.ingest(&fixture_dir(name));
+        }
+        served
+    }
+
     /// Ingests the entity file of `source`, one second after the ingest before, and serves
     /// its snapshot.
     pub fn ingest(&mut self, source: &Path) -> SnapshotId {
@@ -538,11 +583,13 @@ impl Served {
             .args(arguments)
             .arg("--data-dir")
             .arg(self.dir.data_dir())
+            .env_remove("TARGET_ALLOWED_ENVIRONMENTS")
             .env_remove("TARGET_API_TOKEN")
             .env_remove("TARGET_APP_BASE_URL")
             .env_remove("TARGET_CATALOG_TOKEN")
             .env_remove("TARGET_CATALOG_URL")
             .env_remove("TARGET_DATA_DIR")
+            .env_remove("TARGET_PROPOSALS_DIR")
             .output()
             .expect("the binary runs");
         assert!(
