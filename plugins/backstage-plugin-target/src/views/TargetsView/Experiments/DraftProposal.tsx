@@ -138,6 +138,8 @@ function Part(props: { title: string; children: ReactNode }) {
 }
 
 const list = { margin: 0, paddingLeft: 'var(--bui-space-5)' };
+/** A cell of fixed words, which never break inside one as a long value may. */
+const wordCell = { ...cell, overflowWrap: 'normal', whiteSpace: 'nowrap' } as const;
 const item = { fontSize: 'var(--bui-font-size-2, 0.875rem)' };
 
 function Hypothesis(props: { proposal: Proposal }) {
@@ -214,10 +216,10 @@ function Sources(props: { proposal: Proposal; firstIngestedAt: string }) {
                 <th scope="row" style={{ ...cell, fontWeight: 'normal' }}>
                   {factName(proposal, entry.field)}
                 </th>
-                <td style={cell}>
+                <td style={value === undefined ? wordCell : cell}>
                   {value === undefined ? NO_VALUE : <Id>{value}</Id>}
                 </td>
-                <td style={cell}>
+                <td style={wordCell}>
                   <Badge size="small">{entry.source}</Badge>
                 </td>
                 <td style={cell}>
