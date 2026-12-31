@@ -265,6 +265,13 @@ def count(snapshot, document, show_keys):
         raise Failure(f"the targets document is about snapshot {told[:12]} and the snapshot file is {snapshot['id'][:12]}")
     if filtered:
         raise Failure("the targets document is filtered: give no --kind, --system, --domain, --owner, --label or --platform")
+    if not any(annotations_of(raw, ref) for ref in raw):
+        # Backstage annotates every entity it serves with its origin: none at all is a copy.
+        raise Failure(
+            f"no entity of snapshot {snapshot['id'][:12]} carries any annotation: this is not a catalog as Backstage serves it, "
+            "but a copy without annotations, such as fixtures/backstage/real-catalog. Its zeros would say nothing: "
+            "ingest your catalog into a new, empty directory, or name its snapshot with --snapshot"
+        )
     if set(label_counts) != set(LABELS):
         raise Failure(f"`target` counts the labels {', '.join(sorted(label_counts))}: not the eight this script knows; update LABELS")
 

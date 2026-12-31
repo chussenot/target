@@ -172,4 +172,5 @@ not read.
 | `` `target` is not on the path `` | [Install and build](install-and-build.md), or name the binary with `--target-bin` |
 | `cannot read …/latest` | the directory is not a data directory, or holds no snapshot: check `--data-dir` and `TARGET_DATA_DIR` |
 | `` `target targets` exited with status … `` | the line that follows is the one `target` printed: an option after `--` it does not know, or a snapshot it refuses |
+| `no entity of snapshot … carries any annotation` | the snapshot is a copy without annotations, such as the fixture `real-catalog`, and it is the latest of the directory. Ingest your catalog into a new, empty directory, or give its snapshot with `--snapshot` |
 | `the targets document is filtered` | give no `--kind`, `--label` or other filter: the counts are of the whole snapshot |
