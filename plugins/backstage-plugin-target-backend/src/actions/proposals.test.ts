@@ -86,6 +86,46 @@ describe('list-proposals', () => {
     }
   });
 
+  // The service lists the files it left aside up to 1,001, and the last says how many more there are.
+  it.each([
+    [1, ['f2000']],
+    [3, ['f0', 'f1', 'f2000']],
+  ])('gives no total of the unread files it cannot know, and keeps the last: %i', async (limit, files) => {
+    const recordedOne = recorded('stored/proposals');
+    const unread = Array.from({ length: 2_001 }, (_, index) => ({
+      file: `f${index}`,
+      reasons: [],
+    }));
+    const { call } = tools(() => ({
+      ...recordedOne,
+      data: { ...recordedOne.data, unread },
+    }));
+
+    const { cut, data } = await call('list-proposals', { listLimit: limit });
+
+    expect(data.unread.map(({ file }: any) => file)).toEqual(files);
+    expect(cut.filter(({ path }: any) => path === 'data.unread')).toEqual([
+      { path: 'data.unread', returned: limit, atLeast: 2_001 },
+    ]);
+  });
+
+  it('gives the exact total of 1,000 unread files, which the service lists whole', async () => {
+    const recordedOne = recorded('stored/proposals');
+    const unread = Array(1_000).fill({ file: 'f', reasons: [] });
+    const { call } = tools(() => ({
+      ...recordedOne,
+      data: { ...recordedOne.data, unread },
+    }));
+
+    const { cut } = await call('list-proposals', { listLimit: 2 });
+
+    expect(cut).toContainEqual({
+      path: 'data.unread',
+      returned: 2,
+      total: 1_000,
+    });
+  });
+
   it.each([
     ['ref', { ref: 'hub-selector' }],
     ['listLimit', { listLimit: 101 }],

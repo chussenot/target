@@ -7,11 +7,17 @@ import {
   OUTCOME,
   shortened,
 } from './readingRules';
-import { cutList, cutLists } from './reduction';
+import { cutList, cutLists, cutOpenList } from './reduction';
 import {
   registerReadAction,
   type ReadActionServices,
 } from './registerReadAction';
+
+/**
+ * The most files the service reads. Those after them are left aside and listed up to a bound:
+ * a longer list of unread files may not be whole.
+ */
+const MAX_FILES_READ = 1_000;
 
 export function registerListProposals(services: ReadActionServices): void {
   registerReadAction(services, {
@@ -23,7 +29,7 @@ export function registerListProposals(services: ReadActionServices): void {
       `A proposal is a file to review, not a run: a stored one, even complete, says nothing of whether somebody approved or ran it. ${EXECUTES_NOTHING}`,
       `${OUTCOME} A proposal without a result was not observed, which says nothing for or against its hypothesis.`,
       `${NO_DIRECTORY} With \`ref\`, only \`proposals\` is filtered: the files of the other lists name no target.`,
-      `Each list is shortened to \`listLimit\` items. ${shortened('listLimit')} ${CUT} Past 1,000 unread files the service lists no more, and says so in the last one.`,
+      `Each list is shortened to \`listLimit\` items. ${shortened('listLimit')} ${CUT} Past 1,000 unread files the service may list no more: \`cut\` then gives \`atLeast\` in place of \`total\`, and the last file given is the last it listed, whose reason says how many come after it.`,
       `Use \`get-proposal\` for the whole text of one or for the draft of a target that has none, and \`list-results\` for the results of one with their probes. ${FILE_TEXT}`,
     ].join('\n\n'),
     parameters: z =>
@@ -46,7 +52,12 @@ export function registerListProposals(services: ReadActionServices): void {
         data: {
           ...cutLists(whole, limit, 'data', cut),
           // The reasons of a file are at most eleven, and the last says when there are more.
-          unread: cutList(unread, limit, 'data.unread', cut),
+          unread: (unread.length > MAX_FILES_READ ? cutOpenList : cutList)(
+            unread,
+            limit,
+            'data.unread',
+            cut,
+          ),
         },
       };
     },
