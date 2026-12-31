@@ -1,0 +1,67 @@
+workload	attempts	replicas	run	verdict	pre	hyp	reading	deleted	requests lost	outages (s)
+fixture	1	1	1	Stopped	Passed	Failed	contradicts	2	12	1.5 2.7
+fixture	1	1	2	Pass	Passed	Passed	supports	2	9	1.4 1.5
+fixture	1	1	3	Stopped	Passed	Failed	contradicts	1	7	2.7
+fixture	1	1	4	Stopped	Passed	Failed	contradicts	1	6	2.6
+fixture	1	1	5	Stopped	Passed	Failed	contradicts	1	6	2.6
+fixture	1	2	1	Pass	Passed	Passed	supports	2	1	0.1
+fixture	1	2	2	Pass	Passed	Passed	supports	2	0	
+fixture	1	2	3	Pass	Passed	Passed	supports	2	0	
+fixture	1	2	4	Pass	Passed	Passed	supports	2	0	
+fixture	1	2	5	Pass	Passed	Passed	supports	2	0	
+fast	1	1	1	Pass	Passed	Passed	supports	2	0	
+fast	1	1	2	Pass	Passed	Passed	supports	2	0	
+fast	1	1	3	Pass	Passed	Passed	supports	2	0	
+fast	1	1	4	Pass	Passed	Passed	supports	2	0	
+fast	1	1	5	Pass	Passed	Passed	supports	2	0	
+fast	1	2	1	Pass	Passed	Passed	supports	2	0	
+fast	1	2	2	Pass	Passed	Passed	supports	2	0	
+fast	1	2	3	Pass	Passed	Passed	supports	2	0	
+fast	1	2	4	Pass	Passed	Passed	supports	2	0	
+fast	1	2	5	Pass	Passed	Passed	supports	2	0	
+slow	1	1	1	Stopped	Passed	Failed	contradicts	1	16	6.6
+slow	1	1	2	Stopped	Passed	Failed	contradicts	1	16	6.6
+slow	1	1	3	Stopped	Passed	Failed	contradicts	1	16	6.6
+slow	1	1	4	Stopped	Passed	Failed	contradicts	1	16	6.6
+slow	1	1	5	Stopped	Passed	Failed	contradicts	1	15	6.5
+slow	1	2	1	Pass	Passed	Passed	supports	2	0	
+slow	1	2	2	Pass	Passed	Passed	supports	2	0	
+slow	1	2	3	Pass	Passed	Passed	supports	2	0	
+slow	1	2	4	Pass	Passed	Passed	supports	2	0	
+slow	1	2	5	Pass	Passed	Passed	supports	2	0	
+fixture	2	1	1	Pass	Passed	Passed	supports	2	12	2.6 2.6
+fixture	2	1	2	Pass	Passed	Passed	supports	2	9	1.4 1.5
+fixture	2	1	3	Pass	Passed	Passed	supports	2	7	1.5 1.2
+fixture	2	2	1	Pass	Passed	Passed	supports	2	0	
+fixture	2	2	2	Pass	Passed	Passed	supports	2	0	
+fixture	2	2	3	Pass	Passed	Passed	supports	2	0	
+fixture	3	1	1	Pass	Passed	Passed	supports	2	12	2.6 2.6
+fixture	3	1	2	Pass	Passed	Passed	supports	2	13	2.6 2.7
+fixture	3	1	3	Pass	Passed	Passed	supports	2	10	1.5 1.5
+fixture	3	2	1	Pass	Passed	Passed	supports	2	0	
+fixture	3	2	2	Pass	Passed	Passed	supports	2	1	0.1
+fixture	3	2	3	Pass	Passed	Passed	supports	2	0	
+fast	2	1	1	Pass	Passed	Passed	supports	2	0	
+fast	2	1	2	Pass	Passed	Passed	supports	2	0	
+fast	2	1	3	Pass	Passed	Passed	supports	2	0	
+fast	2	2	1	Pass	Passed	Passed	supports	2	0	
+fast	2	2	2	Pass	Passed	Passed	supports	2	0	
+fast	2	2	3	Pass	Passed	Passed	supports	2	0	
+fast	3	1	1	Pass	Passed	Passed	supports	2	0	
+fast	3	1	2	Pass	Passed	Passed	supports	2	0	
+fast	3	1	3	Pass	Passed	Passed	supports	2	0	
+fast	3	2	1	Pass	Passed	Passed	supports	2	0	
+fast	3	2	2	Pass	Passed	Passed	supports	2	0	
+fast	3	2	3	Pass	Passed	Passed	supports	2	0	
+slow	2	1	1	Stopped	Passed	Failed	contradicts	2	16	6.5 >0.0
+slow	2	1	2	Stopped	Passed	Failed	contradicts	2	15	6.5
+slow	2	1	3	Stopped	Passed	Failed	contradicts	1	17	0.1 6.5 0.1
+slow	2	2	1	Pass	Passed	Passed	supports	2	0	
+slow	2	2	2	Pass	Passed	Passed	supports	2	0	
+slow	2	2	3	Pass	Passed	Passed	supports	2	0	
+slow	3	1	1	Stopped	Passed	Failed	contradicts	2	22	6.8 >1.3
+slow	3	1	2	Stopped	Passed	Failed	contradicts	2	22	6.5 >1.6
+slow	3	1	3	Stopped	Passed	Failed	contradicts	2	23	6.5 >1.7
+slow	3	2	1	Pass	Passed	Passed	supports	2	0	
+slow	3	2	2	Pass	Passed	Passed	supports	2	0	
+slow	3	2	3	Pass	Passed	Passed	supports	2	0	

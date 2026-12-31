@@ -1,0 +1,13 @@
+2026-12-31T01:35:31.424543022Z time="2026-12-31T01:35:31Z" level=info msg="Experiment Name: pod-delete"
+2026-12-31T01:35:31.424632843Z time="2026-12-31T01:35:31Z" level=info msg="[PreReq]: Getting the ENV for the pod-delete experiment"
+2026-12-31T01:35:33.455762437Z time="2026-12-31T01:35:33Z" level=info msg="[PreReq]: Updating the chaos result of pod-delete experiment (SOT)"
+2026-12-31T01:35:43.514084641Z time="2026-12-31T01:35:43Z" level=info msg="The application information is as follows" Targets="[{namespace: shop, kind: deployment, labels: [app=hub-selector]}]" Chaos Duration=30
+2026-12-31T01:35:43.514169126Z time="2026-12-31T01:35:43Z" level=info msg="[Status]: Verify that the AUT (Application Under Test) is running (pre-chaos)"
+2026-12-31T01:35:43.514173442Z time="2026-12-31T01:35:43Z" level=info msg="[Status]: Checking whether application containers are in ready state"
+2026-12-31T01:35:43.544796890Z time="2026-12-31T01:35:43Z" level=info msg="[Status]: The Container status are as follows" Pod=hub-selector-57845f6db4-bh25x Readiness=true container=web
+2026-12-31T01:35:45.545664329Z time="2026-12-31T01:35:45Z" level=info msg="[Status]: Checking whether application pods are in running state"
+2026-12-31T01:35:45.560489692Z time="2026-12-31T01:35:45Z" level=info msg="[Status]: The status of Pods are as follows" Pod=hub-selector-57845f6db4-bh25x Status=Running
+2026-12-31T01:35:49.567928442Z time="2026-12-31T01:35:49Z" level=info msg="[Probe]: The http probe information is as follows" Run Properties="{2s 2s 0 3  0    true}" Mode=SOT Phase=PreChaos Name=pre-hub-selector URL="http://hub-selector.shop.svc.cluster.local:8080/health"
+2026-12-31T01:35:49.568009528Z time="2026-12-31T01:35:49Z" level=info msg="[Probe]: HTTP get method informations" ResponseTimeout=2s Name=pre-hub-selector URL="http://hub-selector.shop.svc.cluster.local:8080/health" Criteria="==" ResponseCode=200
+2026-12-31T01:35:55.599435635Z time="2026-12-31T01:35:55Z" level=error msg="[Probe]: pre-hub-selector probe has been Failed 😢 " ProbeStatus=Failed ProbeName=pre-hub-selector ProbeType=httpProbe ProbeInstance=PreChaos
+2026-12-31T01:35:55.600739613Z time="2026-12-31T01:35:55Z" level=error msg="Probe Failed, err: probes failed\n --- at /litmus-go/pkg/probe/probe.go:348 (execute) ---\nCaused by: {\"errorCode\":\"HTTP_PROBE_FAILURE\",\"reason\":\"Get \\\"http://hub-selector.shop.svc.cluster.local:8080/health\\\": dial tcp 10.96.214.126:8080: connect: connection refused\",\"target\":\"{name: pre-hub-selector}\"}"

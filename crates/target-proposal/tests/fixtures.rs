@@ -21,6 +21,7 @@ const DIFFERENCES: [(&str, &[&str]); 34] = [
             "resolution/workload.kind/source",
             "resolution/workload.serviceAccount/source",
             "safety/allowedEnvironments",
+            "validation/probes/0/attempts",
             "validation/probes/0/url",
             "workload/environment",
             "workload/kind",

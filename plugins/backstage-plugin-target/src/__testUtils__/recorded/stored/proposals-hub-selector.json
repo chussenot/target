@@ -2,8 +2,8 @@
   "toolVersion": "0.2.0",
   "snapshot": {
     "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
-    "firstIngestedAt": "2026-12-31T00:30:48.454Z",
-    "lastSeenAt": "2026-12-31T00:30:48.454Z",
+    "firstIngestedAt": "2026-12-31T03:42:41.739Z",
+    "lastSeenAt": "2026-12-31T03:42:41.739Z",
     "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -56,7 +56,7 @@
         },
         "results": [
           {
-            "file": "tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml",
+            "file": "tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml",
             "proposalId": "tgt-hub-selector-97126965a5",
             "proposalDigest": "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c",
             "version": "this",
@@ -64,7 +64,8 @@
             "summary": "The result supports the hypothesis, observed once in `kind-test`.",
             "explanation": [
               "The outcome supports the hypothesis. It was observed once, in one environment.",
-              "Every probe passed, from before the first deletion to the end of the run."
+              "Every probe passed, from before the first deletion to the end of the run.",
+              "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
             ],
             "verdict": "Pass",
             "time": {

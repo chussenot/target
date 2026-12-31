@@ -178,7 +178,7 @@ The origin of a draft SHALL hold the snapshot id, the tool version, the analysis
 - **THEN** the two drafts have the same `id`, different origins and different digests
 
 ### Requirement: Hypothesis and defaults of a draft
-The hypothesis of a draft SHALL be built from fixed templates filled with the label's evidence and the dossier's unknown `runtime-redundancy`, never from free text. A draft SHALL write the documented defaults: one pod, 30 seconds, an interval of 10 seconds; one probe on the entity observed, expecting status 200; `approvalRequired` true. The unknown `dependency-criticality` and the dependents MUST NOT give a probe.
+The hypothesis of a draft SHALL be built from fixed templates filled with the label's evidence and the dossier's unknown `runtime-redundancy`, never from free text. It SHALL write the documented defaults: one pod, 30 seconds, an interval of 10 seconds; one probe on the entity observed, expecting status 200, each check one attempt, so that a check that got no answer is not hidden by the next; `approvalRequired` true. The unknown `dependency-criticality` and the dependents MUST NOT give a probe.
 
 #### Scenario: Statement of a potential SPOF draft
 - **WHEN** a draft is asked for `hub-selector` on `workload-hints`
@@ -186,7 +186,7 @@ The hypothesis of a draft SHALL be built from fixed templates filled with the la
 
 #### Scenario: Defaults
 - **WHEN** any draft is produced
-- **THEN** the hypothesis kind is `replica-tolerance`, the fault is `pod-delete` on one pod for 30 seconds every 10 seconds, there is exactly one probe, it observes the entity whose workload is described, and no probe observes a dependent
+- **THEN** the hypothesis kind is `replica-tolerance`, the fault is `pod-delete` on one pod for 30 seconds every 10 seconds, there is exactly one probe, it observes the entity whose workload is described, each of its checks is one attempt, and no probe observes a dependent
 
 ### Requirement: Probe path candidates from the dossier surfaces
 The entry of a probe URL SHALL list path candidates: the `GET` operations whose path holds no `{`, of the OpenAPI definitions of the APIs the observed entity is declared to provide as their only provider, read from the surfaces of the dossier and from nothing else. With no candidate the entry MUST say so. A draft SHALL never assemble an address, a host or a port, and SHALL say that no header can be sent, so an endpoint that needs a token cannot be probed.

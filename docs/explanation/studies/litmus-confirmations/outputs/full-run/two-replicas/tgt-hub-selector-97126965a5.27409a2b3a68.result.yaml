@@ -9,7 +9,8 @@ explanation:
 verdict: Pass
 phase: Completed
 time:
-  kind: notKnown
+  kind: chaosEngine
+  at: "2026-12-31T01:33:50Z"
 probes:
 - name: pre-hub-selector
   role: precondition
@@ -26,9 +27,9 @@ counters:
 chaosResult:
   name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
   namespace: shop
-  uid: c141c0ff-5690-4d46-9dc2-5a43e57584f7
-  chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
-  jobName: pod-delete-3wqg0t
+  uid: 38bab11a-e0e8-4d07-88de-b0d23afcea82
+  chaosUid: 6d762270-14d2-4aa1-9552-ff9cf554c7c0
+  jobName: pod-delete-0re11z
 original:
-  fileName: pass.yaml
-  sha256: b1f8968a151f3cf9270f088aea93015905f38d400b5a793083bedd3573365762
+  fileName: chaosresult.yaml
+  sha256: d6acf63e6e9f0de7e07550277b3e8ae4dfa562895f3a2f17e5d92c7c98e9ea79

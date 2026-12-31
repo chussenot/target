@@ -226,6 +226,13 @@ The README SHALL tell the person who runs the package: what applying does; the c
 - **WHEN** every file of every golden package is searched
 - **THEN** no text says or implies that the owner of the workload agreed, opted in or approved
 
+### Requirement: README has the pods counted before the start
+Before the command that starts the experiment, the README SHALL give the command that lists the pods the selector matches, and say not to start with fewer than two of them ready, because the run would test the restart of one pod. TARGET counts none: it queries no cluster.
+
+#### Scenario: Count the pods before the start
+- **WHEN** the README of the package of `complete` is read
+- **THEN** before the command that sets the engine to `active` it gives `kubectl get pods -n shop -l app=hub-selector`, and says that with fewer than two ready the experiment is not to be started, because the run would test the restart of one pod
+
 ### Requirement: README names the environment and the reach of the selector
 The README SHALL open with the environment the package was exported for and the sentence "TARGET cannot tell which cluster this is applied to.". It MUST state that the selector may match the pods of several workloads, that Litmus picks among all of them, and that the reading of a result assumes the deleted pod serves the probe URL.
 

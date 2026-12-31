@@ -78,6 +78,17 @@ kubectl apply -n shop -f manifests/chaosengine.yaml
 - The fault file, `manifests/chaosexperiment-pod-delete.yaml`, names no namespace. Applied without `-n`, it goes to the namespace of the current context and replaces a `pod-delete` ChaosExperiment there.
 - The root of this package is not a GitOps source, nor a directory to apply: `package.json` is no Kubernetes resource.
 
+## Count the pods first
+
+TARGET did not count them. Right before you start, list the pods the selector matches:
+
+```sh
+kubectl get pods -n shop -l app=hub-selector
+```
+
+- A pod is ready when `STATUS` is `Running` and `READY` shows the same number on both sides, as in `1/1`. When the list holds the pods of more than one workload, count those that serve the probe URL.
+- With fewer than two ready, do not start: the run would test the restart of one pod. Its result can read `supports` all the same, and nothing in it shows the difference.
+
 ## Start
 
 This deletes pods:

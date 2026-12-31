@@ -89,6 +89,13 @@ A result that reads `contradicts` SHALL say that the ChaosResult does not show w
 - **WHEN** `stopped-hypothesis`, whose hypothesis probe is `Failed` after a precondition `Passed`, is attached
 - **THEN** the reading is `contradicts`, and the result says the file does not show whether the probe failed before or after the first deletion
 
+### Requirement: A supports reading states its limit
+A result that reads `supports` SHALL say that the ChaosResult shows neither the number of pods that served the target nor an outage between two checks or covered by a later attempt: a workload of one pod that is replaced in time gives the same file.
+
+#### Scenario: One pod or several
+- **WHEN** `pass`, whose probes are all `Passed`, is attached
+- **THEN** the reading is `supports`, and the result says the file does not show how many pods served the target, nor a check that was missed or passed at a later attempt
+
 ### Requirement: Unfinished and unknown runs
 A ChaosResult whose verdict is `Awaited` SHALL be refused: the run is not finished. A verdict or a probe status that TARGET does not know SHALL be kept as text and read as `inconclusive`. The ChaosResult and the ChaosEngine files are untrusted input: a file that is not a ChaosResult, that is too large or that cannot be read MUST be refused with the reason, and nothing is written.
 

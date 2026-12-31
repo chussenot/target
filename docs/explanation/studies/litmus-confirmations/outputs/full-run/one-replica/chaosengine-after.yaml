@@ -1,0 +1,101 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosEngine
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"litmuschaos.io/v1alpha1","kind":"ChaosEngine","metadata":{"annotations":{"target.internal/digest":"8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c","target.internal/environment":"kind-test","target.internal/observed-refs":"component:default/hub-selector","target.internal/snapshot-id":"5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778","target.internal/target-ref":"component:default/hub-selector"},"labels":{"target.internal/litmus-version":"3.33.0","target.internal/proposal-digest":"8d8cabb09eef","target.internal/proposal-id":"tgt-hub-selector-97126965a5","target.internal/tool-version":"0.2.0"},"name":"tgt-hub-selector-97126965a5-8d8cabb09eef","namespace":"shop"},"spec":{"appinfo":{"appkind":"deployment","applabel":"app=hub-selector","appns":"shop"},"chaosServiceAccount":"litmus-runner","engineState":"stop","experiments":[{"name":"pod-delete","spec":{"components":{"env":[{"name":"TOTAL_CHAOS_DURATION","value":"30"},{"name":"CHAOS_INTERVAL","value":"10"},{"name":"FORCE","value":"false"},{"name":"PODS_AFFECTED_PERC","value":"0"},{"name":"SEQUENCE","value":"parallel"},{"name":"RAMP_TIME","value":"0"},{"name":"RANDOMNESS","value":"false"},{"name":"POD_TERMINATION_ORDER","value":"random"},{"name":"DEFAULT_HEALTH_CHECK","value":"true"}],"statusCheckTimeouts":{"delay":2,"timeout":180}},"probe":[{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://hub-selector.shop.svc.cluster.local:8080/health"},"mode":"SOT","name":"pre-hub-selector","runProperties":{"attempt":3,"interval":"2s","probeTimeout":"2s","stopOnFailure":true},"type":"httpProbe"},{"httpProbe/inputs":{"insecureSkipVerify":false,"method":{"get":{"criteria":"==","responseCode":"200"}},"url":"http://hub-selector.shop.svc.cluster.local:8080/health"},"mode":"Continuous","name":"hyp-hub-selector","runProperties":{"attempt":3,"interval":"2s","probePollingInterval":"2s","probeTimeout":"2s","stopOnFailure":true},"type":"httpProbe"}]}}],"jobCleanUpPolicy":"retain"}}
+    target.internal/digest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
+    target.internal/environment: kind-test
+    target.internal/observed-refs: component:default/hub-selector
+    target.internal/snapshot-id: 5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778
+    target.internal/target-ref: component:default/hub-selector
+  creationTimestamp: "2026-12-31T01:33:56Z"
+  finalizers:
+  - chaosengine.litmuschaos.io/finalizer
+  generation: 17
+  labels:
+    target.internal/litmus-version: 3.33.0
+    target.internal/proposal-digest: 8d8cabb09eef
+    target.internal/proposal-id: tgt-hub-selector-97126965a5
+    target.internal/tool-version: 0.2.0
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef
+  namespace: shop
+  resourceVersion: "1407"
+  uid: e5b6e49f-8bed-44c2-a6a1-822248cf00a0
+spec:
+  appinfo:
+    appkind: deployment
+    applabel: app=hub-selector
+    appns: shop
+  chaosServiceAccount: litmus-runner
+  components:
+    runner:
+      resources: {}
+  engineState: stop
+  experiments:
+  - name: pod-delete
+    spec:
+      components:
+        env:
+        - name: TOTAL_CHAOS_DURATION
+          value: "30"
+        - name: CHAOS_INTERVAL
+          value: "10"
+        - name: FORCE
+          value: "false"
+        - name: PODS_AFFECTED_PERC
+          value: "0"
+        - name: SEQUENCE
+          value: parallel
+        - name: RAMP_TIME
+          value: "0"
+        - name: RANDOMNESS
+          value: "false"
+        - name: POD_TERMINATION_ORDER
+          value: random
+        - name: DEFAULT_HEALTH_CHECK
+          value: "true"
+        resources: {}
+        statusCheckTimeouts:
+          delay: 2
+          timeout: 180
+      probe:
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://hub-selector.shop.svc.cluster.local:8080/health
+        mode: SOT
+        name: pre-hub-selector
+        runProperties:
+          attempt: 3
+          interval: 2s
+          probeTimeout: 2s
+          stopOnFailure: true
+        type: httpProbe
+      - httpProbe/inputs:
+          method:
+            get:
+              criteria: ==
+              responseCode: "200"
+          url: http://hub-selector.shop.svc.cluster.local:8080/health
+        mode: Continuous
+        name: hyp-hub-selector
+        runProperties:
+          attempt: 3
+          interval: 2s
+          probePollingInterval: 2s
+          probeTimeout: 2s
+          stopOnFailure: true
+        type: httpProbe
+  jobCleanUpPolicy: retain
+status:
+  engineStatus: completed
+  experiments:
+  - experimentPod: pod-delete-w24orp-fnq67
+    lastUpdateTime: "2026-12-31T01:35:23Z"
+    name: pod-delete
+    runner: tgt-hub-selector-97126965a5-8d8cabb09eef-runner
+    status: Completed
+    verdict: Pass

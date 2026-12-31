@@ -23,7 +23,7 @@
 # `IfNotPresent` in the copy of the two Litmus files that is applied. The files of
 # crates/target-litmus/vendor stay as published.
 #
-# Needs: docker with its daemon running, kind, kubectl, jq. Not part of `mise run check`.
+# Needs: docker with its daemon running, kind, kubectl, jq, flock. Not part of `mise run check`.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd -P)"
@@ -151,9 +151,19 @@ case "${1:-}" in
       KUBECONFIG="$kubeconfig" KIND_CLUSTER="$cluster" "$here/kind.sh" up
     else
       mkdir -p "$state"
+      # One creation at a time: the cluster of another run of this script is never taken for this one's.
+      exec 9>"$state/lock"
+      flock -n 9 && ! exists || refuse "another run of this harness is creating $cluster"
       rm -f "$kubeconfig" "$state/node"
-      KUBECONFIG="$kubeconfig" KIND_CLUSTER="$cluster" "$here/kind.sh" up
+      # Until its node is recorded, `down` refuses this cluster: a creation that fails or is interrupted removes it here.
+      trap 'KUBECONFIG="$kubeconfig" "$here/kind.sh" down' EXIT
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
+      export KIND_CLUSTER="$cluster"
+      KUBECONFIG="$kubeconfig" "$here/kind.sh" up 9>&-
       node_id >"$state/node"
+      trap - EXIT INT TERM
+      exec 9>&-
     fi
     guard
     install

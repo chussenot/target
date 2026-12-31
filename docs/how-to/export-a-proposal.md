@@ -72,6 +72,15 @@ Then:
 
 - Send the proposal to the owner of the workload as well, and get their agreement before the start.
   No file of the package says that anybody agreed, and Litmus 3.33.0 does not ask the workload.
+- Ask them to count the pods right before the start, on that cluster. The README gives the command, for
+  this package:
+
+  ```sh
+  kubectl get pods -n shop -l app=hub-selector
+  ```
+
+  With fewer than two ready, do not start: the run would test the restart of one pod, and its result
+  could read `supports` all the same. TARGET counts nothing, and no file shows it afterwards.
 - Say in words which cluster `kind-test` is.
 - Leave the proposal as you exported it until the run is over. The engine is named after its digest: once
   the file changes, the package belongs to another version.

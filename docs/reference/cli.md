@@ -3,7 +3,7 @@ title: Command line
 description: The commands of target, the options of each, the environment variables and the exit status.
 audience: users, contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Command line
@@ -209,7 +209,7 @@ target proposal validate fixtures/proposals/draft-as-generated.yaml
 ```text
 valid, incomplete
 id:     tgt-hub-selector-97126965a5
-digest: f8c6eab257fe88262d06a8f4d355d49ccae71a85087736e5e7538ed727caf1f6
+digest: 5d7faae8940afa291e92c9dbbe1a4a44f277e34d4b3990dace78841e6521b55b
 
 To complete it, 4 reasons:
   - `workload.environment` is `missing`: a person must supply it

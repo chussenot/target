@@ -84,6 +84,9 @@ pub(super) struct Judged {
 const OBSERVED_ONCE: &str = "It was observed once, in one environment.";
 const ORDER_NOT_SHOWN: &str = "The ChaosResult does not show whether the hypothesis probe failed \
                                before or after the first deletion.";
+const PODS_NOT_SHOWN: &str = "The file does not show how many pods served the target, nor a check \
+                              that was missed or passed at a later attempt: one pod replaced in \
+                              time gives the same result.";
 const NOTHING_DELETED: &str = "Nothing was deleted: the ChaosResult names no target.";
 
 pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
@@ -95,8 +98,10 @@ pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
     };
     let mut explanation = vec![format!("The outcome {outcome}. {OBSERVED_ONCE}")];
     explanation.extend(why.map(ToOwned::to_owned));
-    if reading == Reading::Contradicts {
-        explanation.push(ORDER_NOT_SHOWN.to_owned());
+    match reading {
+        Reading::Supports => explanation.push(PODS_NOT_SHOWN.to_owned()),
+        Reading::Contradicts => explanation.push(ORDER_NOT_SHOWN.to_owned()),
+        Reading::Inconclusive => {}
     }
     if !run.has_targets {
         explanation.push(NOTHING_DELETED.to_owned());

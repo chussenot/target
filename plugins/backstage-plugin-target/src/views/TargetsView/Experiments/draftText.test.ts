@@ -80,8 +80,9 @@ describe('the words of a draft', () => {
       'pod-delete: 50 percent of the selected pods at each round, for 30 seconds, a round every 10 seconds',
     );
     expect(probeText(proposal.validation.probes[0])).toBe(
-      'GET, expecting status 200, every 2 seconds, each request at most 2 seconds, 3 attempts',
+      'GET, expecting status 200, every 2 seconds, each request at most 2 seconds, 1 attempt',
     );
+    expect(probeText({ ...proposal.validation.probes[0], attempts: 3 })).toContain(', 3 attempts');
   });
 
   it('names a label as the dossier does, and by its id when the dossier has none', () => {

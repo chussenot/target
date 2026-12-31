@@ -225,7 +225,7 @@ fn an_invalid_proposal_is_not_served() {
 /// A result that was edited, renamed or is something else is listed, not given.
 #[test]
 fn a_result_is_named_by_what_it_holds() {
-    let name = format!("{ID}.18c3d539ec27.result.yaml");
+    let name = format!("{ID}.1211bd857bf0.result.yaml");
     let text = fs::read_to_string(stored("stored").join(&name)).expect("a result");
     let scratch = Scratch::new();
     scratch.write(
@@ -247,7 +247,7 @@ fn a_result_is_named_by_what_it_holds() {
 /// A result whose proposal is not stored is given: whoever lists it says so.
 #[test]
 fn a_result_without_its_proposal_is_given() {
-    let name = format!("{ID}.18c3d539ec27.result.yaml");
+    let name = format!("{ID}.1211bd857bf0.result.yaml");
     let scratch = Scratch::new();
     fs::copy(stored("stored").join(&name), scratch.0.join(&name)).expect("copied");
     let found = read(&scratch.0);
@@ -322,7 +322,7 @@ fn a_directory_that_cannot_be_read() {
 fn the_directories_hold_copies() {
     let golden = |case: &str, name: &str| fixtures().join("litmus/results").join(case).join(name);
     let proposal = |name: &str| fixtures().join("proposals").join(name);
-    let passed = format!("{ID}.18c3d539ec27.result.yaml");
+    let passed = format!("{ID}.1211bd857bf0.result.yaml");
     let stopped = format!("{ID}.8b846057787f.result.yaml");
     for (directory, name, source) in [
         ("stored", "complete.yaml", proposal("complete.yaml")),

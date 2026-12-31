@@ -69,6 +69,7 @@ run = [
   "scripts/crate-deps_test.sh",
   "scripts/vendor_test.sh",
   "scripts/litmus_test.sh",
+  "scripts/demo_proposals_test.sh",
 ]
 
 [tasks."commits-check"]
@@ -161,6 +162,10 @@ run = "scripts/smoke.sh"
 description = "Test harness only, nothing of it ships: the pinned Litmus on a kind cluster of its own, `target-litmus`: mise run litmus -- up | install | fault | dry-run | kubeconfig | down. Copies about 620 MB of images into the node, installs the operator, a two-replica workload and a service account, and never uses the current Kubernetes context. Needs Docker. Not part of check"
 run = "scripts/litmus.sh"
 
+[tasks."litmus-run"]
+description = "Test harness only, nothing of it ships: the package `target` exports for fixtures/proposals/complete.yaml, run three times by the pinned Litmus on a kind cluster this task creates and deletes: two replicas, whose result must read `supports`; one replica, whose reading is recorded; the same engine a second time with a precondition that fails. It applies, starts and exports with the commands of the README of the package; `target` runs with no kubeconfig and no route to the cluster. It refuses when the cluster of `mise run litmus -- up` exists; `-- --output DIR` keeps the files. About six minutes. Needs Docker. Not part of check"
+run = "scripts/litmus_run.sh"
+
 [tasks.outdated]
 description = "List the pinned tools that have a newer release"
 run = "scripts/outdated.sh"
@@ -194,6 +199,10 @@ run = "cargo run --release --locked --quiet -p target-cli --example bench --"
 [tasks.demo]
 description = "The eleven acceptance points of brief §15 on fixtures, one line per point, then `target serve` and the test Backstage until Ctrl-C; `mise run demo -- --no-serve` stops before the service, needs no Node and no fixed port, and is what CI runs. It checks the proxy, not the two views: those are `mise run e2e`"
 run = "scripts/demo.sh"
+
+[tasks."demo-proposals"]
+description = "The eleven acceptance points of the change brief §14 (experiment proposals) on fixtures, one line per point: 1 to 9 with files alone, no service and no cluster, which is what CI runs; `-- --plugin` adds point 10 (the component tests of the Experiments section, then `mise run e2e`) and `-- --kind` point 11 (`mise run litmus-run`), otherwise `not run`. The status is 1 when a point fails"
+run = "scripts/demo_proposals.sh"
 
 [tasks."hints-count"]
 description = "Research, change brief §12 Phase 1: counts, on one snapshot, the labelled targets that declare Kubernetes workload hints (scripts/count-workload-hints.py); counts only, reads the data directory and writes nothing; needs `target` on the path (`mise run install`) and the `python3` of the machine; arguments after -- go to the script (--data-dir, --snapshot, --format table, --show-annotation-keys). Not part of check"

@@ -580,7 +580,7 @@ name. It keeps the verdict as Litmus gave it and adds a reading:
 
 | Reading | When |
 |---|---|
-| `supports` | `Pass`, every probe passed |
+| `supports` | `Pass`, every probe passed. It does not show how many pods served the target |
 | `contradicts` | a hypothesis probe failed after the precondition passed, whether Litmus says `Fail` or `Stopped` |
 | `inconclusive` | aborted from outside, precondition failed, `Error`, or anything the table does not know |
 

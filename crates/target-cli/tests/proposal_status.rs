@@ -545,7 +545,7 @@ fn time_of_the_run() {
 /// A result is listed even when no stored proposal has its id, or two have it.
 #[test]
 fn a_result_without_its_proposal_is_shown() {
-    let name = format!("{COMPLETE}.18c3d539ec27.result.yaml");
+    let name = format!("{COMPLETE}.1211bd857bf0.result.yaml");
     let result = format!("directories/stored/{name}");
     for proposals in [
         &["proposals/one-inferred.yaml"][..],
@@ -574,7 +574,7 @@ fn a_result_without_its_proposal_is_shown() {
 
 #[test]
 fn unknown_field_refused() {
-    let name = format!("{COMPLETE}.18c3d539ec27.result.yaml");
+    let name = format!("{COMPLETE}.1211bd857bf0.result.yaml");
     let text = fs::read_to_string(stored("stored").join(&name)).expect("a result");
     let scratch = Scratch::new();
     scratch.copy("proposals/complete.yaml");

@@ -4,7 +4,7 @@
     "proposalId": "tgt-hub-selector-97126965a5",
     "results": [
       {
-        "file": "tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml",
+        "file": "tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml",
         "version": "this",
         "summary": "The result supports the hypothesis, observed once in `kind-test`.",
         "result": {
@@ -15,7 +15,8 @@
           "reading": "supports",
           "explanation": [
             "The outcome supports the hypothesis. It was observed once, in one environment.",
-            "Every probe passed, from before the first deletion to the end of the run."
+            "Every probe passed, from before the first deletion to the end of the run.",
+            "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
           ],
           "verdict": "Pass",
           "phase": "Completed",

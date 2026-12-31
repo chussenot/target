@@ -37,7 +37,7 @@
     "outcome": "draft",
     "label": "potential-spof",
     "otherLabels": [],
-    "digest": "03c6c996995596687203a842dec816d0977697d7bf1a32ee53e1c07cd7be305c",
+    "digest": "85e2bd2e6285d2727ab94d8c21a8ee8d2c3f19e16814ffafa5e91f11415fea57",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -121,7 +121,7 @@
             "expectedStatus": 200,
             "timeoutSeconds": 2,
             "intervalSeconds": 2,
-            "attempts": 3
+            "attempts": 1
           }
         ],
         "recovery": {

@@ -2,8 +2,8 @@
   "toolVersion": "0.2.0",
   "snapshot": {
     "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
-    "firstIngestedAt": "2026-12-30T23:55:22.501Z",
-    "lastSeenAt": "2026-12-30T23:55:22.501Z",
+    "firstIngestedAt": "2026-12-31T03:42:41.739Z",
+    "lastSeenAt": "2026-12-31T03:42:41.739Z",
     "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -40,7 +40,7 @@
     "otherLabels": [
       "fan-in-hub"
     ],
-    "digest": "cc21870c9371b331243b490433961446ab481f30f98e22fc211199ccf1e33ab2",
+    "digest": "771cfda9bd1f0f0c050b5c1b02b551d1dd5b25174b8c03ddce51443abcb251db",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -127,7 +127,7 @@
             "expectedStatus": 200,
             "timeoutSeconds": 2,
             "intervalSeconds": 2,
-            "attempts": 3
+            "attempts": 1
           }
         ],
         "recovery": {

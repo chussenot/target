@@ -39,7 +39,7 @@
     "otherLabels": [
       "fan-in-hub"
     ],
-    "digest": "cc21870c9371b331243b490433961446ab481f30f98e22fc211199ccf1e33ab2",
+    "digest": "771cfda9bd1f0f0c050b5c1b02b551d1dd5b25174b8c03ddce51443abcb251db",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -126,7 +126,7 @@
             "expectedStatus": 200,
             "timeoutSeconds": 2,
             "intervalSeconds": 2,
-            "attempts": 3
+            "attempts": 1
           }
         ],
         "recovery": {
