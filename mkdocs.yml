@@ -163,6 +163,7 @@ nav:
       - Two kinds of evidence: explanation/two-kinds-of-evidence.md
       - The brief: explanation/brief.md
       - "Change brief: experiment proposals": explanation/brief-experiment-proposals.md
+      - "Change brief: tools for agents": explanation/brief-mcp.md
       - Architecture: explanation/architecture.md
       - Risk register: explanation/risks.md
       - Decisions:
