@@ -15,6 +15,126 @@ export function snapshot(z: Zod) {
     );
 }
 
+/** `kind:namespace/name`, in any case, as the service reads it. A value of the API holds at most 512 bytes. */
+const ENTITY_REF = /^[^\s:/]+:[^\s:/]+\/[^\s:/]+$/;
+const MAX_REF_LENGTH = 512;
+/** The most values of one filter: what an agent can mean, and far under the 128 parameters of a request. */
+const MAX_VALUES = 20;
+
+const REF_FORM =
+  'an entity ref in full, `kind:namespace/name`, such as `resource:default/db`';
+
+/** One entity ref. */
+export function entityRef(z: Zod, name: string, description: string) {
+  const refusal = `Refine the call: \`${name}\` is ${REF_FORM}.`;
+  return z
+    .string({ required_error: refusal, invalid_type_error: refusal })
+    .max(MAX_REF_LENGTH, refusal)
+    .regex(ENTITY_REF, refusal)
+    .describe(`${description} It is ${REF_FORM}.`);
+}
+
+/** A filter on entity refs: absent, or one at least, since an empty list would filter nothing. */
+export function entityRefs(z: Zod, name: string, description: string) {
+  const refusal = `Refine the call: \`${name}\` is a list of 1 to ${MAX_VALUES} entity refs, each in full, \`kind:namespace/name\`.`;
+  return z
+    .array(
+      z
+        .string({ invalid_type_error: refusal })
+        .max(MAX_REF_LENGTH, refusal)
+        .regex(ENTITY_REF, refusal),
+      { invalid_type_error: refusal },
+    )
+    .min(1, refusal)
+    .max(MAX_VALUES, refusal)
+    .optional()
+    .describe(`${description} Each is ${REF_FORM}.`);
+}
+
+type Values = readonly [string, ...string[]];
+
+/** One value of an enumeration of the HTTP API. */
+export function oneOf<const V extends Values>(
+  z: Zod,
+  name: string,
+  values: V,
+  description: string,
+) {
+  return z
+    .enum(values, {
+      errorMap: () => ({
+        message: `Refine the call: \`${name}\` is one of ${values.join(', ')}.`,
+      }),
+    })
+    .describe(description);
+}
+
+/** Some values of an enumeration of the HTTP API: absent, or one at least. */
+export function someOf<const V extends Values>(
+  z: Zod,
+  name: string,
+  values: V,
+  description: string,
+) {
+  const refusal = `Refine the call: \`${name}\` is a list of one or more of ${values.join(', ')}.`;
+  return z
+    .array(
+      z.enum(values, { errorMap: () => ({ message: refusal }) }),
+      { invalid_type_error: refusal },
+    )
+    .min(1, refusal)
+    .max(values.length, refusal)
+    .optional()
+    .describe(description);
+}
+
+/** A text the service compares or decodes, no longer than it takes. */
+export function text(
+  z: Zod,
+  name: string,
+  maximum: number,
+  description: string,
+) {
+  const refusal = `Refine the call: \`${name}\` is a text of 1 to ${maximum} characters.`;
+  return z
+    .string({ invalid_type_error: refusal })
+    .min(1, refusal)
+    .max(maximum, refusal)
+    .optional()
+    .describe(description);
+}
+
+/** A whole number from 1 to a maximum. */
+export function wholeNumber(
+  z: Zod,
+  name: string,
+  maximum: number,
+  otherwise: number,
+  description: string,
+) {
+  const refusal = `Refine the call: \`${name}\` is a whole number from 1 to ${maximum}.`;
+  return z
+    .number({ invalid_type_error: refusal })
+    .int(refusal)
+    .min(1, refusal)
+    .max(maximum, refusal)
+    .default(otherwise)
+    .describe(
+      `${description} A whole number from 1 to ${maximum}, ${otherwise} by default.`,
+    );
+}
+
+/** The parameter that bounds each list of an answer. */
+export function listLimit(z: Zod) {
+  return wholeNumber(
+    z,
+    'listLimit',
+    100,
+    10,
+    'The most items given of each list. The number beside a list is always that of the whole list.',
+  );
+}
+
 /** The value as a snapshot id, or nothing when it is not one: anything else is not to be logged. */
 export function asSnapshotId(value: unknown): string | undefined {
   return typeof value === 'string' && SNAPSHOT_ID.test(value)
