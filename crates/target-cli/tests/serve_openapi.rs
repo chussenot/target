@@ -982,7 +982,7 @@ fn stored_in_every_shape() -> TempDir {
     }
     copy(drafts.join("component-default-hub-id.yaml"), "lost.yaml");
 
-    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml");
+    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml");
     let golden = ExperimentResult::from_yaml(&fs::read_to_string(golden).expect("a file"))
         .expect("a result");
     let mut timed = golden.clone();

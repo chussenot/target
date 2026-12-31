@@ -44,6 +44,10 @@ const ATTACHABLE: [(&str, &str, Reading); 12] = [
 const ORDER_NOT_SHOWN: &str = "does not show whether the hypothesis probe failed before or after \
                                the first deletion";
 
+const PODS_NOT_SHOWN: &str = "The file does not show how many pods served the target, nor a check \
+                              that was missed or passed at a later attempt: one pod replaced in \
+                              time gives the same result.";
+
 fn attach_text(
     proposal: &Proposal,
     text: &str,
@@ -368,6 +372,24 @@ fn pass() {
     let result = attached("pass", "complete");
     assert_eq!(result.reading, Reading::Supports);
     assert!(!says(&result, ORDER_NOT_SHOWN));
+}
+
+/// The scenario "One pod or several", and no other reading says it.
+#[test]
+fn one_pod_or_several() {
+    let result = attached("pass", "complete");
+    assert_eq!(result.reading, Reading::Supports);
+    assert_eq!(
+        result.explanation.last().map(String::as_str),
+        Some(PODS_NOT_SHOWN)
+    );
+    for (name, proposal, reading) in ATTACHABLE {
+        assert_eq!(
+            says(&attached(name, proposal), PODS_NOT_SHOWN),
+            reading == Reading::Supports,
+            "{name}"
+        );
+    }
 }
 
 #[test]

@@ -6,6 +6,7 @@ reading: supports
 explanation:
 - The outcome supports the hypothesis. It was observed once, in one environment.
 - Every probe passed, from before the first deletion to the end of the run.
+- "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
 verdict: Pass
 phase: Completed
 time:
