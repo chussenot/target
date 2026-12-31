@@ -76,6 +76,7 @@ code for the log of the plugin.
 
 ```bash
 mise run backstage        # install, the gates of both plugins, then the test application
+mise run mcp-test         # a standard MCP client, the test application and a real `target serve`
 mise run plugin-backend   # this plugin only: generated types, types, lint, tests, build
 mise run plugin-types     # write the generated types of both plugins again
 ```

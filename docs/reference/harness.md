@@ -62,6 +62,7 @@ keep the version they were made at.
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
 | `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
 | `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
+| `mcp-test` | `scripts/mcp_test.sh`: a standard MCP client calls the tools for agents through the test Backstage, against a real `target serve`; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
 | `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume, the optional proposals directory mounted read-only and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
@@ -85,7 +86,7 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `demo-proposals`, `backstage` (the gates of both plugins and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `demo-proposals`, `backstage` (the gates of both plugins and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`, then `mcp-test`; on pull requests, `cog check` on every commit |
 | `docs.yml` | `check-docs` and `docs-build` on every pull request; on `main`, the site to GitHub Pages, and only when Pages is enabled ([Write documentation](../how-to/write-documentation.md#publishing)) |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |
@@ -332,7 +333,13 @@ directory. `backstage/` stays the root the Backstage CLI works from for the appl
 TARGET_CATALOG_TOKEN=local-dev-token mise run backstage-start
 ```
 
-- Backend plugins: app, auth with the guest provider, catalog, proxy. SQLite in memory.
+- Backend plugins: app, auth with the guest provider, catalog, proxy, the MCP Actions backend and the
+  backend plugin of `plugins/backstage-plugin-target-backend`. SQLite in memory.
+- The focused MCP server `target` is at `/api/mcp-actions/v1/target`. `app-config.yaml` gives no token to
+  an agent. `app-config.agents.yaml`, which only `mise run mcp-test` loads, adds a static one from the
+  environment, restricted to `mcp-actions` and `target`.
+- The backend plugin takes the same `TARGET_URL` and `TARGET_API_TOKEN` as the proxy. Without the
+  second the application starts, with a value the service refuses.
 - Frontend plugins: the catalog, Catalog Graph (`@backstage/plugin-catalog-graph`), which the links of a dossier and of the explorer lead to, and
   the plugin of this repository.
 - `backstage/catalog/` is a 15-entity example catalog: two systems in one domain, a
@@ -380,6 +387,29 @@ rate limiting, pagination over more than one page (the example catalog has 18 en
 The mock-catalog tests of `crates/target-cli/tests/` cover the last three, and `mise run demo`
 ingests a fixture from the mock catalog three entities to a page. No real catalog API of more
 than one page was ever read.
+
+### End-to-end test of the tools for agents
+
+To run it: [Run the integration tests](../how-to/run-the-integration-tests.md#agent-tools-test).
+
+`scripts/mcp_test.sh` checks the backend plugin as an agent reaches it: the client of the MCP SDK
+(`@modelcontextprotocol/sdk`, a development dependency of the root `package.json`, pinned exactly), the
+MCP Actions backend, the plugin and `target serve` are all real. The tests are in `mcp-test/`, run by
+the test runner of Node, and named after the scenarios of the spec `agent-tools`:
+
+| Test | Shows |
+|---|---|
+| Discovery by a standard client | the tools listed, each declared read-only |
+| Anonymous call | no token, or an unknown one: 401, and no request to the service |
+| Token of an agent | the tool gives the answer of the service; the catalog answers 403 to the same token |
+| Token without the plugin | a token restricted to `mcp-actions` alone sees no tool, and a call sends no request |
+| Snapshot gone | the error names `get-snapshot`, and not the address of the service |
+| Pinned across a refresh | the first snapshot still answers once the catalog has changed |
+
+The backend listens on `127.0.0.1:7017` (`MCP_BACKEND_PORT`), `target serve` on `127.0.0.1:8797`
+(`MCP_TARGET_PORT`) and the mock catalog on a port the system gives: it runs beside `mise run e2e`.
+The tokens are generated for the run and are in no file; the script checks that no log and no data
+directory holds one, and that no process is left.
 
 ### End-to-end browser test
 

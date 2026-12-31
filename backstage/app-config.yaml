@@ -14,6 +14,9 @@ backend:
   database:
     client: better-sqlite3
     connection: ':memory:'
+  actions:
+    # The plugins whose actions the MCP Actions backend serves.
+    pluginSources: [target]
   auth:
     externalAccess:
       # The token `target ingest` reads the catalog with (brief §4.4). It can do nothing else.
@@ -51,3 +54,24 @@ proxy:
       allowedMethods: ['GET']
       headers:
         Authorization: Bearer ${TARGET_API_TOKEN}
+
+# The tools of TARGET for agents, at /api/mcp-actions/v1/target. The backend plugin names the service
+# a second time: it does not go through the proxy. Without TARGET_API_TOKEN the application still
+# starts, and the service refuses the made-up value. `app-config.agents.yaml` adds a token for an agent.
+target:
+  baseUrl: ${TARGET_URL:-http://127.0.0.1:8080}
+  token: ${TARGET_API_TOKEN:-none-was-given}
+
+mcpActions:
+  servers:
+    target:
+      name: TARGET
+      description: >-
+        The structural analysis of the declared dependencies of the software catalog, read-only.
+        Every caller allowed here reads the whole graph, whatever its permissions in the catalog.
+      instructions: >-
+        `get-snapshot` gives the id of the snapshot served. The other tools accept it as
+        `snapshot`, so that every answer is read from one state of the catalog.
+      filter:
+        include:
+          - id: 'target:*'

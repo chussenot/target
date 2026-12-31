@@ -11,7 +11,7 @@ updated: 2026-12-31
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)), and at Gate 3 on
 2026-12-30 for the experiment proposals ([the gate packet](reviews/gate-3.md)). The sections say
 what is built, except [section 13](#13-tools-for-agents-approved-at-gate-4-not-built), which [Gate 4](reviews/gate-4.md) approved on
-2026-12-31 and which is not built. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
+2026-12-31 and which is built in part. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
 evidence is in [studies](studies/index.md); each decision has an [ADR](decisions/index.md). Where this
 document and a brief differ, the difference is an ADR and is listed in a gate packet. Risks are in
 [risks.md](risks.md).
@@ -601,7 +601,8 @@ plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
 
 ## 13. Tools for agents (approved at Gate 4, not built)
 
-**Nothing in this section is built.** It is the design of [the change brief](brief-mcp.md), as
+**Built so far:** the backend plugin, its client, the permission and `get-snapshot`, served by the test
+application. The nine other actions, the reduction and the budget are not. This is the design of [the change brief](brief-mcp.md), as
 [Gate 4](reviews/gate-4.md) approved it on 2026-12-31. Evidence: [the study](studies/actions-registry-and-mcp.md).
 
 ```mermaid

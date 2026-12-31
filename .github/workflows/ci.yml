@@ -61,6 +61,9 @@ jobs:
       # "End-to-end browser test". Chromium only, at the version of the pinned Playwright.
       - run: mise exec -- yarn playwright install --with-deps chromium
       - run: mise run e2e
+      # The tools for agents with a standard MCP client: docs/reference/harness.md, "End-to-end
+      # test of the tools for agents".
+      - run: mise run mcp-test
 
   commits:
     # Every commit of a pull request must be conventional: Cocogitto derives the

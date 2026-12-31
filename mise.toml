@@ -150,6 +150,10 @@ run = "scripts/live_test.sh"
 description = "The plugin in Chromium, through the proxy of the Backstage test application, against a real `target serve` on fixtures; everything is started and stopped by the test; needs `mise run backstage` done once and Chromium for the pinned Playwright. Not part of check; arguments after -- go to `playwright test`"
 run = "scripts/e2e.sh"
 
+[tasks.mcp-test]
+description = "The tools for agents: a standard MCP client through the MCP Actions backend of the Backstage test application and the backend plugin, against a real `target serve`; everything is started and stopped by the test; needs `mise run backstage` done once. Not part of check"
+run = "scripts/mcp_test.sh"
+
 [tasks.check]
 description = "Run the full CI gate locally, serially, as CI does"
 run = [

@@ -1,6 +1,6 @@
 ---
 title: Run the integration tests
-description: Run the live test, the browser test, the smoke test and the Litmus run, which mise run check leaves out, and read a failure.
+description: Run the live test, the browser test, the agent tools test, the smoke test and the Litmus run, which mise run check leaves out, and read a failure.
 audience: contributors
 status: active
 updated: 2026-12-31
@@ -8,18 +8,19 @@ updated: 2026-12-31
 
 # Run the integration tests
 
-Four tests start real services, so `mise run check` leaves them out. Run the one your change
+Five tests start real services, so `mise run check` leaves them out. Run the one your change
 touches:
 
 | You changed | Run | Takes |
 |---|---|---|
 | the catalog client, the normalization, the coverage | `mise run live-test` | about 30 s |
 | the plugin, the HTTP API, the proxy | `mise run e2e` | about a minute |
+| the backend plugin, the tools for agents, the HTTP API | `mise run mcp-test` | about a minute |
 | the image, the manifests, what the service writes | `mise run smoke` | about a minute once the image is built, several minutes before |
 | the export for Litmus, the reading of a result, the pinned Litmus | `mise run litmus-run` | about six minutes |
 
 Each builds what it needs, prints one line per check, stops at the first that fails, and stops
-what it started when it ends. CI runs the first two. **Nobody runs the other two for you.**
+what it started when it ends. CI runs the first three. **Nobody runs the other two for you.**
 
 ## Live test
 
@@ -66,6 +67,20 @@ the scenarios of spec `topology-visualization`. `E2E_KEEP=1` keeps the logs of t
 `target serve` and of Playwright. There is no screenshot and no trace: to look at the page,
 [run the plugin in a browser](run-the-plugin-in-a-browser.md).
 
+## Agent tools test
+
+A standard MCP client, the Backstage test application with the backend plugin, and `target serve`.
+
+1. Once, and after a change of `backstage/`: `mise run backstage`.
+2. Free ports `7017` and `8797` (`MCP_BACKEND_PORT` and `MCP_TARGET_PORT` change them).
+3. Run it:
+
+   ```bash
+   mise run mcp-test
+   ```
+
+`MCP_KEEP=1` keeps the logs of the backend, of `target serve` and of the catalog.
+
 ## Smoke test
 
 The image and the manifests, on a kind cluster.
@@ -110,5 +125,6 @@ stops what it did not start.
 
 What each test checks, line by line: [live test](../reference/harness.md#live-test),
 [browser test](../reference/harness.md#end-to-end-browser-test),
+[agent tools test](../reference/harness.md#end-to-end-test-of-the-tools-for-agents),
 [smoke test](../reference/harness.md#deployment-smoke-test),
 [Litmus run](../reference/harness.md#full-run-of-a-package).
