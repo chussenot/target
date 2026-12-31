@@ -65,11 +65,11 @@ export interface paths {
         /**
          * The neighbourhood of one node of the dependency projection.
          * @description The nodes within `depth` declared edges of the centre and the declared edges between
-         *     them. At most 500 elements, nodes plus edges: when the cap or the depth leaves
-         *     neighbours out, `data.truncated` is `true`, `data.truncatedBy` says why, each returned
-         *     node counts its neighbours that are not returned in `hiddenNeighbors`, and
-         *     `data.hiddenEdges` counts the edges between returned nodes that are not returned. What
-         *     is returned is the same for the same request and snapshot.
+         *     them. At most 500 elements, nodes plus edges, or fewer with `limit`: when the cap or
+         *     the depth leaves neighbours out, `data.truncated` is `true`, `data.truncatedBy` says
+         *     why, each returned node counts its neighbours that are not returned in
+         *     `hiddenNeighbors`, and `data.hiddenEdges` counts the edges between returned nodes that
+         *     are not returned. What is returned is the same for the same request and snapshot.
          */
         get: operations["getNeighborhood"];
         put?: never;
@@ -4084,6 +4084,12 @@ export interface operations {
                  */
                 classes?: ("technical" | "infrastructure" | "api-consumption" | "api-provision")[];
                 /**
+                 * @description The most elements returned, nodes plus edges. The centre is always returned. The
+                 *     others come nearest first, each with its edges, up to the first that does not fit:
+                 *     around one node, what it requires before what requires it, each by entity ref.
+                 */
+                limit?: number;
+                /**
                  * @description The id of the snapshot to answer from: 64 lower-case hexadecimal characters, never
                  *     `latest` and never a path. The service holds the snapshot it serves and the one it
                  *     served before. Without the parameter the served snapshot answers.
@@ -4096,7 +4102,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The neighbourhood, in the envelope of its snapshot: at most 500 nodes and edges together. */
+            /** @description The neighbourhood, in the envelope of its snapshot: at most `limit` nodes and edges together, 500 without it. */
             200: {
                 headers: {
                     [name: string]: unknown;
