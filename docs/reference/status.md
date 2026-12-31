@@ -93,6 +93,25 @@ its clean-up, but for the last row:
 | `scripts/litmus/attempts.sh` | 66 runs on a kind cluster made for it, of packages that differ in `attempts` alone. One replica read `supports` in 18 of 33, two replicas in 33 of 33 ([Litmus confirmations](../explanation/studies/litmus-confirmations.md#attempts-of-a-check)). After it, the default of a draft moved from 3 attempts to 1 ([ADR 0027](../explanation/decisions/0027-http-probes-get-only.md#amendment-one-attempt-a-check)) |
 | `mise run litmus-run`, with the README that follows the log and cleans up | 9 checks pass: the three runs read as before, and nothing of the package is left after its clean-up. Two attempts before it stopped at the third run, on a check of the script that looked for a line that run does not log. Not run whole by the script: a run that a failed hypothesis probe aborts, whose log was followed by hand |
 
+On 2026-12-31 the product findings of the independent review of the change were corrected (task 6.5): the
+bounds of a reason, of a file and of a directory, an errored run read as `inconclusive`, the workloads
+Litmus says it selected, a stored result refused when it denies itself, and the names the export takes. **The
+corrections were not re-reviewed.** What the worst directories found cost, 1,000 files of 262,144 bytes and a
+sound proposal beside them, in a release build on the shared machine of the session. Before is
+`target proposal status` without the sound proposal; the service was not measured before:
+
+| Each file holds | `proposal status` before | `proposal status` after | `GET /api/v1/proposals`, two requests at once, after |
+|---|---|---|---|
+| empty probes | stopped at 40 s | 0.3 s, 15 MiB | 0.3 s, 27 MiB |
+| long unknown fields | 13.5 s, 4,678 MiB | 0.1 s, 38 MiB | 0.1 s, 71 MiB |
+| a list of 131,000 numbers | 68.4 s, 15 MiB | 4.2 s, 14 MiB | 4.2 s, 23 MiB |
+| a title as long as the file | 3.3 s, 760 MiB | 0.2 s, 57 MiB | 0.2 s, 109 MiB |
+| a list of 43,000 environments | 32.1 s, 5,672 MiB | 1.1 s, 159 MiB | 1.3 s, 313 MiB |
+
+The sound proposal, first by name, was listed in each. With 1,000 files of 16,700 bytes, which fill the 16 MiB
+too, the slowest took 4.3 s and the largest 627,696 kB (613 MiB), for an answer of 96 MB with the long unknown
+fields. The memory limit of the manifests is 1 GiB.
+
 Not verified, by anyone, anywhere in this repository:
 
 - **A real catalog, beyond one ingest.** One was ingested and its coverage and label counts
