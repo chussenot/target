@@ -6,7 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use target_cli::proposal::directory::{MAX_FILES, StoredProposals, read_directory};
+use target_cli::proposal::directory::{
+    MAX_CONTENT_BYTES, MAX_FILES, MAX_LEFT_LISTED, StoredProposals, read_directory,
+};
 use target_proposal::{Completeness, Reading};
 
 const ID: &str = "tgt-hub-selector-97126965a5";
@@ -215,6 +217,70 @@ fn excess_files_are_listed() {
     for file in ["c.yaml", "d.json"] {
         assert!(reason(&found, file).contains("more than 1000 files"));
     }
+}
+
+/// 64 files of the largest size a file may have are the most a directory gives.
+#[test]
+fn directory_at_the_bound_and_beyond_it() {
+    let scratch = Scratch::new();
+    let largest = "#".repeat(262_144);
+    for index in 0..64 {
+        scratch.write(&format!("a{index:02}.yaml"), &largest);
+    }
+    assert_eq!(MAX_CONTENT_BYTES, 64 * 262_144);
+    let within = read(&scratch.0);
+    assert_eq!(within.unread.len(), 64);
+    let opened = |found: &StoredProposals, file: &str| !reason(found, file).contains("16 MiB");
+    assert!(within.unread.iter().all(|u| opened(&within, &u.file)));
+
+    // One byte is too many, and what comes first is given as before.
+    scratch.write("b.yaml", "[");
+    let beyond = read(&scratch.0);
+    assert_eq!(beyond.unread[..64], within.unread[..]);
+    assert_eq!(
+        reason(&beyond, "b.yaml"),
+        "the file was not read: at most 16 MiB of the files of a directory are read, in the \
+         order of their names"
+    );
+}
+
+/// The same directory gives the same lists: what is read does not depend on what fits.
+#[test]
+fn small_file_after_the_bound() {
+    let scratch = Scratch::new();
+    scratch.proposal("a.yaml", "complete.yaml");
+    let largest = "#".repeat(262_144);
+    for index in 0..64 {
+        scratch.write(&format!("b{index:02}.yaml"), &largest);
+    }
+    scratch.proposal("c.yaml", "one-inferred.yaml");
+    let found = read(&scratch.0);
+    assert_eq!(files_of(&found), ["a.yaml"]);
+    for file in ["b63.yaml", "c.yaml"] {
+        assert!(reason(&found, file).contains("16 MiB"), "{file}");
+    }
+    assert!(!reason(&found, "b62.yaml").contains("16 MiB"));
+    assert_eq!(read(&scratch.0), found);
+}
+
+/// The listing of what is left aside is bounded too, and says what it leaves out.
+#[test]
+fn directory_of_very_many_files() {
+    let scratch = Scratch::new();
+    for index in 0..2_500 {
+        scratch.write(&format!("a{index:04}.yaml"), "[");
+    }
+    let found = read(&scratch.0);
+    assert_eq!(found.unread.len(), MAX_FILES + MAX_LEFT_LISTED + 1);
+    assert_eq!(
+        reason(&found, "a1999.yaml"),
+        "the file was not read: the directory holds more than 1000 files"
+    );
+    assert_eq!(
+        reason(&found, "a2000.yaml"),
+        "the file was not read, nor were the 499 after it, which are not listed: the directory \
+         holds more than 1000 files"
+    );
 }
 
 /// Only the `.yaml` and `.json` files directly in the directory are of it.
@@ -432,5 +498,23 @@ fn the_directories_hold_copies() {
     ] {
         let copy = fs::read(stored(directory).join(name)).expect(name);
         assert!(copy == fs::read(source).expect(name), "{directory}/{name}");
+    }
+}
+
+/// An error of the run goes with no reading but `inconclusive`.
+#[test]
+fn error_beside_a_reading() {
+    let scratch = Scratch::new();
+    let error = "errorOutput:\n  errorCode: STATUS_CHECKS_ERROR\ncounters:";
+    let names = [
+        renamed(&scratch, "stopped-hypothesis", "counters:", error),
+        renamed(&scratch, "pass", "counters:", error),
+    ];
+    let found = read(&scratch.0);
+    assert!(found.results.is_empty());
+    assert_eq!(found.unread.len(), 2);
+    for name in names {
+        let unread = found.unread.iter().find(|unread| unread.file == name);
+        assert_eq!(unread.expect("listed").reasons[0].field, "reading");
     }
 }

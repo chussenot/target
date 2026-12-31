@@ -209,14 +209,17 @@ pub enum Problem {
     More,
     /// The environment is not one the proposal itself allows.
     #[error(
-        "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}",
-        list(allowed)
+        "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}{}",
+        list(allowed),
+        beyond(*more)
     )]
     EnvironmentNotAllowed {
         /// The environment, on one line and cut when long.
         environment: String,
-        /// The list, each name on one line and cut when long.
+        /// The first names of the list, at most 10, each on one line and cut when long.
         allowed: Vec<String>,
+        /// How many more the list holds.
+        more: usize,
     },
 }
 
@@ -243,6 +246,15 @@ fn list(names: &[impl fmt::Display]) -> String {
     }
     let names: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
     names.join(", ")
+}
+
+/// What a cut list ends with.
+fn beyond(more: usize) -> String {
+    if more == 0 {
+        String::new()
+    } else {
+        format!(" and {more} more")
+    }
 }
 
 impl Proposal {

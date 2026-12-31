@@ -1,19 +1,21 @@
 //! The proposals directory: the stored proposals and their result files, read and never written
 //! (`docs/explanation/decisions/0020-proposals-are-files.md`).
 //!
-//! The files are untrusted. At most [`MAX_FILES`] are read, each within the bound of the contract;
+//! The files are untrusted. At most [`MAX_FILES`] are read, each within the bound of the contract
+//! and all of them within [`MAX_CONTENT_BYTES`], in the order of their names;
 //! a file that cannot be read is listed with its reason and is never given as a proposal. No file
 //! is opened but those directly in the directory: no path a file holds is followed, nor a link
 //! that leads out of it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use target_proposal::{
-    Completeness, ExperimentResult, Proposal, RESULT_FILE_SUFFIX, ReadError, ResultReadError,
+    Completeness, ExperimentResult, MAX_DOCUMENT_BYTES, Proposal, RESULT_FILE_SUFFIX, ReadError,
+    ResultReadError,
 };
 
 use super::ReportReason;
@@ -22,8 +24,16 @@ use super::ReportReason;
 /// in the order of their names.
 pub const MAX_FILES: usize = 1_000;
 
-/// What a proposals directory holds. Every file it reads is in one of the four lists, and the
-/// same directory always gives the same lists.
+/// The most bytes of file content read for one directory. The first file that does not fit in what
+/// is left is not opened, nor is any after it, whatever its size.
+pub const MAX_CONTENT_BYTES: u64 = 16 * 1024 * 1024;
+
+/// The most files beyond one of the two bounds that are listed by name. One more entry stands for
+/// the others.
+pub const MAX_LEFT_LISTED: usize = 1_000;
+
+/// What a proposals directory holds. Every file it reads is in one of the four lists, as is
+/// each it leaves aside up to [`MAX_LEFT_LISTED`], and the same directory always gives the same lists.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StoredProposals {
     /// The valid proposals, complete or not, sorted by id. No two have the same.
@@ -98,7 +108,9 @@ pub fn read_directory(directory: &Path) -> Result<StoredProposals, DirectoryErro
         source,
     };
     let root = fs::canonicalize(directory).map_err(failed)?;
-    let mut names = Vec::new();
+    // The first names alone are kept: how many a directory holds has no bound.
+    let mut names = BTreeSet::new();
+    let mut beyond = 0_usize;
     for entry in fs::read_dir(&root).map_err(failed)? {
         let entry = entry.map_err(failed)?;
         let name = entry.file_name();
@@ -107,21 +119,42 @@ pub fn read_directory(directory: &Path) -> Result<StoredProposals, DirectoryErro
             .is_some_and(|extension| extension == "yaml" || extension == "json");
         // A link to a directory is one of the files, and is listed.
         if is_document && !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
-            names.push(name);
+            names.insert(name);
+            if names.len() > MAX_FILES + MAX_LEFT_LISTED + 1 {
+                names.pop_last();
+                beyond += 1;
+            }
         }
     }
-    names.sort_unstable();
 
     let mut found = StoredProposals::default();
     let mut by_id: BTreeMap<String, Vec<StoredProposal>> = BTreeMap::new();
+    // What is left to read, until a file does not fit in it.
+    let mut left = Some(MAX_CONTENT_BYTES);
+    let mut left_aside = Vec::new();
     for (index, name) in names.into_iter().enumerate() {
         let file = name.to_string_lossy().into_owned();
-        let document = if index < MAX_FILES {
-            read_file(&root, &name, &file)
+        let bound = if index >= MAX_FILES {
+            Some(Bound::Files)
+        } else if left.is_none() {
+            Some(Bound::Content)
         } else {
-            Err(one(format!(
-                "the file was not read: the directory holds more than {MAX_FILES} files"
-            )))
+            None
+        };
+        if let Some(bound) = bound {
+            left_aside.push((file, bound));
+            continue;
+        }
+        let document = match regular_file(&root, &name) {
+            Ok((path, size)) => {
+                left = left.and_then(|left| left.checked_sub(size));
+                if left.is_none() {
+                    left_aside.push((file, Bound::Content));
+                    continue;
+                }
+                read_file(&path, &file)
+            }
+            Err(reasons) => Err(reasons),
         };
         match document {
             Ok(Document::Proposal(proposal)) => {
@@ -131,6 +164,14 @@ pub fn read_directory(directory: &Path) -> Result<StoredProposals, DirectoryErro
             Ok(Document::Result(result)) => found.results.push(*result),
             Err(reasons) => found.unread.push(UnreadFile { file, reasons }),
         }
+    }
+    beyond += left_aside.len().saturating_sub(MAX_LEFT_LISTED + 1);
+    for (index, (file, bound)) in left_aside.into_iter().take(MAX_LEFT_LISTED + 1).enumerate() {
+        let others = if index == MAX_LEFT_LISTED { beyond } else { 0 };
+        found.unread.push(UnreadFile {
+            file,
+            reasons: one(bound.reason(others)),
+        });
     }
     for (id, proposals) in by_id {
         if proposals.len() == 1 {
@@ -145,6 +186,31 @@ pub fn read_directory(directory: &Path) -> Result<StoredProposals, DirectoryErro
     Ok(found)
 }
 
+/// The bound of a directory that leaves a file aside.
+enum Bound {
+    Files,
+    Content,
+}
+
+impl Bound {
+    /// Why a file was not read, and with it how many files after it that are not listed.
+    fn reason(&self, others: usize) -> String {
+        let why = match self {
+            Self::Files => format!("the directory holds more than {MAX_FILES} files"),
+            Self::Content => format!(
+                "at most {} MiB of the files of a directory are read, in the order of their names",
+                MAX_CONTENT_BYTES / (1024 * 1024)
+            ),
+        };
+        let after = match others {
+            0 => String::new(),
+            1 => ", nor was the one after it, which is not listed".to_owned(),
+            others => format!(", nor were the {others} after it, which are not listed"),
+        };
+        format!("the file was not read{after}: {why}")
+    }
+}
+
 enum Document {
     Proposal(Box<StoredProposal>),
     Result(Box<StoredResult>),
@@ -157,8 +223,8 @@ fn one(message: impl Into<String>) -> Vec<ReportReason> {
     }]
 }
 
-/// One file, by what its name says it is.
-fn read_file(root: &Path, name: &OsString, file: &str) -> Result<Document, Vec<ReportReason>> {
+/// Where a file is, and how many bytes reading it takes. Nothing is opened.
+fn regular_file(root: &Path, name: &OsString) -> Result<(PathBuf, u64), Vec<ReportReason>> {
     if name.to_str().is_none() {
         return Err(one("the name of the file is not UTF-8"));
     }
@@ -169,14 +235,22 @@ fn read_file(root: &Path, name: &OsString, file: &str) -> Result<Document, Vec<R
         return Err(one("the file is a link that leads out of the directory"));
     }
     // Asked before the file is opened: opening a pipe waits for a writer.
-    if !fs::metadata(&path).map_err(failed)?.is_file() {
+    let metadata = fs::metadata(&path).map_err(failed)?;
+    if !metadata.is_file() {
         return Err(one("the file is not a regular file"));
     }
+    // One byte beyond the bound of a file is read, to know that it is too large.
+    let size = metadata.len().min(MAX_DOCUMENT_BYTES as u64 + 1);
+    Ok((path, size))
+}
+
+/// One file, by what its name says it is.
+fn read_file(path: &Path, file: &str) -> Result<Document, Vec<ReportReason>> {
     if file.ends_with(RESULT_FILE_SUFFIX) {
-        read_result(&path, file).map(|result| Document::Result(Box::new(result)))
+        read_result(path, file).map(|result| Document::Result(Box::new(result)))
     } else {
         // By its own name: a link of a ConfigMap leads to a file of the same name.
-        read_proposal(&path, file).map(|proposal| Document::Proposal(Box::new(proposal)))
+        read_proposal(path, file).map(|proposal| Document::Proposal(Box::new(proposal)))
     }
 }
 

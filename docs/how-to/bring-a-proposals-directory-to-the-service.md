@@ -138,7 +138,7 @@ yours. What the service asks of it was run, with a link moved by hand:
 | Limit | What it means |
 |---|---|
 | size of a ConfigMap | 1,048,576 bytes for all its files; a larger one is refused, and the one before stays. A completed draft of the fixtures is 4.6 kB and a result 1.2 kB: about 180 proposals with one result each |
-| what the service reads | the first 1,000 files, each of at most 262,144 bytes; the others are listed as unread |
+| what the service reads | the first 1,000 files, each of at most 262,144 bytes and 16 MiB in all, in the order of their names; the others are listed as unread. The whole directory is read at each request |
 | links | a ConfigMap makes each file a link to a file of the same mount: that is read. A link that leads out of the directory is not, and is listed |
 | age | the kubelet brings a change of a ConfigMap to the pod after a delay: 28 to 65 seconds over five changes on kind. A volume is as old as its last filling. **The service cannot tell how old the files are**, and shows no time |
 | one id, one file | two files with one id are both set aside: one directory holds one version of a proposal, for one environment |

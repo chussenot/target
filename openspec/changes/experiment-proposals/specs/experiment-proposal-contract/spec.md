@@ -241,6 +241,13 @@ A file SHALL be given at most 100 reasons, in the order they are found, wherever
 - **WHEN** a proposals directory holds 30 files of 27,000 bytes, each a list of empty probes, and its status is asked
 - **THEN** each is listed with 101 entries, and the answer is shorter than 1,000,000 bytes
 
+### Requirement: Short reasons
+A reason SHALL repeat at most 64 characters of any text of the document, on one line, and at most 10 items of a list of it, followed by how many more there are. The length of a reason MUST NOT grow with the size of the file.
+
+#### Scenario: Long list of environments
+- **WHEN** a copy of `environment-unlisted` allows 10,000 environments of 100 characters each, and is validated
+- **THEN** its reason names the first 10, each cut at 64 characters, and says that 9,990 more are allowed
+
 ### Requirement: At most twenty probes
 The `validation` section SHALL hold at most 20 probes. A proposal with more MUST be invalid, the reason naming `validation.probes` and the bound, and the published JSON Schema refuses it too. Each probe becomes two of Litmus, checked against one target through the whole run.
 
@@ -267,3 +274,18 @@ Stored proposals SHALL be the `.yaml` and `.json` files directly in a proposals 
 - **GIVEN** the directory `stored` with the modification time and the bytes of every file recorded
 - **WHEN** it is read by `target proposal status` and by the service through every proposal route
 - **THEN** no file was created, changed or removed
+
+### Requirement: Bounded work for one directory
+At most 16 MiB of file content SHALL be read for one proposals directory, whole files in the order of their names. The first file that does not fit in what is left, and every file after it, MUST be listed as unread with a fixed reason and not opened. At most 1,000 files left aside for this bound or for the number of files are listed by name; one more entry then says how many come after it. A directory within the bounds is read as without them.
+
+#### Scenario: Directory at the bound, and beyond it
+- **WHEN** a directory holds 64 files of 262,144 bytes, and then one more file named after them
+- **THEN** the 64 are read, and the last one is listed as unread with the reason that names the bound of 16 MiB
+
+#### Scenario: Small file after the bound
+- **WHEN** a file that does not fit is followed, in the order of names, by a valid proposal that would
+- **THEN** both are listed as unread, and the same directory gives the same lists each time
+
+#### Scenario: Directory of very many files
+- **WHEN** a directory holds 2,500 files, and its status is asked
+- **THEN** the first 1,000 are read, the next 1,000 are listed by name, and one more entry says that 499 others come after it

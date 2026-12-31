@@ -300,10 +300,17 @@ The files are untrusted. Each of these is listed with its reason and is neither 
 
 - a file that is unreadable or [invalid](#invalid), or larger than 262,144 bytes;
 - every file after the first 1,000, in the order of their names;
+- the first file that does not fit in the 16 MiB read for one directory, in the same order, and every
+  file after it, whatever its size. An ordinary directory is far below: 180 proposals with a result each
+  are about 1 MiB;
 - a link that leads out of the directory;
 - a result whose name does not follow from what it holds: it was edited or renamed;
-- a result whose reading cannot follow from its own verdict and probes, or whose explanation holds a line
+- a result whose reading cannot follow from its own verdict and probes, that reads `supports` or
+  `contradicts` beside an `errorOutput`, or whose explanation holds a line
   that TARGET does not write. A file that agrees with itself is read, whoever wrote it.
+
+Of the files these two bounds leave aside, 1,000 are listed by name, then one entry that says how many
+come after it.
 
 Two proposals with one id are listed as duplicates, and neither as a proposal: one directory holds one
 version of a proposal.

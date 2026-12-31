@@ -43,7 +43,7 @@ mod table;
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct ProposalStatusArgs {
     /// The proposals directory: proposals, with their result files beside them. At most 1,000
-    /// files of at most 262,144 bytes are read [default: the environment variable
+    /// files of at most 262,144 bytes are read, 16 MiB in all [default: the environment variable
     /// TARGET_PROPOSALS_DIR]
     #[arg(value_name = "DIR")]
     pub directory: Option<PathBuf>,

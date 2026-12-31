@@ -262,6 +262,9 @@ fn complete_workload(proposal: &Proposal) -> Option<CompleteWorkload> {
     })
 }
 
+/// The most environments of the list of a proposal that a reason repeats.
+const MOST_SHOWN: usize = 10;
+
 /// The environment, when there is one and the proposal itself does not allow it.
 fn environment_not_allowed(proposal: &Proposal) -> Option<Reason> {
     let environment = proposal.workload.environment.as_ref()?;
@@ -270,7 +273,12 @@ fn environment_not_allowed(proposal: &Proposal) -> Option<Reason> {
         field: "workload.environment".to_owned(),
         problem: Problem::EnvironmentNotAllowed {
             environment: shown(environment),
-            allowed: allowed.iter().map(|name| shown(name)).collect(),
+            allowed: allowed
+                .iter()
+                .take(MOST_SHOWN)
+                .map(|name| shown(name))
+                .collect(),
+            more: allowed.len().saturating_sub(MOST_SHOWN),
         },
     })
 }
