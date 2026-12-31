@@ -36,7 +36,7 @@ mine/kustomization.yaml
    images:
      - name: target
        newName: registry.example.com/platform/target
-       newTag: 0.3.0
+       newTag: 0.3.1
    patches:
      - patch: |-
          apiVersion: apps/v1

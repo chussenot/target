@@ -7,7 +7,7 @@ metadata:
     target.internal/litmus-version: "3.33.0"
     target.internal/proposal-digest: "8d8cabb09eef"
     target.internal/proposal-id: "tgt-hub-selector-97126965a5"
-    target.internal/tool-version: "0.3.0"
+    target.internal/tool-version: "0.3.1"
   annotations:
     target.internal/digest: "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c"
     target.internal/environment: "kind-test"

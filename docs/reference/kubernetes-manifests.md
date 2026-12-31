@@ -16,7 +16,7 @@ claim, and is labelled `app.kubernetes.io/name: target` and `app.kubernetes.io/p
 | Setting | Object | In the base |
 |---|---|---|
 | namespace | all | none |
-| image | Deployment | `target:0.3.0`, on no registry |
+| image | Deployment | `target:0.3.1`, on no registry |
 | `TARGET_CATALOG_URL` | Deployment | `https://backstage.example.com` |
 | pods allowed in | NetworkPolicy | `app.kubernetes.io/name: backstage`, in the same namespace |
 

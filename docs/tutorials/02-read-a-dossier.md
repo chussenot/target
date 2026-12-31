@@ -92,7 +92,7 @@ section "Analysis configuration"
 [...]
 ## Analysis configuration
 
-- **Tool version:** 0.3.0
+- **Tool version:** 0.3.1
 - **Excluded component types:** `library` (1 excluded)
 - **Nodes of an excluded type:** 1 (crossed by dependency chains, never a target, in no count)
 - **Label thresholds:** top percent (p) 5, fan-in floor 5, fan-out floor 5, transit floor 5, Potential SPOF floor 5, separated floor (s) 5

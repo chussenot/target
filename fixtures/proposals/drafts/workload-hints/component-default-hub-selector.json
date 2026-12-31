@@ -1,9 +1,9 @@
 {
-  "toolVersion": "0.3.0",
+  "toolVersion": "0.3.1",
   "snapshot": {
     "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
     "firstIngestedAt": "2026-01-01T00:00:00.000Z",
-    "toolVersion": "0.3.0",
+    "toolVersion": "0.3.1",
     "catalogUrl": "file",
     "kindsIngested": [
       "api",
@@ -39,7 +39,7 @@
     "otherLabels": [
       "fan-in-hub"
     ],
-    "digest": "b9be35ffd0b6d246fb417c54c529bc717f4f12ef47563ee794b02477a9f2ed35",
+    "digest": "44b62897afc1b71587c1639090e2d50ac0cddc4ba7995f0b7bb1b9de771ed3ee",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -49,7 +49,7 @@
       "owner": "group:default/team-web",
       "origin": {
         "snapshotId": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
-        "toolVersion": "0.3.0",
+        "toolVersion": "0.3.1",
         "analysis": {
           "excludedTypes": [
             "library"

@@ -24,7 +24,7 @@
   "snapshot": {
     "id": "7248d5dda092a1a2715414cdfdc52b4ab306baba39809e48a42aae82042ad817",
     "firstIngestedAt": "2026-01-01T00:00:00.000Z",
-    "toolVersion": "0.3.0",
+    "toolVersion": "0.3.1",
     "catalogUrl": "file",
     "kindsIngested": [
       "api",
@@ -38,7 +38,7 @@
     "drift": false
   },
   "analysis": {
-    "toolVersion": "0.3.0",
+    "toolVersion": "0.3.1",
     "excludedTypes": [
       "library"
     ],

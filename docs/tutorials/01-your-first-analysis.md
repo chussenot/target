@@ -65,7 +65,7 @@ target --version
 ```
 
 ```text
-target 0.3.0
+target 0.3.1
 ```
 
 ## 3. Ingest a catalog

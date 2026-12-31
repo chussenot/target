@@ -31,7 +31,7 @@ spec:
       containers:
         - name: target
           # Set the registry and the version in your overlay (`images:`). Never `latest`.
-          image: target:0.3.0
+          image: target:0.3.1
           imagePullPolicy: IfNotPresent
           args:
             - serve

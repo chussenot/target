@@ -3,6 +3,24 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## [v0.3.1](https://github.com/chussenot/target/releases/tag/v0.3.1) - 2026-12-31
+
+#### Bug Fixes
+- Ignore the proposals folder - ([e60a5fa](https://github.com/chussenot/target/commit/e60a5faa29c32cfa892d8ef4d69f2c691eccaa14))
+
+#### Build system
+- (**release**) set the version of the workspace before a bump commits - ([c525c4e](https://github.com/chussenot/target/commit/c525c4e9cb7af49260bb613d37e72b6ecd0d794b))
+
+#### Features
+- (**ingest**) add --debug, each step and each catalog request as it happens - ([f7a0cc8](https://github.com/chussenot/target/commit/f7a0cc82a33a66dccb352d5b3b8a7ef71699a533))
+
+#### Miscellaneous Chores
+- (**version**) set the workspace to 0.3.0, the latest tag - ([ca47238](https://github.com/chussenot/target/commit/ca472381f141728a569faf368cf58e694d8bfcba))
+
+
+- - -
+
+
 ## [v0.3.0](https://github.com/chussenot/target/releases/tag/v0.3.0) - 2026-12-31
 
 #### Bug Fixes

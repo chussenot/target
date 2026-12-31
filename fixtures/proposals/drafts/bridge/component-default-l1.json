@@ -1,9 +1,9 @@
 {
-  "toolVersion": "0.3.0",
+  "toolVersion": "0.3.1",
   "snapshot": {
     "id": "93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036",
     "firstIngestedAt": "2026-01-01T00:00:00.000Z",
-    "toolVersion": "0.3.0",
+    "toolVersion": "0.3.1",
     "catalogUrl": "file",
     "kindsIngested": [
       "api",
@@ -37,7 +37,7 @@
     "outcome": "draft",
     "label": "transit-point",
     "otherLabels": [],
-    "digest": "9970baad0be8188428a9c2b1c60045a1293c3a11e7ffa5b3d7b7b4b6e8fb2aee",
+    "digest": "6bc28f2bbd1ea978d7883869ab003f19f24a1e41e9c3c27481d33e53556873d7",
     "proposal": {
       "apiVersion": "target.internal/v1alpha1",
       "kind": "ResilienceExperimentProposal",
@@ -47,7 +47,7 @@
       "owner": "group:default/team-bridge",
       "origin": {
         "snapshotId": "93b69bcb4f04203359d881974b0d55597d92d909f726f5ed4df7222b03417036",
-        "toolVersion": "0.3.0",
+        "toolVersion": "0.3.1",
         "analysis": {
           "excludedTypes": [
             "library"
