@@ -1,0 +1,1647 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+    "firstIngestedAt": "2026-12-30T23:55:22.501Z",
+    "lastSeenAt": "2026-12-30T23:55:22.501Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "sort": "blast-radius",
+      "descending": true,
+      "kinds": [],
+      "systems": [],
+      "domains": [],
+      "owners": [],
+      "labels": [],
+      "platform": "all"
+    },
+    "populations": {
+      "nodes": {
+        "size": 19,
+        "topRank": 1
+      },
+      "edges": {
+        "size": 48,
+        "topRank": 3
+      }
+    },
+    "excludedNodes": 1,
+    "total": 19,
+    "matched": 19,
+    "platform": {
+      "marked": 0,
+      "notATarget": [],
+      "filteredOut": 0
+    },
+    "labelCounts": [
+      {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-in-hub",
+        "displayText": "Fan-in hub",
+        "targets": 1,
+        "edges": 0
+      },
+      {
+        "id": "fan-out-hub",
+        "displayText": "Fan-out hub",
+        "targets": 5,
+        "edges": 0
+      },
+      {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "targets": 9,
+        "edges": 0
+      },
+      {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "targets": 0,
+        "edges": 0
+      }
+    ],
+    "facets": {
+      "kind": [
+        {
+          "value": "api",
+          "count": 2
+        },
+        {
+          "value": "component",
+          "count": 17
+        }
+      ],
+      "system": [
+        {
+          "value": "system:default/mobile",
+          "count": 2
+        },
+        {
+          "value": "system:default/web",
+          "count": 13
+        }
+      ],
+      "domain": [],
+      "owner": [
+        {
+          "value": "group:default/team-extra",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-mobile",
+          "count": 2
+        },
+        {
+          "value": "group:default/team-web",
+          "count": 13
+        }
+      ],
+      "label": [
+        {
+          "value": "fan-in-hub",
+          "count": 1
+        },
+        {
+          "value": "fan-out-hub",
+          "count": 5
+        },
+        {
+          "value": "potential-spof",
+          "count": 9
+        }
+      ]
+    },
+    "targets": [
+      {
+        "ref": "component:default/hub-selector",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-selector",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 6,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 6,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-in-hub",
+            "displayText": "Fan-in hub",
+            "rule": "The direct fan-in ranks in the top p percent of the nodes of the dependency projection and is at least the fan-in floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-in",
+              "value": 6,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 19,
+              "ids": {
+                "total": 6,
+                "sample": [
+                  "api:default/hub-api",
+                  "component:default/u1",
+                  "component:default/u2",
+                  "component:default/u3",
+                  "component:default/u4",
+                  "component:default/u5"
+                ]
+              }
+            }
+          },
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 6,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-both",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-both",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-cluster",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-cluster",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-empty",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-empty",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-id",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-id",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-invalid",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-invalid",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-multi",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-multi",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-name",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-name",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/hub-set",
+        "kind": "component",
+        "type": "service",
+        "name": "hub-set",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 5,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 2
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "potential-spof",
+            "displayText": "Potential SPOF",
+            "rule": "The blast radius, an upper bound over declared dependencies, counts at least the Potential SPOF floor, and the transitive dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "blastRadius",
+              "value": 5,
+              "qualifier": "upper bound over declared dependencies",
+              "floor": 5,
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/mobile",
+                  "system:default/web"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-mobile",
+                  "group:default/team-web"
+                ]
+              },
+              "throughMultiProviderApi": {
+                "total": 0,
+                "sample": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/extra-p1",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p1",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 10
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-p2",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p2",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 10
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/extra-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "extra-api",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/hub-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "hub-api",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 7
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-svc",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-svc",
+        "title": null,
+        "owner": "group:default/team-extra",
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 8
+        },
+        "depth": {
+          "above": 0,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/u1",
+        "kind": "component",
+        "type": "service",
+        "name": "u1",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 9
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 9,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 9,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 19,
+              "ids": {
+                "total": 9,
+                "sample": [
+                  "component:default/hub-both",
+                  "component:default/hub-cluster",
+                  "component:default/hub-empty",
+                  "component:default/hub-id",
+                  "component:default/hub-invalid",
+                  "component:default/hub-multi",
+                  "component:default/hub-name",
+                  "component:default/hub-selector",
+                  "component:default/hub-set"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/u2",
+        "kind": "component",
+        "type": "service",
+        "name": "u2",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 9
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 9,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 9,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 19,
+              "ids": {
+                "total": 9,
+                "sample": [
+                  "component:default/hub-both",
+                  "component:default/hub-cluster",
+                  "component:default/hub-empty",
+                  "component:default/hub-id",
+                  "component:default/hub-invalid",
+                  "component:default/hub-multi",
+                  "component:default/hub-name",
+                  "component:default/hub-selector",
+                  "component:default/hub-set"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/u3",
+        "kind": "component",
+        "type": "service",
+        "name": "u3",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/web",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 9
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 9,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 9,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 19,
+              "ids": {
+                "total": 9,
+                "sample": [
+                  "component:default/hub-both",
+                  "component:default/hub-cluster",
+                  "component:default/hub-empty",
+                  "component:default/hub-id",
+                  "component:default/hub-invalid",
+                  "component:default/hub-multi",
+                  "component:default/hub-name",
+                  "component:default/hub-selector",
+                  "component:default/hub-set"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/u4",
+        "kind": "component",
+        "type": "service",
+        "name": "u4",
+        "title": null,
+        "owner": "group:default/team-mobile",
+        "system": "system:default/mobile",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 9
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 9,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 9,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 19,
+              "ids": {
+                "total": 9,
+                "sample": [
+                  "component:default/hub-both",
+                  "component:default/hub-cluster",
+                  "component:default/hub-empty",
+                  "component:default/hub-id",
+                  "component:default/hub-invalid",
+                  "component:default/hub-multi",
+                  "component:default/hub-name",
+                  "component:default/hub-selector",
+                  "component:default/hub-set"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/u5",
+        "kind": "component",
+        "type": "service",
+        "name": "u5",
+        "title": null,
+        "owner": "group:default/team-mobile",
+        "system": "system:default/mobile",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 9
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 12
+        },
+        "fanOut": {
+          "direct": 9,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 9,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 19,
+              "ids": {
+                "total": 9,
+                "sample": [
+                  "component:default/hub-both",
+                  "component:default/hub-cluster",
+                  "component:default/hub-empty",
+                  "component:default/hub-id",
+                  "component:default/hub-invalid",
+                  "component:default/hub-multi",
+                  "component:default/hub-name",
+                  "component:default/hub-selector",
+                  "component:default/hub-set"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "groups": []
+  }
+}

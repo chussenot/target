@@ -1,0 +1,45 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013",
+    "firstIngestedAt": "2026-12-30T23:55:22.646Z",
+    "lastSeenAt": "2026-12-30T23:55:22.646Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "outcome": "refusal",
+    "reason": "resource-without-hints",
+    "explanation": "`resource:default/ledger` declares no Kubernetes label selector. Deleting a pod says nothing of a resource not declared to run as pods.",
+    "targetRef": "resource:default/ledger",
+    "label": "shared-resource",
+    "ids": []
+  }
+}

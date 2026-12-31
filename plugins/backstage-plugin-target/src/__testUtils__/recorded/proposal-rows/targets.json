@@ -1,0 +1,1141 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013",
+    "firstIngestedAt": "2026-12-30T23:55:22.646Z",
+    "lastSeenAt": "2026-12-30T23:55:22.646Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "query": {
+      "sort": "blast-radius",
+      "descending": true,
+      "kinds": [],
+      "systems": [],
+      "domains": [],
+      "owners": [],
+      "labels": [],
+      "platform": "all"
+    },
+    "populations": {
+      "nodes": {
+        "size": 14,
+        "topRank": 1
+      },
+      "edges": {
+        "size": 15,
+        "topRank": 1
+      }
+    },
+    "excludedNodes": 1,
+    "total": 14,
+    "matched": 14,
+    "platform": {
+      "marked": 0,
+      "notATarget": [],
+      "filteredOut": 0
+    },
+    "labelCounts": [
+      {
+        "id": "cluster-coupling",
+        "displayText": "Cluster coupling",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "cycle-member",
+        "displayText": "Cycle member",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-in-hub",
+        "displayText": "Fan-in hub",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "fan-out-hub",
+        "displayText": "Fan-out hub",
+        "targets": 2,
+        "edges": 0
+      },
+      {
+        "id": "potential-spof",
+        "displayText": "Potential SPOF",
+        "targets": 0,
+        "edges": 0
+      },
+      {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "targets": 3,
+        "edges": 0
+      },
+      {
+        "id": "shared-resource",
+        "displayText": "Shared resource",
+        "targets": 2,
+        "edges": 0
+      },
+      {
+        "id": "transit-point",
+        "displayText": "Transit point",
+        "targets": 0,
+        "edges": 0
+      }
+    ],
+    "facets": {
+      "kind": [
+        {
+          "value": "api",
+          "count": 4
+        },
+        {
+          "value": "component",
+          "count": 8
+        },
+        {
+          "value": "resource",
+          "count": 2
+        }
+      ],
+      "system": [
+        {
+          "value": "system:default/apps",
+          "count": 1
+        },
+        {
+          "value": "system:default/storefront",
+          "count": 9
+        }
+      ],
+      "domain": [],
+      "owner": [
+        {
+          "value": "group:default/team-apps",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-extra",
+          "count": 1
+        },
+        {
+          "value": "group:default/team-web",
+          "count": 9
+        }
+      ],
+      "label": [
+        {
+          "value": "fan-out-hub",
+          "count": 2
+        },
+        {
+          "value": "shared-api",
+          "count": 3
+        },
+        {
+          "value": "shared-resource",
+          "count": 2
+        }
+      ]
+    },
+    "targets": [
+      {
+        "ref": "component:default/orders",
+        "kind": "component",
+        "type": "service",
+        "name": "orders",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 3,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 2,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/pay-a",
+        "kind": "component",
+        "type": "service",
+        "name": "pay-a",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 3,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/pay-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 2,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/pay-b",
+        "kind": "component",
+        "type": "service",
+        "name": "pay-b",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 3,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/pay-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 2,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 1,
+            "domains": 0,
+            "owners": 1
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/orders-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "orders-api",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 1
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 5
+        },
+        "depth": {
+          "above": 1,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0128205128205,
+          "beforeNormalization": 2.0,
+          "rank": 2
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "shared-api",
+            "displayText": "Shared API",
+            "rule": "An API whose declared consumers span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/apps",
+                  "system:default/storefront"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-apps",
+                  "group:default/team-web"
+                ]
+              },
+              "ids": {
+                "total": 2,
+                "sample": [
+                  "component:default/mobile",
+                  "component:default/web"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "api:default/orphan-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "orphan-api",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "shared-api",
+            "displayText": "Shared API",
+            "rule": "An API whose declared consumers span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/apps",
+                  "system:default/storefront"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-apps",
+                  "group:default/team-web"
+                ]
+              },
+              "ids": {
+                "total": 2,
+                "sample": [
+                  "component:default/mobile",
+                  "component:default/web"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "api:default/pay-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "pay-api",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "depth": {
+          "above": 1,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.025641025641,
+          "beforeNormalization": 4.0,
+          "rank": 1
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "shared-api",
+            "displayText": "Shared API",
+            "rule": "An API whose declared consumers span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/apps",
+                  "system:default/storefront"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-apps",
+                  "group:default/team-web"
+                ]
+              },
+              "ids": {
+                "total": 2,
+                "sample": [
+                  "component:default/mobile",
+                  "component:default/web"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/cache",
+        "kind": "resource",
+        "type": "database",
+        "name": "cache",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/apps",
+                  "system:default/storefront"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-apps",
+                  "group:default/team-web"
+                ]
+              },
+              "ids": {
+                "total": 2,
+                "sample": [
+                  "component:default/mobile",
+                  "component:default/web"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "resource:default/ledger",
+        "kind": "resource",
+        "type": "database",
+        "name": "ledger",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 2,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          },
+          "transitive": {
+            "systems": 2,
+            "domains": 0,
+            "owners": 2
+          }
+        },
+        "labels": [
+          {
+            "id": "shared-resource",
+            "displayText": "Shared resource",
+            "rule": "A Resource whose direct dependents span at least 2 declared systems or at least 2 declared owners.",
+            "evidence": {
+              "kind": "sharing",
+              "systems": {
+                "total": 2,
+                "sample": [
+                  "system:default/apps",
+                  "system:default/storefront"
+                ]
+              },
+              "owners": {
+                "total": 2,
+                "sample": [
+                  "group:default/team-apps",
+                  "group:default/team-web"
+                ]
+              },
+              "ids": {
+                "total": 2,
+                "sample": [
+                  "component:default/mobile",
+                  "component:default/web"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/extra-p1",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p1",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-p2",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-p2",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 1,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 1,
+            "sample": [
+              "api:default/extra-api"
+            ]
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 1,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 1,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "api:default/extra-api",
+        "kind": "api",
+        "type": "openapi",
+        "name": "extra-api",
+        "title": null,
+        "owner": null,
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 2
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 11
+        },
+        "fanOut": {
+          "direct": 2,
+          "viaExcluded": 0,
+          "rank": 3
+        },
+        "depth": {
+          "above": 0,
+          "below": 1
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/extra-svc",
+        "kind": "component",
+        "type": "service",
+        "name": "extra-svc",
+        "title": null,
+        "owner": "group:default/team-extra",
+        "system": null,
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 0
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 11
+        },
+        "fanOut": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 6
+        },
+        "depth": {
+          "above": 0,
+          "below": 0
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": []
+      },
+      {
+        "ref": "component:default/mobile",
+        "kind": "component",
+        "type": "service",
+        "name": "mobile",
+        "title": null,
+        "owner": "group:default/team-apps",
+        "system": "system:default/apps",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 8
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 11
+        },
+        "fanOut": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 5,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 14,
+              "ids": {
+                "total": 5,
+                "sample": [
+                  "api:default/orders-api",
+                  "api:default/orphan-api",
+                  "api:default/pay-api",
+                  "resource:default/cache",
+                  "resource:default/ledger"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "ref": "component:default/web",
+        "kind": "component",
+        "type": "service",
+        "name": "web",
+        "title": null,
+        "owner": "group:default/team-web",
+        "system": "system:default/storefront",
+        "domain": null,
+        "platform": false,
+        "blastRadius": {
+          "count": 0,
+          "qualifier": "upper bound over declared dependencies",
+          "throughMultiProviderApi": {
+            "total": 0,
+            "sample": []
+          }
+        },
+        "exposure": {
+          "count": 8
+        },
+        "fanIn": {
+          "direct": 0,
+          "viaExcluded": 0,
+          "rank": 11
+        },
+        "fanOut": {
+          "direct": 5,
+          "viaExcluded": 0,
+          "rank": 1
+        },
+        "depth": {
+          "above": 0,
+          "below": 2
+        },
+        "betweenness": {
+          "value": 0.0,
+          "beforeNormalization": 0.0,
+          "rank": 3
+        },
+        "sharing": {
+          "direct": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          },
+          "transitive": {
+            "systems": 0,
+            "domains": 0,
+            "owners": 0
+          }
+        },
+        "labels": [
+          {
+            "id": "fan-out-hub",
+            "displayText": "Fan-out hub",
+            "rule": "The direct fan-out ranks in the top p percent of the nodes of the dependency projection and is at least the fan-out floor.",
+            "evidence": {
+              "kind": "rank",
+              "metric": "direct fan-out",
+              "value": 5,
+              "floor": 5,
+              "topPercent": 5,
+              "topRank": 1,
+              "rank": 1,
+              "population": 14,
+              "ids": {
+                "total": 5,
+                "sample": [
+                  "api:default/orders-api",
+                  "api:default/orphan-api",
+                  "api:default/pay-api",
+                  "resource:default/cache",
+                  "resource:default/ledger"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "groups": []
+  }
+}

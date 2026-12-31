@@ -1,0 +1,548 @@
+{
+  "target": {
+    "ref": "api:default/pay-api",
+    "kind": "api",
+    "type": "openapi",
+    "name": "pay-api",
+    "namespace": "default",
+    "title": null,
+    "owner": "group:default/team-web",
+    "system": "system:default/storefront",
+    "domain": null,
+    "lifecycle": "production",
+    "notDeclared": [
+      "domain"
+    ],
+    "platform": false,
+    "entityPage": {
+      "url": null,
+      "baseUrl": null,
+      "note": "No app base URL is configured: no link to the entity page."
+    }
+  },
+  "snapshot": {
+    "id": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013",
+    "firstIngestedAt": "2026-12-30T23:55:22.646Z",
+    "lastSeenAt": "2026-12-30T23:55:22.646Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "toolVersion": "0.2.0",
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "excludedNodes": 1,
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": [],
+    "edgeLimit": 10,
+    "neighborShareThreshold": 0.5
+  },
+  "why": [
+    {
+      "label": {
+        "id": "shared-api",
+        "displayText": "Shared API",
+        "rule": "An API whose declared consumers span at least 2 declared systems or at least 2 declared owners.",
+        "evidence": {
+          "kind": "sharing",
+          "systems": {
+            "total": 2,
+            "sample": [
+              "system:default/apps",
+              "system:default/storefront"
+            ]
+          },
+          "owners": {
+            "total": 2,
+            "sample": [
+              "group:default/team-apps",
+              "group:default/team-web"
+            ]
+          },
+          "ids": {
+            "total": 2,
+            "sample": [
+              "component:default/mobile",
+              "component:default/web"
+            ]
+          }
+        }
+      },
+      "supporting": {
+        "nodes": {
+          "count": 2,
+          "ids": [
+            "component:default/mobile",
+            "component:default/web"
+          ]
+        },
+        "systems": {
+          "count": 2,
+          "ids": [
+            "system:default/apps",
+            "system:default/storefront"
+          ]
+        },
+        "owners": {
+          "count": 2,
+          "ids": [
+            "group:default/team-apps",
+            "group:default/team-web"
+          ]
+        }
+      }
+    }
+  ],
+  "impact": {
+    "qualifier": "upper bound over declared dependencies",
+    "direct": {
+      "count": 2,
+      "ids": [
+        "component:default/mobile",
+        "component:default/web"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 2,
+      "entities": [
+        {
+          "ref": "component:default/mobile",
+          "kind": "component",
+          "system": "system:default/apps",
+          "domain": null,
+          "owner": "group:default/team-apps"
+        },
+        {
+          "ref": "component:default/web",
+          "kind": "component",
+          "system": "system:default/storefront",
+          "domain": null,
+          "owner": "group:default/team-web"
+        }
+      ]
+    },
+    "systems": {
+      "count": 2,
+      "ids": [
+        "system:default/apps",
+        "system:default/storefront"
+      ]
+    },
+    "domains": {
+      "count": 0,
+      "ids": []
+    },
+    "owners": {
+      "count": 2,
+      "ids": [
+        "group:default/team-apps",
+        "group:default/team-web"
+      ]
+    },
+    "byKind": {
+      "component": 2
+    },
+    "bySystem": {
+      "system:default/apps": 1,
+      "system:default/storefront": 1
+    },
+    "byDomain": {},
+    "byOwner": {
+      "group:default/team-apps": 1,
+      "group:default/team-web": 1
+    },
+    "undeclaredSystem": 0,
+    "undeclaredOwner": 0,
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "throughMultiProviderApi": []
+  },
+  "exposure": {
+    "direct": {
+      "count": 2,
+      "ids": [
+        "component:default/pay-a",
+        "component:default/pay-b"
+      ]
+    },
+    "viaExcludedType": {
+      "count": 0,
+      "ids": []
+    },
+    "transitive": {
+      "count": 2,
+      "entities": [
+        {
+          "ref": "component:default/pay-a",
+          "kind": "component",
+          "system": "system:default/storefront",
+          "domain": null,
+          "owner": "group:default/team-web"
+        },
+        {
+          "ref": "component:default/pay-b",
+          "kind": "component",
+          "system": "system:default/storefront",
+          "domain": null,
+          "owner": "group:default/team-web"
+        }
+      ]
+    },
+    "sharedResources": {
+      "count": 0,
+      "ids": []
+    },
+    "throughExcludedType": {
+      "count": 0,
+      "ids": []
+    }
+  },
+  "surfaces": {
+    "apis": [
+      {
+        "api": "api:default/pay-api",
+        "isTarget": true,
+        "type": "openapi",
+        "providers": {
+          "count": 2,
+          "ids": [
+            "component:default/pay-a",
+            "component:default/pay-b"
+          ]
+        },
+        "consumers": {
+          "count": 2,
+          "entities": [
+            {
+              "ref": "component:default/mobile",
+              "kind": "component",
+              "system": "system:default/apps",
+              "domain": null,
+              "owner": "group:default/team-apps"
+            },
+            {
+              "ref": "component:default/web",
+              "kind": "component",
+              "system": "system:default/storefront",
+              "domain": null,
+              "owner": "group:default/team-web"
+            }
+          ]
+        },
+        "definition": {
+          "format": "openapi",
+          "status": "parsed",
+          "reason": "",
+          "fullyParsed": true
+        },
+        "operations": {
+          "count": 1,
+          "operations": [
+            {
+              "method": "GET",
+              "path": "/items"
+            }
+          ]
+        }
+      }
+    ],
+    "resources": [],
+    "edges": {
+      "total": 4,
+      "limit": 10,
+      "listed": [
+        {
+          "source": "api:default/pay-api",
+          "target": "component:default/pay-a",
+          "direction": "outgoing",
+          "classes": [
+            "api-provision"
+          ],
+          "edgeIds": [
+            "api:default/pay-api api-provision component:default/pay-a"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0164835164835,
+            "beforeNormalization": 3.0,
+            "rank": 1
+          },
+          "labels": []
+        },
+        {
+          "source": "api:default/pay-api",
+          "target": "component:default/pay-b",
+          "direction": "outgoing",
+          "classes": [
+            "api-provision"
+          ],
+          "edgeIds": [
+            "api:default/pay-api api-provision component:default/pay-b"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0164835164835,
+            "beforeNormalization": 3.0,
+            "rank": 1
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/mobile",
+          "target": "api:default/pay-api",
+          "direction": "incoming",
+          "classes": [
+            "api-consumption"
+          ],
+          "edgeIds": [
+            "component:default/mobile api-consumption api:default/pay-api"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0164835164835,
+            "beforeNormalization": 3.0,
+            "rank": 1
+          },
+          "labels": []
+        },
+        {
+          "source": "component:default/web",
+          "target": "api:default/pay-api",
+          "direction": "incoming",
+          "classes": [
+            "api-consumption"
+          ],
+          "edgeIds": [
+            "component:default/web api-consumption api:default/pay-api"
+          ],
+          "excludedTypeEnd": false,
+          "betweenness": {
+            "value": 0.0164835164835,
+            "beforeNormalization": 3.0,
+            "rank": 1
+          },
+          "labels": []
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "template": "api-consumers",
+      "text": "If `api:default/pay-api` is unavailable, do its 2 consumers fail, degrade or serve stale data? Start with consumers outside `storefront`: `component:default/mobile`.",
+      "parts": [
+        {
+          "text": "If "
+        },
+        {
+          "id": "api:default/pay-api"
+        },
+        {
+          "text": " is unavailable, do its 2 consumers fail, degrade or serve stale data?"
+        },
+        {
+          "text": " Start with consumers outside "
+        },
+        {
+          "id": "storefront"
+        },
+        {
+          "text": ": "
+        },
+        {
+          "id": "component:default/mobile"
+        },
+        {
+          "text": "."
+        }
+      ],
+      "ids": [
+        "api:default/pay-api",
+        "component:default/mobile",
+        "component:default/web",
+        "system:default/storefront"
+      ]
+    },
+    {
+      "template": "mitigation",
+      "text": "`api:default/pay-api` has 2 declared direct dependents: `component:default/mobile` and `component:default/web`. Which of them fail open, serve cached data or treat `api:default/pay-api` as optional?",
+      "parts": [
+        {
+          "id": "api:default/pay-api"
+        },
+        {
+          "text": " has 2 declared direct dependents: "
+        },
+        {
+          "id": "component:default/mobile"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/web"
+        },
+        {
+          "text": ". Which of them fail open, serve cached data or treat "
+        },
+        {
+          "id": "api:default/pay-api"
+        },
+        {
+          "text": " as optional?"
+        }
+      ],
+      "ids": [
+        "api:default/pay-api",
+        "component:default/mobile",
+        "component:default/web"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "runtime-redundancy",
+      "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production.",
+      "parts": [
+        {
+          "text": "Runtime redundancy of the target: the catalog cannot show whether it is replicated in production."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "dependency-criticality",
+      "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required.",
+      "parts": [
+        {
+          "text": "Whether each declared dependency is hard or soft: the catalog declares that a dependency exists, not what happens without it. Every declared dependency is read as required."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "operation-usage",
+      "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations.",
+      "parts": [
+        {
+          "text": "Which operations each consumer uses: the catalog declares the consumers of an API, not those of its operations."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "undeclared-dependencies",
+      "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger.",
+      "parts": [
+        {
+          "text": "Undeclared and implicit infrastructure dependencies, such as DNS, identity, the network or a message bus: what nobody declared is in no list and in no count of this dossier, so the real impact can be larger."
+        }
+      ],
+      "ids": []
+    },
+    {
+      "id": "multi-provider-api",
+      "text": "`api:default/pay-api` declares the providers `component:default/pay-a` and `component:default/pay-b`. The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous.",
+      "parts": [
+        {
+          "id": "api:default/pay-api"
+        },
+        {
+          "text": " declares the providers "
+        },
+        {
+          "id": "component:default/pay-a"
+        },
+        {
+          "text": " and "
+        },
+        {
+          "id": "component:default/pay-b"
+        },
+        {
+          "text": ". The catalog does not say whether either one suffices: each declared provider is read as required, and the impact that passes through this API is ambiguous."
+        }
+      ],
+      "ids": [
+        "api:default/pay-api",
+        "component:default/pay-a",
+        "component:default/pay-b"
+      ]
+    }
+  ],
+  "confidence": {
+    "level": "high",
+    "meaning": "Completeness of the catalog around the target, from four pass or fail checks. It describes what the catalog declares; it does not say how likely a failure is.",
+    "failedChecks": 0,
+    "ownerDeclared": {
+      "passed": true,
+      "declared": "group:default/team-web"
+    },
+    "systemDeclared": {
+      "passed": true,
+      "declared": "system:default/storefront"
+    },
+    "definitionsParsed": {
+      "passed": true,
+      "apis": {
+        "count": 1,
+        "ids": [
+          "api:default/pay-api"
+        ]
+      },
+      "notParsed": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "neighborsDeclaring": {
+      "passed": true,
+      "neighbors": {
+        "count": 4,
+        "ids": [
+          "component:default/mobile",
+          "component:default/pay-a",
+          "component:default/pay-b",
+          "component:default/web"
+        ]
+      },
+      "declaring": {
+        "count": 4,
+        "ids": [
+          "component:default/mobile",
+          "component:default/pay-a",
+          "component:default/pay-b",
+          "component:default/web"
+        ]
+      },
+      "threshold": 0.5
+    }
+  }
+}
