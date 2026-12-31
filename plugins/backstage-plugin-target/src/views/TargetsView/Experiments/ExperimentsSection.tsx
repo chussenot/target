@@ -6,20 +6,19 @@ import {
   type DraftRefusal,
   type Label,
   type LabelId,
-  type TargetApiError,
 } from '../../../api';
-import { LoadingState, ProblemState } from '../../../components';
+import { LoadingState } from '../../../components';
 import { useRequest } from '../../../hooks/useRequest';
 import { RefList, Section } from '../DossierPanel/parts';
 import { DraftProposal } from './DraftProposal';
-
-/** The problem type of a path the service does not have. */
-const ROUTE_NOT_FOUND = 'urn:target:problem:route-not-found';
+import { NoAnswer } from './parts';
+import { StoredProposals } from './StoredProposals';
 
 /**
- * The experiments of the selected target: the draft of a proposal the API makes for it, or the
- * reason why it makes none, on the snapshot of the view. It reads and shows. Completing a draft
- * is a change to a file, made outside the plugin.
+ * The experiments of the selected target, on the snapshot of the view: the draft of a proposal
+ * the API makes for it, or the reason why it makes none; then its stored proposals, each with
+ * its package and its results. It reads and shows. Completing a draft is a change to a file,
+ * made outside the plugin.
  */
 export function ExperimentsSection(props: {
   target: string;
@@ -42,11 +41,17 @@ export function ExperimentsSection(props: {
     <Section
       id="experiments"
       title="Experiments"
-      caption="A question the labels of this target raise, written as a draft for a person to complete. TARGET runs no experiment: it stores nothing here and changes nothing."
+      caption="A question the labels of this target raise, written as a draft for a person to complete. TARGET executes nothing and records no approval: a package is applied and started by a person, elsewhere."
     >
       {answer.status === 'loading' && <LoadingState what="the draft proposal" />}
       {answer.status === 'failed' && (
-        <NoAnswer error={answer.error} onRetry={answer.retry} onStale={onStale} />
+        <NoAnswer
+          error={answer.error}
+          onRetry={answer.retry}
+          onStale={onStale}
+          absent="This TARGET service gives no experiment proposal: its version has no such route. The dossier above is whole."
+          testId="target-experiments-absent"
+        />
       )}
       {answer.status === 'ready' &&
         (answer.value.data.outcome === 'draft' ? (
@@ -62,29 +67,14 @@ export function ExperimentsSection(props: {
         ) : (
           <Refusal refusal={answer.value.data} />
         ))}
+      <StoredProposals
+        target={target}
+        labels={labels}
+        snapshot={snapshot}
+        onStale={onStale}
+      />
     </Section>
   );
-}
-
-/**
- * What is shown when no answer came. A service older than the plugin has no such route: that
- * is said in words, as the rest of the dossier is whole. Anything else is an error.
- */
-function NoAnswer(props: {
-  error: TargetApiError;
-  onRetry: () => void;
-  onStale: () => void;
-}) {
-  const { error, onRetry, onStale } = props;
-  if (error.problemType === ROUTE_NOT_FOUND) {
-    return (
-      <Text as="p" variant="body-small" data-testid="target-experiments-absent">
-        This TARGET service gives no experiment proposal: its version has no such
-        route. The dossier above is whole.
-      </Text>
-    );
-  }
-  return <ProblemState error={error} onRetry={onRetry} onReload={onStale} />;
 }
 
 /** The reason why no draft is given, in the words of the API: an expected answer. */

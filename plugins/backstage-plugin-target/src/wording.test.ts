@@ -46,6 +46,9 @@ describe('the static text of the plugin', () => {
     expect(occurrences(/redundan/i)).toEqual([]);
     expect(occurrences(/alternative\s+(path|route)/i)).toEqual([]);
     expect(occurrences(/fall-?\s?back/i)).toEqual([]);
+    // Spec "Experiment wording in the interface", scenario "Static text": what a result never
+    // does, and what TARGET never records.
+    expect(occurrences(/\b(proves|proof|confirms|disproves|approved)\b/i)).toEqual([]);
     // "SPOF" only ever as "Potential SPOF".
     expect(occurrences(/(?<!Potential )SPOF/)).toEqual([]);
   });

@@ -1,5 +1,5 @@
 import { Badge, Button, Flex, Text } from '@backstage/ui';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import type {
   Draft,
   Label,
@@ -20,6 +20,7 @@ import {
   probeText,
   suggestions,
 } from './draftText';
+import { item, list, Part, wordCell } from './parts';
 
 /**
  * One draft, as the API gives it: the label it is for, the hypothesis, the fault, each fact
@@ -124,23 +125,6 @@ export function DraftProposal(props: {
     </div>
   );
 }
-
-/** One part of the draft, under a heading of its own. */
-function Part(props: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <Text as="h5" variant="body-small" weight="bold">
-        {props.title}
-      </Text>
-      {props.children}
-    </div>
-  );
-}
-
-const list = { margin: 0, paddingLeft: 'var(--bui-space-5)' };
-/** A cell of fixed words, which never break inside one as a long value may. */
-const wordCell = { ...cell, overflowWrap: 'normal', whiteSpace: 'nowrap' } as const;
-const item = { fontSize: 'var(--bui-font-size-2, 0.875rem)' };
 
 function Hypothesis(props: { proposal: Proposal }) {
   const { hypothesis } = props.proposal;

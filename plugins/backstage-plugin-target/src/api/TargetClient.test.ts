@@ -13,6 +13,9 @@ import overview from '../__testUtils__/recorded/shared-database/overview.json';
 import dossier from '../__testUtils__/recorded/shared-database/dossier-db.json';
 import targets from '../__testUtils__/recorded/shared-database/targets.json';
 import whatIf from '../__testUtils__/recorded/shared-database/whatif-db.json';
+import storedPackage from '../__testUtils__/recorded/stored/package-complete.json';
+import storedProposals from '../__testUtils__/recorded/stored/proposals-hub-selector.json';
+import storedResults from '../__testUtils__/recorded/stored/results-complete.json';
 import proposal from '../__testUtils__/recorded/workload-hints/proposal-hub-selector.json';
 import {
   API_URL,
@@ -127,6 +130,41 @@ describe('TargetClient', () => {
         '/api/proxy/target/api/v1/proposal',
         '?ref=component%3Adefault%2Fhub-selector&label=potential-spof&snapshot=abc&format=yaml',
       ],
+    ]);
+  });
+
+  it('reads the stored proposals, one of them as YAML, its package and its results, by GET', async () => {
+    const seen: Seen[] = [];
+    const id = 'tgt-hub-selector-97126965a5';
+    server.use(
+      replay('/proposals', storedProposals, seen),
+      replay(
+        '/proposal',
+        () =>
+          new Response('kind: ResilienceExperimentProposal\n', {
+            headers: { 'content-type': 'application/yaml' },
+          }),
+        seen,
+      ),
+      replay('/proposal/package', storedPackage, seen),
+      replay('/results', storedResults, seen),
+    );
+    const client = testClient();
+
+    await expect(
+      client.listProposals({ ref: 'component:default/hub-selector', snapshot: 'abc' }),
+    ).resolves.toEqual(storedProposals);
+    await expect(client.getStoredProposalYaml({ id, snapshot: 'abc' })).resolves.toBe(
+      'kind: ResilienceExperimentProposal\n',
+    );
+    await expect(client.getPackage({ id })).resolves.toEqual(storedPackage);
+    await expect(client.listResults({ proposal: id })).resolves.toEqual(storedResults);
+
+    expect(seen.map(({ method, url }) => `${method} ${url.pathname}${url.search}`)).toEqual([
+      'GET /api/proxy/target/api/v1/proposals?ref=component%3Adefault%2Fhub-selector&snapshot=abc',
+      `GET /api/proxy/target/api/v1/proposal?id=${id}&snapshot=abc&format=yaml`,
+      `GET /api/proxy/target/api/v1/proposal/package?id=${id}`,
+      `GET /api/proxy/target/api/v1/results?proposal=${id}`,
     ]);
   });
 

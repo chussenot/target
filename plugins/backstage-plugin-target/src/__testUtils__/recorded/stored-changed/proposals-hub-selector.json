@@ -1,0 +1,127 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "c559262de1ac7547600b495efa73fed5f5e7f8953c631fd37c534b0c981d6b23",
+    "firstIngestedAt": "2026-12-31T00:46:59.219Z",
+    "lastSeenAt": "2026-12-31T00:46:59.219Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "proposals": [
+      {
+        "file": "fan-in-hub.yaml",
+        "id": "tgt-hub-selector-18394924ee",
+        "digest": "efa3bfcc12a5f22d54e6872105b6b2612c46894681d53df74b43877a57dd6f12",
+        "title": "hub-selector keeps answering while one of its pods is deleted (Fan-in hub)",
+        "targetRef": "component:default/hub-selector",
+        "labelId": "fan-in-hub",
+        "completeness": {
+          "outcome": "incomplete",
+          "reasons": [
+            {
+              "field": "workload.environment",
+              "message": "`workload.environment` is `missing`: a person must supply it"
+            },
+            {
+              "field": "workload.kind",
+              "message": "`workload.kind` is `missing`: a person must supply it"
+            },
+            {
+              "field": "workload.serviceAccount",
+              "message": "`workload.serviceAccount` is `missing`: a person must supply it"
+            },
+            {
+              "field": "validation.probes[0].url",
+              "message": "`validation.probes[0].url` is `missing`: a person must supply it"
+            }
+          ]
+        },
+        "origin": {
+          "outcome": "changed",
+          "proposalSnapshotId": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+          "servedSnapshotId": "c559262de1ac7547600b495efa73fed5f5e7f8953c631fd37c534b0c981d6b23",
+          "differences": [
+            {
+              "field": "origin.evidence.population",
+              "proposal": "19",
+              "now": "18",
+              "explanation": "`origin.evidence.population` is `19` in the proposal and `18` now"
+            }
+          ],
+          "notCompared": "Workload hints are not compared: the Kubernetes annotations a proposal copied, its namespace or its selector, may no longer be what the catalog declares while its origin is `current`."
+        },
+        "results": []
+      },
+      {
+        "file": "complete.yaml",
+        "id": "tgt-hub-selector-97126965a5",
+        "digest": "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c",
+        "title": "hub-selector keeps answering while one of its pods is deleted",
+        "targetRef": "component:default/hub-selector",
+        "labelId": "potential-spof",
+        "completeness": {
+          "outcome": "complete",
+          "reasons": []
+        },
+        "origin": {
+          "outcome": "current",
+          "proposalSnapshotId": "5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778",
+          "servedSnapshotId": "c559262de1ac7547600b495efa73fed5f5e7f8953c631fd37c534b0c981d6b23",
+          "differences": [],
+          "notCompared": "Workload hints are not compared: the Kubernetes annotations a proposal copied, its namespace or its selector, may no longer be what the catalog declares while its origin is `current`."
+        },
+        "results": [
+          {
+            "file": "tgt-hub-selector-97126965a5.eae59c195364.result.yaml",
+            "proposalId": "tgt-hub-selector-97126965a5",
+            "proposalDigest": "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c",
+            "version": "this",
+            "reading": "inconclusive",
+            "summary": "The result is inconclusive for the hypothesis, observed once in `kind-test`.",
+            "explanation": [
+              "The outcome is inconclusive for the hypothesis. It was observed once, in one environment.",
+              "A precondition failed: the target was not answering before the fault.",
+              "Nothing was deleted: the ChaosResult names no target."
+            ],
+            "verdict": "Stopped",
+            "time": {
+              "kind": "chaosEngine",
+              "at": "2026-12-30T21:45:22Z"
+            }
+          }
+        ]
+      }
+    ],
+    "resultsWithoutProposal": [],
+    "duplicates": [],
+    "unread": []
+  }
+}
