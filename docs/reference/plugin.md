@@ -46,7 +46,8 @@ Last in the dossier panel, for the selected target, on the snapshot of the view.
 | Package | for a complete stored proposal, its files as text, to download one by one; or the refusal | yes |
 | Results | each result in a block of its own: the reading, the verdict of Litmus, the probes, the time, and whether it was made for this version of the proposal | yes |
 
-- No control saves, completes, approves, applies or starts anything: a draft is
+- The controls select a label, expand a block, copy a text, download a file, open the how-to or read again.
+  None saves, completes, approves, applies or starts anything: a draft is
   [completed in a file](../how-to/complete-a-draft-and-store-it.md), outside the plugin.
 - A result changes no label, no rank and no blast radius, in the panel or in the table.
 - Every text of a proposal is shown as characters, never as HTML, and the URL of a probe is no link.
