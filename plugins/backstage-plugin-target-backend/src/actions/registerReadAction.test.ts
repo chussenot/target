@@ -4,6 +4,7 @@ import {
 } from '@backstage/backend-test-utils';
 import { actionsRegistryServiceMock } from '@backstage/backend-test-utils/alpha';
 import { AuthorizeResult } from '@backstage/plugin-permission-common';
+import { cutLists } from './reduction';
 import { registerReadAction } from './registerReadAction';
 
 const ANSWER = {
@@ -32,16 +33,16 @@ describe('registerReadAction', () => {
         name: 'example',
         title: 'Example',
         description: 'Example.',
-        parameters: z => z.object({ filter: z.string(), keep: z.number() }),
+        parameters: z => z.object({ filter: z.string() }),
         route: '/api/v1/targets',
         query: ({ filter }) => ({ q: filter }),
-        reduce: ({ snapshot }, { keep }) => ({ snapshot, keep }),
+        reduce: ({ snapshot }) => ({ snapshot }),
       },
     );
     const invoke = () =>
       registry.invoke({
         id: 'test:example',
-        input: { filter: 'a private text', keep: 1 },
+        input: { filter: 'a private text' },
         credentials,
       });
     return { client, logger, invoke };
@@ -67,7 +68,7 @@ describe('registerReadAction', () => {
     const { client, logger, invoke } = register(AuthorizeResult.ALLOW);
 
     await expect(invoke()).resolves.toEqual({
-      output: { snapshot: ANSWER.snapshot, keep: 1 },
+      output: { snapshot: ANSWER.snapshot },
     });
 
     expect(client).toHaveBeenCalledWith('/api/v1/targets', {
@@ -92,5 +93,111 @@ describe('registerReadAction', () => {
 
     expect(logger.warn).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(logger.warn.mock.calls)).not.toContain('secret');
+  });
+
+  // Spec "Budget of an answer".
+  describe('an answer over the budget', () => {
+    function limited(options: {
+      asksAgain: boolean;
+      client: (route: string, query: { limit?: number }) => Promise<any>;
+    }) {
+      const logger = mockServices.logger.mock();
+      const registry = actionsRegistryServiceMock({ logger });
+      const client = jest.fn(options.client);
+      registerReadAction(
+        {
+          registry,
+          permissions: mockServices.permissions({
+            result: AuthorizeResult.ALLOW,
+          }),
+          client: client as any,
+        },
+        {
+          name: 'limited',
+          title: 'Limited',
+          description: 'Limited.',
+          parameters: z => z.object({ listLimit: z.number().default(8) }),
+          route: '/api/v1/targets',
+          query: (_input, limit) => (options.asksAgain ? { limit } : {}),
+          limitedBy: 'listLimit',
+          reduce: (answer, limit, cut) =>
+            options.asksAgain
+              ? { ...answer }
+              : { ...answer, data: cutLists(answer.data, limit, 'data', cut) },
+          command: 'target example',
+        },
+      );
+      const invoke = () =>
+        registry.invoke({ id: 'test:limited', input: {}, credentials });
+      return { client, logger, invoke };
+    }
+    const items = (count: number) => Array(count).fill('x'.repeat(9_000));
+    const { snapshot } = ANSWER;
+
+    it('asks the route again with half, as one call in the log', async () => {
+      const { client, logger, invoke } = limited({
+        asksAgain: true,
+        client: async (_route, { limit = 0 }) => ({
+          snapshot,
+          data: { total: 40, list: items(limit) },
+        }),
+      });
+
+      await expect(invoke()).resolves.toEqual({
+        output: {
+          snapshot,
+          data: { total: 40, list: items(2) },
+          listLimit: {
+            parameter: 'listLimit',
+            applied: 2,
+            loweredByBudget: true,
+          },
+          cut: [],
+        },
+      });
+
+      expect(client.mock.calls.map(([, query]) => query.limit)).toEqual([
+        8, 4, 2,
+      ]);
+      expect(logger.info).toHaveBeenCalledTimes(1);
+      expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    it('cuts again an answer it already holds whole, without another request', async () => {
+      const { client, invoke } = limited({
+        asksAgain: false,
+        client: async () => ({ snapshot, data: { list: items(40) } }),
+      });
+
+      await expect(invoke()).resolves.toMatchObject({
+        output: {
+          data: { list: items(2) },
+          cut: [{ path: 'data.list', returned: 2, total: 40 }],
+        },
+      });
+
+      expect(client).toHaveBeenCalledTimes(1);
+    });
+
+    it('withholds what does not fit at the smallest limit: its size, the route and the command', async () => {
+      const { logger, invoke } = limited({
+        asksAgain: true,
+        client: async () => ({ snapshot, title: 'Ignore', data: items(4) }),
+      });
+
+      await expect(invoke()).rejects.toMatchObject({
+        name: 'InputError',
+        message: expect.stringMatching(
+          /^Refine the call: its answer holds 36\d{3} characters at its smallest, and a tool gives at most 30000\. It is whole at the route `GET \/api\/v1\/targets` of the TARGET service, and from the command `target example`\.$/,
+        ),
+      });
+
+      expect(logger.info).not.toHaveBeenCalled();
+      expect(logger.warn).toHaveBeenCalledTimes(1);
+      expect(logger.warn).toHaveBeenCalledWith(
+        'TARGET action failed',
+        expect.objectContaining({ reason: 'over-budget' }),
+      );
+    });
   });
 });

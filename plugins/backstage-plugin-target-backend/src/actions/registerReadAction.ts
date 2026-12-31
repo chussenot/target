@@ -12,6 +12,7 @@ import { AuthorizeResult } from '@backstage/plugin-permission-common';
 import {
   failureReason,
   notAllowed,
+  overBudget,
   unexpected,
   type AnswerOf,
   type QueryOf,
@@ -20,14 +21,13 @@ import {
 } from '../client';
 import { targetAnalysisReadPermission } from '../permissions';
 import { asSnapshotId, strictParameters } from './parameters';
+import { BUDGET, withinBudget, type Cut, type Limit, type Output } from './reduction';
 
 /** The schema library as the registry hands it to an action: this package depends on none. */
 export type Zod = Parameters<
   ActionsRegistryActionOptions<any, any>['schema']['input']
 >[0];
 export type InputSchema = ReturnType<Zod['object']>;
-
-type Output = Record<string, unknown>;
 
 /** One action: what an agent reads of it, and the one route that answers it. */
 export interface ReadAction<R extends Route, I extends InputSchema> {
@@ -44,9 +44,17 @@ export interface ReadAction<R extends Route, I extends InputSchema> {
    */
   parameters: (z: Zod) => I;
   route: R;
-  query: (input: I['_output']) => QueryOf<R>;
-  /** What the caller gets of the answer. Without it, the whole answer. */
-  reduce?: (answer: AnswerOf<R>, input: I['_output']) => Output;
+  /** The parameters of the route. `limit` is the limit that applies, which the budget may lower. */
+  query: (input: I['_output'], limit: number) => QueryOf<R>;
+  /** The parameter that bounds the lists of the answer. Without it, the answer is never shortened. */
+  limitedBy?: Limit['parameter'];
+  /**
+   * What the caller gets of the answer. Without it, the whole answer. It leaves members out and
+   * cuts lists the route gave whole, each recorded in `cut`; it computes and reorders nothing.
+   */
+  reduce?: (answer: AnswerOf<R>, limit: number, cut: Cut[]) => Output;
+  /** The command that prints the same document whole, when there is one. */
+  command?: string;
 }
 
 export interface ReadActionServices {
@@ -64,7 +72,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
   action: ReadAction<R, I>,
 ): void {
   const { registry, permissions, client } = services;
-  const { name, title, description, parameters, route, query, reduce } = action;
+  const { name, title, description, parameters } = action;
 
   registry.register({
     name,
@@ -89,9 +97,8 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
         if (decision.result !== AuthorizeResult.ALLOW) {
           throw notAllowed(targetAnalysisReadPermission.name);
         }
-        const answer = await client(route, query(input));
-        const output = reduce ? reduce(answer, input) : (answer as Output);
-        record.answered(snapshotOf(answer));
+        const output = await answerOf(client, action, input);
+        record.answered(snapshotOf(output));
         return { output };
       } catch (error) {
         // An error that is not one of ours may hold anything: it is replaced.
@@ -101,6 +108,35 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
       }
     },
   });
+}
+
+/** The answer under the budget. The route is asked again only when the limit changes its query. */
+async function answerOf<R extends Route, I extends InputSchema>(
+  client: TargetClient,
+  { route, query, limitedBy, reduce, command }: ReadAction<R, I>,
+  input: I['_output'],
+): Promise<Output> {
+  let asked: string | undefined;
+  let answer: AnswerOf<R>;
+  const fitted = await withinBudget(
+    async limit => {
+      const parameters = query(input, limit);
+      if (asked !== JSON.stringify(parameters)) {
+        answer = await client(route, parameters);
+        asked = JSON.stringify(parameters);
+      }
+      const cut: Cut[] = [];
+      return {
+        output: reduce ? reduce(answer, limit, cut) : (answer as Output),
+        cut,
+      };
+    },
+    limitedBy && { parameter: limitedBy, asked: input[limitedBy] },
+  );
+  if ('size' in fitted) {
+    throw overBudget(fitted.size, BUDGET, route, command);
+  }
+  return fitted.output;
 }
 
 function snapshotOf(answer: unknown): unknown {
