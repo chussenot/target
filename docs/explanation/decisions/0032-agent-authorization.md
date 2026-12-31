@@ -12,7 +12,7 @@ updated: 2026-12-31
 
 Measured ([the study](../studies/actions-registry-and-mcp.md), questions 3 and 4): the permission framework is asked about users and never about services.
 Over MCP a static token arrives as `plugin:mcp-actions`, its subject lost, and a token restricted by permission name
-gets no tool at all.
+gets no tool at all. The proxy of the frontend answers every authenticated caller, whatever the policy says.
 
 ## Decision
 
@@ -32,7 +32,7 @@ gets no tool at all.
 | Option | Price |
 |---|---|
 | Policy for users, restriction for tokens (chosen) | A policy that denies does not stop a static token |
-| Refuse service principals | Every caller is a named user; no agent without a browser sign-in, and the test application cannot run the tools with a static token |
+| Refuse service principals | Can be built: an action sees the type of its caller (run). Every caller is a named user; no agent without a browser sign-in, and the test application cannot run the tools with a static token. It closes nothing: the same token reads the graph through the proxy |
 | Filter by the catalog permissions of the caller | Changes what every count means; outside this change |
 
 ## Consequences
@@ -40,8 +40,11 @@ gets no tool at all.
 - With `permission.enabled: false` every authenticated user may read. The how-to says so.
 - The plugin cannot log which agent called with a static token. The audit events of the MCP Actions backend
   hold the subject and the tool. The plugin logs the principal it sees, the action, the snapshot and the duration.
-- **Installing the plugin opens the whole graph to every existing static token without restrictions**, and to other backend
-  plugins (reasoned from "services are never asked", not run). The how-to asks the operator to read `backend.auth.externalAccess` first.
+- **A static token without restrictions gets the tools the day the plugin is installed, and so does every other backend
+  plugin of the instance** (run on 2026-12-31). The policy is asked about neither. For the token this opens nothing: it
+  already reads the service through the proxy. The how-to asks the operator to read `backend.auth.externalAccess` first.
 - A call the registry refuses, for the permission or a parameter, never reaches the plugin: only the audit of the MCP
   backend records it, and a refused call made directly to the registry endpoint is not in that audit.
-- The proxy path of the frontend is not gated by this permission: denying it does not hide the interface.
+- **The permission decides who uses the tools, not who reads the graph.** The proxy path of the frontend is not gated
+  by it: a user the policy denies loses the tools and keeps the interface and every route behind it (run).
+- An instance leaves an action out with `backend.actions.filter.exclude`, without code of the plugin (run).
