@@ -190,7 +190,7 @@ test('Token without the plugin', async () => {
   await client.close();
 });
 
-// "Read permission of a user": the policy of the test application allows everyone.
+// "Read permission of a user": permissions are off in the test application, so every user may read.
 test('Allowed user', async () => {
   const client = await connect(await signIn());
   const { document } = await answerOf(client, 'target.get-snapshot');
@@ -327,6 +327,10 @@ test('Snapshot gone', async () => {
 // From here on each test names the catalog it needs.
 test('Pinned across a refresh', async () => {
   const client = await connect(settings.tokens.agent);
+  // Every tool that takes a snapshot, by its own schema.
+  const { tools } = await client.listTools();
+  const pinnable = tools.filter(tool => 'snapshot' in (tool.inputSchema.properties ?? {}));
+  assert.equal(pinnable.length, 9);
   const first = (await call(client, 'target.get-snapshot')).answer?.snapshot;
   assert.match(first.id, /^[0-9a-f]{64}$/);
   assert.ok(first.firstIngestedAt);
@@ -340,6 +344,18 @@ test('Pinned across a refresh', async () => {
   const pinned = (await call(client, 'target.get-snapshot', { snapshot: first.id })).answer;
   assert.equal(pinned?.snapshot.id, first.id);
   assert.notEqual(second.id, first.id);
+  const ref = 'component:default/hub-selector';
+  const args: Record<string, object> = {
+    'target.get-dossier': { ref },
+    'target.get-neighbourhood': { ref },
+    'target.find-path': { from: ref, to: ref },
+    'target.simulate-removal': { remove: [ref] },
+    'target.get-proposal': { ref },
+  };
+  for (const { name } of pinnable) {
+    const { document } = await answerOf(client, name, { ...args[name], snapshot: first.id });
+    assert.equal(document.snapshot.id, first.id, name);
+  }
   await client.close();
 });
 
@@ -612,5 +628,74 @@ test('The ten questions of the change brief', async () => {
       ? data.explanation
       : data.proposal.resolution.some(({ source }: any) => source === 'missing'),
   );
+  await client.close();
+});
+
+// "Errors that say what to do": 88 components of `real-catalog` have the excluded type.
+test('Component of an excluded type', async () => {
+  await serveSnapshot('real-catalog');
+  const client = await connect(settings.tokens.agent);
+  const { analysis } = (await answerOf(client, 'target.get-snapshot')).document;
+  assert.deepEqual(analysis.excludedTypes, ['library']);
+  const { typeFilter } = ((await fromService('/api/v1/coverage')) as any).data;
+  const [{ ref }] = typeFilter[0].entities;
+  const other = 'component:default/component-0368';
+
+  for (const [name, args, parameter] of [
+    ['target.get-dossier', { ref }, 'ref'],
+    ['target.get-proposal', { ref }, 'ref'],
+    ['target.find-path', { from: ref, to: other }, 'from'],
+    ['target.find-path', { from: other, to: ref }, 'to'],
+  ] as const) {
+    const { isError, text } = await call(client, name, args);
+    assert.equal(isError, true);
+    assert.ok(
+      text.startsWith(`InputError: Refine the call: \`${parameter}\` names a component of an excluded type`),
+      text,
+    );
+    assert.ok(!text.includes(ref), text);
+  }
+
+  // The two that take it, as the error says.
+  const around = await answerOf(client, 'target.get-neighbourhood', { ref });
+  assert.ok(around.document.data.nodes.some((node: any) => node.ref === ref || node.id === ref));
+  const without = await answerOf(client, 'target.simulate-removal', { remove: [ref] });
+  assert.ok(JSON.stringify(without.document.data.removed).includes(ref));
+
+  const { isError, text } = await call(client, 'target.find-path', {
+    from: 'system:default/system-0098',
+    to: other,
+  });
+  assert.equal(isError, true);
+  assert.match(text, /^InputError: Refine .*`from`/);
+  await client.close();
+});
+
+test('Values longer than a request', async () => {
+  const client = await connect(settings.tokens.agent);
+  const removeEdge = Array.from(
+    { length: 50 },
+    (_, index) =>
+      `component:default/${'x'.repeat(230)}${index} technical component:default/${'y'.repeat(200)}`,
+  );
+  const { isError, text } = await call(client, 'target.simulate-removal', { removeEdge });
+  assert.equal(isError, true);
+  assert.match(text, /^InputError: Refine the call: .*fewer values/);
+  await client.close();
+});
+
+// "Nothing cut silently".
+test('More unread files than the service lists', async () => {
+  const directory = path.join(settings.work, 'proposals-many');
+  fs.mkdirSync(directory);
+  for (let index = 0; index < 3_000; index += 1) {
+    fs.writeFileSync(path.join(directory, `f${String(index).padStart(4, '0')}.yaml`), 'x: 1\n');
+  }
+  await startService(directory);
+  const client = await connect(settings.tokens.agent);
+  const { document, cut } = await answerOf(client, 'target.list-proposals');
+  assert.deepEqual(cut, [{ path: 'data.unread', returned: 10, atLeast: 2_001 }]);
+  assert.match(document.data.unread.at(-1).reasons[0].message, /the 999 after it/);
+  await startService(PROPOSALS);
   await client.close();
 });
