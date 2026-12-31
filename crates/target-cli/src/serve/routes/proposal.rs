@@ -1,35 +1,46 @@
-//! `GET /api/v1/proposal` (spec `http-api`, "Draft endpoint", "Refusal answered with 200 and a
-//! typed body" and "Proposal as YAML over HTTP"; spec `proposal-generation`): the draft of an
-//! experiment proposal for one target, or the refusal, as `target proposal draft` gives it.
+//! `GET /api/v1/proposal` (spec `http-api`, "Draft endpoint", "Stored proposal endpoint",
+//! "Refusal answered with 200 and a typed body" and "Proposal as YAML over HTTP"; spec
+//! `proposal-generation`): the draft of an experiment proposal for one target, or the refusal, as
+//! `target proposal draft` gives it; or one stored proposal, with its three facts.
 //!
 //! | Parameter | Value |
 //! |---|---|
 //! | `ref` | the entity ref of a Component, an API or a Resource |
 //! | `edge` | the id of a dependency edge, `source class target`: always refused, with the reason |
-//! | `label` | optional: the label the draft is for |
+//! | `id` | the id of a stored proposal |
+//! | `label` | optional: the label the draft is for. A stored proposal has its own |
 //! | `format` | `json` (default) or `yaml` |
 //! | `snapshot` | optional: the snapshot to answer from |
 //!
-//! One of `ref` and `edge`, never both. A refusal is an answer: `200`, and JSON whatever the
-//! format asked. With `format=yaml` the body of a draft is the proposal alone, the bytes the
-//! command prints, and the snapshot id travels in `X-Target-Snapshot`; the proposal holds it
-//! too, in `origin.snapshotId`.
+//! One of `ref`, `edge` and `id`, never two. A refusal is an answer: `200`, and JSON whatever the
+//! format asked. With `format=yaml` the body is the proposal alone, for a draft the bytes the
+//! command prints, and the snapshot id travels in `X-Target-Snapshot`; the origin of a draft
+//! holds it too, in `origin.snapshotId`.
 //!
 //! The draft is made from the whole dossier: no parameter bounds its lists. Nothing is stored.
 
+use axum::extract::State;
 use axum::response::Response;
+use serde::Serialize;
 
 use target_core::dto::Envelope;
-use target_core::dto::proposal::DraftAnswer;
+use target_core::dto::proposal::{DraftAnswer, OriginFact, PROPOSAL_SCHEMA};
 use target_core::dto::targets::LabelId;
 use target_core::proposal::{self, DecisionError};
+use target_proposal::Proposal;
+use utoipa::openapi::Ref;
+use utoipa::openapi::schema::RefBuilder;
 use utoipa::{IntoParams, ToSchema};
 
 use super::{Routes, dossier};
+use crate::proposal::directory::StoredProposals;
+use crate::proposal::status::{CompletenessFact, ProposalEntry, ResultFact, entry};
 use crate::serve::extract::{Params, Pinned, echo};
-use crate::serve::openapi::{Invalid, Missing, Refused, SnapshotParam};
+use crate::serve::openapi::{Invalid, MissingOrNotStored, Refused, SnapshotParam};
 use crate::serve::problem::{Problem, ProblemKind};
 use crate::serve::respond;
+use crate::serve::state::AppState;
+use crate::serve::stored::{self, ID_PARAM};
 
 /// The name of the parameter that names a target.
 pub const REF_PARAM: &str = dossier::REF_PARAM;
@@ -60,13 +71,17 @@ pub enum Format {
 #[into_params(parameter_in = Query)]
 pub struct ProposalParams {
     /// The entity ref of the target the draft is for: a Component, an API or a Resource of
-    /// the dependency projection. Give `ref` or `edge`, and not both.
+    /// the dependency projection. Give one of `ref`, `edge` and `id`.
     #[param(rename = "ref", example = "component:default/orders")]
     pub entity_ref: Option<String>,
     /// The id of a declared dependency edge, `source class target` as every response writes
-    /// it. No draft is given for an edge: the answer is a refusal that says why. Give `ref`
-    /// or `edge`, and not both.
+    /// it. No draft is given for an edge: the answer is a refusal that says why. Give one
+    /// of `ref`, `edge` and `id`.
     pub edge: Option<String>,
+    /// The id of a stored proposal, as `/api/v1/proposals` lists it: the answer is that
+    /// proposal, and no draft is made. Give one of `ref`, `edge` and `id`.
+    #[param(example = "tgt-hub-selector-97126965a5")]
+    pub id: Option<String>,
     /// The label the draft is for. Without the parameter: the first the target carries of
     /// `potential-spof`, `fan-in-hub` and `transit-point`; `shared-api` for an API.
     #[param(inline)]
@@ -100,19 +115,38 @@ fn label_of(params: &Params) -> Result<Option<LabelId>, Problem> {
         .transpose()
 }
 
-/// The one ref or edge id a draft is asked for. An edge id holds spaces and a ref none: what is
-/// not of the form its parameter names is not in the snapshot.
-fn asked_of(params: &Params) -> Result<String, Problem> {
-    let (name, asked) = match (params.one(REF_PARAM)?, params.one(EDGE_PARAM)?) {
-        (Some(entity_ref), None) => (REF_PARAM, entity_ref),
-        (None, Some(edge)) => (EDGE_PARAM, edge),
+/// What a request asks for.
+enum Asked {
+    /// The draft for a ref or an edge id.
+    Draft(String),
+    /// The stored proposal of an id.
+    Stored(String),
+}
+
+/// The one ref, edge id or proposal id a request names. An edge id holds spaces and a ref none:
+/// what is not of the form its parameter names is not in the snapshot.
+fn asked_of(params: &Params) -> Result<Asked, Problem> {
+    let (name, asked) = match (
+        params.one(REF_PARAM)?,
+        params.one(EDGE_PARAM)?,
+        params.one(ID_PARAM)?,
+    ) {
+        (Some(entity_ref), None, None) => (REF_PARAM, entity_ref),
+        (None, Some(edge), None) => (EDGE_PARAM, edge),
+        (None, None, Some(id)) => (ID_PARAM, id),
         _ => {
-            return Err(Problem::new(ProblemKind::InvalidParameter)
-                .with_detail(format!("give one of `{REF_PARAM}` and `{EDGE_PARAM}`")));
+            return Err(
+                Problem::new(ProblemKind::InvalidParameter).with_detail(format!(
+                    "give one of `{REF_PARAM}`, `{EDGE_PARAM}` and `{ID_PARAM}`"
+                )),
+            );
         }
     };
     if asked.trim().is_empty() {
         return Err(Problem::invalid_parameter(name, "an empty value"));
+    }
+    if name == ID_PARAM {
+        return Ok(Asked::Stored(asked.to_owned()));
     }
     match (name == EDGE_PARAM, proposal::is_edge_id(asked)) {
         (true, false) => Err(no_such_edge(asked)),
@@ -120,7 +154,7 @@ fn asked_of(params: &Params) -> Result<String, Problem> {
             "`{}` is not an entity of the snapshot",
             echo(asked)
         ))),
-        _ => Ok(asked.to_owned()),
+        _ => Ok(Asked::Draft(asked.to_owned())),
     }
 }
 
@@ -150,8 +184,98 @@ fn refused(error: &DecisionError) -> Problem {
 }
 
 fn failed(error: &dyn std::fmt::Display) -> Problem {
-    tracing::error!(reason = %error, "a draft could not be made");
+    tracing::error!(reason = %error, "a proposal could not be answered");
     ProblemKind::Internal.into()
+}
+
+/// A stored proposal: the document, and three facts that are read separately.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct StoredProposalAnswer {
+    /// The name of its file.
+    pub file: String,
+    /// Its digest: which version of it is stored.
+    pub digest: String,
+    /// Whether something is left for a person, from the file alone.
+    pub completeness: CompletenessFact,
+    /// Whether the label it comes from still holds, from the snapshot.
+    pub origin: OriginFact,
+    /// Its results, from the result files: those of this version first, then by file name.
+    /// Empty when there is none.
+    pub results: Vec<ResultFact>,
+    /// The proposal, as stored.
+    #[schema(schema_with = proposal_schema)]
+    pub proposal: Proposal,
+}
+
+fn proposal_schema() -> Ref {
+    RefBuilder::new()
+        .ref_location_from_schema_name(PROPOSAL_SCHEMA)
+        .description(Some("The proposal, as stored: valid, complete or not."))
+        .build()
+}
+
+/// The JSON answers, for the OpenAPI document: what is asked says which.
+#[derive(Serialize, ToSchema)]
+#[serde(untagged)]
+#[allow(
+    dead_code,
+    clippy::large_enum_variant,
+    reason = "never built: each answer is written on its own"
+)]
+enum ProposalAnswer {
+    /// For `ref` or `edge`.
+    Draft(Envelope<DraftAnswer>),
+    /// For `id`.
+    Stored(Envelope<StoredProposalAnswer>),
+}
+
+fn draft(
+    pinned: &Pinned,
+    asked: &str,
+    label: Option<LabelId>,
+    format: Format,
+) -> Result<Response, Problem> {
+    let report = proposal::report(&pinned.snapshot, &pinned.analysis, asked, label)
+        .map_err(|error| refused(&error))?;
+    match (format, &report.data) {
+        (Format::Yaml, DraftAnswer::Draft(draft)) => {
+            let yaml = draft.proposal.to_yaml().map_err(|error| failed(&error))?;
+            Ok(respond::yaml(pinned, yaml))
+        }
+        _ => Ok(respond::json(pinned, &pinned.stamped(report))),
+    }
+}
+
+fn stored_proposal(
+    pinned: &Pinned,
+    stored: Option<&StoredProposals>,
+    id: &str,
+    format: Format,
+) -> Result<Response, Problem> {
+    let found = stored::find(stored, id)?;
+    if format == Format::Yaml {
+        let yaml = found.proposal.to_yaml().map_err(|error| failed(&error))?;
+        return Ok(respond::yaml(pinned, yaml));
+    }
+    let results = stored.map_or(&[][..], |stored| &stored.results);
+    let ProposalEntry {
+        file,
+        digest,
+        completeness,
+        origin,
+        results,
+        ..
+    } = entry(found, results, Some((&pinned.snapshot, &pinned.analysis)));
+    let answer = StoredProposalAnswer {
+        file,
+        digest,
+        completeness,
+        origin,
+        results,
+        proposal: found.proposal.clone(),
+    };
+    Ok(respond::json(pinned, &pinned.envelope(answer)))
 }
 
 /// The draft of an experiment proposal for one target.
@@ -167,6 +291,9 @@ fn failed(error: &dyn std::fmt::Display) -> Problem {
 /// the proposal alone, the bytes the command prints, and the snapshot id travels in
 /// `X-Target-Snapshot`; it is also the `origin.snapshotId` of the proposal. A refusal stays
 /// JSON.
+///
+/// With `id` the answer is the stored proposal of that id instead, whole, with its digest and
+/// the three facts `/api/v1/proposals` lists; with `format=yaml`, the proposal alone.
 #[utoipa::path(
     get,
     path = "/api/v1/proposal",
@@ -176,34 +303,36 @@ fn failed(error: &dyn std::fmt::Display) -> Problem {
     responses(
         (
             status = 200,
-            description = "The draft or the refusal: JSON by default, in the envelope of its snapshot. With `format=yaml` a draft is the text of a YAML document of the schema `Proposal`, and a refusal is JSON.",
+            description = "The draft or the refusal: JSON by default, in the envelope of its snapshot. With `format=yaml` a draft is the text of a YAML document of the schema `Proposal`, and a refusal is JSON. For `id`, the stored proposal in the same envelope, or its YAML.",
             content(
-                (Envelope<DraftAnswer> = "application/json"),
+                (ProposalAnswer = "application/json"),
                 (String = "application/yaml")
             ),
             headers(
-                ("X-Target-Snapshot" = String, description = "The id of the snapshot the draft was made from. Present with a YAML body, which has no envelope to carry it.")
+                ("X-Target-Snapshot" = String, description = "The id of the snapshot the draft was made from. Present with a YAML body, which has no envelope to carry it. For a stored proposal, the snapshot that answered: its own is in `origin.snapshotId`.")
             )
         ),
         Invalid,
-        Missing,
+        MissingOrNotStored,
         Refused
     )
 )]
-pub(crate) async fn read(pinned: Pinned, params: Params) -> Result<Response, Problem> {
+pub(crate) async fn read(
+    pinned: Pinned,
+    State(state): State<AppState>,
+    params: Params,
+) -> Result<Response, Problem> {
     let format = format_of(&params)?;
     let label = label_of(&params)?;
-    let asked = asked_of(&params)?;
-    respond::off_the_executor(move || {
-        let report = proposal::report(&pinned.snapshot, &pinned.analysis, &asked, label)
-            .map_err(|error| refused(&error))?;
-        match (format, &report.data) {
-            (Format::Yaml, DraftAnswer::Draft(draft)) => {
-                let yaml = draft.proposal.to_yaml().map_err(|error| failed(&error))?;
-                Ok(respond::yaml(&pinned, yaml))
-            }
-            _ => Ok(respond::json(&pinned, &pinned.stamped(report))),
+    match asked_of(&params)? {
+        Asked::Draft(asked) => {
+            respond::off_the_executor(move || draft(&pinned, &asked, label, format)).await?
         }
-    })
-    .await?
+        Asked::Stored(id) => {
+            stored::read(&state, move |stored| {
+                stored_proposal(&pinned, stored, &id, format)
+            })
+            .await
+        }
+    }
 }

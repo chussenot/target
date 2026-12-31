@@ -116,7 +116,16 @@ pub struct ProposalsReport {
     pub duplicates: Vec<DuplicateEntry>,
     /// The files that could not be read, sorted by name.
     pub unread: Vec<UnreadEntry>,
+    /// Says that no proposals directory is configured, which is why every list is empty. Absent
+    /// when one is.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub no_directory: Option<String>,
 }
+
+/// Said where a service that was given no proposals directory is asked what one holds.
+pub const NO_DIRECTORY: &str = "No proposals directory is configured: the service has no stored \
+                                proposal and no result to show.";
 
 /// One stored proposal: which one it is, and three facts that are read separately.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, utoipa::ToSchema)]
@@ -313,10 +322,13 @@ pub fn report(stored: &StoredProposals, served: Option<(&Snapshot, &Analysis)>) 
                 reasons: unread.reasons.clone(),
             })
             .collect(),
+        no_directory: None,
     }
 }
 
-fn entry(
+/// One stored proposal with its three facts, those [`report`] lists for it.
+#[must_use]
+pub fn entry(
     stored: &StoredProposal,
     results: &[StoredResult],
     served: Option<(&Snapshot, &Analysis)>,

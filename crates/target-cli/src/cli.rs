@@ -11,11 +11,12 @@
 //!
 //! The environment is read here and nowhere else: `TARGET_DATA_DIR`, `TARGET_CATALOG_URL`,
 //! `TARGET_APP_BASE_URL` for the entity page link of a dossier, for an ingest from a
-//! catalog only, `TARGET_CATALOG_TOKEN`, for `proposal export` only,
-//! `TARGET_ALLOWED_ENVIRONMENTS`, for `proposal status` only, `TARGET_PROPOSALS_DIR` and, for
-//! `serve` only, `TARGET_API_TOKEN`. A token has no flag.
+//! catalog only, `TARGET_CATALOG_TOKEN`, for `proposal export` and `serve`,
+//! `TARGET_ALLOWED_ENVIRONMENTS`, for `proposal status` and `serve`, `TARGET_PROPOSALS_DIR` and,
+//! for `serve` only, `TARGET_API_TOKEN`. A token has no flag.
 
 use std::env;
+use std::ffi::OsStr;
 use std::io::{self, Write};
 use std::net::SocketAddr;
 use std::num::NonZeroUsize;
@@ -42,7 +43,7 @@ use target_litmus::ExportConfiguration;
 
 use crate::draft::{self, ProposalDraftArgs};
 use crate::proposal::attach::{self, ResultArgs, ResultCommand};
-use crate::proposal::status::{self, ProposalStatusArgs};
+use crate::proposal::status::{self, ProposalStatusArgs, resolve_proposals_dir};
 use crate::proposal::{self, export};
 use crate::render::to_text;
 use crate::serve::auth::{API_TOKEN_ENV, ApiToken};
@@ -354,18 +355,24 @@ impl ProposalExportArgs {
     /// name, and an empty name allows nothing.
     #[must_use]
     pub fn configuration(&self, environment: Option<&str>) -> ExportConfiguration {
-        let names: Vec<&str> = if self.allow_environment.is_empty() {
-            environment.unwrap_or_default().split(',').collect()
-        } else {
-            self.allow_environment.iter().map(String::as_str).collect()
-        };
-        ExportConfiguration {
-            allowed_environments: names
-                .into_iter()
-                .filter(|name| !name.is_empty())
-                .map(ToOwned::to_owned)
-                .collect(),
-        }
+        allowed_environments(&self.allow_environment, environment)
+    }
+}
+
+/// The environments whoever exports allows, by a command or by the service: those given, else
+/// `environment`, names separated by commas, else none.
+fn allowed_environments(given: &[String], environment: Option<&str>) -> ExportConfiguration {
+    let names: Vec<&str> = if given.is_empty() {
+        environment.unwrap_or_default().split(',').collect()
+    } else {
+        given.iter().map(String::as_str).collect()
+    };
+    ExportConfiguration {
+        allowed_environments: names
+            .into_iter()
+            .filter(|name| !name.is_empty())
+            .map(ToOwned::to_owned)
+            .collect(),
     }
 }
 
@@ -1032,6 +1039,18 @@ pub struct ServeArgs {
     #[arg(long, value_name = "URL")]
     pub app_base_url: Option<String>,
 
+    /// The proposals directory: the stored proposals and their results, read again at each
+    /// request and never written [default: the environment variable TARGET_PROPOSALS_DIR, else
+    /// none]
+    #[arg(long, value_name = "DIR")]
+    pub proposals_dir: Option<PathBuf>,
+
+    /// An environment you allow a package for, compared with the one of the proposal as text,
+    /// exactly; repeat the flag for several. No request can add one [default: the environment
+    /// variable TARGET_ALLOWED_ENVIRONMENTS, names separated by commas, else none]
+    #[arg(long, value_name = "NAME")]
+    pub allow_environment: Vec<String>,
+
     /// The most what-if computations at once; one more is answered 503 with Retry-After
     #[arg(
         long,
@@ -1117,6 +1136,20 @@ impl ServeArgs {
             .clone()
             .or(environment)
             .filter(|url| !url.trim().is_empty())
+    }
+
+    /// The proposals directory: the flag, else `environment`, the value of the environment
+    /// variable `TARGET_PROPOSALS_DIR`, else none.
+    #[must_use]
+    pub fn proposals_dir(&self, environment: Option<&OsStr>) -> Option<PathBuf> {
+        resolve_proposals_dir(self.proposals_dir.as_deref(), environment)
+    }
+
+    /// The environments the operator allows a package for: the flag, else `environment`, the
+    /// value of the environment variable `TARGET_ALLOWED_ENVIRONMENTS`, else none.
+    #[must_use]
+    pub fn export(&self, environment: Option<&str>) -> ExportConfiguration {
+        allowed_environments(&self.allow_environment, environment)
     }
 
     /// The bounds of a request the arguments give.
@@ -1293,6 +1326,8 @@ fn run_serve(args: &ServeArgs, stderr: &mut dyn Write) -> ExitCode {
         log_level: args.log_level,
         limits: args.limits(),
         app_base_url: args.app_base_url(env::var(APP_BASE_URL_ENV).ok()),
+        proposals_dir: args.proposals_dir(env::var_os(PROPOSALS_DIR_ENV).as_deref()),
+        export: args.export(env::var(ALLOWED_ENVIRONMENTS_ENV).ok().as_deref()),
         refresh,
         catalog_token,
     };
@@ -2107,6 +2142,42 @@ mod tests {
             args.app_base_url(Some("https://from.environment".to_owned())),
             Some("https://from.flag".to_owned())
         );
+    }
+
+    #[test]
+    fn serve_takes_the_proposals_directory_from_the_flag_then_the_environment() {
+        let args = serve_args(&[]);
+        assert_eq!(args.proposals_dir(None), None);
+        assert_eq!(args.proposals_dir(Some(OsStr::new(""))), None);
+        let environment = Some(OsStr::new("from/environment"));
+        assert_eq!(
+            args.proposals_dir(environment),
+            Some(PathBuf::from("from/environment"))
+        );
+        let args = serve_args(&["--proposals-dir", "from/flag"]);
+        assert_eq!(
+            args.proposals_dir(environment),
+            Some(PathBuf::from("from/flag"))
+        );
+    }
+
+    #[test]
+    fn serve_allows_no_environment_unless_told() {
+        let allowed = |args: &ServeArgs, environment| -> Vec<String> {
+            args.export(environment)
+                .allowed_environments
+                .into_iter()
+                .collect()
+        };
+        let args = serve_args(&[]);
+        assert!(allowed(&args, None).is_empty());
+        assert!(allowed(&args, Some(",")).is_empty());
+        assert_eq!(
+            allowed(&args, Some("staging,kind-test")),
+            ["kind-test", "staging"]
+        );
+        let args = serve_args(&["--allow-environment", "a,b", "--allow-environment", "c"]);
+        assert_eq!(allowed(&args, Some("staging")), ["a,b", "c"]);
     }
 
     #[test]

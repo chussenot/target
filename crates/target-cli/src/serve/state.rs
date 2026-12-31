@@ -15,6 +15,7 @@
 //! bounded by two analyses.
 
 use std::fmt;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
 
@@ -25,6 +26,7 @@ use target_core::config::AnalysisConfig;
 use target_core::dossier::DossierOptions;
 use target_core::dto::{AnalysisInfo, Envelope, SnapshotInfo};
 use target_core::model::{Snapshot, SnapshotId};
+use target_litmus::ExportConfiguration;
 
 use super::auth::ApiToken;
 use crate::store::{SnapshotStore, Timestamp};
@@ -108,7 +110,10 @@ pub struct Limits {
     /// the diff, which each read whole snapshot files. One more is answered `503` with
     /// `Retry-After`.
     pub store_concurrency: usize,
-    /// The `Retry-After` of such a `503`, in seconds.
+    /// The most requests that read the proposals directory at once, which each read every file
+    /// of it. One more waits.
+    pub proposals_concurrency: usize,
+    /// The `Retry-After` of a `503` for want of a place, in seconds.
     pub retry_after_seconds: u64,
 }
 
@@ -122,6 +127,7 @@ impl Default for Limits {
             shutdown_grace: Duration::from_secs(10),
             whatif_concurrency: DEFAULT_WHATIF_CONCURRENCY,
             store_concurrency: 2,
+            proposals_concurrency: 2,
             retry_after_seconds: 1,
         }
     }
@@ -171,6 +177,11 @@ pub struct Settings {
     pub store: Option<SnapshotStore>,
     /// What a dossier is told beside the analysis: the base URL of the Backstage app.
     pub dossier: DossierOptions,
+    /// The proposals directory. `None`: the service has no stored proposal and no result.
+    pub proposals_dir: Option<PathBuf>,
+    /// The environments the operator allows a package for: none by default. No request reaches
+    /// this.
+    pub export: ExportConfiguration,
     /// For tests: see [`Gate`].
     pub whatif_gate: Option<Gate>,
 }
@@ -181,7 +192,10 @@ struct Inner {
     limits: Limits,
     store: Option<SnapshotStore>,
     dossier: DossierOptions,
+    proposals_dir: Option<PathBuf>,
+    export: ExportConfiguration,
     whatif_gate: Option<Gate>,
+    proposals_places: Arc<Semaphore>,
     whatif_places: Arc<Semaphore>,
     store_places: Arc<Semaphore>,
     held: RwLock<Held>,
@@ -210,6 +224,9 @@ impl AppState {
         Self {
             inner: Arc::new(Inner {
                 whatif_places: Arc::new(Semaphore::new(settings.limits.whatif_concurrency)),
+                proposals_places: Arc::new(Semaphore::new(settings.limits.proposals_concurrency)),
+                proposals_dir: settings.proposals_dir,
+                export: settings.export,
                 store_places: Arc::new(Semaphore::new(settings.limits.store_concurrency)),
                 token: settings.token,
                 limits: settings.limits,
@@ -255,6 +272,29 @@ impl AppState {
     pub fn store_place(&self) -> Option<OwnedSemaphorePermit> {
         Arc::clone(&self.inner.store_places)
             .try_acquire_owned()
+            .ok()
+    }
+
+    /// The proposals directory, when one is configured.
+    #[must_use]
+    pub fn proposals_dir(&self) -> Option<&Path> {
+        self.inner.proposals_dir.as_deref()
+    }
+
+    /// The environments the operator allows a package for.
+    #[must_use]
+    pub fn export_configuration(&self) -> &ExportConfiguration {
+        &self.inner.export
+    }
+
+    /// A place among the requests that read the proposals directory
+    /// ([`Limits::proposals_concurrency`]), held until it is dropped. One more waits for its
+    /// place, for as long as a request may take: a view asks for several at once. `None` is not
+    /// reached: the places are never closed.
+    pub async fn proposals_place(&self) -> Option<OwnedSemaphorePermit> {
+        Arc::clone(&self.inner.proposals_places)
+            .acquire_owned()
+            .await
             .ok()
     }
 

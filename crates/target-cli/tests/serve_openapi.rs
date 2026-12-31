@@ -37,10 +37,12 @@ use std::path::PathBuf;
 use axum::body::Body;
 use axum::http::Request;
 use serde_json::{Value, json};
+use target_cli::proposal::status::ProposalsReport;
 use target_cli::serve::auth::ApiToken;
 use target_cli::serve::extract::{DEFAULT_LIMIT, MAX_LIMIT};
 use target_cli::serve::openapi::document_json;
 use target_cli::serve::routes::dossier::{DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT};
+use target_cli::serve::routes::proposal::StoredProposalAnswer;
 use target_cli::serve::routes::{self, Routes, graph::DEFAULT_DEPTH, targets::MAX_Q_CHARS};
 use target_cli::serve::state::Settings;
 use target_core::dto::Envelope;
@@ -54,10 +56,12 @@ use target_core::dto::targets::{LabelId, TargetsPage};
 use target_core::dto::whatif::WhatIf;
 use target_core::graph::{MAX_DEPTH, MAX_ELEMENTS};
 use target_core::whatif::MAX_REMOVALS;
-use target_proposal::Proposal;
+use target_proposal::{ExperimentResult, Proposal, RunTime};
 use utoipa::ToSchema;
 
-use serve_support::{Answer, Served, encoded, fixture_dir, get_with_token, request, send};
+use serve_support::{
+    Answer, Served, TempDir, encoded, fixture_dir, get_with_token, request, send, stored_dir,
+};
 
 /// The variable that makes the first test write the committed copy instead of comparing.
 const UPDATE: &str = "TARGET_UPDATE_OPENAPI";
@@ -68,8 +72,12 @@ const TOKEN: &str = "a-token-of-the-contract-tests";
 /// The route of the document.
 const OPENAPI: &str = "/api/v1/openapi.json";
 
+/// The ids of the two proposals of `fixtures/directories/stored`.
+const COMPLETE: &str = "tgt-hub-selector-97126965a5";
+const ONE_INFERRED: &str = "tgt-hub-name-a041c74ddf";
+
 /// The routes of spec `http-api`, "Read-only GET endpoint set", under `/api/v1`.
-const ENDPOINT_SET: [&str; 11] = [
+const ENDPOINT_SET: [&str; 12] = [
     "/api/v1/coverage",
     "/api/v1/dossier",
     "/api/v1/graph/neighborhood",
@@ -77,6 +85,7 @@ const ENDPOINT_SET: [&str; 11] = [
     "/api/v1/graph/path",
     "/api/v1/openapi.json",
     "/api/v1/proposal",
+    "/api/v1/proposals",
     "/api/v1/snapshots",
     "/api/v1/snapshots/diff",
     "/api/v1/targets",
@@ -146,9 +155,13 @@ fn route_differences(routes: &Routes, document: &Value) -> (Vec<String>, Vec<Str
 // ---------------------------------------------------------------------------------------
 
 /// A service that ingested `star` then `linear-chain`: the chain is served, the star is
-/// stored and still held.
+/// stored and still held. It reads the proposals directory `stored`, `kind-test` allowed.
 fn chain() -> Served {
-    Served::fixtures(&["star", "linear-chain"])
+    Served::storing(
+        &["star", "linear-chain"],
+        &stored_dir("stored"),
+        &["kind-test"],
+    )
 }
 
 /// A request that is answered `200` by the route `path` of [`chain`], as the parameters of
@@ -158,6 +171,7 @@ fn sample(served: &Served, path: &str) -> Vec<(String, String)> {
         "/api/v1/coverage"
         | "/api/v1/graph/overview"
         | "/api/v1/openapi.json"
+        | "/api/v1/proposals"
         | "/api/v1/snapshots"
         | "/api/v1/targets" => Vec::new(),
         "/api/v1/dossier" | "/api/v1/graph/neighborhood" | "/api/v1/proposal" => {
@@ -881,6 +895,49 @@ fn proposal_fixtures() -> BTreeMap<String, Value> {
     proposals
 }
 
+/// A proposals directory that holds what `stored` does and more: every golden result of a run,
+/// one with the time of its run, one whose proposal is not there, two files with one id, and
+/// one proposal whose label is lost in another snapshot.
+fn stored_in_every_shape() -> TempDir {
+    let directory = TempDir::new();
+    let path = directory.data_dir();
+    fs::create_dir(&path).expect("a directory");
+    let copy = |source: PathBuf, name: &str| {
+        fs::copy(source, path.join(name)).expect("a copy");
+    };
+    let runs = fixture_dir("../litmus/results");
+    let sources = fs::read_dir(runs)
+        .expect("the golden results")
+        .map(|run| run.expect("an entry").path())
+        .chain([stored_dir("stored")]);
+    for source in sources {
+        for file in fs::read_dir(source).expect("a directory") {
+            let file = file.expect("an entry").path();
+            let name = file.file_name().expect("a name").to_owned();
+            copy(file, name.to_str().expect("UTF-8"));
+        }
+    }
+    // Two files with one id, and one whose label is lost in `workload-hints-changed`.
+    let drafts = fixture_dir("../proposals/drafts/workload-hints");
+    for name in ["one.yaml", "two.yaml"] {
+        copy(drafts.join("component-default-hub-both.yaml"), name);
+    }
+    copy(drafts.join("component-default-hub-id.yaml"), "lost.yaml");
+
+    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml");
+    let golden = ExperimentResult::from_yaml(&fs::read_to_string(golden).expect("a file"))
+        .expect("a result");
+    let mut timed = golden.clone();
+    timed.time = RunTime::from_engine("2026-01-31T12:00:00Z").expect("a time");
+    let mut alone = golden;
+    alone.proposal_id = "tgt-nobody-0000000000".to_owned();
+    for result in [timed, alone] {
+        let name = result.file_name().expect("a name");
+        fs::write(path.join(name), result.to_yaml().expect("YAML")).expect("written");
+    }
+    directory
+}
+
 /// The component schemas no response of `every_endpoint_answers_what_its_schema_documents`
 /// is held to, and why. The test fails when this list is not exactly what it leaves out.
 const NOT_EXERCISED: [(&str, &str); 2] = [
@@ -918,16 +975,23 @@ async fn every_endpoint_answers_what_its_schema_documents() {
     let names = fixture_names();
     assert!(names.len() >= 10, "the fixtures are found: {names:?}");
     let mut seen = Outcome::default();
-    let mut served = Served::with(Settings::default());
+    let stored = stored_in_every_shape();
+    let mut served = Served::storing(&[], &stored.data_dir(), &["kind-test"]);
+    let ids = [COMPLETE, ONE_INFERRED];
 
     for name in &names {
         served.ingest(&fixture_dir(name));
         for path in [
             "/api/v1/coverage",
             "/api/v1/graph/overview",
+            "/api/v1/proposals",
             "/api/v1/snapshots",
         ] {
             seen.merge(hold(&document, path, &served.get(path).await, name));
+        }
+        for id in ids {
+            let one = served.get(&format!("/api/v1/proposal?id={id}")).await;
+            seen.merge(hold(&document, "/api/v1/proposal", &one, id));
         }
         let targets = served.get("/api/v1/targets?limit=500").await;
         seen.merge(hold(&document, "/api/v1/targets", &targets, name));
@@ -1069,6 +1133,16 @@ async fn every_endpoint_answers_what_its_schema_documents() {
             seen.merge(hold(&document, "/api/v1/snapshots/diff", &diff, "a diff"));
         }
     }
+
+    // Without a proposals directory.
+    let without = Served::fixtures(&["star"]);
+    let path = "/api/v1/proposals";
+    seen.merge(hold(
+        &document,
+        path,
+        &without.get(path).await,
+        "no directory",
+    ));
 
     // The proposal files of the fixtures: a draft holds only some shapes of a proposal.
     for (name, proposal) in proposal_fixtures() {
@@ -1343,6 +1417,8 @@ async fn problem_responses_are_documented_where_they_are_returned() {
             ],
         ),
         ("/api/v1/proposal", vec![("ref", "component:default/nope")]),
+        ("/api/v1/proposal", vec![("id", "tgt-nope-0000000000")]),
+        ("/api/v1/proposals", vec![("ref", "component:default/nope")]),
         ("/api/v1/whatif", vec![("remove", "component:default/nope")]),
         (
             "/api/v1/whatif",
@@ -1787,6 +1863,8 @@ fn no_two_types_share_a_schema_name() {
     <Envelope<Overview> as ToSchema>::schemas(&mut collected);
     <Envelope<WhatIf> as ToSchema>::schemas(&mut collected);
     <Envelope<DraftAnswer> as ToSchema>::schemas(&mut collected);
+    <Envelope<StoredProposalAnswer> as ToSchema>::schemas(&mut collected);
+    <Envelope<ProposalsReport> as ToSchema>::schemas(&mut collected);
     assert!(collected.len() > 100, "the schemas are collected");
 
     let mut by_name: BTreeMap<String, Value> = BTreeMap::new();

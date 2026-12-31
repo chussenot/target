@@ -12,6 +12,7 @@
 //! | [`load`] | the one place where an analysis is computed, off the request path |
 //! | [`refresh`] | the refresh loop: the catalog read again on an interval, the collapse guard |
 //! | [`openapi`] | the OpenAPI document, assembled from the handlers |
+//! | [`stored`] | what the handlers read of the proposals directory, at each request |
 //! | [`splice`] | the schemas of a proposal in that document, taken from its JSON Schema |
 //! | [`middleware`] | the layers: request record, `GET` only, no body, token, timeout |
 //! | [`auth`] | the API token, kept as a digest and compared in constant time |
@@ -24,7 +25,8 @@
 //! What it writes: its log, on standard error; in the data directory, the `serving` record
 //! that keeps retention from the snapshot it serves, written when it serves one and removed
 //! when it stops; and, with a catalog configured, the snapshots its refresh ingests. Without
-//! a catalog it serves the latest snapshot the data directory held when it started.
+//! a catalog it serves the latest snapshot the data directory held when it started. In the
+//! proposals directory it writes nothing.
 
 use std::ffi::OsString;
 use std::io;
@@ -60,6 +62,7 @@ pub mod respond;
 pub mod routes;
 pub mod splice;
 pub mod state;
+pub mod stored;
 
 use auth::{API_TOKEN_ENV, ApiToken};
 use load::{Analyst, LoadError};
@@ -67,6 +70,8 @@ use logging::LogLevel;
 use problem::ProblemKind;
 use refresh::{Every, RefreshConfig, Refresher, mark_serving};
 use state::{AppState, Limits, Pinned, Settings};
+
+use target_litmus::ExportConfiguration;
 
 use crate::catalog::{CatalogClient, CatalogError, CatalogToken, TokioSleeper};
 use crate::store::{SnapshotStore, SystemClock};
@@ -98,6 +103,11 @@ pub struct ServeConfig {
     /// The base URL of the Backstage app: a dossier then links to the entity page of its
     /// target. `None`: no link.
     pub app_base_url: Option<String>,
+    /// The proposals directory, read at each request that needs it and never written. `None`:
+    /// there is no stored proposal.
+    pub proposals_dir: Option<PathBuf>,
+    /// The environments the operator allows a package for.
+    pub export: ExportConfiguration,
     /// The refresh from a catalog. `None`: the service serves the data directory as it is.
     pub refresh: Option<RefreshConfig>,
     /// The value of the environment variable `TARGET_CATALOG_TOKEN`, as the caller read it.
@@ -266,12 +276,16 @@ async fn serve(
             app_base_url: config.app_base_url,
             ..DossierOptions::default()
         },
+        proposals_dir: config.proposals_dir,
+        export: config.export,
         whatif_gate: None,
     });
     tracing::info!(
         address = %address,
         token_required = state.token().is_some(),
         refresh = config.refresh.is_some(),
+        proposals_directory = state.proposals_dir().is_some(),
+        allowed_environments = state.export_configuration().allowed_environments.len(),
         "listening"
     );
 
