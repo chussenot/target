@@ -113,6 +113,7 @@ nav:
           - Run the service: how-to/run-the-service.md
           - Query the API with curl: how-to/query-the-api.md
           - Install the plugin in your Backstage: how-to/install-the-plugin.md
+          - Connect an AI agent: how-to/connect-an-agent.md
       - Deploy and operate:
           - Deploy on Kubernetes: how-to/deploy-on-kubernetes.md
           - Write a kustomize overlay: how-to/write-a-kustomize-overlay.md
@@ -146,6 +147,7 @@ nav:
           - Configuration: reference/configuration.md
           - HTTP API: reference/http-api.md
           - The Backstage plugin: reference/plugin.md
+          - The tools for agents: reference/agent-tools.md
           - Kubernetes manifests: reference/kubernetes-manifests.md
       - What it computes and stores:
           - Metrics: reference/metrics.md

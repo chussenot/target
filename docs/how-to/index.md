@@ -53,6 +53,7 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 - [Run the service](run-the-service.md): the token, the refresh, the readiness, the stop
 - [Query the API with curl](query-the-api.md): pages, pinned snapshots, refusals
 - [Install the plugin in your Backstage](install-the-plugin.md): the package, the proxy entry, the token kept on the server
+- [Connect an AI agent](connect-an-agent.md): the backend plugin, the sign-in or the token, Claude Code, the check, the undo
 
 ## Deploy and operate
 

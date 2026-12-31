@@ -86,6 +86,10 @@ export function tools(
       });
       return output;
     },
+    /** Every action registered, as the registry describes it. */
+    async registered() {
+      return (await registry.list()).actions;
+    },
     /** The name of every action registered. */
     async names(): Promise<string[]> {
       const { actions } = await registry.list();

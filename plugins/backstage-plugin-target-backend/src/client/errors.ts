@@ -102,6 +102,9 @@ const PROBLEMS: ReadonlyMap<string, ErrorOf> = new Map<string, ErrorOf>([
   ['internal', unavailableUntilRepaired],
 ]);
 
+/** The problems of the service that have an error of their own, for the reference page. */
+export const PROBLEM_CODES: readonly string[] = [...PROBLEMS.keys()];
+
 const PROBLEM_TYPE = 'urn:target:problem:';
 
 const reasons = new WeakMap<object, string>();
