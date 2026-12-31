@@ -248,6 +248,8 @@ describe('the plugin target', () => {
       'target:get-coverage',
       'target:list-targets',
       'target:get-dossier',
+      'target:get-neighbourhood',
+      'target:find-path',
     ]);
     for (const { description, attributes, schema } of actions) {
       expect(attributes).toEqual({
