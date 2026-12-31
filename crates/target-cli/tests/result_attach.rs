@@ -9,12 +9,14 @@ use std::process::{Command, Output};
 use std::time::SystemTime;
 
 /// The files that give a result, with the proposal it is of.
-const ATTACHABLE: [(&str, &str); 12] = [
+const ATTACHABLE: [(&str, &str); 14] = [
     ("error", "complete"),
     ("extra-probe", "complete"),
+    ("fail-error", "complete"),
     ("fail-hypothesis", "complete"),
     ("fail-probes-passed", "complete"),
     ("pass", "complete"),
+    ("stopped-error", "complete"),
     ("stopped-hypothesis", "complete"),
     ("stopped-hypothesis-retitled", "complete-retitled"),
     ("stopped-no-target", "complete"),

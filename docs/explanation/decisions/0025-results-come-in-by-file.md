@@ -64,7 +64,7 @@ commit that adds it dates the attachment.
 being the start of the SHA-256 of its own canonical JSON. It holds: proposal id and digest;
 name, namespace and `uid` of the ChaosResult, `chaosUID`, `job-name` when present; the time
 or its absence; `phase` and `verdict` as Litmus gave them; the reading; each probe with its
-role, verdict and description; `errorOutput`; the three counters; the SHA-256 and the file
+role, verdict and description; the code of `errorOutput`; the three counters; the SHA-256 and the file
 name of the original. It does not copy the original and does not reproduce its model.
 
 **The reading.** Each probe of a package has a role in its name
@@ -72,6 +72,7 @@ name of the original. It does not copy the original and does not reproduce its m
 
 | Verdict | Probes | Reading | Why |
 |---|---|---|---|
+| any, with an `errorOutput` that is not empty | any | `inconclusive` | the experiment failed, not the hypothesis |
 | `Pass` | all `Passed` | `supports` | the target kept answering through every round and the recovery |
 | `Fail` | a hypothesis probe `Failed` | `contradicts` | it stopped answering after the precondition had passed |
 | `Stopped` | the precondition `Passed`, a hypothesis probe `Failed`, `targets` present | **`contradicts`** | the same observation; the experiment stopped itself because of it |
@@ -102,6 +103,13 @@ that way. The reading is then `inconclusive`, "nothing was deleted", because a h
 deletion is not contradicted by a run without one. It costs one more field to read, whose meaning
 when absent rests on five runs and the source of one version. With `targets` present nothing
 changes.
+
+**An error under another verdict**, decided on 2026-12-31. `updateResultAttributes` of litmus-go 3.33.0
+(`pkg/result/chaosresult.go`) writes `Stopped` over the phase and the verdict of a run that ended in an
+error with a failed probe, or `Completed_With_Probe_Failure` and `Fail` without `stopOnFailure`. Only
+`errorOutput` still says that the experiment failed, so it is read first, whatever the verdict. This is
+read in the source and was not run. The reason it holds is a text of the cluster, which can hold an
+address or a credential: the result keeps the code when it has the form of one, and nothing else.
 
 **What a `supports` does not show**, decided on 2026-12-31. A workload of one pod whose replacement
 answers in time gives the same ChaosResult as a workload of two: the file holds no number of pods, and

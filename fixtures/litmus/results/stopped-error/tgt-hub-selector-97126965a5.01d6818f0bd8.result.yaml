@@ -6,8 +6,8 @@ reading: inconclusive
 explanation:
 - The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
 - The experiment itself ended with an error.
-verdict: Error
-phase: Error
+verdict: Stopped
+phase: Stopped
 time:
   kind: notKnown
 probes:
@@ -17,21 +17,19 @@ probes:
   description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
 - name: hyp-hub-selector
   role: hypothesis
-  verdict: N/A
-  description: Either probe is not executed or not evaluated
+  verdict: Failed
+  description: "Get \"[URL removed]\": dial tcp 10.96.67.33:8080: connect: connection refused"
 errorOutput:
-  errorCode: STATUS_CHECKS_ERROR
-  reason: "{\"errorCode\":\"STATUS_CHECKS_ERROR\",\"phase\":\"ChaosInject\",\"reason\":\"container is not in running state\",\"target\":\"podName: hub-selector-678b5c4df8-t4b7k, containerName: web\"}"
+  errorCode: CHAOS_INJECT_ERROR
 counters:
   passedRuns: 0
   failedRuns: 0
-  stoppedRuns: 0
+  stoppedRuns: 1
 chaosResult:
   name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
   namespace: shop
-  uid: 5ae5afab-72ed-40aa-9319-c3dd10443708
+  uid: 496b50c5-0146-4556-8800-09ac23fc3c1a
   chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
-  jobName: pod-delete-aw88gz
 original:
-  fileName: error.yaml
-  sha256: 1278b1243ce21cff27515598337f26020d676ef5c867ff2ef5a26dc511e7b5c7
+  fileName: stopped-error.yaml
+  sha256: 594ddc76666045067e0715ac8a57e2c6e31439b5660c915b25591f29fdb7a81a

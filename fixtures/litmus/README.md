@@ -31,6 +31,7 @@ the run is one of the package of [`complete`](../proposals/README.md):
 | `stopped-second-precondition` | `pair-precondition`, for the proposal `two-probes` | the values seen on the harness cluster on 2026-12-30, whose output was not kept: four probes in the order of the export, `probeSuccessPercentage` `"25"` |
 | `stopped-outside` | `pair-aborted` | |
 | `error` | `error-recovery` | |
+| `stopped-error`, `fail-error` | `stopped-hypothesis`, `fail-hypothesis` | **derived from the source, not run**: `updateResultAttributes` of `pkg/result/chaosresult.go` in litmus-go 3.33.0 writes over the phase `Error` of a run with a failed probe, `Stopped` and the verdict `Stopped`, or `Completed_With_Probe_Failure` and `Fail` without `stopOnFailure`, and keeps `errorOutput`. Its code and its reason are made up |
 | `awaited` | `pass` | composed from the values the [study of pod deletion](../../docs/explanation/studies/litmus-pod-delete-semantics.md) gives for a run in progress; no output of one was kept |
 | `verdict-unknown` | `pass` | the verdict is `Skipped`, which Litmus is not known to write |
 | `fail-probes-passed` | `fail-hypothesis` | the hypothesis probe is `Passed`, the phase `Completed`, the percentage `"100"`: never obtained from Litmus |

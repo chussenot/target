@@ -805,7 +805,7 @@ fn result_holds_no_label() {
             files.push(path);
         }
     }
-    assert_eq!(files.len(), 14);
+    assert_eq!(files.len(), 16);
     for file in files {
         let text = fs::read_to_string(&file).expect("a result");
         let result: Value = serde_saphyr::from_str(&text).expect("YAML");

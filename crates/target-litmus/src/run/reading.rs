@@ -87,6 +87,7 @@ const ORDER_NOT_SHOWN: &str = "The ChaosResult does not show whether the hypothe
 const PODS_NOT_SHOWN: &str = "The file does not show how many pods served the target, nor a check \
                               that was missed or passed at a later attempt: one pod replaced in \
                               time gives the same result.";
+const ENDED_WITH_AN_ERROR: &str = "The experiment itself ended with an error.";
 const NOTHING_DELETED: &str = "Nothing was deleted: the ChaosResult names no target.";
 
 pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
@@ -115,6 +116,11 @@ pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
 /// The reading, and why, unless the last sentences of [`judge`] say it.
 fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static str>) {
     let inconclusive = |why| (Reading::Inconclusive, Some(why));
+    // First: Litmus writes `Stopped` or `Fail` over the phase and the verdict of a run that ended
+    // in an error with a failed probe, and nothing else says it (`updateResultAttributes` of litmus-go 3.33.0).
+    if run.error_output.is_some() {
+        return inconclusive(ENDED_WITH_AN_ERROR);
+    }
     let Some(verdict) = Verdict::read(&run.verdict) else {
         return inconclusive("TARGET does not know the verdict Litmus gave.");
     };
@@ -154,7 +160,7 @@ fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static s
             .any(|found| *found == Some(verdict))
     };
     if verdict == Verdict::Error {
-        return inconclusive("The experiment itself ended with an error.");
+        return inconclusive(ENDED_WITH_AN_ERROR);
     }
     if given
         .values()

@@ -5215,14 +5215,14 @@
       },
       "ExperimentResultErrorOutput": {
         "additionalProperties": false,
-        "description": "What Litmus says of an error, without the URLs.",
+        "description": "That the experiment ended with an error, whatever Litmus says of it.",
         "properties": {
           "errorCode": {
-            "description": "Its code.",
+            "description": "Its code, when it has the form of one.",
             "type": "string"
           },
           "reason": {
-            "description": "The reason.",
+            "description": "The reason, without the URLs. Only an older file has one: it is a text of\nthe cluster, and nothing reads it.",
             "type": "string"
           }
         },

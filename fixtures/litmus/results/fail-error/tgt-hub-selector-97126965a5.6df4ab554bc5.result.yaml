@@ -1,0 +1,36 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentResult
+proposalId: tgt-hub-selector-97126965a5
+proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
+reading: inconclusive
+explanation:
+- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
+- The experiment itself ended with an error.
+verdict: Fail
+phase: Completed_With_Probe_Failure
+time:
+  kind: notKnown
+probes:
+- name: pre-hub-selector
+  role: precondition
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+- name: hyp-hub-selector
+  role: hypothesis
+  verdict: Failed
+  description: "Actual value: 503. Expected value: should be equal to 200"
+errorOutput:
+  errorCode: CHAOS_INJECT_ERROR
+counters:
+  passedRuns: 0
+  failedRuns: 1
+  stoppedRuns: 0
+chaosResult:
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
+  namespace: shop
+  uid: 07b40f5f-8a12-457d-bf9d-ff5e960c8e93
+  chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
+  jobName: pod-delete-jjhpwh
+original:
+  fileName: fail-error.yaml
+  sha256: 6215185b10d96c2bcd70c6c96623afe9a28392c50ac9a1165aba89e2844e4647

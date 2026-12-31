@@ -1,0 +1,36 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentResult
+proposalId: tgt-hub-selector-97126965a5
+proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
+reading: inconclusive
+explanation:
+- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
+- The experiment itself ended with an error.
+verdict: Error
+phase: Error
+time:
+  kind: notKnown
+probes:
+- name: pre-hub-selector
+  role: precondition
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+- name: hyp-hub-selector
+  role: hypothesis
+  verdict: N/A
+  description: Either probe is not executed or not evaluated
+errorOutput:
+  errorCode: STATUS_CHECKS_ERROR
+counters:
+  passedRuns: 0
+  failedRuns: 0
+  stoppedRuns: 0
+chaosResult:
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
+  namespace: shop
+  uid: 5ae5afab-72ed-40aa-9319-c3dd10443708
+  chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
+  jobName: pod-delete-aw88gz
+original:
+  fileName: error.yaml
+  sha256: 1278b1243ce21cff27515598337f26020d676ef5c867ff2ef5a26dc511e7b5c7

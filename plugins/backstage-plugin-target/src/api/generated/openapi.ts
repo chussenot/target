@@ -1717,11 +1717,14 @@ export interface components {
              */
             stoppedRuns?: number;
         };
-        /** @description What Litmus says of an error, without the URLs. */
+        /** @description That the experiment ended with an error, whatever Litmus says of it. */
         ExperimentResultErrorOutput: {
-            /** @description Its code. */
+            /** @description Its code, when it has the form of one. */
             errorCode?: string;
-            /** @description The reason. */
+            /**
+             * @description The reason, without the URLs. Only an older file has one: it is a text of
+             *     the cluster, and nothing reads it.
+             */
             reason?: string;
         };
         /** @description The file a result was made from. */

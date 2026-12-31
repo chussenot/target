@@ -140,14 +140,15 @@ pub enum ProbeOutcomeRole {
     Unknown,
 }
 
-/// What Litmus says of an error, without the URLs.
+/// That the experiment ended with an error, whatever Litmus says of it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ErrorOutput {
-    /// Its code.
+    /// Its code, when it has the form of one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
-    /// The reason.
+    /// The reason, without the URLs. Only an older file has one: it is a text of
+    /// the cluster, and nothing reads it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }

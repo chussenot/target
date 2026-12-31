@@ -48,7 +48,7 @@ const HYPOTHESIS_FAILED: &[(&str, &str)] = &[
 const HYPOTHESIS_NOT_RUN: &[(&str, &str)] =
     &[("pre-hub-selector", "Passed"), ("hyp-hub-selector", "N/A")];
 
-const RESULTS: [Expected; 14] = [
+const RESULTS: [Expected; 16] = [
     of_complete(
         "awaited",
         ("Awaited", "Running"),
@@ -70,6 +70,12 @@ const RESULTS: [Expected; 14] = [
         ],
     ),
     of_complete(
+        "fail-error",
+        ("Fail", "Completed_With_Probe_Failure"),
+        true,
+        HYPOTHESIS_FAILED,
+    ),
+    of_complete(
         "fail-hypothesis",
         ("Fail", "Completed_With_Probe_Failure"),
         true,
@@ -86,6 +92,12 @@ const RESULTS: [Expected; 14] = [
         ..of_complete("other-engine", ("Pass", "Completed"), true, BOTH_PASSED)
     },
     of_complete("pass", ("Pass", "Completed"), true, BOTH_PASSED),
+    of_complete(
+        "stopped-error",
+        ("Stopped", "Stopped"),
+        true,
+        HYPOTHESIS_FAILED,
+    ),
     of_complete(
         "stopped-hypothesis",
         ("Stopped", "Stopped"),

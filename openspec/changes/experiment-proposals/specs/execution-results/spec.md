@@ -34,7 +34,7 @@ A ChaosResult SHALL be attached only when it names the engine that follows from 
 - **THEN** it is attached
 
 ### Requirement: Result document
-A result SHALL be a document of `kind` `ResilienceExperimentResult` in the file `<id>.<12 characters>.result.yaml`, named from the SHA-256 of its own content. It SHALL hold the proposal id and whole digest; the identifiers of the ChaosResult; the time of the run or its absence; the phase and verdict as Litmus gave them; the reading; each probe with its role, verdict and description; the error output; the counters; the SHA-256 and file name of the original, which it MUST NOT copy.
+A result SHALL be a document of `kind` `ResilienceExperimentResult` in the file `<id>.<12 characters>.result.yaml`, named from the SHA-256 of its own content. It SHALL hold the proposal id and whole digest; the identifiers of the ChaosResult; the time of the run or its absence; the phase and verdict as Litmus gave them; the reading; each probe with its role, verdict and description; the code of an error; the counters; the SHA-256 and file name of the original, which it MUST NOT copy.
 
 #### Scenario: Content of a passed result
 - **WHEN** `pass` is attached to `complete`
@@ -81,6 +81,13 @@ A result SHALL carry one reading. `supports`: verdict `Pass` and every probe pas
 #### Scenario: Combination the rule does not name
 - **WHEN** `fail-probes-passed`, with verdict `Fail` and every probe `Passed`, and `extra-probe`, which holds a probe the package does not have, are attached
 - **THEN** each reads `inconclusive`, with the values as Litmus gave them
+
+### Requirement: Errored run is inconclusive
+A ChaosResult whose `status.experimentStatus.errorOutput` is not empty SHALL read `inconclusive`, whatever its verdict and its probes, and the result MUST say that the experiment ended with an error: Litmus writes `Stopped` or `Fail` for a run that ended in an error with a failed probe. The text of the error is untrusted: the result keeps its code when it is 1 to 64 capital letters, digits and `_` that start with a letter, and nothing else of it.
+
+#### Scenario: Error with the verdict of a failed probe
+- **WHEN** `stopped-error` and `fail-error`, with the verdicts `Stopped` and `Fail`, a precondition `Passed`, a hypothesis probe `Failed` and an `errorOutput`, are attached
+- **THEN** each reads `inconclusive`, says that the experiment ended with an error, and holds the code of the error and not its reason
 
 ### Requirement: A contradicts reading states its limit
 A result that reads `contradicts` SHALL say that the ChaosResult does not show whether the hypothesis probe failed before or after the first deletion: a Continuous probe starts before the fault, and Litmus writes the same verdict in both cases. The passed precondition is the only sign that the target answered before the fault.

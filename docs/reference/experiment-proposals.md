@@ -349,7 +349,7 @@ are the start of the SHA-256 of its own content, so two different runs give two 
 | `verdict`, `phase` | as Litmus gave them |
 | `time` | `kind: chaosEngine` with `at`, the last update time the ChaosEngine gives for the experiment, or `kind: notKnown`. The ChaosResult holds no time, and the time of the attachment is never recorded |
 | `probes` | each with its `name`, its `role` (`precondition`, `hypothesis` or `unknown`), its `verdict` and its `description`, without the URLs |
-| `errorOutput` | what Litmus says of an error of the experiment, when it says something |
+| `errorOutput` | there when the experiment ended with an error: the `errorCode`, when it is one. The reason Litmus gives is a text of the cluster and is not copied; an older file can hold it |
 | `counters` | the runs that passed, failed and were stopped. Litmus adds them up over the runs of one engine |
 | `chaosResult` | the name, the namespace and the uid of the ChaosResult, and the uid of the engine and the name of the job when they are there |
 | `original` | the name and the SHA-256 of the exported file, which is not copied |
@@ -365,6 +365,7 @@ The first row that applies:
 | The ChaosResult | Reading |
 |---|---|
 | the verdict is `Awaited` | refused: the run is not finished |
+| its `errorOutput` is not empty | `inconclusive`: the experiment failed, not the hypothesis, whatever the verdict. Litmus writes `Stopped` or `Fail` for a run that ended in an error with a failed probe |
 | a verdict or a probe status that TARGET does not know, or probes that are not those of the package | `inconclusive`, with the values as given |
 | the verdict is `Error` | `inconclusive`: the experiment failed, not the hypothesis |
 | a precondition is `Failed` | `inconclusive`: the target was not answering before the fault |

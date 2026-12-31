@@ -18,12 +18,14 @@ use common::{exported, fixture, golden, with_more_probes};
 use serde_json::{Value, json};
 
 /// Every file that gives a result, with the proposal it is of and the reading.
-const ATTACHABLE: [(&str, &str, Reading); 12] = [
+const ATTACHABLE: [(&str, &str, Reading); 14] = [
     ("error", "complete", Reading::Inconclusive),
     ("extra-probe", "complete", Reading::Inconclusive),
+    ("fail-error", "complete", Reading::Inconclusive),
     ("fail-hypothesis", "complete", Reading::Contradicts),
     ("fail-probes-passed", "complete", Reading::Inconclusive),
     ("pass", "complete", Reading::Supports),
+    ("stopped-error", "complete", Reading::Inconclusive),
     ("stopped-hypothesis", "complete", Reading::Contradicts),
     (
         "stopped-hypothesis-retitled",
@@ -202,12 +204,7 @@ fn content_of_a_passed_result() {
         .error_output
         .expect("an error");
     assert_eq!(error.error_code.as_deref(), Some("STATUS_CHECKS_ERROR"));
-    assert!(
-        error
-            .reason
-            .expect("a reason")
-            .contains("not in running state")
-    );
+    assert_eq!(error.reason, None);
 }
 
 /// The names and the bytes of every result: the golden files. Written again under
@@ -453,6 +450,67 @@ fn stopped_from_outside_and_errored() {
     let error = attached("error", "complete");
     assert_eq!(error.reading, Reading::Inconclusive);
     assert!(says(&error, "ended with an error"));
+}
+
+/// Litmus keeps the verdict of the failed probe for a run that ended in an error: whatever it
+/// says, the experiment did not go as planned.
+#[test]
+fn errored_run_with_the_verdict_of_a_failed_probe() {
+    for (name, verdict) in [("stopped-error", "Stopped"), ("fail-error", "Fail")] {
+        let result = attached(name, "complete");
+        assert_eq!(result.reading, Reading::Inconclusive, "{name}");
+        assert_eq!(result.verdict, verdict);
+        assert!(says(&result, "ended with an error"), "{name}");
+        let text = result.to_yaml().expect("YAML");
+        assert!(text.contains("errorCode: CHAOS_INJECT_ERROR"), "{text}");
+        for never in ["could not delete", "not-a-real-token", "10.0.0.1"] {
+            assert!(!text.contains(never), "{never}: {text}");
+        }
+    }
+}
+
+/// Any content of `errorOutput` is an error of the experiment; an empty one is none. Of its text
+/// only a code in the form of a code is kept.
+#[test]
+fn only_a_code_is_kept_of_an_error() {
+    let of = |name: &str, error: Value| {
+        let mut document = untrusted_yaml(&exported(name)).expect("YAML");
+        document["status"]["experimentStatus"]["errorOutput"] = error;
+        attach_text(&fixture("complete"), &document.to_string(), None).expect("a result")
+    };
+    let long = format!("A{}", "B".repeat(63));
+    for (error, code) in [
+        (json!({"errorCode": "A_1", "reason": "x"}), Some("A_1")),
+        (json!({ "errorCode": long }), Some(long.as_str())),
+        (json!({"errorCode": format!("{long}B")}), None),
+        (json!({"errorCode": "the target recovered"}), None),
+        (json!({"errorCode": "A\nB"}), None),
+        (json!({"errorCode": "_A"}), None),
+        (json!({"errorCode": 7}), None),
+        (json!({"reason": "x"}), None),
+        (json!({"else": ["x"]}), None),
+        (json!("x"), None),
+    ] {
+        for name in ["pass", "stopped-hypothesis", "fail-hypothesis"] {
+            let result = of(name, error.clone());
+            assert_eq!(result.reading, Reading::Inconclusive, "{name} {error}");
+            assert!(says(&result, "ended with an error"), "{name} {error}");
+            let kept = result.error_output.expect("an error");
+            assert_eq!(kept.error_code.as_deref(), code, "{error}");
+            assert_eq!(kept.reason, None);
+        }
+    }
+    for empty in [
+        Value::Null,
+        json!({}),
+        json!({"errorCode": "", "reason": ""}),
+        json!({ "errorCode": null }),
+        json!(""),
+    ] {
+        let result = of("pass", empty.clone());
+        assert_eq!(result.reading, Reading::Supports, "{empty}");
+        assert_eq!(result.error_output, None, "{empty}");
+    }
 }
 
 #[test]

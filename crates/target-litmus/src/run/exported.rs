@@ -16,6 +16,8 @@ pub(super) struct ChaosResult {
     pub(super) experiment: String,
     pub(super) phase: String,
     pub(super) verdict: String,
+    /// That the experiment ended with an error, and its code when it has the form of one. Litmus
+    /// puts what the cluster answered beside it: that text is left where it is.
     pub(super) error_output: Option<ErrorOutput>,
     pub(super) counters: Counters,
     /// Whether Litmus wrote that it selected pods to delete. Without it, nothing was deleted.
@@ -60,14 +62,15 @@ impl ChaosResult {
             experiment: spec.child("experiment").text()?,
             phase: outcome.child("phase").text()?,
             verdict: outcome.child("verdict").text()?,
-            error_output: if error.is_absent() {
-                None
-            } else {
-                Some(ErrorOutput {
-                    error_code: error.child("errorCode").text_if_any()?,
-                    reason: error.child("reason").text_if_any()?,
-                })
-            },
+            error_output: error.value.filter(|value| !is_empty(value)).map(|value| {
+                let code = value.get("errorCode").and_then(Value::as_str);
+                ErrorOutput {
+                    error_code: code
+                        .filter(|code| is_error_code(code))
+                        .map(ToOwned::to_owned),
+                    reason: None,
+                }
+            }),
             counters: Counters {
                 passed_runs: history.child("passedRuns").count_if_any()?,
                 failed_runs: history.child("failedRuns").count_if_any()?,
@@ -89,6 +92,29 @@ impl ChaosResult {
                 .collect::<Result<_, RunRefusal>>()?,
         })
     }
+}
+
+/// Whether a value says nothing: Litmus writes an error it does not have as nothing at all.
+fn is_empty(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::String(text) => text.is_empty(),
+        Value::Array(items) => items.is_empty(),
+        Value::Object(members) => members.values().all(is_empty),
+        Value::Bool(_) | Value::Number(_) => false,
+    }
+}
+
+/// The most characters of an error code.
+const MAX_ERROR_CODE: usize = 64;
+
+/// Whether a text has the form of the error codes of Litmus: `STATUS_CHECKS_ERROR`.
+fn is_error_code(text: &str) -> bool {
+    text.len() <= MAX_ERROR_CODE
+        && text.starts_with(|first: char| first.is_ascii_uppercase())
+        && text
+            .bytes()
+            .all(|byte| matches!(byte, b'A'..=b'Z' | b'0'..=b'9' | b'_'))
 }
 
 fn cleaned(text: String) -> String {
@@ -161,10 +187,6 @@ impl<'a> Field<'a> {
             },
             file: self.file,
         }
-    }
-
-    const fn is_absent(&self) -> bool {
-        self.value.is_none()
     }
 
     fn no(&self, what: &'static str) -> RunRefusal {
