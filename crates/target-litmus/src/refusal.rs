@@ -109,6 +109,17 @@ pub enum UnsupportedParameter {
     /// The selector is not one `key=value`.
     #[error("`workload.selector` is {0}: the export takes `key=value` only")]
     Selector(SelectorForm),
+    /// The service account is not a name Kubernetes takes: the engine would name an account no
+    /// cluster can hold.
+    #[error(
+        "`workload.serviceAccount` is `{found}`: the export takes the name of a service account, \
+         at most 253 lower-case letters, digits, `-` and `.`, each part between two dots starting \
+         and ending with a letter or a digit"
+    )]
+    ServiceAccount {
+        /// The text found, on one line and cut when long.
+        found: String,
+    },
 }
 
 /// The kind as a document writes it.

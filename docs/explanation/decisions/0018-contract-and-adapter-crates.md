@@ -40,6 +40,8 @@ Confirm §5.1.
   target-specific and renamed. `target-litmus` may not take `target-core` as a development
   dependency to build its test input: its tests read proposal files, and the tests that go from
   a snapshot to a package live in `target-cli`.
+- **The grammar of a Kubernetes label** is in `target-proposal` too, since 2026-12-31: generation
+  and the export hold a selector to it, and the contract is the one crate both may depend on.
 - `target-core` does not depend on `target-litmus`: generation knows the contract and not the
   platform.
 - **Canonical JSON and `sha256_hex` move to `target-proposal`, unchanged**, and

@@ -7,9 +7,11 @@
 //! clock: files are read and written by `target-cli`.
 //!
 //! It also owns [`canonical_json`], the serialization behind the id of every snapshot, which
-//! `target-core` re-exports.
+//! `target-core` re-exports, and [`label_selector`], the grammar of the names of Kubernetes, which
+//! the generation of a draft and the export both hold a selector to.
 
 pub mod canonical_json;
+pub mod label_selector;
 
 mod bounds;
 mod contract;

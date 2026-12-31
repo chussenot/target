@@ -13,7 +13,6 @@ mod comparison;
 mod decision;
 mod draft;
 mod hints;
-mod label_selector;
 mod origin;
 mod probe;
 

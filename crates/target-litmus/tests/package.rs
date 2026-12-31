@@ -414,7 +414,7 @@ fn a_text_of_the_proposal_stays_a_text() {
     hostile.clone_into(&mut proposal.title);
     proposal.workload.environment = Some(hostile.to_owned());
     proposal.safety.allowed_environments = vec![hostile.to_owned()];
-    proposal.workload.service_account = Some(hostile.to_owned());
+    // The account is a name or the export refuses it: `service_account_that_is_no_name`.
     hostile.clone_into(&mut proposal.validation.probes[0].name);
     let written = readme_of(proposal);
 
@@ -432,5 +432,5 @@ fn a_text_of_the_proposal_stays_a_text() {
             changed += 1;
         }
     }
-    assert_eq!(changed, 4);
+    assert_eq!(changed, 3);
 }

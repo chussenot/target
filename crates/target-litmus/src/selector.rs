@@ -5,6 +5,8 @@
 
 use std::fmt;
 
+use target_proposal::label_selector::is_one_equality;
+
 /// A form of selector the export refuses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SelectorForm {
@@ -26,7 +28,8 @@ pub enum SelectorForm {
     EmptyValue,
     /// No text at all.
     Empty,
-    /// More than one `=`, or a character that no label holds, a space among them.
+    /// More than one `=`, or a key or a value that is no label for Kubernetes: a character it does
+    /// not take, a space among them, one it does not take at an end, or too many of them.
     NotALabel,
 }
 
@@ -45,12 +48,16 @@ impl fmt::Display for SelectorForm {
             Self::EmptyKey => "an empty key, `=value`",
             Self::EmptyValue => "an empty value, `key=`",
             Self::Empty => "no requirement",
-            Self::NotALabel => "a text that is not one label key, one `=` and one label value",
+            Self::NotALabel => {
+                "a text that is not one label key, one `=` and one label value, as Kubernetes \
+                 takes them"
+            }
         })
     }
 }
 
-/// The form of a selector, unless it is one `key=value` with neither side empty.
+/// The form of a selector, unless it is one `key=value` with neither side empty, each a label
+/// Kubernetes takes.
 pub(crate) fn refused_form(selector: &str) -> Option<SelectorForm> {
     let selector_text = selector.trim();
     if selector_text.is_empty() {
@@ -81,10 +88,7 @@ pub(crate) fn refused_form(selector: &str) -> Option<SelectorForm> {
         return Some(SelectorForm::EmptyValue);
     }
     // On the text as written, which is what Litmus is given.
-    let one_label = selector == selector_text
-        && key.chars().all(|c| in_a_label(c) || c == '/')
-        && value.chars().all(in_a_label);
-    (!one_label).then_some(SelectorForm::NotALabel)
+    (!is_one_equality(selector)).then_some(SelectorForm::NotALabel)
 }
 
 /// A comma between two requirements, and not between two values of a set.
@@ -99,10 +103,6 @@ fn has_top_level_comma(selector: &str) -> bool {
         }
     }
     false
-}
-
-const fn in_a_label(character: char) -> bool {
-    character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.')
 }
 
 #[cfg(test)]
@@ -144,6 +144,9 @@ mod tests {
             (" app=a", SelectorForm::NotALabel),
             ("app=a\n", SelectorForm::NotALabel),
             ("app=a/b", SelectorForm::NotALabel),
+            ("app=a-", SelectorForm::NotALabel),
+            ("-app=a", SelectorForm::NotALabel),
+            ("a/b/c=d", SelectorForm::NotALabel),
         ] {
             assert_eq!(refused_form(selector), Some(form), "{selector:?}");
         }
