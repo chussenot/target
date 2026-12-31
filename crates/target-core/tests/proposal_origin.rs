@@ -105,7 +105,9 @@ fn origin_of_a_potential_spof_draft() {
 }
 
 /// The hand-written `complete` of the set `proposals` states the origin of `hub-selector`: all
-/// of it but the snapshot, which is a placeholder there, is what the fixture gives.
+/// of it but the snapshot, which is a placeholder there, and the tool version, which is the one
+/// the file was written at, is what the fixture gives. A proposal keeps the version of the
+/// tool that made it: a version bump changes no proposal and no digest.
 #[test]
 fn the_origin_the_proposal_files_state_is_the_one_of_the_fixture() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -122,6 +124,7 @@ fn the_origin_the_proposal_files_state_is_the_one_of_the_fixture() {
     let placeholder = &file["origin"]["snapshotId"];
     found["snapshotId"] = placeholder.clone();
     found["dossier"]["snapshotId"] = placeholder.clone();
+    found["toolVersion"] = file["origin"]["toolVersion"].clone();
     assert_eq!(found, file["origin"]);
 }
 

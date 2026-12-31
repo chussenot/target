@@ -10,9 +10,10 @@ ignore_fixup_commits = true
 # Releases are cut from main only.
 branch_whitelist = ["main"]
 
-# A release commit is a green commit: the same gates as CI, before cog writes
-# the version commit and the tag. Nothing is pushed by the bump.
-pre_bump_hooks = ["mise run check"]
+# A release commit is a green commit that holds its own version: the workspace and every
+# file that repeats the version are set first, then the same gates as CI run, before cog
+# writes the version commit and the tag. Nothing is pushed by the bump.
+pre_bump_hooks = ["scripts/set_version.sh {{version}}", "mise run check"]
 post_bump_hooks = []
 
 [changelog]

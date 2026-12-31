@@ -37,6 +37,12 @@ The mise version is written in `mise.toml`, the session hook and the workflows;
 `scripts/pins_test.sh` fails when they disagree. `mise run outdated` lists what has a newer
 release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.md).
 
+A release is `cog bump`. Before it commits, it runs `scripts/set_version.sh <version>`, which
+writes the version into `Cargo.toml`, `Cargo.lock`, the golden files, the image tag and the
+pages that print it, then `mise run check`: the binary built at a tag prints the version of
+the tag. The hand-written proposals of `fixtures/proposals` and the recordings of the plugin
+keep the version they were made at.
+
 ## Tasks
 
 | Task | Does | In CI |
