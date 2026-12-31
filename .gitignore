@@ -33,3 +33,4 @@ __pycache__/
 # The documentation site (`mise run docs-build`).
 /site/
 /target-data/
+/proposals
