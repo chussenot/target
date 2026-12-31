@@ -7,5 +7,5 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
-T="${SPIKE_TARGET_DIR:-/tmp/claude-0/s/509736744181/scratchpad/repo-c/target}"
+T="${SPIKE_TARGET_DIR:-${TMPDIR:-/tmp}/target-spike-proposal-contract}"
 exec mise exec -- env CARGO_TARGET_DIR="$T" cargo "$1" --manifest-path "$here/Cargo.toml" "${@:2}"
