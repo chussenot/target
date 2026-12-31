@@ -16,7 +16,7 @@ decision and follow them. The sixteen recommendations of
 operator did not answer them one by one and can reopen any of them. Of the change,
 the contract of a proposal, its generation, its export, the results and the status of a stored proposal
 are built, with five commands, `target proposal draft`, `validate`, `export` and `status` and
-`target result attach`, and the draft at `/api/v1/proposal`: no view uses them. See "Experiment proposals, Phases 0 to 3" below.
+`target result attach`, and the draft at `/api/v1/proposal`: the dossier panel of the plugin shows the draft. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -51,10 +51,10 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R60, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3, since run. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | under way. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). 3.11, the reference of the export and [Export a proposal and hand over the package](../how-to/export-a-proposal.md), whose path a test runs. 4.5, the comparison of an origin with the label recomputed on a snapshot, in `target-core`. 4.1 to 4.4, the result document, the reading of a run, `target result attach` and the reader of a proposals directory. 4.6 to 4.8, `target proposal status`, the tests that a proposals directory changes no report and no stored file, their [reference](experiment-proposals.md#the-three-facts) and [Attach the result of a run](../how-to/attach-a-result.md). 5.1 and 5.3, the schema of a proposal in the OpenAPI document and the route of a draft. In progress: 5.2, 5.4, 5.5 and 5.6 |
+| Change "experiment proposals", Phase 4 | under way. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). 3.11, the reference of the export and [Export a proposal and hand over the package](../how-to/export-a-proposal.md), whose path a test runs. 4.5, the comparison of an origin with the label recomputed on a snapshot, in `target-core`. 4.1 to 4.4, the result document, the reading of a run, `target result attach` and the reader of a proposals directory. 4.6 to 4.8, `target proposal status`, the tests that a proposals directory changes no report and no stored file, their [reference](experiment-proposals.md#the-three-facts) and [Attach the result of a run](../how-to/attach-a-result.md). 5.1 and 5.3, the schema of a proposal in the OpenAPI document and the route of a draft. 5.6, the draft in the Experiments section of the plugin. In progress: 5.2, 5.4 and 5.5 |
 
 Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1`, `tgt-xp-2`,
-`tgt-xp-3` and `tgt-xp-4`, Slices 1 to 4, whole, `tgt-xp-5.1` and `tgt-xp-5.3` are closed, and 17 are open. `bd ready` gives
+`tgt-xp-3` and `tgt-xp-4`, Slices 1 to 4, whole, `tgt-xp-5.1`, `tgt-xp-5.3` and `tgt-xp-5.6` are closed, and 16 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -107,7 +107,8 @@ readers, writer, id, digest, validation and JSON Schema, in `crates/target-propo
 `target proposal export`; so are the results and the computed status: `target result attach`, the reader
 of a proposals directory, the comparison of a stored origin with the snapshot, and
 `target proposal status`. The route `/api/v1/proposal` answers a draft or a refusal, and the
-OpenAPI document holds the schema of a proposal. **No other route and no view of the change exists.**
+OpenAPI document holds the schema of a proposal. The dossier panel shows that draft in its
+Experiments section. **No other route or view of the change exists.**
 
 Done:
 
@@ -152,7 +153,7 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 
 Not run, by anyone:
 
-- **A view of the design, or a route but the draft**: they do not exist yet. The contract, the generation, the export,
+- **A view or a route of the design but the draft**: they do not exist yet. The contract, the generation, the export,
   the results, the status and their five commands were run on the fixtures only, and reviewed by nobody but
   their authors: no draft was made from the real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
