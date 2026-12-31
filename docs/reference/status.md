@@ -196,8 +196,8 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 Not run, by anyone:
 
 - **The change on real data.** The contract, the generation, the export, the results, the status, their
-  five commands, the routes and the views were run on the fixtures only, and reviewed by nobody but
-  their authors: no draft was made from the real catalog.
+  five commands, the routes and the views were run on the fixtures only: no draft was made from the
+  real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
   still asked.
 - **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
