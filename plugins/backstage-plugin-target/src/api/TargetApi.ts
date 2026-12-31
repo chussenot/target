@@ -10,6 +10,8 @@ import type {
   OverviewResponse,
   PathRequest,
   PathResponse,
+  ProposalRequest,
+  ProposalResponse,
   TargetsRequest,
   TargetsResponse,
   WhatIfRequest,
@@ -35,6 +37,16 @@ export interface TargetApi {
    * edges. A computation: the service stores nothing and changes nothing.
    */
   getWhatIf(request: WhatIfRequest): Promise<WhatIfResponse>;
+  /**
+   * `GET /api/v1/proposal`: the draft of an experiment proposal for one target, or the refusal,
+   * which is an answer and not an error. The service stores neither.
+   */
+  getProposal(request: ProposalRequest): Promise<ProposalResponse>;
+  /**
+   * `GET /api/v1/proposal?format=yaml`: the proposal of the same draft alone, as YAML. Ask for
+   * it when `getProposal` gave a draft. The answer is text of the API: show it as text.
+   */
+  getProposalYaml(request: ProposalRequest): Promise<string>;
   /** `GET /api/v1/coverage`: what the catalog declares and what it leaves out. */
   getCoverage(request?: CoverageRequest): Promise<CoverageResponse>;
   /** `GET /api/v1/graph/overview`: the declared dependency edges by system and by domain. */

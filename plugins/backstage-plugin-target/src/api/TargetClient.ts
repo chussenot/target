@@ -12,6 +12,8 @@ import type {
   OverviewResponse,
   PathRequest,
   PathResponse,
+  ProposalRequest,
+  ProposalResponse,
   TargetsRequest,
   TargetsResponse,
   WhatIfRequest,
@@ -46,20 +48,20 @@ export class TargetClient implements TargetApi {
     return this.#get('/api/v1/dossier', request);
   }
 
-  async getDossierMarkdown(request: DossierRequest): Promise<string> {
-    const response = await this.#send('/api/v1/dossier', {
-      ...request,
-      format: 'md',
-    });
-    try {
-      return await response.text();
-    } catch {
-      throw new TargetApiError({ kind: 'unavailable', status: response.status });
-    }
+  getDossierMarkdown(request: DossierRequest): Promise<string> {
+    return this.#getText('/api/v1/dossier', { ...request, format: 'md' });
   }
 
   getWhatIf(request: WhatIfRequest): Promise<WhatIfResponse> {
     return this.#get('/api/v1/whatif', request);
+  }
+
+  getProposal(request: ProposalRequest): Promise<ProposalResponse> {
+    return this.#get('/api/v1/proposal', request);
+  }
+
+  getProposalYaml(request: ProposalRequest): Promise<string> {
+    return this.#getText('/api/v1/proposal', { ...request, format: 'yaml' });
   }
 
   getCoverage(request: CoverageRequest = {}): Promise<CoverageResponse> {
@@ -82,6 +84,16 @@ export class TargetClient implements TargetApi {
     const response = await this.#send(path, query);
     try {
       return (await response.json()) as T;
+    } catch {
+      throw new TargetApiError({ kind: 'unavailable', status: response.status });
+    }
+  }
+
+  /** The body of an answer that is not JSON, as it was sent. */
+  async #getText(path: string, query: Record<string, QueryValue>): Promise<string> {
+    const response = await this.#send(path, query);
+    try {
+      return await response.text();
     } catch {
       throw new TargetApiError({ kind: 'unavailable', status: response.status });
     }
