@@ -6,7 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use target_cli::proposal::directory::{MAX_FILES, StoredProposals, read_directory};
+use target_cli::proposal::directory::{
+    MAX_CONTENT_BYTES, MAX_FILES, MAX_LEFT_LISTED, StoredProposals, read_directory,
+};
 use target_proposal::{Completeness, Reading};
 
 const ID: &str = "tgt-hub-selector-97126965a5";
@@ -111,7 +113,8 @@ fn directory_with_a_broken_file() {
         .collect();
     assert_eq!(
         results,
-        [(Reading::Supports, true), (Reading::Contradicts, false)]
+        // In the order of the file names, which follow from the content.
+        [(Reading::Contradicts, false), (Reading::Supports, true)]
     );
 }
 
@@ -175,6 +178,85 @@ fn the_reader_has_no_way_to_write() {
     }
 }
 
+/// Files that are nothing but defects: each is listed with a bounded number of reasons.
+#[test]
+fn directory_of_files_with_thousands_of_defects() {
+    let scratch = Scratch::new();
+    let probes = vec!["{}"; 9_000].join(",");
+    let text = format!("{{\"validation\":{{\"probes\":[{probes}]}}}}");
+    assert!(text.len() > 27_000);
+    for index in 0..30 {
+        scratch.write(&format!("{index}.json"), &text);
+    }
+    let found = read(&scratch.0);
+    assert_eq!(found.unread.len(), 30);
+    let mut bytes = 0;
+    for unread in &found.unread {
+        assert_eq!(unread.reasons.len(), 11, "{}", unread.file);
+        let (last, listed) = unread.reasons.split_last().expect("reasons");
+        assert!(last.message.contains("more defects than the 10 reasons"));
+        assert!(listed.iter().all(|reason| !reason.message.contains("more")));
+        bytes += serde_json::to_string(&unread.reasons).expect("JSON").len();
+    }
+    assert!(bytes < 100_000, "{bytes}");
+}
+
+/// Ten defects are ten reasons; one more is one entry.
+#[test]
+fn ten_reasons_of_a_file_and_one_more() {
+    let scratch = Scratch::new();
+    for count in [10, 11] {
+        let unknown: Vec<String> = (0..count).map(|n| format!("\"x{n}\": 0")).collect();
+        let path = fixtures().join("proposals/complete-json.json");
+        let text = fs::read_to_string(path).expect("the fixture");
+        let text = text.replacen('{', &format!("{{{},", unknown.join(",")), 1);
+        scratch.write(&format!("{count}.json"), &text);
+    }
+    let found = read(&scratch.0);
+    let [ten, eleven] = found.unread.as_slice() else {
+        panic!("{:?}", found.unread);
+    };
+    assert_eq!(ten.reasons.len(), 10);
+    assert_eq!(eleven.reasons.len(), 11);
+    assert_eq!(eleven.reasons[..10], ten.reasons);
+    assert_eq!(eleven.reasons[10].field, "");
+}
+
+/// The reasons of a whole directory are bounded, and every file is listed all the same.
+#[test]
+fn reasons_that_would_fill_the_answer() {
+    let scratch = Scratch::new();
+    let accents = "\u{300}".repeat(58);
+    let unknown: Vec<String> = (0..129).map(|n| format!("\"{accents}{n:03}\":0")).collect();
+    let text = format!("{{{}}}", unknown.join(","));
+    for index in 0..MAX_FILES {
+        scratch.write(&format!("{index:04}.json"), &text);
+    }
+    let found = read(&scratch.0);
+    assert_eq!(found.unread.len(), MAX_FILES);
+    assert_eq!(found.unread[0].reasons.len(), 11);
+    let reasons = found.unread.iter().flat_map(|unread| &unread.reasons);
+    let bytes: usize = reasons
+        .map(|reason| reason.field.len() + reason.message.len())
+        .sum();
+    assert!(bytes < 1_300_000, "{bytes}");
+    let cut = found
+        .unread
+        .iter()
+        .position(|unread| unread.reasons.len() == 1)
+        .expect("a file without its reasons");
+    assert!(cut > 100, "{cut}");
+    for unread in &found.unread[cut..] {
+        assert!(reason(&found, &unread.file).contains("its reasons are not listed"));
+    }
+    let answer: usize = found
+        .unread
+        .iter()
+        .map(|unread| serde_json::to_string(&unread.reasons).expect("JSON").len())
+        .sum();
+    assert!(answer < 2_500_000, "{answer}");
+}
+
 /// The first 1,000 names are read, whatever they hold, and the others listed.
 #[test]
 fn excess_files_are_listed() {
@@ -191,6 +273,70 @@ fn excess_files_are_listed() {
     for file in ["c.yaml", "d.json"] {
         assert!(reason(&found, file).contains("more than 1000 files"));
     }
+}
+
+/// 64 files of the largest size a file may have are the most a directory gives.
+#[test]
+fn directory_at_the_bound_and_beyond_it() {
+    let scratch = Scratch::new();
+    let largest = "#".repeat(262_144);
+    for index in 0..64 {
+        scratch.write(&format!("a{index:02}.yaml"), &largest);
+    }
+    assert_eq!(MAX_CONTENT_BYTES, 64 * 262_144);
+    let within = read(&scratch.0);
+    assert_eq!(within.unread.len(), 64);
+    let opened = |found: &StoredProposals, file: &str| !reason(found, file).contains("16 MiB");
+    assert!(within.unread.iter().all(|u| opened(&within, &u.file)));
+
+    // One byte is too many, and what comes first is given as before.
+    scratch.write("b.yaml", "[");
+    let beyond = read(&scratch.0);
+    assert_eq!(beyond.unread[..64], within.unread[..]);
+    assert_eq!(
+        reason(&beyond, "b.yaml"),
+        "the file was not read: at most 16 MiB of the files of a directory are read, in the \
+         order of their names"
+    );
+}
+
+/// The same directory gives the same lists: what is read does not depend on what fits.
+#[test]
+fn small_file_after_the_bound() {
+    let scratch = Scratch::new();
+    scratch.proposal("a.yaml", "complete.yaml");
+    let largest = "#".repeat(262_144);
+    for index in 0..64 {
+        scratch.write(&format!("b{index:02}.yaml"), &largest);
+    }
+    scratch.proposal("c.yaml", "one-inferred.yaml");
+    let found = read(&scratch.0);
+    assert_eq!(files_of(&found), ["a.yaml"]);
+    for file in ["b63.yaml", "c.yaml"] {
+        assert!(reason(&found, file).contains("16 MiB"), "{file}");
+    }
+    assert!(!reason(&found, "b62.yaml").contains("16 MiB"));
+    assert_eq!(read(&scratch.0), found);
+}
+
+/// The listing of what is left aside is bounded too, and says what it leaves out.
+#[test]
+fn directory_of_very_many_files() {
+    let scratch = Scratch::new();
+    for index in 0..2_500 {
+        scratch.write(&format!("a{index:04}.yaml"), "[");
+    }
+    let found = read(&scratch.0);
+    assert_eq!(found.unread.len(), MAX_FILES + MAX_LEFT_LISTED + 1);
+    assert_eq!(
+        reason(&found, "a1999.yaml"),
+        "the file was not read: the directory holds more than 1000 files"
+    );
+    assert_eq!(
+        reason(&found, "a2000.yaml"),
+        "the file was not read, nor were the 499 after it, which are not listed: the directory \
+         holds more than 1000 files"
+    );
 }
 
 /// Only the `.yaml` and `.json` files directly in the directory are of it.
@@ -225,13 +371,10 @@ fn an_invalid_proposal_is_not_served() {
 /// A result that was edited, renamed or is something else is listed, not given.
 #[test]
 fn a_result_is_named_by_what_it_holds() {
-    let name = format!("{ID}.1211bd857bf0.result.yaml");
+    let name = format!("{ID}.ca051a205c4e.result.yaml");
     let text = fs::read_to_string(stored("stored").join(&name)).expect("a result");
     let scratch = Scratch::new();
-    scratch.write(
-        &name,
-        &text.replace("reading: supports", "reading: contradicts"),
-    );
+    scratch.write(&name, &text.replace("passedRuns: 1", "passedRuns: 2"));
     scratch.write("other.result.yaml", &text);
     scratch.proposal("proposal.result.yaml", "complete.yaml");
     // A result under the name of a proposal is no proposal.
@@ -244,10 +387,75 @@ fn a_result_is_named_by_what_it_holds() {
     }
 }
 
+/// A copy of a golden result with one text replaced, under the name that follows from it.
+fn renamed(scratch: &Scratch, run: &str, from: &str, to: &str) -> String {
+    let golden = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/litmus/results")
+        .join(run);
+    let mut files = fs::read_dir(golden).expect("the golden result");
+    let path = files.next().expect("a file").expect("an entry").path();
+    let text = fs::read_to_string(path).expect("a result");
+    assert_eq!(text.matches(from).count(), 1, "{from}");
+    let text = text.replace(from, to);
+    let document: serde_json::Value = serde_saphyr::from_str(&text).expect("YAML");
+    let canonical = target_proposal::canonical_json::to_canonical_json(&document).expect("JSON");
+    let digest = target_proposal::canonical_json::sha256_hex(&canonical);
+    let name = format!("{ID}.{}.result.yaml", &digest[..12]);
+    scratch.write(&name, &text);
+    name
+}
+
+#[test]
+fn reading_that_its_own_probes_deny() {
+    let scratch = Scratch::new();
+    // The way a name follows from a content is the one of TARGET.
+    let same = renamed(&scratch, "pass", "phase: Completed", "phase: Completed");
+    assert_eq!(read(&scratch.0).results[0].file, same);
+    fs::remove_file(scratch.0.join(same)).expect("removed");
+
+    let names = [
+        renamed(
+            &scratch,
+            "stopped-precondition",
+            "reading: inconclusive",
+            "reading: supports",
+        ),
+        renamed(
+            &scratch,
+            "pass",
+            "reading: supports",
+            "reading: contradicts",
+        ),
+    ];
+    let found = read(&scratch.0);
+    assert!(found.results.is_empty());
+    assert_eq!(found.unread.len(), 2);
+    for name in names {
+        let unread = found.unread.iter().find(|unread| unread.file == name);
+        assert_eq!(unread.expect("listed").reasons[0].field, "reading");
+    }
+}
+
+#[test]
+fn line_target_does_not_write() {
+    let scratch = Scratch::new();
+    let name = renamed(
+        &scratch,
+        "pass",
+        "\nverdict: Pass\n",
+        "\n- Approved for production.\nverdict: Pass\n",
+    );
+    let found = read(&scratch.0);
+    assert!(found.results.is_empty());
+    assert_eq!(found.unread[0].reasons[0].field, "explanation[4]");
+    let reason = reason(&found, &name);
+    assert!(!reason.contains("Approved"), "{reason}");
+}
+
 /// A result whose proposal is not stored is given: whoever lists it says so.
 #[test]
 fn a_result_without_its_proposal_is_given() {
-    let name = format!("{ID}.1211bd857bf0.result.yaml");
+    let name = format!("{ID}.ca051a205c4e.result.yaml");
     let scratch = Scratch::new();
     fs::copy(stored("stored").join(&name), scratch.0.join(&name)).expect("copied");
     let found = read(&scratch.0);
@@ -322,8 +530,8 @@ fn a_directory_that_cannot_be_read() {
 fn the_directories_hold_copies() {
     let golden = |case: &str, name: &str| fixtures().join("litmus/results").join(case).join(name);
     let proposal = |name: &str| fixtures().join("proposals").join(name);
-    let passed = format!("{ID}.1211bd857bf0.result.yaml");
-    let stopped = format!("{ID}.8b846057787f.result.yaml");
+    let passed = format!("{ID}.ca051a205c4e.result.yaml");
+    let stopped = format!("{ID}.38aae1910290.result.yaml");
     for (directory, name, source) in [
         ("stored", "complete.yaml", proposal("complete.yaml")),
         ("stored", "one-inferred.yaml", proposal("one-inferred.yaml")),
@@ -346,5 +554,23 @@ fn the_directories_hold_copies() {
     ] {
         let copy = fs::read(stored(directory).join(name)).expect(name);
         assert!(copy == fs::read(source).expect(name), "{directory}/{name}");
+    }
+}
+
+/// An error of the run goes with no reading but `inconclusive`.
+#[test]
+fn error_beside_a_reading() {
+    let scratch = Scratch::new();
+    let error = "errorOutput:\n  errorCode: STATUS_CHECKS_ERROR\ncounters:";
+    let names = [
+        renamed(&scratch, "stopped-hypothesis", "counters:", error),
+        renamed(&scratch, "pass", "counters:", error),
+    ];
+    let found = read(&scratch.0);
+    assert!(found.results.is_empty());
+    assert_eq!(found.unread.len(), 2);
+    for name in names {
+        let unread = found.unread.iter().find(|unread| unread.file == name);
+        assert_eq!(unread.expect("listed").reasons[0].field, "reading");
     }
 }

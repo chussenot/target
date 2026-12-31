@@ -214,6 +214,12 @@ fn the_ranges_are_those_of_validation() {
         assert_eq!(valid(&document), taken, "{interval}");
         assert_eq!(schema.is_valid(&document), schema_takes, "{interval}");
     }
+    // As many probes as the contract takes, and one more: only the shape is of interest here.
+    for (count, taken) in [(20, true), (21, false)] {
+        let probe = complete_value()["validation"]["probes"][0].clone();
+        let document = with("/validation/probes", json!(vec![probe; count]));
+        assert_eq!(schema.is_valid(&document), taken, "{count} probes");
+    }
     for field in ["supportedBy", "contradictedBy"] {
         let document = with(&format!("/hypothesis/{field}"), json!([]));
         assert!(!valid(&document) && !schema.is_valid(&document), "{field}");
@@ -284,7 +290,11 @@ fn the_schema_of_a_result_is_what_a_reader_takes() {
     }
 
     let reads = |value: &Value| ExperimentResult::from_yaml(&value.to_string()).is_ok();
-    let result = &golden[0];
+    let result = golden
+        .iter()
+        .find(|result| result["workloads"].is_array())
+        .expect("a result that names a workload");
+    let many = json!(vec![json!({"kind": "a", "name": "b"}); 21]);
     assert!(reads(result));
     let digest = result["proposalDigest"].as_str().expect("a digest");
     for (pointer, wrong) in [
@@ -299,6 +309,15 @@ fn the_schema_of_a_result_is_what_a_reader_takes() {
         ("/probes", json!([{"name": "x"}])),
         ("/chaosResult/surprise", json!("x")),
         ("/surprise", json!("x")),
+        ("/workloads", many),
+        ("/workloads", json!([{"kind": "a b", "name": "b"}])),
+        ("/workloads", json!([{"kind": "a".repeat(64), "name": "b"}])),
+        ("/workloads", json!([{"kind": "a", "name": "b.-c"}])),
+        (
+            "/workloads",
+            json!([{"kind": "a", "name": "b".repeat(254)}]),
+        ),
+        ("/workloads", json!([{"kind": "a", "name": "b\n"}])),
     ] {
         let mut changed = result.clone();
         let (parent, member) = pointer.rsplit_once('/').expect("a path");

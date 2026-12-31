@@ -89,6 +89,13 @@ The export SHALL accept a namespace only when it is a DNS-1123 label: 1 to 63 lo
 - **WHEN** `complete` is exported with its namespace set to an empty text, to `Shop`, to `-shop` or to `shop; true`
 - **THEN** each is refused with `unsupported-parameter`, the text names `workload.namespace`, and nothing is written
 
+### Requirement: Service account is a name Kubernetes takes
+The export SHALL accept a service account only when it is a DNS-1123 subdomain: 1 to 253 lower-case letters, digits, `-` and `.`, each part between two dots starting and ending with a letter or a digit. Any other, an empty one among them, MUST be refused with `unsupported-parameter`: no cluster can hold an account of that name, and an engine that names one never runs.
+
+#### Scenario: Service account that is no name
+- **WHEN** `complete` is exported with its service account set to an empty text, to `Runner`, to `runner-` or to a text of 254 letters
+- **THEN** each is refused with `unsupported-parameter`, the text names `workload.serviceAccount`, and nothing is written
+
 ### Requirement: Inert engine
 The ChaosEngine of a package SHALL always carry `engineState: stop`, so that applying the package starts no experiment and deletes no pod. No option, proposal field or route SHALL produce an engine in another state, and TARGET offers nothing that changes that state on a cluster.
 
@@ -128,6 +135,13 @@ The export SHALL accept a selector only when it is one `key=value` with a non-em
 #### Scenario: Inequality, double equals and empty value
 - **WHEN** `selector-not-equal`, whose selector is `app!=hub-selector`, `selector-double-equal`, whose selector is `app==hub-selector`, and `selector-empty-value`, whose selector is `app=`, are exported
 - **THEN** each is refused with `unsupported-parameter`, the text names the form found and says the export takes `key=value` only, and nothing is written
+
+### Requirement: Selector is a label Kubernetes takes
+The key and the value of the selector SHALL each follow the grammar of a Kubernetes label: at most 63 letters, digits, `-`, `_` and `.`, starting and ending with a letter or a digit, the key with an optional prefix that is a DNS-1123 subdomain of at most 253 characters and a `/`. Any other MUST be refused with `unsupported-parameter`. A draft and the export hold a selector to one grammar.
+
+#### Scenario: Selector that is no label
+- **WHEN** `complete` is exported with its selector set to `-app=a`, to `app=a-`, to `a/b/c=d`, to `Example.com/app=a` or to `app=` and 64 letters
+- **THEN** each is refused with `unsupported-parameter`, the text names `workload.selector`, and nothing is written
 
 ### Requirement: Fault tunables written out as quoted strings
 The engine SHALL write every tunable that decides what is deleted, how and for how long, each as a quoted string, leaving none to a default of the fault: `TOTAL_CHAOS_DURATION` and `CHAOS_INTERVAL` in seconds, `FORCE`, `PODS_AFFECTED_PERC`, and the fixed tunables below. It MUST NOT write `TARGET_PODS`, `NODE_LABEL`, `annotationCheck`, `labelMatchMode`, or any field on which the published CRD files of 3.33.0 differ.

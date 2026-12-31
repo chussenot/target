@@ -40,6 +40,11 @@ export function ProposalResults(props: { id: string; onStale: () => void }) {
   );
 }
 
+/** The workloads a run selected, by kind and name. An older file names none. */
+const workloads = (result: ResultEntry['result']) =>
+  result.workloads?.map(({ kind, name }) => `${kind} ${name}`).join(', ') ||
+  'none named';
+
 /**
  * What one run gave, with its limits, in the words of its file. Nothing of the target stands
  * here: a result says nothing of a label.
@@ -65,6 +70,8 @@ function Result(props: { id: string; entry: ResultEntry }) {
                 ? `${result.time.at}, read from the ChaosEngine`
                 : 'not known',
           },
+          // For a person to check: the selector of the proposal gives no name to compare with.
+          { name: 'Workloads Litmus says it selected', value: workloads(result) },
           {
             name: 'Digest it was made for starts with',
             value: digestStart(result.proposalDigest),

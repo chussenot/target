@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 
+use target_proposal::label_selector::is_dns_subdomain;
 use target_proposal::{CompleteProposal, NotComplete, Proposal, ReadError, WorkloadKind};
 
 use crate::LITMUS_VERSION;
@@ -63,6 +64,11 @@ impl Exportable {
         }
         if let Some(form) = refused_form(&workload.selector) {
             unsupported.push(UnsupportedParameter::Selector(form));
+        }
+        if !is_dns_subdomain(&workload.service_account) {
+            unsupported.push(UnsupportedParameter::ServiceAccount {
+                found: shown(&workload.service_account),
+            });
         }
         if !unsupported.is_empty() {
             return Err(Refusal::UnsupportedParameter(unsupported));

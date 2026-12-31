@@ -144,6 +144,7 @@ fn concerned(refusal: &Refusal) -> Vec<ReportReason> {
                     UnsupportedParameter::Kind(_) => "workload.kind",
                     UnsupportedParameter::Namespace { .. } => "workload.namespace",
                     UnsupportedParameter::Selector(_) => "workload.selector",
+                    UnsupportedParameter::ServiceAccount { .. } => "workload.serviceAccount",
                 }
                 .to_owned(),
                 message: parameter.to_string(),

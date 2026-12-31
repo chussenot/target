@@ -2,15 +2,18 @@ apiVersion: target.internal/v1alpha1
 kind: ResilienceExperimentResult
 proposalId: tgt-hub-selector-97126965a5
 proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
-reading: supports
+reading: inconclusive
 explanation:
-- The outcome supports the hypothesis. It was observed once, in one environment.
-- Every probe passed, from before the first deletion to the end of the run.
-- "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
-verdict: Pass
+- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
+- TARGET does not know the verdict Litmus gave.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
+verdict: Skipped
 phase: Completed
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition
@@ -31,5 +34,5 @@ chaosResult:
   chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
   jobName: pod-delete-3wqg0t
 original:
-  fileName: pass.yaml
-  sha256: b1f8968a151f3cf9270f088aea93015905f38d400b5a793083bedd3573365762
+  fileName: verdict-unknown.yaml
+  sha256: 9dade78083d3bad4b3b4f1cc1c9ff9b1e8ada7b9a9d058bc015196d1d13b0fc7

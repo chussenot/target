@@ -259,7 +259,8 @@ pub enum ProposalCommand {
     ///
     /// A valid proposal is printed with its id, its digest and `complete` or `incomplete`, with
     /// what is left for a person. An incomplete proposal is valid: the exit status is 0. A file
-    /// that is unreadable or invalid gives every reason on standard output, and the status 1.
+    /// that is unreadable or invalid gives its reasons, at most 100, on standard output, and the
+    /// status 1.
     ///
     /// The file alone is read: no snapshot, no data directory, no token, no clock. Nothing is
     /// written, and the same file gives the same bytes. TARGET records no approval: the

@@ -18,12 +18,14 @@ use common::{exported, fixture, golden, with_more_probes};
 use serde_json::{Value, json};
 
 /// Every file that gives a result, with the proposal it is of and the reading.
-const ATTACHABLE: [(&str, &str, Reading); 12] = [
+const ATTACHABLE: [(&str, &str, Reading); 14] = [
     ("error", "complete", Reading::Inconclusive),
     ("extra-probe", "complete", Reading::Inconclusive),
+    ("fail-error", "complete", Reading::Inconclusive),
     ("fail-hypothesis", "complete", Reading::Contradicts),
     ("fail-probes-passed", "complete", Reading::Inconclusive),
     ("pass", "complete", Reading::Supports),
+    ("stopped-error", "complete", Reading::Inconclusive),
     ("stopped-hypothesis", "complete", Reading::Contradicts),
     (
         "stopped-hypothesis-retitled",
@@ -202,12 +204,7 @@ fn content_of_a_passed_result() {
         .error_output
         .expect("an error");
     assert_eq!(error.error_code.as_deref(), Some("STATUS_CHECKS_ERROR"));
-    assert!(
-        error
-            .reason
-            .expect("a reason")
-            .contains("not in running state")
-    );
+    assert_eq!(error.reason, None);
 }
 
 /// The names and the bytes of every result: the golden files. Written again under
@@ -307,6 +304,72 @@ fn result_holds_no_label() {
             assert!(!text.to_lowercase().contains(never), "{name}: {never}");
         }
     }
+}
+
+// Workloads Litmus says it selected
+
+const TO_CHECK: &str = "A person has to check that the workloads Litmus says it selected are the \
+                        one of the proposal";
+
+#[test]
+fn workload_of_a_passed_run() {
+    let result = attached("pass", "complete");
+    let targets: Vec<_> = result
+        .workloads()
+        .iter()
+        .map(|t| (t.kind(), t.name()))
+        .collect();
+    assert_eq!(targets, [("deployment", "hub-selector")]);
+    assert!(says(&result, TO_CHECK));
+    for (name, proposal, _) in ATTACHABLE {
+        let result = attached(name, proposal);
+        assert_eq!(
+            says(&result, TO_CHECK),
+            !result.workloads().is_empty(),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn malformed_targets() {
+    let with = |targets: Value| {
+        let text = pass_with(&[("/status/history/targets", targets)]);
+        attach_text(&fixture("complete"), &text, None).expect("a result")
+    };
+    let none = with(json!([
+        7,
+        {"kind": "deployment"},
+        {"kind": "deployment", "name": "<b>x</b>"},
+        {"kind": "", "name": "x"},
+        {"kind": ["deployment"], "name": "x"},
+        {"kind": "deployment", "name": "http://user:pass-word@h/"},
+    ]));
+    assert_eq!(none.workloads(), []);
+    assert_eq!(none.reading, Reading::Inconclusive);
+    assert!(says(&none, "Nothing was deleted"));
+    assert!(!says(&none, TO_CHECK));
+
+    let one = with(json!([7, {"kind": "statefulset", "name": "other", "chaosStatus": "targeted"}]));
+    assert_eq!(one.workloads().len(), 1);
+    assert_eq!(one.reading, Reading::Supports);
+}
+
+#[test]
+fn a_result_keeps_twenty_workloads_and_says_that_there_were_more() {
+    let with = |count: usize| {
+        let targets: Vec<Value> = (0..count)
+            .map(|index| json!({"kind": "deployment", "name": format!("w{index}")}))
+            .collect();
+        let text = pass_with(&[("/status/history/targets", json!(targets))]);
+        attach_text(&fixture("complete"), &text, None).expect("a result")
+    };
+    let more = "more workloads than the 20 listed";
+    assert!(!says(&with(20), more));
+    let result = with(21);
+    assert!(says(&result, more));
+    assert_eq!(result.workloads().len(), 20);
+    assert_eq!(result.reading, Reading::Supports);
 }
 
 // Time of the run from the engine or not known
@@ -455,6 +518,67 @@ fn stopped_from_outside_and_errored() {
     assert!(says(&error, "ended with an error"));
 }
 
+/// Litmus keeps the verdict of the failed probe for a run that ended in an error: whatever it
+/// says, the experiment did not go as planned.
+#[test]
+fn errored_run_with_the_verdict_of_a_failed_probe() {
+    for (name, verdict) in [("stopped-error", "Stopped"), ("fail-error", "Fail")] {
+        let result = attached(name, "complete");
+        assert_eq!(result.reading, Reading::Inconclusive, "{name}");
+        assert_eq!(result.verdict, verdict);
+        assert!(says(&result, "ended with an error"), "{name}");
+        let text = result.to_yaml().expect("YAML");
+        assert!(text.contains("errorCode: CHAOS_INJECT_ERROR"), "{text}");
+        for never in ["could not delete", "not-a-real-token", "10.0.0.1"] {
+            assert!(!text.contains(never), "{never}: {text}");
+        }
+    }
+}
+
+/// Any content of `errorOutput` is an error of the experiment; an empty one is none. Of its text
+/// only a code in the form of a code is kept.
+#[test]
+fn only_a_code_is_kept_of_an_error() {
+    let of = |name: &str, error: Value| {
+        let mut document = untrusted_yaml(&exported(name)).expect("YAML");
+        document["status"]["experimentStatus"]["errorOutput"] = error;
+        attach_text(&fixture("complete"), &document.to_string(), None).expect("a result")
+    };
+    let long = format!("A{}", "B".repeat(63));
+    for (error, code) in [
+        (json!({"errorCode": "A_1", "reason": "x"}), Some("A_1")),
+        (json!({ "errorCode": long }), Some(long.as_str())),
+        (json!({"errorCode": format!("{long}B")}), None),
+        (json!({"errorCode": "the target recovered"}), None),
+        (json!({"errorCode": "A\nB"}), None),
+        (json!({"errorCode": "_A"}), None),
+        (json!({"errorCode": 7}), None),
+        (json!({"reason": "x"}), None),
+        (json!({"else": ["x"]}), None),
+        (json!("x"), None),
+    ] {
+        for name in ["pass", "stopped-hypothesis", "fail-hypothesis"] {
+            let result = of(name, error.clone());
+            assert_eq!(result.reading, Reading::Inconclusive, "{name} {error}");
+            assert!(says(&result, "ended with an error"), "{name} {error}");
+            let kept = result.error_output.expect("an error");
+            assert_eq!(kept.error_code.as_deref(), code, "{error}");
+            assert_eq!(kept.reason, None);
+        }
+    }
+    for empty in [
+        Value::Null,
+        json!({}),
+        json!({"errorCode": "", "reason": ""}),
+        json!({ "errorCode": null }),
+        json!(""),
+    ] {
+        let result = of("pass", empty.clone());
+        assert_eq!(result.reading, Reading::Supports, "{empty}");
+        assert_eq!(result.error_output, None, "{empty}");
+    }
+}
+
 #[test]
 fn combination_the_rule_does_not_name() {
     let passed = attached("fail-probes-passed", "complete");
@@ -530,6 +654,9 @@ fn nothing_but_the_named_combinations_is_read() {
                 Reading::Inconclusive
             };
             assert_eq!(result.reading, expected, "{run} {given:?}");
+            // What is written is read back: no reading denies the file it is in.
+            let text = result.to_yaml().expect("YAML");
+            assert_eq!(ExperimentResult::from_yaml(&text), Ok(result));
         }
     }
 }

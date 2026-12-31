@@ -141,6 +141,89 @@ fn namespace_that_is_no_name() {
     }
 }
 
+/// The engine names the account: only a name Kubernetes takes gets there.
+#[test]
+fn service_account_that_is_no_name() {
+    let export_as = |account: &str| {
+        let mut proposal = fixture("complete");
+        proposal.workload.service_account = Some(account.to_owned());
+        Exportable::from_document(Ok(proposal), &allowing(&["kind-test"]))
+    };
+    let longest = format!("{0}.{0}.{0}.{1}", "a".repeat(63), "a".repeat(61));
+    for account in ["litmus-runner", "s", "0.runner", longest.as_str()] {
+        export_as(account).expect(account);
+    }
+    let too_long = format!("{longest}a");
+    for account in [
+        "",
+        " ",
+        "-n",
+        "runner-",
+        "Runner",
+        "litmus_runner",
+        ".runner",
+        "runner.",
+        "a..b",
+        "a.-b",
+        "litmus runner",
+        "runner\n",
+        "é",
+        too_long.as_str(),
+    ] {
+        let refusal = export_as(account).expect_err(account);
+        assert_words(
+            account,
+            &refusal,
+            "unsupported-parameter",
+            &["`workload.serviceAccount`"],
+        );
+        assert!(!refusal.to_string().contains('\n'));
+    }
+}
+
+/// A selector the API server would refuse is not given to Litmus, whatever its form.
+#[test]
+fn selector_that_is_no_label() {
+    let export_with = |selector: &str| {
+        let mut proposal = fixture("complete");
+        proposal.workload.selector = Some(selector.to_owned());
+        for entry in &mut proposal.resolution {
+            if entry.field == "workload.selector" {
+                entry.source = Source::Supplied;
+                entry.rule = None;
+                entry.evidence = None;
+            }
+        }
+        Exportable::from_document(Ok(proposal), &allowing(&["kind-test"]))
+    };
+    let prefix = format!("{0}.{0}.{0}.{1}", "a".repeat(63), "a".repeat(61));
+    let name = "a".repeat(63);
+    let longest = format!("{prefix}/{name}={name}");
+    for selector in ["app=hub", "example.com/App_1.x=Hub_1.x", longest.as_str()] {
+        export_with(selector).expect(selector);
+    }
+    for selector in [
+        "-app=a".to_owned(),
+        "app=a-".to_owned(),
+        "app=_a".to_owned(),
+        "a/b/c=d".to_owned(),
+        "/app=a".to_owned(),
+        "Example.com/app=a".to_owned(),
+        "app/=a".to_owned(),
+        format!("{name}a=a"),
+        format!("app={name}a"),
+        format!("{prefix}a/app=a"),
+    ] {
+        let refusal = export_with(&selector).expect_err(&selector);
+        assert_words(
+            &selector,
+            &refusal,
+            "unsupported-parameter",
+            &["`workload.selector`"],
+        );
+    }
+}
+
 #[test]
 fn version_mismatch() {
     assert_refused(

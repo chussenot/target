@@ -71,6 +71,11 @@ to no cluster ([risks](../explanation/risks.md), R52).
    target proposal status proposals
    ```
 
+   Compare the line `Litmus selected:` with the name of the Deployment you agreed on with its owner, and with
+   the pods counted before the start: TARGET knows the selector only, and compares nothing. If the result says
+   that the experiment ended with an error, the run says nothing about the workload: read the code in the
+   result and the reason in `chaosresult.yaml`.
+
    The dossier and the label are what they were: [Two kinds of evidence](../explanation/two-kinds-of-evidence.md).
 7. Take the two decisions below, write the record, then change the texts.
 
@@ -114,6 +119,8 @@ The organisation, the workload and the cluster are not named: this page is publi
 | Ready pods counted before the start | |
 | Fault and probe: duration, interval, attempts | |
 | Verdict and reading | |
+| Workload Litmus says it selected: the one agreed on, or not (do not write its name) | |
+| Error of the run, its code only | |
 | Log: failure before or after the first deletion, when a probe failed | |
 | Clean-up: what was left | |
 

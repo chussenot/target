@@ -12,7 +12,7 @@ use serde::de::{
 };
 use serde::forward_to_deserialize_any;
 
-use super::{Problem, Reason, tagged};
+use super::{Problem, Reason, Reasons, tagged};
 use crate::canonical_json::MAX_SAFE_INTEGER;
 
 /// A document as it was written, repeated keys included.
@@ -31,7 +31,7 @@ pub(super) enum Tree {
 
 impl Tree {
     /// The value of a key of a mapping.
-    fn get(&self, key: &str) -> Option<&Self> {
+    pub(super) fn get(&self, key: &str) -> Option<&Self> {
         match self {
             Self::Map(members) => members
                 .iter()
@@ -141,18 +141,10 @@ fn joined(parent: &str, child: &str) -> String {
     }
 }
 
-/// Text of the document as a message shows it: on one line, and cut when long.
+/// Text of the document as a message shows it.
 pub(crate) fn shown(text: &str) -> String {
     const LONGEST: usize = 64;
-    let mut shown: String = text
-        .chars()
-        .take(LONGEST)
-        .flat_map(char::escape_debug)
-        .collect();
-    if text.chars().nth(LONGEST).is_some() {
-        shown.push('…');
-    }
-    shown
+    crate::text::shown(text, LONGEST)
 }
 
 /// The reader below refuses every document itself, with a path: serde has nothing to add.
@@ -182,12 +174,13 @@ enum Found<'a> {
 }
 
 /// Reads a type from a tree, whatever is wrong with the tree: each defect is added to `refused`
-/// with its path, and the type gets a filler for the value. A `null` and a number canonical
+/// with its path, and the type gets a filler for the value. Once `refused` is full, nothing more
+/// is read. A `null` and a number canonical
 /// JSON cannot write are refused wherever they are met.
 pub(super) struct Reader<'a, 'r> {
     found: Found<'a>,
     path: String,
-    refused: &'r RefCell<Vec<Reason>>,
+    refused: &'r RefCell<Reasons>,
     /// The key that said the variant, for the fields of a tagged enum.
     tag: Option<&'static str>,
 }
@@ -196,7 +189,7 @@ pub(super) struct Reader<'a, 'r> {
 const ALL_OPTIONAL: &str = "ResolutionEvidence";
 
 impl<'a, 'r> Reader<'a, 'r> {
-    pub(super) const fn new(tree: &'a Tree, refused: &'r RefCell<Vec<Reason>>) -> Self {
+    pub(super) const fn new(tree: &'a Tree, refused: &'r RefCell<Reasons>) -> Self {
         Self {
             found: Found::Value(tree),
             path: String::new(),
@@ -224,6 +217,11 @@ impl<'a, 'r> Reader<'a, 'r> {
 
     fn refuse_at(&self, field: String, problem: Problem) {
         self.refused.borrow_mut().push(Reason { field, problem });
+    }
+
+    /// Whether there are more reasons than are given: nothing more is worth reading.
+    fn is_done(&self) -> bool {
+        self.refused.borrow().is_full()
     }
 
     /// The value as `take` reads it. `None`, for a filler, when there is nothing to read or
@@ -426,7 +424,7 @@ impl<'de> SeqAccess<'de> for Items<'de, '_> {
         &mut self,
         seed: T,
     ) -> Result<Option<T::Value>, Reason> {
-        let Some(item) = self.items.get(self.next) else {
+        let Some(item) = self.items.get(self.next).filter(|_| !self.list.is_done()) else {
             return Ok(None);
         };
         let path = joined(&self.list.path, &format!("[{}]", self.next));
@@ -452,6 +450,9 @@ impl<'a> Members<'a, '_> {
     /// same, is refused and passed.
     fn next(&mut self) -> Option<(&'static str, Found<'a>)> {
         for (key, value) in self.members.by_ref() {
+            if self.mapping.is_done() {
+                return None;
+            }
             let path = || joined(&self.mapping.path, &shown(key));
             if !self.seen.insert(key) {
                 self.mapping.refuse_at(path(), Problem::RepeatedField);

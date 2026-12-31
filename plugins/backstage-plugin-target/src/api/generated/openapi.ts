@@ -1660,7 +1660,7 @@ export interface components {
             counters: components["schemas"]["ExperimentResultCounters"];
             /** @description What Litmus says of an error of the experiment itself. */
             errorOutput?: components["schemas"]["ExperimentResultErrorOutput"];
-            /** @description The reading in words, with its limits. */
+            /** @description The reading in words, with its limits: sentences of TARGET, and no other. */
             explanation: string[];
             /** @description What the document is. */
             kind: components["schemas"]["ExperimentResultResultKind"];
@@ -1680,6 +1680,11 @@ export interface components {
             time: components["schemas"]["ExperimentResultRunTime"];
             /** @description The verdict, as Litmus gave it. */
             verdict: string;
+            /**
+             * @description The workloads Litmus says it selected, for a person to check. Absent when it names none,
+             *     and in an older file.
+             */
+            workloads?: components["schemas"]["ExperimentResultRunWorkload"][];
         };
         /** @description The version of the contract. */
         ExperimentResultApiVersion: "target.internal/v1alpha1";
@@ -1717,11 +1722,14 @@ export interface components {
              */
             stoppedRuns?: number;
         };
-        /** @description What Litmus says of an error, without the URLs. */
+        /** @description That the experiment ended with an error, whatever Litmus says of it. */
         ExperimentResultErrorOutput: {
-            /** @description Its code. */
+            /** @description Its code, when it has the form of one. */
             errorCode?: string;
-            /** @description The reason. */
+            /**
+             * @description The reason, without the URLs. Only an older file has one: it is a text of
+             *     the cluster, and nothing reads it.
+             */
             reason?: string;
         };
         /** @description The file a result was made from. */
@@ -1757,6 +1765,13 @@ export interface components {
         } | {
             /** @constant */
             kind: "notKnown";
+        };
+        /** @description A workload Litmus says a run selected. */
+        ExperimentResultRunWorkload: {
+            /** @description Its kind, as Litmus writes it: `deployment`. */
+            kind: string;
+            /** @description Its name. */
+            name: string;
         };
         /**
          * @description What the target itself requires. Nodes of an excluded type are in no list and in no
@@ -2905,7 +2920,7 @@ export interface components {
         };
         /** @description What is observed during the experiment. */
         ProposalValidation: {
-            /** @description The probes. */
+            /** @description The probes, at most 20. */
             probes: components["schemas"]["ProposalProbe"][];
             /** @description The recovery observation. */
             recovery: components["schemas"]["ProposalRecovery"];
@@ -3110,6 +3125,11 @@ export interface components {
             verdict: string;
             /** @description Whether that is the version stored. Absent when the proposal is not listed. */
             version?: components["schemas"]["ResultVersion"];
+            /**
+             * @description The workloads Litmus says it selected, for a person to check: a selector gives no name to
+             *     compare with. Empty when the file names none.
+             */
+            workloads: components["schemas"]["RunWorkloadFact"][];
         };
         /**
          * @description Which version of the stored proposal a result is of.
@@ -3137,6 +3157,13 @@ export interface components {
         } | {
             /** @enum {string} */
             kind: "notKnown";
+        };
+        /** @description A workload Litmus says a run selected. */
+        RunWorkloadFact: {
+            /** @description Its kind, as Litmus writes it. */
+            kind: string;
+            /** @description Its name. */
+            name: string;
         };
         /**
          * @description A list of ids too long to repeat on every row: its exact size and its first ids.

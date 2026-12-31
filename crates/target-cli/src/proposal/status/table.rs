@@ -10,7 +10,7 @@ use target_core::dto::{AnalysisInfo, SnapshotInfo};
 
 use super::{
     ProposalEntry, ProposalsReport, ReadingName, ReportReason, ResultFact, ResultVersion,
-    RunTimeFact, StatusDocument,
+    RunTimeFact, StatusDocument, workloads_of,
 };
 
 /// The most characters shown of one text of a file.
@@ -248,6 +248,7 @@ fn result_blocks(result: &ResultFact, blocks: &mut Vec<Block>) {
         version,
         fact("Time of the run", &time),
         fact("Litmus verdict", &shown(&result.verdict)),
+        fact("Litmus selected", &workloads_of(&result.workloads)),
     ]));
     let said = said_by_the_summary(result.reading);
     let explanation = result.explanation.iter().filter(|text| **text != said);

@@ -7,6 +7,7 @@
 //! none is a word for the whole proposal. The files are untrusted: the document holds their text
 //! as it is, and the table escapes it.
 
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -23,7 +24,7 @@ use target_core::dto::{AnalysisInfo, Envelope, SnapshotInfo};
 use target_core::model::Snapshot;
 use target_core::projection::ProjectionError;
 use target_core::proposal::{compare_origin, target_label};
-use target_proposal::{Completeness, Reading, RunTime};
+use target_proposal::{Completeness, Reading, RunTime, RunWorkload};
 
 use super::directory::{
     DirectoryError, StoredProposal, StoredProposals, StoredResult, read_directory,
@@ -42,7 +43,7 @@ mod table;
 #[derive(Debug, Clone, PartialEq, Eq, Args)]
 pub struct ProposalStatusArgs {
     /// The proposals directory: proposals, with their result files beside them. At most 1,000
-    /// files of at most 262,144 bytes are read [default: the environment variable
+    /// files of at most 262,144 bytes are read, 16 MiB in all [default: the environment variable
     /// TARGET_PROPOSALS_DIR]
     #[arg(value_name = "DIR")]
     pub directory: Option<PathBuf>,
@@ -186,6 +187,45 @@ pub struct ResultFact {
     pub verdict: String,
     /// When the run was.
     pub time: RunTimeFact,
+    /// The workloads Litmus says it selected, for a person to check: a selector gives no name to
+    /// compare with. Empty when the file names none.
+    pub workloads: Vec<RunWorkloadFact>,
+}
+
+/// A workload Litmus says a run selected.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RunWorkloadFact {
+    /// Its kind, as Litmus writes it.
+    pub kind: String,
+    /// Its name.
+    pub name: String,
+}
+
+impl From<&RunWorkload> for RunWorkloadFact {
+    fn from(target: &RunWorkload) -> Self {
+        Self {
+            kind: target.kind().to_owned(),
+            name: target.name().to_owned(),
+        }
+    }
+}
+
+/// The workloads of a run in words. Both texts have a form that needs no escape.
+pub(super) fn workloads(workloads: &[RunWorkload]) -> String {
+    let facts: Vec<RunWorkloadFact> = workloads.iter().map(RunWorkloadFact::from).collect();
+    workloads_of(&facts)
+}
+
+fn workloads_of(workloads: &[RunWorkloadFact]) -> String {
+    if workloads.is_empty() {
+        return "none named".to_owned();
+    }
+    let named: Vec<String> = workloads
+        .iter()
+        .map(|workload| format!("{} {}", workload.kind, workload.name))
+        .collect();
+    named.join(", ")
 }
 
 /// Which version of the stored proposal a result is of.
@@ -287,13 +327,11 @@ pub struct UnreadEntry {
 /// for every proposal; without it every origin is `unknown`.
 #[must_use]
 pub fn report(stored: &StoredProposals, served: Option<(&Snapshot, &Analysis)>) -> ProposalsReport {
-    let listed = |result: &&StoredResult| {
-        let id = &result.result.proposal_id;
-        stored
-            .proposals
-            .iter()
-            .any(|stored| stored.proposal.id == *id)
-    };
+    let listed: BTreeSet<&str> = stored
+        .proposals
+        .iter()
+        .map(|stored| stored.proposal.id.as_str())
+        .collect();
     ProposalsReport {
         proposals: stored
             .proposals
@@ -303,7 +341,7 @@ pub fn report(stored: &StoredProposals, served: Option<(&Snapshot, &Analysis)>) 
         results_without_proposal: stored
             .results
             .iter()
-            .filter(|result| !listed(result))
+            .filter(|result| !listed.contains(result.result.proposal_id.as_str()))
             .map(|result| result_fact(result, None))
             .collect(),
         duplicates: stored
@@ -409,6 +447,11 @@ fn result_fact(stored: &StoredResult, proposal: Option<&StoredProposal>) -> Resu
         explanation: result.explanation.clone(),
         verdict: result.verdict.clone(),
         time: RunTimeFact::from(&result.time),
+        workloads: result
+            .workloads()
+            .iter()
+            .map(RunWorkloadFact::from)
+            .collect(),
     }
 }
 

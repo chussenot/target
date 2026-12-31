@@ -7,17 +7,27 @@
 //!
 //! The rules of the types are those of [`crate::Proposal`] (ADR 0019).
 
+use std::collections::BTreeSet;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::bounds;
 use crate::canonical_json::{CanonicalJsonError, sha256_hex, to_canonical_json};
 use crate::contract::ApiVersion;
-use crate::read::{self, Problem, ReadError, Reason, joined};
+use crate::explanation;
+use crate::label_selector::is_dns_subdomain;
+use crate::read::{self, Problem, ReadError, Reason, Reasons, joined};
 use crate::write::{self, WriteError};
 
 /// The end of the name of every result file.
 pub const RESULT_FILE_SUFFIX: &str = ".result.yaml";
+
+/// What the name of a precondition begins with, before the name of the probe of the proposal.
+pub const PRECONDITION_PREFIX: &str = "pre-";
+
+/// What the name of a hypothesis probe begins with.
+pub const HYPOTHESIS_PREFIX: &str = "hyp-";
 
 /// The characters of the digest of a result its file name holds.
 const NAME_CHARACTERS: usize = 12;
@@ -37,7 +47,7 @@ pub struct ExperimentResult {
     pub proposal_digest: String,
     /// What the outcome says of the hypothesis.
     pub reading: Reading,
-    /// The reading in words, with its limits.
+    /// The reading in words, with its limits: sentences of TARGET, and no other.
     pub explanation: Vec<String>,
     /// The verdict, as Litmus gave it.
     pub verdict: String,
@@ -45,6 +55,11 @@ pub struct ExperimentResult {
     pub phase: String,
     /// When the run was.
     pub time: RunTime,
+    /// The workloads Litmus says it selected, for a person to check. Absent when it names none,
+    /// and in an older file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(max = MAX_RUN_WORKLOADS))]
+    pub workloads: Option<Vec<RunWorkload>>,
     /// Every probe, in the order of the original.
     pub probes: Vec<ProbeOutcome>,
     /// What Litmus says of an error of the experiment itself.
@@ -113,6 +128,52 @@ impl RunTime {
     }
 }
 
+/// The most workloads of a run a result keeps.
+pub const MAX_RUN_WORKLOADS: usize = 20;
+
+/// The most characters of the kind of a workload.
+const MAX_KIND: usize = 63;
+
+/// A workload Litmus says a run selected.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RunWorkload {
+    /// Its kind, as Litmus writes it: `deployment`.
+    #[schemars(regex(pattern = bounds::KIND_PATTERN))]
+    kind: String,
+    /// Its name.
+    #[schemars(length(max = 253), regex(pattern = bounds::SUBDOMAIN_PATTERN))]
+    name: String,
+}
+
+impl RunWorkload {
+    /// The workload of this kind and name. `None` when one of them is none: 1 to 63 letters, and a
+    /// DNS-1123 subdomain.
+    #[must_use]
+    pub fn new(kind: &str, name: &str) -> Option<Self> {
+        (is_kind(kind) && is_dns_subdomain(name)).then(|| Self {
+            kind: kind.to_owned(),
+            name: name.to_owned(),
+        })
+    }
+
+    /// Its kind.
+    #[must_use]
+    pub fn kind(&self) -> &str {
+        &self.kind
+    }
+
+    /// Its name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+fn is_kind(text: &str) -> bool {
+    (1..=MAX_KIND).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_alphabetic())
+}
+
 /// What one probe of a run gave.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -140,14 +201,15 @@ pub enum ProbeOutcomeRole {
     Unknown,
 }
 
-/// What Litmus says of an error, without the URLs.
+/// That the experiment ended with an error, whatever Litmus says of it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ErrorOutput {
-    /// Its code.
+    /// Its code, when it has the form of one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_code: Option<String>,
-    /// The reason.
+    /// The reason, without the URLs. Only an older file has one: it is a text of
+    /// the cluster, and nothing reads it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
@@ -224,41 +286,114 @@ impl ExperimentResult {
                 if broken.is_empty() {
                     Ok(result)
                 } else {
-                    Err(ResultReadError::Invalid(broken))
+                    Err(ResultReadError::Invalid(broken.given()))
                 }
             }
-            Ok(_) => Err(ResultReadError::Invalid(reasons)),
+            Ok(_) => Err(ResultReadError::Invalid(reasons.given())),
             Err(reason) => {
                 reasons.push(reason);
-                Err(ResultReadError::Invalid(reasons))
+                Err(ResultReadError::Invalid(reasons.given()))
             }
         }
     }
 
+    /// The workloads Litmus says the run selected, none when the file names none.
+    #[must_use]
+    pub fn workloads(&self) -> &[RunWorkload] {
+        self.workloads.as_deref().unwrap_or_default()
+    }
+
     /// The rules the types do not say.
-    fn broken(&self) -> Vec<Reason> {
-        let mut reasons = Vec::new();
-        let mut must_be = |field: &str, expected: &str| {
-            reasons.push(Reason {
-                field: field.to_owned(),
-                problem: Problem::Type {
-                    expected: expected.to_owned(),
-                },
-            });
-        };
+    fn broken(&self) -> Reasons {
         const DIGEST: &str = "a SHA-256 in lower-case hexadecimal";
+        let mut reasons = Reasons::default();
+        let mut add = |field: String, problem| reasons.push(Reason { field, problem });
+        let not = |expected: &str| Problem::Type {
+            expected: expected.to_owned(),
+        };
         if !is_digest(&self.proposal_digest) {
-            must_be("proposalDigest", DIGEST);
+            add("proposalDigest".to_owned(), not(DIGEST));
+        }
+        if !self.reading_follows() {
+            add("reading".to_owned(), Problem::ReadingNotFollowing);
+        }
+        match self.explanation.first() {
+            None => add("explanation".to_owned(), Problem::NotTheOutcome),
+            Some(first) if first != explanation::outcome(self.reading) => {
+                add("explanation[0]".to_owned(), Problem::NotTheOutcome);
+            }
+            Some(_) => {}
+        }
+        for (index, line) in self.explanation.iter().enumerate().skip(1) {
+            if !explanation::is_line(self.reading, line) {
+                add(format!("explanation[{index}]"), Problem::NotALine);
+            }
         }
         if let RunTime::ChaosEngine { at } = &self.time
             && !is_time(at)
         {
-            must_be("time.at", "a time in UTC, such as `2026-01-31T12:00:00Z`");
+            let expected = "a time in UTC, such as `2026-01-31T12:00:00Z`";
+            add("time.at".to_owned(), not(expected));
+        }
+        if self.workloads().len() > MAX_RUN_WORKLOADS {
+            add("workloads".to_owned(), not("at most 20 workloads"));
+        }
+        for (index, workload) in self.workloads().iter().enumerate().take(MAX_RUN_WORKLOADS) {
+            if !is_kind(&workload.kind) {
+                let expected = "a kind of 1 to 63 letters";
+                add(format!("workloads[{index}].kind"), not(expected));
+            }
+            if !is_dns_subdomain(&workload.name) {
+                let expected = "a DNS-1123 subdomain";
+                add(format!("workloads[{index}].name"), not(expected));
+            }
         }
         if !is_digest(&self.original.sha256) {
-            must_be("original.sha256", DIGEST);
+            add("original.sha256".to_owned(), not(DIGEST));
         }
         reasons
+    }
+
+    /// Whether the reading can be the one of the verdict and the probes beside it. This finds a
+    /// file that contradicts itself, and says nothing of where a consistent one comes from.
+    fn reading_follows(&self) -> bool {
+        let with = |role, verdict: &'static str| {
+            self.probes
+                .iter()
+                .filter(move |probe| probe.role == role && probe.verdict == verdict)
+        };
+        // Nothing is read from a run with a probe the package does not have.
+        let of_the_package = self
+            .probes
+            .iter()
+            .all(|probe| probe.role != ProbeOutcomeRole::Unknown);
+        // Nor from one that ended with an error.
+        let readable = of_the_package && self.error_output.is_none();
+        match self.reading {
+            Reading::Inconclusive => true,
+            Reading::Supports => {
+                readable
+                    && self.verdict == "Pass"
+                    && with(ProbeOutcomeRole::Hypothesis, "Passed")
+                        .next()
+                        .is_some()
+                    && self.probes.iter().all(|probe| probe.verdict == "Passed")
+            }
+            Reading::Contradicts => {
+                let answered: BTreeSet<&str> = with(ProbeOutcomeRole::Precondition, "Passed")
+                    .filter_map(|probe| probe.name.strip_prefix(PRECONDITION_PREFIX))
+                    .collect();
+                let stopped_answering = with(ProbeOutcomeRole::Hypothesis, "Failed")
+                    .filter_map(|probe| probe.name.strip_prefix(HYPOTHESIS_PREFIX))
+                    .any(|name| answered.contains(name));
+                readable
+                    && matches!(self.verdict.as_str(), "Fail" | "Stopped")
+                    && with(ProbeOutcomeRole::Precondition, "Failed")
+                        .next()
+                        .is_none()
+                    && stopped_answering
+            }
+        }
     }
 
     /// The result as YAML with a final line feed: the same result always gives the same bytes.

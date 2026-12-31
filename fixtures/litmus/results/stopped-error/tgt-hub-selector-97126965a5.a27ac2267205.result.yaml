@@ -5,11 +5,15 @@ proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
 reading: inconclusive
 explanation:
 - The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
-- The run was stopped, and no probe had failed.
+- The experiment itself ended with an error.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
 verdict: Stopped
 phase: Stopped
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition
@@ -17,8 +21,10 @@ probes:
   description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
 - name: hyp-hub-selector
   role: hypothesis
-  verdict: N/A
-  description: Either probe is not executed or not evaluated
+  verdict: Failed
+  description: "Get \"[URL removed]\": dial tcp 10.96.67.33:8080: connect: connection refused"
+errorOutput:
+  errorCode: CHAOS_INJECT_ERROR
 counters:
   passedRuns: 0
   failedRuns: 0
@@ -26,8 +32,8 @@ counters:
 chaosResult:
   name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
   namespace: shop
-  uid: a2cc776c-dd35-43f4-9f31-99b9516a6367
+  uid: 496b50c5-0146-4556-8800-09ac23fc3c1a
   chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
 original:
-  fileName: stopped-outside.yaml
-  sha256: fbe5f0cdd85702f6afafefc05e4442322f498311ac0a9d810fe9b4674678ccfe
+  fileName: stopped-error.yaml
+  sha256: 594ddc76666045067e0715ac8a57e2c6e31439b5660c915b25591f29fdb7a81a

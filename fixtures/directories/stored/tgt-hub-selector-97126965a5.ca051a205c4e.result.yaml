@@ -6,11 +6,15 @@ reading: supports
 explanation:
 - The outcome supports the hypothesis. It was observed once, in one environment.
 - Every probe passed, from before the first deletion to the end of the run.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
 - "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
 verdict: Pass
 phase: Completed
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition

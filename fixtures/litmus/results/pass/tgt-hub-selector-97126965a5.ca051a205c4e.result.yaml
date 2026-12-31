@@ -2,14 +2,19 @@ apiVersion: target.internal/v1alpha1
 kind: ResilienceExperimentResult
 proposalId: tgt-hub-selector-97126965a5
 proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
-reading: inconclusive
+reading: supports
 explanation:
-- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
-- The run has a probe that the package does not have.
+- The outcome supports the hypothesis. It was observed once, in one environment.
+- Every probe passed, from before the first deletion to the end of the run.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
+- "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
 verdict: Pass
 phase: Completed
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition
@@ -19,10 +24,6 @@ probes:
   role: hypothesis
   verdict: Passed
   description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
-- name: added-by-hand
-  role: unknown
-  verdict: Passed
-  description: "Actual value: 200. Expected value: should be equal to 200"
 counters:
   passedRuns: 1
   failedRuns: 0
@@ -34,5 +35,5 @@ chaosResult:
   chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
   jobName: pod-delete-3wqg0t
 original:
-  fileName: extra-probe.yaml
-  sha256: 0f974c8f9eecdf19f4dd2140ebad35b6f42a555e405a3066a20d5d5b4fba877e
+  fileName: pass.yaml
+  sha256: b1f8968a151f3cf9270f088aea93015905f38d400b5a793083bedd3573365762

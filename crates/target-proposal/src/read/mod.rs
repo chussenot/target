@@ -6,15 +6,19 @@ use std::cell::RefCell;
 use std::fmt;
 
 use serde::Deserialize;
-use serde::de::DeserializeOwned;
+use serde::de::value::StrDeserializer;
+use serde::de::{DeserializeOwned, IntoDeserializer};
 use serde_json::Value;
 
-use crate::contract::{FaultScope, LabelEvidence, Proposal, Source};
+use crate::contract::{FaultKind, FaultScope, LabelEvidence, Proposal, Source};
 use crate::result::RunTime;
 use crate::validation;
 
+mod reasons;
 mod tree;
 
+pub use reasons::MAX_REASONS;
+pub(crate) use reasons::Reasons;
 pub(crate) use tree::shown;
 use tree::{Reader, Tree};
 
@@ -46,8 +50,9 @@ pub enum ReadError {
     /// The text is not one YAML or JSON document within the limits.
     #[error("the document cannot be read: {0}")]
     Unreadable(String),
-    /// The document is not a proposal: every defect of its shape in the order of the text, then
-    /// every rule it breaks among those whose values could be read. Never empty.
+    /// The document is not a proposal: the defects of its shape in the order of the text, then
+    /// the rules it breaks among those whose values could be read. Never empty, and at most
+    /// [`MAX_REASONS`], with one last entry when there are more.
     #[error("the document is not a valid proposal: {}", joined(.0))]
     Invalid(Vec<Reason>),
 }
@@ -182,16 +187,40 @@ pub enum Problem {
         /// What it holds none of.
         what: &'static str,
     },
+    /// The reading of a result is not the one of what the same file holds.
+    #[error("cannot follow from the verdict and the probes that the file holds")]
+    ReadingNotFollowing,
+    /// The explanation of a result does not begin with its reading.
+    #[error("is not the sentence that says the reading of the file")]
+    NotTheOutcome,
+    /// A line of the explanation of a result is of somebody else.
+    #[error("is not a sentence TARGET writes in a result of this reading")]
+    NotALine,
+    /// There are more probes than a proposal may have.
+    #[error("holds more than the {most} probes a proposal may have")]
+    TooManyProbes {
+        /// How many it may have.
+        most: usize,
+    },
+    /// The document has more defects than are listed: the last entry of a full list.
+    #[error(
+        "has more defects than the {MAX_REASONS} reasons listed here: correct these, then \
+         validate it again"
+    )]
+    More,
     /// The environment is not one the proposal itself allows.
     #[error(
-        "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}",
-        list(allowed)
+        "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}{}",
+        list(allowed),
+        beyond(*more)
     )]
     EnvironmentNotAllowed {
         /// The environment, on one line and cut when long.
         environment: String,
-        /// The list, each name on one line and cut when long.
+        /// The first names of the list, at most 10, each on one line and cut when long.
         allowed: Vec<String>,
+        /// How many more the list holds.
+        more: usize,
     },
 }
 
@@ -218,6 +247,15 @@ fn list(names: &[impl fmt::Display]) -> String {
     }
     let names: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
     names.join(", ")
+}
+
+/// What a cut list ends with.
+fn beyond(more: usize) -> String {
+    if more == 0 {
+        String::new()
+    } else {
+        format!(" and {more} more")
+    }
 }
 
 impl Proposal {
@@ -267,16 +305,19 @@ pub fn untrusted_json(text: &str) -> Result<Value, ReadError> {
     from_bounded_json(text)
 }
 
-/// A type of the contract from YAML: what was read, and every defect of the shape. The value
+/// A type of the contract from YAML: what was read, and the defects of the shape. The value
 /// means something only when there is no defect.
 pub(crate) fn shape<T: DeserializeOwned>(
     text: &str,
-) -> Result<(Result<T, Reason>, Vec<Reason>), ReadError> {
-    Ok(shape_of(&from_bounded_yaml::<Tree>(text)?))
+) -> Result<(Result<T, Reason>, Reasons), ReadError> {
+    Ok(shape_of(
+        &from_bounded_yaml::<Tree>(text)?,
+        Reasons::default(),
+    ))
 }
 
-fn shape_of<T: DeserializeOwned>(tree: &Tree) -> (Result<T, Reason>, Vec<Reason>) {
-    let refused = RefCell::new(Vec::new());
+fn shape_of<T: DeserializeOwned>(tree: &Tree, found: Reasons) -> (Result<T, Reason>, Reasons) {
+    let refused = RefCell::new(found);
     let value = T::deserialize(Reader::new(tree, &refused));
     (value, refused.into_inner())
 }
@@ -345,33 +386,44 @@ fn yaml_refusal(error: &serde_saphyr::Error) -> String {
     )
 }
 
-/// Reads the whole document whatever is wrong with it, to give every reason: a value that
-/// cannot be read is replaced, and what replaces it is never judged.
+/// Reads the document whatever is wrong with it, to give more than the first reason: a value
+/// that cannot be read is replaced, and what replaces it is never judged. The reading stops when
+/// the list is full, and no rule is judged then.
 fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
-    let (proposal, mut reasons) = shape_of::<Proposal>(tree);
+    let found = Reasons::beside_the_fault(is_another_fault(tree));
+    let (proposal, mut reasons) = shape_of::<Proposal>(tree, found);
     match proposal {
         Ok(proposal) if reasons.is_empty() => Ok(proposal),
         Ok(proposal) => {
-            let broken = validation::judged_beside(&proposal, &reasons);
-            // Another fault has other parameters: what is wrong is the fault.
-            if reasons.iter().any(is_another_fault) {
-                reasons.retain(|reason| {
-                    is_another_fault(reason) || !reason.field.starts_with("fault.")
-                });
+            let fillers = validation::Fillers::of(&reasons);
+            if !reasons.is_full() {
+                validation::judge_beside(&proposal, &fillers, &mut reasons);
             }
-            reasons.extend(broken);
-            Err(ReadError::Invalid(reasons))
+            Err(ReadError::Invalid(reasons.given()))
         }
-        // Not reached: the reader gives every type a value.
+        // The reading stopped: the reader gives every type a value until then. A full list takes
+        // nothing more.
         Err(reason) => {
             reasons.push(reason);
-            Err(ReadError::Invalid(reasons))
+            Err(ReadError::Invalid(reasons.given()))
         }
     }
 }
 
-fn is_another_fault(reason: &Reason) -> bool {
-    reason.field == "fault.kind" && reason.problem != Problem::MissingField
+/// Whether the document names a fault, and not the one of the contract, once.
+fn is_another_fault(tree: &Tree) -> bool {
+    let Some(Tree::Map(members)) = tree.get("fault") else {
+        return false;
+    };
+    let mut kinds = members.iter().filter(|(key, _)| key == "kind");
+    match (kinds.next(), kinds.next()) {
+        (None, _) => false,
+        (Some((_, Tree::Text(kind))), None) => {
+            let kind: StrDeserializer<'_, Reason> = kind.as_str().into_deserializer();
+            FaultKind::deserialize(kind).is_err()
+        }
+        _ => true,
+    }
 }
 
 /// A tagged enum of the contract, by its path, as a value its type reads.

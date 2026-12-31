@@ -6,8 +6,8 @@
 
 use target_proposal::canonical_json::{CanonicalJsonError, sha256_hex};
 use target_proposal::{
-    ApiVersion, ErrorOutput, ExperimentResult, OriginalFile, ProbeOutcome, Proposal, ReadError,
-    ResultKind, RunTime, untrusted_json, untrusted_yaml,
+    ApiVersion, ExperimentResult, MAX_RUN_WORKLOADS, OriginalFile, ProbeOutcome, Proposal,
+    ReadError, ResultKind, RunTime, untrusted_json, untrusted_yaml,
 };
 
 use crate::engine::{DIGEST_PREFIX, engine_name};
@@ -166,6 +166,13 @@ pub fn result_of_run(
         verdict: without_urls(&run.verdict),
         phase: without_urls(&run.phase),
         time,
+        workloads: (!run.workloads.is_empty()).then(|| {
+            run.workloads
+                .iter()
+                .take(MAX_RUN_WORKLOADS)
+                .cloned()
+                .collect()
+        }),
         probes: run
             .probes
             .iter()
@@ -176,10 +183,7 @@ pub fn result_of_run(
                 description: probe.description.as_deref().map(without_urls),
             })
             .collect(),
-        error_output: run.error_output.map(|error| ErrorOutput {
-            error_code: error.error_code.as_deref().map(without_urls),
-            reason: error.reason.as_deref().map(without_urls),
-        }),
+        error_output: run.error_output,
         counters: run.counters,
         chaos_result: run.identity,
         original: OriginalFile {

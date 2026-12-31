@@ -465,6 +465,19 @@ impl<'a> Validator<'a> {
                 }
                 // Held by the tests of the published schema, in `target-proposal`.
                 "pattern" if within.0 == "ProposalProbe" => {}
+                "pattern" if within.0 == "ExperimentResultRunWorkload" => {
+                    let text = value.as_str().unwrap_or_default();
+                    // The kind of the workload, and its name.
+                    let taken = if rule == "^[A-Za-z]{1,63}$" {
+                        (1..=63).contains(&text.len())
+                            && text.bytes().all(|byte| byte.is_ascii_alphabetic())
+                    } else {
+                        target_proposal::label_selector::is_dns_subdomain(text)
+                    };
+                    if !taken {
+                        out.errors.push(format!("{at}: `{text}` is not {rule}"));
+                    }
+                }
                 "pattern" => {
                     assert_eq!(
                         rule, "^[0-9a-f]{64}$",
@@ -982,7 +995,7 @@ fn stored_in_every_shape() -> TempDir {
     }
     copy(drafts.join("component-default-hub-id.yaml"), "lost.yaml");
 
-    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml");
+    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml");
     let golden = ExperimentResult::from_yaml(&fs::read_to_string(golden).expect("a file"))
         .expect("a result");
     let mut timed = golden.clone();

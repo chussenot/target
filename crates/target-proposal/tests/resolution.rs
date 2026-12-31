@@ -439,6 +439,24 @@ fn environment_outside_the_proposals_own_list() {
     assert!(reason.to_string().ends_with("it holds nothing"), "{reason}");
 }
 
+/// The reason stays short however long the list is.
+#[test]
+fn long_list_of_environments() {
+    let mut proposal = fixture("environment-unlisted");
+    proposal.safety.allowed_environments = (0..10_000)
+        .map(|n| format!("{n:05}{}", "x".repeat(95)))
+        .collect();
+    let text = only(incomplete(&proposal)).to_string();
+    let first = format!("it holds `00000{}…`, `00001", "x".repeat(59));
+    assert!(text.contains(&first), "{text}");
+    assert!(text.ends_with("…` and 9990 more"), "{text}");
+    assert_eq!(text.matches('…').count(), 10);
+
+    proposal.safety.allowed_environments.truncate(10);
+    let text = only(incomplete(&proposal)).to_string();
+    assert!(text.ends_with("…`"), "{text}");
+}
+
 #[test]
 fn a_proposal_without_a_probe() {
     let mut proposal = complete();

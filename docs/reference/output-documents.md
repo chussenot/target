@@ -165,6 +165,7 @@ A result:
 | `explanation` | the sentences of the result file |
 | `verdict` | as Litmus gave it |
 | `time` | `kind`: `chaosEngine`, with `at`, or `notKnown` |
+| `workloads` | the workloads Litmus says it selected, each a `kind` and a `name`, for a person to check. Empty when the file names none |
 
 No member is a word for the whole proposal. The texts are those of the files, as they are: show them
 as text.
@@ -214,7 +215,7 @@ document.
 | Member | Holds |
 |---|---|
 | `verdict` | `valid`, `invalid` or `unreadable` |
-| `reasons` | each a `field`, the path in the file, empty for the whole of it, and a `message`. For a valid proposal, what is left to complete it; otherwise every reason it is refused for |
+| `reasons` | each a `field`, the path in the file, empty for the whole of it, and a `message`. For a valid proposal, what is left to complete it; otherwise the reasons it is refused for, at most 100 and one last entry when there are more |
 | `id`, `digest` | of a valid proposal only |
 | `completeness` | `complete` or `incomplete`, of a valid proposal only |
 | `approvalRequired`, `approval` | of a valid proposal only: what it declares, and the sentence that TARGET records no approval |

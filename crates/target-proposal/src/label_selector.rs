@@ -5,12 +5,15 @@
 //!
 //! One difference: a text with no requirement, which Kubernetes reads as every object, is not
 //! a selector here.
+//!
+//! It is here because generation and the export both need it, and the contract is the one crate
+//! both may depend on. Validation does not: the contract takes a selector as written.
 
 /// The most characters of a label value, and of the name of a label key.
 const MAX_NAME: usize = 63;
 
-/// The most characters of the prefix of a label key.
-const MAX_PREFIX: usize = 253;
+/// The most characters of a DNS-1123 subdomain: the prefix of a label key is one.
+const MAX_SUBDOMAIN: usize = 253;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Token<'a> {
@@ -45,7 +48,8 @@ fn tokens(text: &str) -> Vec<Token<'_>> {
 }
 
 /// Whether `text` is a valid label selector.
-pub(super) fn is_label_selector(text: &str) -> bool {
+#[must_use]
+pub fn is_label_selector(text: &str) -> bool {
     let tokens = tokens(text);
     let mut depth = 0_usize;
     // A comma between parentheses separates two values, not two requirements.
@@ -93,7 +97,8 @@ fn is_requirement(tokens: &[Token<'_>]) -> bool {
 
 /// Whether `text` is one `key=value` with neither side empty, as written: the one form the
 /// Litmus export takes (`docs/explanation/decisions/0023-inert-export-without-owner-opt-in.md`).
-pub(super) fn is_one_equality(text: &str) -> bool {
+#[must_use]
+pub fn is_one_equality(text: &str) -> bool {
     text.split_once('=')
         .is_some_and(|(key, value)| is_key(key) && !value.is_empty() && is_value(value))
 }
@@ -102,7 +107,7 @@ pub(super) fn is_one_equality(text: &str) -> bool {
 fn is_key(key: &str) -> bool {
     match key.split_once('/') {
         None => is_name(key),
-        Some((prefix, name)) => is_subdomain(prefix) && is_name(name),
+        Some((prefix, name)) => is_dns_subdomain(prefix) && is_name(name),
     }
 }
 
@@ -119,10 +124,14 @@ fn is_value(value: &str) -> bool {
     value.is_empty() || is_name(value)
 }
 
-fn is_subdomain(prefix: &str) -> bool {
+/// Whether `text` is a DNS-1123 subdomain, as Kubernetes asks of the name of most resources: at
+/// most 253 lower-case letters, digits, `-` and `.`, each part between two dots starting and
+/// ending with a letter or a digit.
+#[must_use]
+pub fn is_dns_subdomain(text: &str) -> bool {
     let in_a_label = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
-    prefix.len() <= MAX_PREFIX
-        && prefix.split('.').all(|label| {
+    text.len() <= MAX_SUBDOMAIN
+        && text.split('.').all(|label| {
             is_enclosed(label, in_a_label) && label.bytes().all(|b| in_a_label(b) || b == b'-')
         })
 }
@@ -134,7 +143,7 @@ fn is_enclosed(text: &str, end: impl Fn(u8) -> bool) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_label_selector, is_one_equality};
+    use super::{is_dns_subdomain, is_label_selector, is_one_equality};
 
     #[test]
     fn every_form_kubernetes_reads_is_a_label_selector() {
@@ -189,6 +198,46 @@ mod tests {
             &long,
         ] {
             assert!(!is_label_selector(text), "{text}");
+        }
+    }
+
+    /// The two limits of a label, at the limit and one character beyond.
+    #[test]
+    fn a_label_has_the_limits_of_kubernetes() {
+        let name = "a".repeat(63);
+        let prefix = format!("{name}.{name}.{name}.{}", "a".repeat(61));
+        for text in [format!("app={name}"), format!("{prefix}/{name}=a")] {
+            assert!(is_label_selector(&text) && is_one_equality(&text), "{text}");
+        }
+        for text in [
+            format!("app={name}a"),
+            format!("{name}a=a"),
+            format!("{prefix}a/app=a"),
+        ] {
+            assert!(
+                !is_label_selector(&text) && !is_one_equality(&text),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_subdomain_is_the_name_of_a_resource() {
+        for text in ["a", "0", "litmus-runner", "a.b-c.0", &"a".repeat(253)] {
+            assert!(is_dns_subdomain(text), "{text}");
+        }
+        for text in [
+            "",
+            ".",
+            "a.",
+            "-a",
+            "a-",
+            "A",
+            "a_b",
+            "a b",
+            &"a".repeat(254),
+        ] {
+            assert!(!is_dns_subdomain(text), "{text}");
         }
     }
 

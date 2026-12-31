@@ -221,7 +221,7 @@ TARGET records no approval: `safety.approvalRequired` is a declaration for whoev
 ```
 
 The status is `0` for a valid proposal, complete or not, and `1` for a file that is unreadable or
-invalid: every reason is then on standard output, and their number on standard error. The JSON:
+invalid: its reasons, at most 100, are then on standard output, and their number on standard error. The JSON:
 [Output documents](output-documents.md#proposal-validation).
 
 ## `target proposal export`
@@ -257,7 +257,7 @@ order, and no file and no directory is written:
 | `unsupported-fault` | asks for another fault than `pod-delete` |
 | `invalid` | is not a [valid](experiment-proposals.md#invalid) document |
 | `incomplete` | is valid, and something is left for a person: each field is named |
-| `unsupported-parameter` | holds a value the contract accepts and the export does not: a workload kind other than `deployment`, a selector that is not one `key=value`, or a namespace that is not a DNS-1123 label |
+| `unsupported-parameter` | holds a value the contract accepts and the export does not: a workload kind other than `deployment`, a selector that is not one `key=value` or whose key or value is no Kubernetes label, a namespace that is not a DNS-1123 label, or a service account that is not a DNS-1123 subdomain |
 | `environment-not-allowed` | is for an environment that whoever exports does not allow |
 | `litmus-version-mismatch` | asks for another Litmus than 3.33.0 |
 

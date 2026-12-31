@@ -215,7 +215,7 @@ A JSON Schema of the proposal, generated from the contract, SHALL be committed, 
 - **THEN** each is refused, and `complete` and `draft-as-generated` are accepted
 
 ### Requirement: Proposal validate command
-`target proposal validate <file>` SHALL read one file and print whether it is valid, its `id`, its digest and whether it is `complete` or `incomplete` with each reason, as text or with `--format json`. It SHALL exit `0` for a valid document, complete or not, and `1` for a file that is unreadable or invalid, with every reason. It reads no snapshot, no directory and no clock, writes nothing, and the same file gives the same output bytes.
+`target proposal validate <file>` SHALL read one file and print whether it is valid, its `id`, its digest and whether it is `complete` or `incomplete` with each reason, as text or with `--format json`. It SHALL exit `0` for a valid document, complete or not, and `1` for a file that is unreadable or invalid, with its reasons. It reads no snapshot, no directory and no clock, writes nothing, and the same file gives the same output bytes.
 
 #### Scenario: Valid and incomplete
 - **WHEN** `target proposal validate` reads `draft-as-generated`
@@ -229,6 +229,39 @@ A JSON Schema of the proposal, generated from the contract, SHALL be committed, 
 - **GIVEN** a machine with no data directory and no snapshot
 - **WHEN** `target proposal validate` reads `complete` twice
 - **THEN** both runs exit `0` with byte-identical output
+
+### Requirement: At most a hundred reasons for one file
+A file SHALL be given at most 100 reasons, in the order they are found, and at most 10 where a proposals directory is listed. When it has more defects, one last entry that names no field MUST say so; reading and judging the file stop there. The work a file costs SHALL grow with its size and not with the square of it. A file with 100 defects or fewer is given every one.
+
+#### Scenario: A hundred defects, and one more
+- **WHEN** a copy of `complete` with 100 unknown fields, and one with 101, are validated
+- **THEN** the first is given 100 reasons, the second the same 100 and one entry that says there are more defects than are listed
+
+#### Scenario: Directory of files with thousands of defects
+- **WHEN** a proposals directory holds 30 files of 27,000 bytes, each a list of empty probes, and its status is asked
+- **THEN** each is listed with 11 entries, the last of which says that there are more, and the answer is shorter than 100,000 bytes
+
+#### Scenario: Another fault with a hundred parameters
+- **WHEN** a copy of `complete` whose fault is `network-latency` holds 100 parameters the contract does not define, or 5,000, and is validated
+- **THEN** it is given one reason, which names `fault.kind`
+
+### Requirement: Short reasons
+A reason SHALL repeat at most 64 characters of any text of the document, on one line and in at most 256 bytes once escaped, and at most 10 items of a list of it, followed by how many more there are. The length of a reason MUST NOT grow with the size of the file.
+
+#### Scenario: Long list of environments
+- **WHEN** a copy of `environment-unlisted` allows 10,000 environments of 100 characters each, and is validated
+- **THEN** its reason names the first 10, each cut at 64 characters, and says that 9,990 more are allowed
+
+#### Scenario: Text that grows when it is escaped
+- **WHEN** a copy of `complete` holds an unknown field of 61 combining accents, each written as an escape
+- **THEN** the reason shows whole escapes only, in at most 256 bytes, and says that the text was cut
+
+### Requirement: At most twenty probes
+The `validation` section SHALL hold at most 20 probes. A proposal with more MUST be invalid, the reason naming `validation.probes` and the bound, and the published JSON Schema refuses it too. Each probe becomes two of Litmus, checked against one target through the whole run.
+
+#### Scenario: Twenty probes, and one more
+- **WHEN** a copy of `complete` with 20 probes, and one with 21, each with its own name and entry, are validated
+- **THEN** the first is valid, and the second is invalid with one reason, which names `validation.probes` and the bound of 20
 
 ### Requirement: Stored proposals directory
 Stored proposals SHALL be the `.yaml` and `.json` files directly in a proposals directory, with their result files beside them. The files are untrusted input: a file that cannot be read or is invalid MUST be listed with its reason and never served as a proposal; two files with one `id` MUST both be listed as duplicates and neither served; at most 1,000 files of at most 262,144 bytes each are read, and the excess is listed. No command but `result attach` and no route writes in that directory.
@@ -249,3 +282,25 @@ Stored proposals SHALL be the `.yaml` and `.json` files directly in a proposals 
 - **GIVEN** the directory `stored` with the modification time and the bytes of every file recorded
 - **WHEN** it is read by `target proposal status` and by the service through every proposal route
 - **THEN** no file was created, changed or removed
+
+### Requirement: Bounded listing of unread files
+The reasons of the files listed as unread SHALL take at most 1 MiB for one directory, fields and messages together. The first file whose reasons do not fit in what is left, and every file after it in the order of names, MUST be listed with one fixed reason in place of its own. A directory whose reasons fit is listed with all of them.
+
+#### Scenario: Reasons that would fill the answer
+- **WHEN** a directory holds 1,000 files of 16,000 bytes, each with 129 unknown fields of combining accents, and its status is asked
+- **THEN** every file is listed, those after the first 1 MiB of reasons with one fixed reason, and the answer is shorter than 2,500,000 bytes
+
+### Requirement: Bounded work for one directory
+At most 16 MiB of file content SHALL be read for one proposals directory, whole files in the order of their names. The first file that does not fit in what is left, and every file after it, MUST be listed as unread with a fixed reason and not opened. At most 1,000 files left aside for this bound or for the number of files are listed by name; one more entry then says how many come after it. A directory within the bounds is read as without them.
+
+#### Scenario: Directory at the bound, and beyond it
+- **WHEN** a directory holds 64 files of 262,144 bytes, and then one more file named after them
+- **THEN** the 64 are read, and the last one is listed as unread with the reason that names the bound of 16 MiB
+
+#### Scenario: Small file after the bound
+- **WHEN** a file that does not fit is followed, in the order of names, by a valid proposal that would
+- **THEN** both are listed as unread, and the same directory gives the same lists each time
+
+#### Scenario: Directory of very many files
+- **WHEN** a directory holds 2,500 files, and its status is asked
+- **THEN** the first 1,000 are read, the next 1,000 are listed by name, and one more entry says that 499 others come after it

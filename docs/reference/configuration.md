@@ -66,7 +66,8 @@ Read by `proposal status` and `serve`.
 | `<DIR>` of `proposal status` | `TARGET_PROPOSALS_DIR` | none: one of the two must be given |
 | `--proposals-dir` of `serve` | `TARGET_PROPOSALS_DIR` | none: no stored proposal is served |
 
-At most 1,000 files are read, each of at most 262,144 bytes.
+At most 1,000 files are read, each of at most 262,144 bytes, and 16 MiB in all, in the order of their
+names. The others are listed as unread.
 
 ## Output
 

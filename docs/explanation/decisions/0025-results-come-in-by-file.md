@@ -64,7 +64,7 @@ commit that adds it dates the attachment.
 being the start of the SHA-256 of its own canonical JSON. It holds: proposal id and digest;
 name, namespace and `uid` of the ChaosResult, `chaosUID`, `job-name` when present; the time
 or its absence; `phase` and `verdict` as Litmus gave them; the reading; each probe with its
-role, verdict and description; `errorOutput`; the three counters; the SHA-256 and the file
+role, verdict and description; the code of `errorOutput`; the three counters; the SHA-256 and the file
 name of the original. It does not copy the original and does not reproduce its model.
 
 **The reading.** Each probe of a package has a role in its name
@@ -72,6 +72,7 @@ name of the original. It does not copy the original and does not reproduce its m
 
 | Verdict | Probes | Reading | Why |
 |---|---|---|---|
+| any, with an `errorOutput` that is not empty | any | `inconclusive` | the experiment failed, not the hypothesis |
 | `Pass` | all `Passed` | `supports` | the target kept answering through every round and the recovery |
 | `Fail` | a hypothesis probe `Failed` | `contradicts` | it stopped answering after the precondition had passed |
 | `Stopped` | the precondition `Passed`, a hypothesis probe `Failed`, `targets` present | **`contradicts`** | the same observation; the experiment stopped itself because of it |
@@ -102,6 +103,28 @@ that way. The reading is then `inconclusive`, "nothing was deleted", because a h
 deletion is not contradicted by a run without one. It costs one more field to read, whose meaning
 when absent rests on five runs and the source of one version. With `targets` present nothing
 changes.
+
+**An error under another verdict**, decided on 2026-12-31. `updateResultAttributes` of litmus-go 3.33.0
+(`pkg/result/chaosresult.go`) writes `Stopped` over the phase and the verdict of a run that ended in an
+error with a failed probe, or `Completed_With_Probe_Failure` and `Fail` without `stopOnFailure`. Only
+`errorOutput` still says that the experiment failed, so it is read first, whatever the verdict. This is
+read in the source and was not run. The reason it holds is a text of the cluster, which can hold an
+address or a credential: the result keeps the code when it has the form of one, and nothing else.
+
+**The workloads Litmus says it selected**, decided on 2026-12-31. The result keeps the kind and the name
+of each item of `status.history.targets`, as `workloads`, and says that a person has to check them. They
+change no reading: the proposal names a selector, which gives no name to compare with, so TARGET cannot
+tell a run on another workload that carries the same label. An item without a well-formed kind and name is
+ignored and counts for no target.
+
+**A result file is consistent with itself, and that is all that is checked**, decided on 2026-12-31. A
+reader refuses a file whose reading its own verdict and probes deny, and one whose explanation holds a
+line TARGET never writes for that reading: both would be shown as the words of TARGET. It refuses `supports` and
+`contradicts` beside an `errorOutput` too. The first version read `contradicts` from some errored runs; it
+recorded the error beside it, so these files are refused, and the run is attached again. A file that does not
+record the error of its run cannot be told apart from a sound one. A sentence that is replaced stays
+in the list, so that older files are read. A consistent file written by hand is still read: the review
+of the change that adds it remains the only control.
 
 **What a `supports` does not show**, decided on 2026-12-31. A workload of one pod whose replacement
 answers in time gives the same ChaosResult as a workload of two: the file holds no number of pods, and

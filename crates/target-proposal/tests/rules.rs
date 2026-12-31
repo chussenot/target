@@ -253,6 +253,19 @@ fn another_fault() {
     }
 }
 
+/// However many parameters it has: the list they filled is not full once they are left out.
+#[test]
+fn another_fault_with_a_hundred_parameters() {
+    for count in [99, 100, 101, 5_000] {
+        let mut fault = json!({"kind": "network-latency"});
+        for index in 0..count {
+            fault[format!("latency{index:04}")] = json!(1);
+        }
+        let reason = only(reasons_with("/fault", fault));
+        assert_eq!(reason, reason_of("fault-unknown"), "{count}");
+    }
+}
+
 // ---------------------------------------------------------------------------------------
 // Probe rules
 // ---------------------------------------------------------------------------------------
@@ -438,6 +451,36 @@ fn two_probes_with_one_name() {
     );
     document["validation"]["probes"][1]["name"] = json!("another");
     assert_eq!(reasons(Proposal::from_json(&document.to_string())), []);
+}
+
+#[test]
+fn more_probes_than_the_bound() {
+    let with_probes = |count: usize| {
+        let mut document = complete_value();
+        let probe = document["validation"]["probes"][0].clone();
+        for index in 1..count {
+            let mut probe = probe.clone();
+            probe["name"] = json!(format!("p{index}"));
+            document["validation"]["probes"]
+                .as_array_mut()
+                .expect("a list")
+                .push(probe);
+            document["resolution"]
+                .as_array_mut()
+                .expect("a list")
+                .push(json!({
+                    "field": format!("validation.probes[{index}].url"), "source": "supplied",
+                }));
+        }
+        reasons(Proposal::from_json(&document.to_string()))
+    };
+    assert_eq!(with_probes(20), []);
+    let reason = only(with_probes(21));
+    assert_eq!(
+        reason.to_string(),
+        "`validation.probes` holds more than the 20 probes a proposal may have"
+    );
+    assert_eq!(reason.field, "validation.probes");
 }
 
 /// A probe with no attempt or no time would pass or fail without a request.

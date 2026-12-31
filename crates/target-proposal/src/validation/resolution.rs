@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use super::Judged;
 use crate::contract::{Proposal, ResolutionEntry, Source, WorkloadKind};
 use crate::read::{Problem, Reason, shown};
 
@@ -113,33 +114,34 @@ fn entries_by_field(proposal: &Proposal) -> BTreeMap<&str, Vec<&ResolutionEntry>
 
 /// Where the values and their entries disagree: at most one reason for each fact, in the
 /// order of the contract, then one for each entry that names no fact.
-pub(super) fn inconsistencies(proposal: &Proposal) -> Vec<Reason> {
-    let facts = facts(proposal);
+pub(super) fn inconsistencies(proposal: &Proposal, reasons: &mut Judged<'_>) {
+    if reasons.is_done() {
+        return;
+    }
     let mut entries = entries_by_field(proposal);
-    let mut reasons = Vec::new();
-    for fact in &facts {
+    for fact in &facts(proposal) {
         let problem = match entries.remove(fact.path.as_str()).as_deref() {
             None => Some(Problem::NoEntry),
             Some([entry]) => disagreement(fact, entry),
             Some(_) => Some(Problem::SeveralEntries),
         };
-        reasons.extend(problem.map(|problem| Reason {
-            field: fact.path.clone(),
-            problem,
-        }));
+        if let Some(problem) = problem {
+            reasons.add(&fact.path, problem);
+        }
     }
     // What is left in `entries` names no fact.
     for (index, entry) in proposal.resolution.iter().enumerate() {
+        if reasons.is_done() {
+            return;
+        }
         if entries.contains_key(entry.field.as_str()) {
-            reasons.push(Reason {
-                field: format!("resolution[{index}].field"),
-                problem: Problem::NotAFact {
-                    found: shown(&entry.field),
-                },
-            });
+            let found = shown(&entry.field);
+            reasons.add(
+                format!("resolution[{index}].field"),
+                Problem::NotAFact { found },
+            );
         }
     }
-    reasons
 }
 
 fn disagreement(fact: &Fact<'_>, entry: &ResolutionEntry) -> Option<Problem> {

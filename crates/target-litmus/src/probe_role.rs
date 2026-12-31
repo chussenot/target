@@ -2,6 +2,8 @@
 //! gives back a name and a verdict and nothing else, and the reading of a result needs it
 //! (`docs/explanation/decisions/0027-http-probes-get-only.md`).
 
+use target_proposal::{HYPOTHESIS_PREFIX, PRECONDITION_PREFIX};
+
 /// The two Litmus probes of one probe of a proposal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProbeRole {
@@ -16,8 +18,8 @@ impl ProbeRole {
 
     const fn prefix(self) -> &'static str {
         match self {
-            Self::Precondition => "pre-",
-            Self::Hypothesis => "hyp-",
+            Self::Precondition => PRECONDITION_PREFIX,
+            Self::Hypothesis => HYPOTHESIS_PREFIX,
         }
     }
 

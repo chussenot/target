@@ -162,6 +162,7 @@ supplies it.
 | `fault.scope` | `kind: one-pod`, or `kind: percent` with `percent` from 1 to 99: a share stays below all pods |
 | `fault.durationSeconds` | 10 to 600 |
 | `fault.intervalSeconds` | 10 to the duration. With the bounds of the duration, at most 60 rounds of deletion in one run |
+| `validation.probes` | at most 20 |
 | `validation.probes[].method` | `GET` |
 | `validation.probes[].url` | `http` or `https`, with a host; no user information, no query, no fragment, no `{{` |
 | `validation.probes[].expectedStatus` | 100 to 599 |
@@ -186,14 +187,17 @@ Also refused, though they may look harmless:
 - a list where the contract has a mapping, even with the right values in the right order;
 - `30.0` or `3e1` for a whole number, and `30` without quotes for text;
 - an empty `supportedBy` or `contradictedBy`;
-- two probes with one name;
+- two probes with one name, and more than 20 probes;
 - a URL without a host, and an empty query or fragment (`http://host/?`);
 - a status outside 100 to 599, and a time or a number of attempts of zero.
 
-Every reason is given: the defects of the shape in the order of the file, then the rules the
-document breaks. A rule is judged when every value it reads could be read, so correcting the
+At most 100 reasons are given, and one last entry says when there are more: the defects of the shape
+in the order of the file, then the rules the document breaks. A rule is judged when every value it reads could be read, so correcting the
 shape can bring another reason. When the kind of the fault is not known, nothing else is said of
-the fault. A reason never quotes a URL nor a value of the wrong type.
+the fault. A reason never quotes a URL nor a value of the wrong type. A text of
+the document is cut in it at 64 characters, and at 256 bytes once escaped.
+
+A secret in the path of a probe URL cannot be recognised, and is not refused: do not write one there.
 
 A file is unreadable when it is not one YAML or JSON document in UTF-8, when it holds several
 YAML documents, or when it goes beyond the limits of the reader: its size, 64 levels, 100
@@ -297,8 +301,21 @@ The files are untrusted. Each of these is listed with its reason and is neither 
 
 - a file that is unreadable or [invalid](#invalid), or larger than 262,144 bytes;
 - every file after the first 1,000, in the order of their names;
+- the first file that does not fit in the 16 MiB read for one directory, in the same order, and every
+  file after it, whatever its size. An ordinary directory is far below: 180 proposals with a result each
+  are about 1 MiB;
 - a link that leads out of the directory;
-- a result whose name does not follow from what it holds: it was edited or renamed.
+- a result whose name does not follow from what it holds: it was edited or renamed;
+- a result whose reading cannot follow from its own verdict and probes, that reads `supports` or
+  `contradicts` beside an `errorOutput`, or whose explanation holds a line
+  that TARGET does not write for that reading. A file that agrees with itself is read, whoever wrote it.
+
+Of the files these two bounds leave aside, 1,000 are listed by name, then one entry that says how many
+come after it.
+
+A file is listed with at most 10 reasons, then an entry that says when it has more; `target proposal
+validate` gives up to 100. The reasons of all the files together take at most 1 MiB: from the first file
+whose reasons do not fit, one fixed reason stands for those of each.
 
 Two proposals with one id are listed as duplicates, and neither as a proposal: one directory holds one
 version of a proposal.
@@ -347,15 +364,16 @@ are the start of the SHA-256 of its own content, so two different runs give two 
 | `reading`, `explanation` | the reading below, and the sentences that say why, with its limits |
 | `verdict`, `phase` | as Litmus gave them |
 | `time` | `kind: chaosEngine` with `at`, the last update time the ChaosEngine gives for the experiment, or `kind: notKnown`. The ChaosResult holds no time, and the time of the attachment is never recorded |
+| `workloads` | the kind and the name of each workload Litmus says it selected (`status.history.targets`), 20 at most. A person has to check that they are the one of the proposal: its selector gives no name to compare with, and no reading depends on it. An item that is not 1 to 63 letters and a DNS-1123 subdomain is ignored. Absent when none is named, and in an older file |
 | `probes` | each with its `name`, its `role` (`precondition`, `hypothesis` or `unknown`), its `verdict` and its `description`, without the URLs |
-| `errorOutput` | what Litmus says of an error of the experiment, when it says something |
+| `errorOutput` | there when the experiment ended with an error: the `errorCode`, when it is one. The reason Litmus gives is a text of the cluster and is not copied; an older file can hold it |
 | `counters` | the runs that passed, failed and were stopped. Litmus adds them up over the runs of one engine |
 | `chaosResult` | the name, the namespace and the uid of the ChaosResult, and the uid of the engine and the name of the job when they are there |
 | `original` | the name and the SHA-256 of the exported file, which is not copied |
 
 It holds no label, no rank and no blast radius, and a field the document does not define makes it
 unreadable. An example:
-[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml).
+[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml).
 
 ### How a run is read
 
@@ -364,6 +382,7 @@ The first row that applies:
 | The ChaosResult | Reading |
 |---|---|
 | the verdict is `Awaited` | refused: the run is not finished |
+| its `errorOutput` is not empty | `inconclusive`: the experiment failed, not the hypothesis, whatever the verdict. Litmus writes `Stopped` or `Fail` for a run that ended in an error with a failed probe |
 | a verdict or a probe status that TARGET does not know, or probes that are not those of the package | `inconclusive`, with the values as given |
 | the verdict is `Error` | `inconclusive`: the experiment failed, not the hypothesis |
 | a precondition is `Failed` | `inconclusive`: the target was not answering before the fault |

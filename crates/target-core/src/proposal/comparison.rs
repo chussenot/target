@@ -385,13 +385,5 @@ fn listed(items: &[&str], quote: &str) -> String {
 
 /// Text of a file nobody checked: on one line, with nothing invisible, and cut when long.
 fn shown(text: &str) -> String {
-    let mut shown: String = text
-        .chars()
-        .take(LONGEST_SHOWN)
-        .flat_map(char::escape_debug)
-        .collect();
-    if text.chars().nth(LONGEST_SHOWN).is_some() {
-        shown.push('…');
-    }
-    shown
+    target_proposal::shown(text, LONGEST_SHOWN)
 }

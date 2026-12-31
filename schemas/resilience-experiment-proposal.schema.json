@@ -952,11 +952,12 @@
       "type": "object",
       "properties": {
         "probes": {
-          "description": "The probes.",
+          "description": "The probes, at most 20.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Probe"
-          }
+          },
+          "maxItems": 20
         },
         "recovery": {
           "description": "The recovery observation.",

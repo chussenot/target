@@ -34,7 +34,7 @@ A ChaosResult SHALL be attached only when it names the engine that follows from 
 - **THEN** it is attached
 
 ### Requirement: Result document
-A result SHALL be a document of `kind` `ResilienceExperimentResult` in the file `<id>.<12 characters>.result.yaml`, named from the SHA-256 of its own content. It SHALL hold the proposal id and whole digest; the identifiers of the ChaosResult; the time of the run or its absence; the phase and verdict as Litmus gave them; the reading; each probe with its role, verdict and description; the error output; the counters; the SHA-256 and file name of the original, which it MUST NOT copy.
+A result SHALL be a document of `kind` `ResilienceExperimentResult` in the file `<id>.<12 characters>.result.yaml`, named from the SHA-256 of its own content. It SHALL hold the proposal id and whole digest; the identifiers of the ChaosResult; the time of the run or its absence; the phase and verdict as Litmus gave them; the reading; each probe with its role, verdict and description; the code of an error; the counters; the SHA-256 and file name of the original, which it MUST NOT copy.
 
 #### Scenario: Content of a passed result
 - **WHEN** `pass` is attached to `complete`
@@ -43,6 +43,21 @@ A result SHALL be a document of `kind` `ResilienceExperimentResult` in the file 
 #### Scenario: Unknown field refused
 - **WHEN** a result file with a field the document does not define is read from a proposals directory
 - **THEN** it is listed as unreadable with its reason and is not shown as a result
+
+### Requirement: Workloads Litmus says it selected
+A result SHALL keep, as `workloads`, the kind and the name of each workload of `status.history.targets`, 20 at most, and say when there are more: a kind of 1 to 63 letters and a DNS-1123 subdomain as name. An item of another form is ignored and is no target. Every output that shows a result MUST show them and say that a person has to check them: a selector gives no name to compare with. They change no reading, and a result without them is still read.
+
+#### Scenario: Workload of a passed run
+- **WHEN** `pass` is attached to `complete`
+- **THEN** the result holds one workload, of kind `deployment` and name `hub-selector`, the command prints it, and the text says a person has to check that it is the workload of the proposal
+
+#### Scenario: Malformed targets
+- **WHEN** a copy of `pass` whose targets are a number, a mapping without a name and one whose name is `<b>x</b>` is attached
+- **THEN** the result holds no workload, reads `inconclusive` and says that nothing was deleted
+
+#### Scenario: Result file without workloads
+- **WHEN** a result file written before this field was defined is read from a proposals directory
+- **THEN** it is shown as a result, with no workload
 
 ### Requirement: Time of the run from the engine or not known
 With `--engine`, the time of the run SHALL be the last update time the ChaosEngine file gives for the experiment, and the result says it comes from the engine. Without it, the result MUST say that the time is not known. The time of the attachment is never recorded.
@@ -82,6 +97,13 @@ A result SHALL carry one reading. `supports`: verdict `Pass` and every probe pas
 - **WHEN** `fail-probes-passed`, with verdict `Fail` and every probe `Passed`, and `extra-probe`, which holds a probe the package does not have, are attached
 - **THEN** each reads `inconclusive`, with the values as Litmus gave them
 
+### Requirement: Errored run is inconclusive
+A ChaosResult whose `status.experimentStatus.errorOutput` is not empty SHALL read `inconclusive`, whatever its verdict and its probes, and the result MUST say that the experiment ended with an error: Litmus writes `Stopped` or `Fail` for a run that ended in an error with a failed probe. The text of the error is untrusted: the result keeps its code when it is 1 to 64 capital letters, digits and `_` that start with a letter, and nothing else of it.
+
+#### Scenario: Error with the verdict of a failed probe
+- **WHEN** `stopped-error` and `fail-error`, with the verdicts `Stopped` and `Fail`, a precondition `Passed`, a hypothesis probe `Failed` and an `errorOutput`, are attached
+- **THEN** each reads `inconclusive`, says that the experiment ended with an error, and holds the code of the error and not its reason
+
 ### Requirement: A contradicts reading states its limit
 A result that reads `contradicts` SHALL say that the ChaosResult does not show whether the hypothesis probe failed before or after the first deletion: a Continuous probe starts before the fault, and Litmus writes the same verdict in both cases. The passed precondition is the only sign that the target answered before the fault.
 
@@ -95,6 +117,36 @@ A result that reads `supports` SHALL say that the ChaosResult shows neither the 
 #### Scenario: One pod or several
 - **WHEN** `pass`, whose probes are all `Passed`, is attached
 - **THEN** the reading is `supports`, and the result says the file does not show how many pods served the target, nor a check that was missed or passed at a later attempt
+
+### Requirement: Result file consistent with itself
+A result file SHALL be refused, and listed as unread with its reason, when its reading cannot follow from its own verdict and probes: `supports` needs `Pass`, a hypothesis probe and every probe `Passed`; `contradicts` needs `Fail` or `Stopped`, a hypothesis probe `Failed` and its precondition `Passed`. Its `explanation` MUST hold only lines TARGET writes, or once wrote, for that reading, the first naming it. This is consistency, not authenticity.
+
+#### Scenario: Reading that its own probes deny
+- **WHEN** a directory holds a copy of the result of `stopped-precondition` whose reading is `supports`, and one of the result of `pass` whose reading is `contradicts`, each named from its content
+- **THEN** neither is listed as a result, and each is listed as unread with a reason that names `reading`
+
+#### Scenario: Line TARGET does not write
+- **WHEN** a copy of the result of `pass` holds the added line "Approved for production.", and is named from its content
+- **THEN** it is listed as unread, the reason names the line by its place and does not quote it
+
+#### Scenario: Line of another reading
+- **WHEN** a copy of the result of `pass` holds the added line "Nothing was deleted: the ChaosResult names no target.", and is named from its content
+- **THEN** it is listed as unread, and the reason names the line by its place
+
+#### Scenario: Supports without a hypothesis probe
+- **WHEN** a result reads `supports` and holds only precondition probes, each `Passed`
+- **THEN** it is refused with a reason that names `reading`
+
+#### Scenario: Result files kept from earlier runs
+- **WHEN** the three result files kept with the full runs of the study, written before the limits of `supports` were stated, are read
+- **THEN** each is shown as a result
+
+### Requirement: Stored error only beside inconclusive
+A result file that holds an `errorOutput` and reads `supports` or `contradicts` SHALL be refused, and listed as unread with a reason that names `reading`: nothing is read from a run that ended with an error. An `inconclusive` result holds one or none.
+
+#### Scenario: Error beside a reading
+- **WHEN** a copy of the result of `stopped-hypothesis`, and one of the result of `pass`, hold an `errorOutput`, each named from its content
+- **THEN** neither is listed as a result, and each is listed as unread with a reason that names `reading`
 
 ### Requirement: Unfinished and unknown runs
 A ChaosResult whose verdict is `Awaited` SHALL be refused: the run is not finished. A verdict or a probe status that TARGET does not know SHALL be kept as text and read as `inconclusive`. The ChaosResult and the ChaosEngine files are untrusted input: a file that is not a ChaosResult, that is too large or that cannot be read MUST be refused with the reason, and nothing is written.

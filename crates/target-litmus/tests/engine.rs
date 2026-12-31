@@ -149,14 +149,17 @@ fn a_share_of_the_pods_is_the_percent() {
 #[test]
 fn strings_stay_strings_for_another_reader() {
     // Texts a reader of YAML 1.1 or 1.2 takes for something else when they have no quotes.
-    for hostile in ["30", "1e3", "0x1F", "yes", "null", "~", "a: b", "# a", "\n"] {
+    // The first ones name an account too: the others are refused there.
+    let names = ["30", "1e3", "0x1f", "yes", "null"].map(|text| (text, text));
+    let texts = ["0x1F", "~", "a: b", "# a", "\n"].map(|text| (text, "litmus-runner"));
+    for (hostile, account) in names.into_iter().chain(texts) {
         let mut proposal = fixture("complete");
-        proposal.workload.service_account = Some(hostile.to_owned());
+        proposal.workload.service_account = Some(account.to_owned());
         proposal.workload.environment = Some(hostile.to_owned());
         proposal.safety.allowed_environments = vec![hostile.to_owned()];
         let text = engine_of(proposal);
         let engine = read(&text);
-        assert_eq!(string(&engine, "spec.chaosServiceAccount"), hostile);
+        assert_eq!(string(&engine, "spec.chaosServiceAccount"), account);
         let environment = at(&engine, "metadata.annotations")
             .get("target.internal/environment")
             .and_then(Value::as_str);

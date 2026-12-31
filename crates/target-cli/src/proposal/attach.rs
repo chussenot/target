@@ -18,6 +18,7 @@ use target_proposal::{
 };
 
 use super::staging::{FileError, Staging, parent_of};
+use super::status::workloads;
 use crate::cli::EXIT_FAILURE;
 
 /// The arguments of `target result`.
@@ -128,6 +129,8 @@ impl fmt::Display for Attached {
         };
         writeln!(f, "{done}: {}", self.path.display())?;
         writeln!(f, "reading: {}", self.result.reading.name())?;
+        let workloads = workloads(self.result.workloads());
+        writeln!(f, "Litmus selected: {workloads}")?;
         match &self.result.time {
             RunTime::ChaosEngine { at } => {
                 writeln!(f, "time of the run: {at}, from the ChaosEngine\n")?;

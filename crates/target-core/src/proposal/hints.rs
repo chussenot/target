@@ -18,11 +18,11 @@
 //! content, and a snapshot made from a canonical graph file has none.
 
 use serde_json::Value;
+use target_proposal::label_selector::{is_label_selector, is_one_equality};
 use target_proposal::{
     Annotation, HintRule, ResolutionEntry, ResolutionEvidence, Source, Workload,
 };
 
-use super::label_selector::{is_label_selector, is_one_equality};
 use crate::model::Snapshot;
 
 /// The rule that suggests a selector from the entity name, as the Backstage backend does.

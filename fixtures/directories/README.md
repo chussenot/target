@@ -13,8 +13,8 @@ files beside them. Nothing writes in them.
 | File of `stored` | Is |
 |---|---|
 | `complete.yaml`, `one-inferred.yaml` | the files of the set [`proposals`](../proposals/README.md) |
-| `tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml` | the golden result of [`pass`](../litmus/README.md#golden-results): of the stored version, it reads `supports` |
-| `tgt-hub-selector-97126965a5.8b846057787f.result.yaml` | the golden result of `stopped-hypothesis-retitled`: it names the digest of `complete-retitled`, another version, and reads `contradicts` |
+| `tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml` | the golden result of [`pass`](../litmus/README.md#golden-results): of the stored version, it reads `supports` |
+| `tgt-hub-selector-97126965a5.38aae1910290.result.yaml` | the golden result of `stopped-hypothesis-retitled`: it names the digest of `complete-retitled`, another version, and reads `contradicts` |
 | `broken.yaml` | does not parse |
 
 `stored-duplicate` holds `complete.yaml` and `complete-retitled.yaml`: two files, one `id`.

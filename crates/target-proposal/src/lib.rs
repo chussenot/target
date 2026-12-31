@@ -7,9 +7,12 @@
 //! clock: files are read and written by `target-cli`.
 //!
 //! It also owns [`canonical_json`], the serialization behind the id of every snapshot, which
-//! `target-core` re-exports.
+//! `target-core` re-exports, and [`label_selector`], the grammar of the names of Kubernetes, which
+//! the generation of a draft and the export both hold a selector to.
 
 pub mod canonical_json;
+pub mod explanation;
+pub mod label_selector;
 
 mod bounds;
 mod contract;
@@ -18,6 +21,7 @@ mod package;
 mod read;
 mod result;
 mod schema;
+mod text;
 mod validation;
 mod write;
 
@@ -30,12 +34,16 @@ pub use contract::{
 };
 pub use identity::proposal_id;
 pub use package::{PackageKind, PackageManifest, PackagedFile};
-pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason, untrusted_json, untrusted_yaml};
+pub use read::{
+    MAX_DOCUMENT_BYTES, MAX_REASONS, Problem, ReadError, Reason, untrusted_json, untrusted_yaml,
+};
 pub use result::{
-    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, OriginalFile, ProbeOutcome,
-    ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime,
+    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, HYPOTHESIS_PREFIX,
+    MAX_RUN_WORKLOADS, OriginalFile, PRECONDITION_PREFIX, ProbeOutcome, ProbeOutcomeRole,
+    RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime, RunWorkload,
 };
 pub use schema::{result_schema_json, schema_json};
+pub use text::shown;
 pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;
