@@ -11,9 +11,10 @@
 //! | `depth` | 1 to 3, default 1: how many edges away from the centre |
 //! | `direction` | `dependents`, `dependencies` or `both` (default) |
 //! | `classes` | the dependency classes followed and returned, separated by commas or repeated: `technical`, `infrastructure`, `api-consumption`, `api-provision`. Default: all four |
+//! | `limit` | 1 to 500, default 500: the most elements returned, nodes plus edges |
 //! | `snapshot` | optional: the snapshot to answer from |
 //!
-//! At most 500 elements, nodes plus edges. `data.truncated` says whether anything was left
+//! At most `limit` elements, nodes plus edges, the centre always one of them. `data.truncated` says whether anything was left
 //! out, `data.truncatedBy` why, each node how many of its neighbours are not returned
 //! (`hiddenNeighbors`), and `data.hiddenEdges` how many edges between returned nodes are
 //! not.
@@ -62,6 +63,8 @@ pub const DEPTH_PARAM: &str = "depth";
 pub const DIRECTION_PARAM: &str = "direction";
 /// The name of the parameter that chooses the dependency classes of a neighbourhood.
 pub const CLASSES_PARAM: &str = "classes";
+/// The name of the parameter that bounds a neighbourhood in elements, nodes plus edges.
+pub const LIMIT_PARAM: &str = "limit";
 /// The name of the parameter that names the node a path starts from.
 pub const FROM_PARAM: &str = "from";
 /// The name of the parameter that names the node a path ends at.
@@ -90,6 +93,11 @@ pub struct NeighborhoodParams {
     /// Without the parameter: all four.
     #[param(inline)]
     pub classes: Option<Vec<DependencyClass>>,
+    /// The most elements returned, nodes plus edges. The centre is always returned. The
+    /// others come nearest first, each with its edges, up to the first that does not fit:
+    /// around one node, what it requires before what requires it, each by entity ref.
+    #[param(default = 500, minimum = 1, maximum = 500)]
+    pub limit: Option<u32>,
 }
 
 /// A value of `classes`, for the OpenAPI document: one of the classes of the dependency
@@ -160,6 +168,10 @@ fn depth_refused() -> Problem {
     Problem::invalid_parameter(DEPTH_PARAM, &format!("a number from 1 to {MAX_DEPTH}"))
 }
 
+fn limit_refused() -> Problem {
+    Problem::invalid_parameter(LIMIT_PARAM, &format!("a number from 1 to {MAX_ELEMENTS}"))
+}
+
 fn classes_refused() -> Problem {
     let known: Vec<&str> = DEPENDENCY_CLASSES
         .iter()
@@ -199,23 +211,30 @@ fn request_of(params: &Params) -> Result<NeighborhoodRequest, Problem> {
     if !given.is_empty() && classes.is_empty() {
         return Err(classes_refused());
     }
+    let limit = match params.one(LIMIT_PARAM)? {
+        None => MAX_ELEMENTS,
+        Some(asked) => match asked.parse::<usize>() {
+            Ok(limit) if (1..=MAX_ELEMENTS).contains(&limit) => limit,
+            _ => return Err(limit_refused()),
+        },
+    };
     Ok(NeighborhoodRequest {
         center: params.required(REF_PARAM)?.to_owned(),
         depth,
         direction,
         classes,
-        limit: MAX_ELEMENTS,
+        limit,
     })
 }
 
 /// The neighbourhood of one node of the dependency projection.
 ///
 /// The nodes within `depth` declared edges of the centre and the declared edges between
-/// them. At most 500 elements, nodes plus edges: when the cap or the depth leaves
-/// neighbours out, `data.truncated` is `true`, `data.truncatedBy` says why, each returned
-/// node counts its neighbours that are not returned in `hiddenNeighbors`, and
-/// `data.hiddenEdges` counts the edges between returned nodes that are not returned. What
-/// is returned is the same for the same request and snapshot.
+/// them. At most 500 elements, nodes plus edges, or fewer with `limit`: when the cap or
+/// the depth leaves neighbours out, `data.truncated` is `true`, `data.truncatedBy` says
+/// why, each returned node counts its neighbours that are not returned in
+/// `hiddenNeighbors`, and `data.hiddenEdges` counts the edges between returned nodes that
+/// are not returned. What is returned is the same for the same request and snapshot.
 #[utoipa::path(
     get,
     path = "/api/v1/graph/neighborhood",
@@ -223,7 +242,7 @@ fn request_of(params: &Params) -> Result<NeighborhoodRequest, Problem> {
     tag = "graph",
     params(NeighborhoodParams, SnapshotParam),
     responses(
-        (status = 200, description = "The neighbourhood, in the envelope of its snapshot: at most 500 nodes and edges together.", body = Envelope<Neighborhood>),
+        (status = 200, description = "The neighbourhood, in the envelope of its snapshot: at most `limit` nodes and edges together, 500 without it.", body = Envelope<Neighborhood>),
         Invalid,
         Missing,
         Refused
