@@ -163,12 +163,12 @@ those of the test cluster.
 | One replica, the package applied again | `Pass`, both `Passed` | `passedRuns` 1, targets present | **`supports`** | [`one-replica`](litmus-confirmations/outputs/full-run/one-replica/chaosresult.yaml), [log](litmus-confirmations/outputs/full-run/one-replica/experiment.log) |
 | The engine of the run above started again, its Service with no pod behind it | `Stopped`, `pre-` `Failed`, `hyp-` `N/A`, no pod deleted | `passedRuns` 1, `stoppedRuns` 1, targets **absent** | `inconclusive` | [`second-start`](litmus-confirmations/outputs/full-run/second-start/chaosresult.yaml) |
 
-The script ran twice from start to end, with the same verdicts, readings and `history` both times. The
-kept files are from the second.
+The script ran three times from start to end, with the same verdicts, readings and `history` each time.
+The kept files are from the second.
 
 **One replica read `supports`.** The one pod was deleted twice and the workload has no second one, and
 no check failed. A check is up to three attempts 2 s apart, one check every 4 s, and the new pod answered
-within seconds: in both runs the first check after the first deletion took 2.0 s in place of some
+within seconds: in the two logs read, the first check after the first deletion took 2.0 s in place of some
 milliseconds, which is one failed attempt and a second that passed (read from the times of the log: Litmus
 does not print a failed attempt). So `supports` says that no check failed through all its attempts. It does
 not say that no request failed, nor that a second replica was there. A workload that restarts slower than
