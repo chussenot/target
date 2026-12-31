@@ -122,10 +122,12 @@ tokens=(-e "$TARGET_API_TOKEN" -e "$TARGET_CATALOG_TOKEN" -e "$TARGET_AGENT_TOKE
 (cd "$repo" && cargo build --locked --quiet -p target-cli --bin target --example mock_catalog)
 built="$(cd "$repo" && cargo metadata --locked --format-version 1 --no-deps | jq -r '.target_directory')/debug"
 
-mkdir -p "$work/logs" "$work/data" "$work/catalogs"
-for fixture in workload-hints workload-hints-changed star linear-chain bridge real-catalog; do
+mkdir -p "$work/logs" "$work/data" "$work/catalogs" "$work/proposals"
+for fixture in workload-hints workload-hints-changed star linear-chain shared-database bridge cycle real-catalog; do
   cp "$repo/fixtures/backstage/$fixture/entities.yaml" "$work/catalogs/$fixture.yaml"
 done
+# `complete` alone: beside the other files of fixtures/proposals its id would be a duplicate.
+cp "$repo/fixtures/proposals/complete.yaml" "$work/proposals/complete.yaml"
 
 # --- The backend ---------------------------------------------------------------------------
 
@@ -151,7 +153,8 @@ echo "mcp-test: the backend is ready on $backend"
 (cd "$repo" &&
   MCP_WORK="$work" MCP_BACKEND_URL="$backend" MCP_SERVICE_ADDRESS="$service" \
     MCP_TARGET_BIN="$built/target" MCP_CATALOG_BIN="$built/examples/mock_catalog" \
-    exec setsid node --test --test-reporter=spec mcp-test/tools.test.mts) &
+    exec setsid node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \
+    --test --test-reporter=spec mcp-test/tools.test.mts) &
 tests_pgid=$!
 wait "$tests_pgid" || fail "the tests pass" "the end of the log of the backend:" "$(end_of_log)"
 tests_pgid=""

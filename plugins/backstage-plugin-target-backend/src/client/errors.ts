@@ -167,19 +167,19 @@ export function notAllowed(permission: string): Error {
 
 /**
  * The error of an answer that is over the budget and that nothing shortens further. `route` and
- * `command` are fixed words of the action: no value of the call is repeated.
+ * what follows it are fixed words of the action: no value of the call is repeated.
  */
 export function overBudget(
   size: number,
   budget: number,
   route: string,
-  command?: string,
+  { command, instead }: { command?: string; instead?: string } = {},
 ): Error {
   return withReason(
     new InputError(
       `Refine the call: its answer holds ${size} characters at its smallest, and a tool gives at most ${budget}. It is whole at the route \`GET ${route}\` of the TARGET service${
         command ? `, and from the command \`${command}\`` : ''
-      }.`,
+      }.${instead ? ` ${instead}` : ''}`,
     ),
     'over-budget',
   );

@@ -16,6 +16,7 @@ import {
   startService,
   type Service,
 } from './__testUtils__/service';
+import { acceptedBy } from './__testUtils__/tools';
 import targetPlugin from './index';
 
 const TOKEN = 'service-token-recognizable-value';
@@ -112,15 +113,33 @@ describe('the plugin target', () => {
   });
 
   // Spec "Read permission of a user".
-  it('Denied user', async () => {
+  it('Denied user: none of the registered actions is listed or answers', async () => {
+    // The actions come from the registry, so that a new one is here without a word.
+    await start(AuthorizeResult.ALLOW);
+    const names: string[] = (await list(user)).body.actions.map(
+      ({ name }: { name: string }) => name,
+    );
+    expect(names).toHaveLength(10);
+    for (const [index, name] of names.entries()) {
+      await invoke(name, acceptedBy(name));
+      // The same call, allowed, sends its request: what follows is the work of the permission.
+      expect([name, service.seen.length]).toEqual([name, index + 1]);
+    }
+    await stop?.();
+    service.seen.length = 0;
+
     await start(AuthorizeResult.DENY);
 
     expect((await list(user)).body.actions).toEqual([]);
-    const { status, body } = await invoke('get-snapshot', {});
-
-    expect(status).toBe(404);
-    expect(body.error.name).toBe('NotFoundError');
-    expect(body.output).toBeUndefined();
+    for (const name of names) {
+      const { status, body } = await invoke(name, acceptedBy(name));
+      expect([name, status, body.error.name]).toEqual([
+        name,
+        404,
+        'NotFoundError',
+      ]);
+      expect(body.output).toBeUndefined();
+    }
     expect(service.seen).toHaveLength(0);
   });
 
@@ -182,17 +201,38 @@ describe('the plugin target', () => {
     expect(service.seen).toHaveLength(0);
   });
 
-  // Spec "Each call is logged". The filter of the scenario comes with `list-targets`.
+  // Spec "Errors that say what to do".
+  it('Busy', async () => {
+    await start(AuthorizeResult.ALLOW);
+    service.answer(problem('busy', 503, {}, { 'retry-after': '7' }));
+
+    const { status, body } = await invoke('simulate-removal', {
+      remove: ['resource:default/db'],
+    });
+
+    expect(status).toBe(503);
+    expect(body.error.name).toBe('ServiceUnavailableError');
+    expect(body.error.message).toContain('Wait 7 seconds, then call again');
+    expect(service.seen).toHaveLength(1);
+  });
+
+  // Spec "Each call is logged".
   it('Record of a call', async () => {
     await start(AuthorizeResult.ALLOW);
+    service.answer(
+      json({ ...ANSWER, data: { targets: [], nextCursor: undefined } }),
+    );
 
-    await invoke('get-snapshot', {});
+    const { status } = await invoke('list-targets', { q: 'payroll' });
 
+    expect(status).toBe(200);
+    expect(service.seen[0].url.searchParams.get('q')).toBe('payroll');
+    expect(JSON.stringify(logged())).not.toContain('payroll');
     expect(logged()).toEqual([
       [
         'TARGET action answered',
         {
-          action: 'get-snapshot',
+          action: 'list-targets',
           principal: mockCredentials.user().principal.userEntityRef,
           snapshot: SERVED,
           durationMs: expect.any(Number),
@@ -237,7 +277,7 @@ describe('the plugin target', () => {
     expect(JSON.stringify(logged())).not.toContain(TOKEN);
   });
 
-  // What holds of every action, those to come included.
+  // Specs "Ten read-only tools" and "Descriptions carry the reading rules".
   it('lists read-only actions that say how to read them', async () => {
     await start(AuthorizeResult.ALLOW);
 
@@ -250,6 +290,10 @@ describe('the plugin target', () => {
       'target:get-dossier',
       'target:get-neighbourhood',
       'target:find-path',
+      'target:simulate-removal',
+      'target:list-proposals',
+      'target:get-proposal',
+      'target:list-results',
     ]);
     for (const { description, attributes, schema } of actions) {
       expect(attributes).toEqual({

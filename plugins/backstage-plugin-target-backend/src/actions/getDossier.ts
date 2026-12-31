@@ -42,6 +42,8 @@ export function registerGetDossier(services: ReadActionServices): void {
     limitedBy: 'listLimit',
     reduce: reduceDossier,
     command: 'target dossier <ref> --format json',
+    instead:
+      'Two tools still answer about the entity: `list-targets`, with its name in `q`, gives its labels and its exact counts, and `get-neighbourhood` what stands around it.',
   });
 }
 

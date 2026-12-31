@@ -35,8 +35,13 @@ export function entityRef(z: Zod, name: string, description: string) {
 }
 
 /** A filter on entity refs: absent, or one at least, since an empty list would filter nothing. */
-export function entityRefs(z: Zod, name: string, description: string) {
-  const refusal = `Refine the call: \`${name}\` is a list of 1 to ${MAX_VALUES} entity refs, each in full, \`kind:namespace/name\`.`;
+export function entityRefs(
+  z: Zod,
+  name: string,
+  description: string,
+  maximum = MAX_VALUES,
+) {
+  const refusal = `Refine the call: \`${name}\` is a list of 1 to ${maximum} entity refs, each in full, \`kind:namespace/name\`.`;
   return z
     .array(
       z
@@ -46,9 +51,59 @@ export function entityRefs(z: Zod, name: string, description: string) {
       { invalid_type_error: refusal },
     )
     .min(1, refusal)
-    .max(MAX_VALUES, refusal)
+    .max(maximum, refusal)
     .optional()
     .describe(`${description} Each is ${REF_FORM}.`);
+}
+
+/** `source class target`, with one space between them. */
+const EDGE_ID = /^[^\s:/]+:[^\s:/]+\/[^\s:/]+ [a-z-]+ [^\s:/]+:[^\s:/]+\/[^\s:/]+$/;
+
+const EDGE_FORM =
+  'the id of a declared dependency edge, `source class target`, as the edges of `get-neighbourhood` and the `edgeIds` of `find-path` give it, such as `component:default/orders infrastructure resource:default/db`';
+
+/** One id of a declared dependency edge. */
+export function edgeId(z: Zod, name: string, description: string) {
+  const refusal = `Refine the call: \`${name}\` is the id of a declared dependency edge, \`source class target\`.`;
+  return z
+    .string({ invalid_type_error: refusal })
+    .max(MAX_REF_LENGTH, refusal)
+    .regex(EDGE_ID, refusal)
+    .describe(`${description} It is ${EDGE_FORM}.`);
+}
+
+/** The id of a proposal. The service compares it, and gives it a meaning. */
+export function proposalId(z: Zod, name: string, description: string) {
+  const refusal = `Refine the call: \`${name}\` is the id of a proposal, as \`list-proposals\` gives it.`;
+  return z
+    .string({ required_error: refusal, invalid_type_error: refusal })
+    .max(MAX_REF_LENGTH, refusal)
+    .regex(/^\S+$/, refusal)
+    .describe(
+      `${description} It is an id that \`list-proposals\` gives, such as \`tgt-orders-97126965a5\`.`,
+    );
+}
+
+/** The ids of declared dependency edges: absent, or one at least. */
+export function edgeIds(
+  z: Zod,
+  name: string,
+  maximum: number,
+  description: string,
+) {
+  const refusal = `Refine the call: \`${name}\` is a list of 1 to ${maximum} ids of declared dependency edges, each \`source class target\`.`;
+  return z
+    .array(
+      z
+        .string({ invalid_type_error: refusal })
+        .max(MAX_REF_LENGTH, refusal)
+        .regex(EDGE_ID, refusal),
+      { invalid_type_error: refusal },
+    )
+    .min(1, refusal)
+    .max(maximum, refusal)
+    .optional()
+    .describe(`${description} Each is ${EDGE_FORM}.`);
 }
 
 type Values = readonly [string, ...string[]];
@@ -145,15 +200,17 @@ export function asSnapshotId(value: unknown): string | undefined {
 /**
  * The parameters of an action, refusing any other by its name. The registry gives the caller the
  * issues of the schema as they are, and the one zod has for this holds the names whole: this one
- * comes first, and is the only one. The schema an agent reads is that of `parameters`, strict.
+ * comes first, and is the only one. `together` is asked last, of parameters that are each valid.
+ * The schema an agent reads is that of `parameters`, strict.
  */
 export function strictParameters<I extends InputSchema>(
   z: Zod,
   action: string,
   parameters: I,
+  together?: (input: I['_output']) => string | undefined,
 ): I {
   const known = Object.keys(parameters.shape);
-  const schema = z.preprocess((input, context) => {
+  const strict = z.preprocess((input, context) => {
     const unknown = Object.keys(Object(input)).filter(
       name => !known.includes(name),
     );
@@ -166,6 +223,12 @@ export function strictParameters<I extends InputSchema>(
     }
     return input;
   }, parameters.strict());
+  const schema = strict.superRefine((input, context) => {
+    const refusal = together?.(input);
+    if (refusal) {
+      context.addIssue({ code: 'custom', message: refusal });
+    }
+  });
   // The registry only parses with it and describes it; its type asks for an object schema.
   return schema as unknown as I;
 }
