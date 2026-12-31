@@ -3,7 +3,7 @@ title: Troubleshoot
 description: Find a symptom of target by its message or problem type, and what to do about it.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Troubleshoot
@@ -48,6 +48,28 @@ The exit status is `1`.
 | `Permission denied` | Only the user that ingested can read the data directory |
 
 Exit status `2` means the command line could not be read; the message lists the accepted values.
+
+## A proposal or a result is refused
+
+The exit status is `1` and no file was written. `proposal draft` is the exception: a label that gives no
+draft is an answer, with the status `0` and its reason on standard output.
+
+| Message contains | Do |
+|---|---|
+| `the document is not a valid proposal` | Read the reasons on standard output: [Invalid](../reference/experiment-proposals.md#invalid) |
+| `incomplete:` | Supply each field it names: [Complete a draft and store it](complete-a-draft-and-store-it.md) |
+| `environment-not-allowed:` | Name the environment with `--allow-environment`, once you have checked it is the one you mean |
+| `unsupported-parameter:`, `unsupported-fault:` | The export takes a Deployment, one `key=value` selector and pod deletion only: [Command line](../reference/cli.md#target-proposal-export) |
+| `litmus-version-mismatch:` | The proposal names another Litmus version than the one the export writes for |
+| `the output directory`, then `is not empty` or `is in a directory that does not exist` | Give a new directory in one that exists |
+| `the result belongs to`, `the run is not finished`, `the file is not a ChaosResult`, `an engine created again` | [Attach the result of a run](attach-a-result.md#what-commonly-goes-wrong) |
+| `exists and is not this result` | The result file was edited. Restore it from the history of your repository |
+| `the proposals directory`, then `No such file or directory` | Correct the path, or `TARGET_PROPOSALS_DIR` |
+
+`no proposals directory: give one` has the status `2`: name the directory, or set `TARGET_PROPOSALS_DIR`.
+
+In the report of `proposal status`, a proposal that is not listed is under one of two headings: its file
+could not be read, or `Several files have one id`. Keep one file for each id in a directory.
 
 ## The output is not what you expect
 

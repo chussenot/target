@@ -42,7 +42,7 @@ The steps use fixtures and run from the root of the repository. With a run of yo
    ```
 
    ```text
-   attached: proposals/tgt-hub-selector-97126965a5.45421ec7b1f5.result.yaml
+   attached: proposals/tgt-hub-selector-97126965a5.ae644542ab3c.result.yaml
    reading: supports
    time of the run: 2026-12-30T21:45:22Z, from the ChaosEngine
 
@@ -80,6 +80,7 @@ The steps use fixtures and run from the root of the repository. With a run of yo
    Completeness, origin and results are three facts. A result says nothing of the origin, and an
    origin that reads `changed` says nothing against the result:
    [How to read what TARGET says](../explanation/reading-the-output.md#the-status-of-a-stored-proposal).
+   Why a result stays beside the label: [Two kinds of evidence](../explanation/two-kinds-of-evidence.md).
 
 5. Put the result file under review with the proposal, as you received it. An edited result is no
    longer read: its name follows from what it holds.
@@ -94,7 +95,7 @@ ls proposals
 
 ```text
 hub-selector.yaml
-tgt-hub-selector-97126965a5.45421ec7b1f5.result.yaml
+tgt-hub-selector-97126965a5.ae644542ab3c.result.yaml
 ```
 
 Run step 2 again: the first line starts with `already attached`, and no file changes.
