@@ -1660,7 +1660,7 @@ export interface components {
             counters: components["schemas"]["ExperimentResultCounters"];
             /** @description What Litmus says of an error of the experiment itself. */
             errorOutput?: components["schemas"]["ExperimentResultErrorOutput"];
-            /** @description The reading in words, with its limits. */
+            /** @description The reading in words, with its limits: sentences of TARGET, and no other. */
             explanation: string[];
             /** @description What the document is. */
             kind: components["schemas"]["ExperimentResultResultKind"];

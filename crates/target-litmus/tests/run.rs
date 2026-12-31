@@ -654,6 +654,9 @@ fn nothing_but_the_named_combinations_is_read() {
                 Reading::Inconclusive
             };
             assert_eq!(result.reading, expected, "{run} {given:?}");
+            // What is written is read back: no reading denies the file it is in.
+            let text = result.to_yaml().expect("YAML");
+            assert_eq!(ExperimentResult::from_yaml(&text), Ok(result));
         }
     }
 }

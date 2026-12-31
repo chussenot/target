@@ -13,7 +13,9 @@ fn document() -> Value {
         "proposalId": "tgt-hub-selector-97126965a5",
         "proposalDigest": DIGEST,
         "reading": "supports",
-        "explanation": ["The outcome supports the hypothesis."],
+        "explanation": [
+            "The outcome supports the hypothesis. It was observed once, in one environment.",
+        ],
         "verdict": "Pass",
         "phase": "Completed",
         "time": {"kind": "chaosEngine", "at": "2026-12-30T21:45:22Z"},
@@ -21,7 +23,6 @@ fn document() -> Value {
         "probes": [
             {"name": "pre-a", "role": "precondition", "verdict": "Passed", "description": "x"},
             {"name": "hyp-a", "role": "hypothesis", "verdict": "Passed"},
-            {"name": "b", "role": "unknown", "verdict": "Passed"},
         ],
         "errorOutput": {"errorCode": "C", "reason": "r"},
         "counters": {"passedRuns": 1, "failedRuns": 0, "stoppedRuns": 0},
@@ -149,6 +150,104 @@ fn a_result_without_workloads_reads() {
     assert!(!result.to_yaml().expect("YAML").contains("workloads"));
 }
 
+const WHY: &str = "A hypothesis probe failed during the run, after its precondition had passed.";
+
+/// The document with this reading, verdict and probes, each a name, a role and a verdict.
+fn run(reading: &str, verdict: &str, probes: &[(&str, &str, &str)]) -> Value {
+    let outcome = match reading {
+        "inconclusive" => "is inconclusive for".to_owned(),
+        reading => reading.to_owned(),
+    };
+    let mut document = document();
+    document["reading"] = json!(reading);
+    document["verdict"] = json!(verdict);
+    document["explanation"] = json!([format!(
+        "The outcome {outcome} the hypothesis. It was observed once, in one environment."
+    )]);
+    document["probes"] = probes
+        .iter()
+        .map(|(name, role, verdict)| json!({"name": name, "role": role, "verdict": verdict}))
+        .collect();
+    document
+}
+
+#[test]
+fn reading_that_its_own_probes_deny() {
+    let pre = |verdict| ("pre-a", "precondition", verdict);
+    let hyp = |verdict| ("hyp-a", "hypothesis", verdict);
+    let other = ("hyp-b", "hypothesis", "Failed");
+    let added = |verdict| ("b", "unknown", verdict);
+    let both = [pre("Passed"), hyp("Passed")];
+    let failed = [pre("Passed"), hyp("Failed")];
+
+    read(&run("supports", "Pass", &both)).expect("a result");
+    for (verdict, probes) in [
+        ("Fail", &both[..]),
+        ("Stopped", &both),
+        ("Error", &both),
+        ("Pass", &failed),
+        ("Pass", &[pre("Passed"), hyp("N/A")]),
+        ("Pass", &[pre("Passed"), hyp("Passed"), added("Passed")]),
+        ("Pass", &[]),
+    ] {
+        let document = run("supports", verdict, probes);
+        assert_eq!(fields(&document), ["reading"], "{verdict} {probes:?}");
+    }
+
+    for verdict in ["Fail", "Stopped"] {
+        read(&run("contradicts", verdict, &failed)).expect("a result");
+    }
+    for (verdict, probes) in [
+        ("Pass", &failed[..]),
+        ("Error", &failed),
+        ("Stopped", &both),
+        ("Stopped", &[pre("N/A"), hyp("Failed")]),
+        ("Stopped", &[pre("Failed"), hyp("Failed")]),
+        ("Stopped", &[hyp("Failed")]),
+        // The precondition that passed is of another probe.
+        ("Stopped", &[pre("Passed"), hyp("Passed"), other]),
+        ("Fail", &[pre("Passed"), hyp("Failed"), added("Passed")]),
+        ("Fail", &[]),
+    ] {
+        let document = run("contradicts", verdict, probes);
+        assert_eq!(fields(&document), ["reading"], "{verdict} {probes:?}");
+    }
+
+    // Nothing makes an inconclusive one impossible.
+    for verdict in ["Pass", "Fail", "Stopped", "Error", "Skipped"] {
+        for probes in [&both[..], &failed, &[]] {
+            read(&run("inconclusive", verdict, probes)).expect("a result");
+        }
+    }
+}
+
+/// The lines are shown as those of TARGET.
+#[test]
+fn line_target_does_not_write() {
+    let outcome = document()["explanation"][0].clone();
+    let with_lines = |lines: Value| with("/explanation", lines);
+    read(&with_lines(json!([outcome, WHY]))).expect("a result");
+    for line in ["Approved for production.", "", &format!("{WHY} ")] {
+        let document = with_lines(json!([outcome, WHY, line]));
+        assert_eq!(fields(&document), ["explanation[2]"]);
+        let error = read(&document).expect_err("refused").to_string();
+        assert!(!error.contains("Approved"), "{error}");
+    }
+    // The first line says the reading, and no other does.
+    let another =
+        "The outcome contradicts the hypothesis. It was observed once, in one environment.";
+    assert_eq!(fields(&with_lines(json!([]))), ["explanation"]);
+    assert_eq!(fields(&with_lines(json!([WHY]))), ["explanation[0]"]);
+    assert_eq!(fields(&with_lines(json!([another]))), ["explanation[0]"]);
+    assert_eq!(
+        fields(&with_lines(json!([outcome, another]))),
+        ["explanation[1]"]
+    );
+    // A file of nothing else gets no more reasons than any other.
+    let many = with_lines(json!(vec!["x"; 5_000]));
+    assert_eq!(fields(&many).len(), 101);
+}
+
 #[test]
 fn a_text_that_is_no_document_is_refused() {
     for text in ["[", "a: 1\n---\nb: 2\n", &" ".repeat(262_145)] {
@@ -172,7 +271,7 @@ fn the_file_name_follows_from_the_content() {
     let commented = format!("# a note\n{}", result.to_yaml().expect("YAML"));
     let commented = ExperimentResult::from_yaml(&commented).expect("a result");
     assert_eq!(commented.file_name().expect("a name"), name);
-    let other = read(&with("/verdict", json!("Skipped"))).expect("a result");
+    let other = read(&with("/phase", json!("Skipped"))).expect("a result");
     assert_ne!(other.file_name().expect("a name"), name);
 }
 
@@ -199,10 +298,10 @@ fn hostile_text_reads_back() {
         "&a *a",
         "---\n...\n",
     ] {
-        for pointer in ["/verdict", "/probes/0/description", "/errorOutput/reason"] {
+        for pointer in ["/phase", "/probes/0/description", "/errorOutput/reason"] {
             let mut result = read(&document()).expect("a result");
             match pointer {
-                "/verdict" => text.clone_into(&mut result.verdict),
+                "/phase" => text.clone_into(&mut result.phase),
                 "/errorOutput/reason" => {
                     result.error_output.as_mut().expect("an error").reason = Some(text.to_owned());
                 }

@@ -252,10 +252,7 @@ fn a_result_is_named_by_what_it_holds() {
     let name = format!("{ID}.ca051a205c4e.result.yaml");
     let text = fs::read_to_string(stored("stored").join(&name)).expect("a result");
     let scratch = Scratch::new();
-    scratch.write(
-        &name,
-        &text.replace("reading: supports", "reading: contradicts"),
-    );
+    scratch.write(&name, &text.replace("passedRuns: 1", "passedRuns: 2"));
     scratch.write("other.result.yaml", &text);
     scratch.proposal("proposal.result.yaml", "complete.yaml");
     // A result under the name of a proposal is no proposal.
@@ -266,6 +263,71 @@ fn a_result_is_named_by_what_it_holds() {
     for file in [name.as_str(), "other.result.yaml"] {
         assert!(reason(&found, file).contains("does not follow from what it holds"));
     }
+}
+
+/// A copy of a golden result with one text replaced, under the name that follows from it.
+fn renamed(scratch: &Scratch, run: &str, from: &str, to: &str) -> String {
+    let golden = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../fixtures/litmus/results")
+        .join(run);
+    let mut files = fs::read_dir(golden).expect("the golden result");
+    let path = files.next().expect("a file").expect("an entry").path();
+    let text = fs::read_to_string(path).expect("a result");
+    assert_eq!(text.matches(from).count(), 1, "{from}");
+    let text = text.replace(from, to);
+    let document: serde_json::Value = serde_saphyr::from_str(&text).expect("YAML");
+    let canonical = target_proposal::canonical_json::to_canonical_json(&document).expect("JSON");
+    let digest = target_proposal::canonical_json::sha256_hex(&canonical);
+    let name = format!("{ID}.{}.result.yaml", &digest[..12]);
+    scratch.write(&name, &text);
+    name
+}
+
+#[test]
+fn reading_that_its_own_probes_deny() {
+    let scratch = Scratch::new();
+    // The way a name follows from a content is the one of TARGET.
+    let same = renamed(&scratch, "pass", "phase: Completed", "phase: Completed");
+    assert_eq!(read(&scratch.0).results[0].file, same);
+    fs::remove_file(scratch.0.join(same)).expect("removed");
+
+    let names = [
+        renamed(
+            &scratch,
+            "stopped-precondition",
+            "reading: inconclusive",
+            "reading: supports",
+        ),
+        renamed(
+            &scratch,
+            "pass",
+            "reading: supports",
+            "reading: contradicts",
+        ),
+    ];
+    let found = read(&scratch.0);
+    assert!(found.results.is_empty());
+    assert_eq!(found.unread.len(), 2);
+    for name in names {
+        let unread = found.unread.iter().find(|unread| unread.file == name);
+        assert_eq!(unread.expect("listed").reasons[0].field, "reading");
+    }
+}
+
+#[test]
+fn line_target_does_not_write() {
+    let scratch = Scratch::new();
+    let name = renamed(
+        &scratch,
+        "pass",
+        "\nverdict: Pass\n",
+        "\n- Approved for production.\nverdict: Pass\n",
+    );
+    let found = read(&scratch.0);
+    assert!(found.results.is_empty());
+    assert_eq!(found.unread[0].reasons[0].field, "explanation[4]");
+    let reason = reason(&found, &name);
+    assert!(!reason.contains("Approved"), "{reason}");
 }
 
 /// A result whose proposal is not stored is given: whoever lists it says so.

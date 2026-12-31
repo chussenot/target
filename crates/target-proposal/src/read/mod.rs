@@ -186,6 +186,15 @@ pub enum Problem {
         /// What it holds none of.
         what: &'static str,
     },
+    /// The reading of a result is not the one of what the same file holds.
+    #[error("cannot follow from the verdict and the probes that the file holds")]
+    ReadingNotFollowing,
+    /// The explanation of a result does not begin with its reading.
+    #[error("is not the sentence that says the reading of the file")]
+    NotTheOutcome,
+    /// A line of the explanation of a result is of somebody else.
+    #[error("is not a sentence TARGET writes in a result")]
+    NotALine,
     /// There are more probes than a proposal may have.
     #[error("holds more than the {most} probes a proposal may have")]
     TooManyProbes {

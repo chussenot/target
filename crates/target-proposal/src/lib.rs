@@ -11,6 +11,7 @@
 //! the generation of a draft and the export both hold a selector to.
 
 pub mod canonical_json;
+pub mod explanation;
 pub mod label_selector;
 
 mod bounds;
@@ -36,9 +37,9 @@ pub use read::{
     MAX_DOCUMENT_BYTES, MAX_REASONS, Problem, ReadError, Reason, untrusted_json, untrusted_yaml,
 };
 pub use result::{
-    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, MAX_RUN_WORKLOADS, OriginalFile,
-    ProbeOutcome, ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError,
-    RunTime, RunWorkload,
+    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, HYPOTHESIS_PREFIX,
+    MAX_RUN_WORKLOADS, OriginalFile, PRECONDITION_PREFIX, ProbeOutcome, ProbeOutcomeRole,
+    RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime, RunWorkload,
 };
 pub use schema::{result_schema_json, schema_json};
 pub use validation::Rule as HintRule;

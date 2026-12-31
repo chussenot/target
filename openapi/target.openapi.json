@@ -5078,7 +5078,7 @@
             "description": "What Litmus says of an error of the experiment itself."
           },
           "explanation": {
-            "description": "The reading in words, with its limits.",
+            "description": "The reading in words, with its limits: sentences of TARGET, and no other.",
             "items": {
               "type": "string"
             },

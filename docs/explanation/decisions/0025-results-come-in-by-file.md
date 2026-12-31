@@ -117,6 +117,12 @@ change no reading: the proposal names a selector, which gives no name to compare
 tell a run on another workload that carries the same label. An item without a well-formed kind and name is
 ignored and counts for no target.
 
+**A result file is consistent with itself, and that is all that is checked**, decided on 2026-12-31. A
+reader refuses a file whose reading its own verdict and probes deny, and one whose explanation holds a
+line TARGET never writes: both would be shown as the words of TARGET. A sentence that is replaced stays
+in the list, so that older files are read. A consistent file written by hand is still read: the review
+of the change that adds it remains the only control.
+
 **What a `supports` does not show**, decided on 2026-12-31. A workload of one pod whose replacement
 answers in time gives the same ChaosResult as a workload of two: the file holds no number of pods, and
 neither an outage between two checks nor one covered by a later attempt. One replica read `supports` in 18

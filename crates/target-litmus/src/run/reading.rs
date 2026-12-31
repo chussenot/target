@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 
+use target_proposal::explanation as line;
 use target_proposal::{MAX_RUN_WORKLOADS, ProbeOutcomeRole, Proposal, Reading};
 
 use super::exported::ChaosResult;
@@ -81,41 +82,23 @@ pub(super) struct Judged {
     pub(super) explanation: Vec<String>,
 }
 
-const OBSERVED_ONCE: &str = "It was observed once, in one environment.";
-const ORDER_NOT_SHOWN: &str = "The ChaosResult does not show whether the hypothesis probe failed \
-                               before or after the first deletion.";
-const PODS_NOT_SHOWN: &str = "The file does not show how many pods served the target, nor a check \
-                              that was missed or passed at a later attempt: one pod replaced in \
-                              time gives the same result.";
-const WORKLOADS_TO_CHECK: &str = "A person has to check that the workloads Litmus says it selected are \
-                                the one of the proposal: its selector gives no name to compare \
-                                with.";
-const MORE_WORKLOADS: &str = "Litmus says it selected more workloads than the 20 listed.";
-const ENDED_WITH_AN_ERROR: &str = "The experiment itself ended with an error.";
-const NOTHING_DELETED: &str = "Nothing was deleted: the ChaosResult names no target.";
-
 pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
     let (reading, why) = read(run, package);
-    let outcome = match reading {
-        Reading::Supports => "supports the hypothesis",
-        Reading::Contradicts => "contradicts the hypothesis",
-        Reading::Inconclusive => "is inconclusive for the hypothesis",
-    };
-    let mut explanation = vec![format!("The outcome {outcome}. {OBSERVED_ONCE}")];
+    let mut explanation = vec![line::outcome(reading).to_owned()];
     explanation.extend(why.map(ToOwned::to_owned));
     if !run.workloads.is_empty() {
-        explanation.push(WORKLOADS_TO_CHECK.to_owned());
+        explanation.push(line::WORKLOADS_TO_CHECK.to_owned());
     }
     if run.workloads.len() > MAX_RUN_WORKLOADS {
-        explanation.push(MORE_WORKLOADS.to_owned());
+        explanation.push(line::MORE_WORKLOADS.to_owned());
     }
     match reading {
-        Reading::Supports => explanation.push(PODS_NOT_SHOWN.to_owned()),
-        Reading::Contradicts => explanation.push(ORDER_NOT_SHOWN.to_owned()),
+        Reading::Supports => explanation.push(line::PODS_NOT_SHOWN.to_owned()),
+        Reading::Contradicts => explanation.push(line::ORDER_NOT_SHOWN.to_owned()),
         Reading::Inconclusive => {}
     }
     if run.workloads.is_empty() {
-        explanation.push(NOTHING_DELETED.to_owned());
+        explanation.push(line::NOTHING_DELETED.to_owned());
     }
     Judged {
         reading,
@@ -127,12 +110,13 @@ pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
 fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static str>) {
     let inconclusive = |why| (Reading::Inconclusive, Some(why));
     // First: Litmus writes `Stopped` or `Fail` over the phase and the verdict of a run that ended
-    // in an error with a failed probe, and nothing else says it (`updateResultAttributes` of litmus-go 3.33.0).
+    // in an error with a failed probe, and nothing else says it (`updateResultAttributes` of
+    // litmus-go 3.33.0).
     if run.error_output.is_some() {
-        return inconclusive(ENDED_WITH_AN_ERROR);
+        return inconclusive(line::ENDED_WITH_AN_ERROR);
     }
     let Some(verdict) = Verdict::read(&run.verdict) else {
-        return inconclusive("TARGET does not know the verdict Litmus gave.");
+        return inconclusive(line::UNKNOWN_VERDICT);
     };
     // A probe of the proposal to what its two probes gave. Nothing is read from a run whose probes
     // are not those of the package, each once.
@@ -140,13 +124,13 @@ fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static s
     let mut known = 0;
     for probe in &run.probes {
         let Some((role, name)) = package.0.get(&probe.name) else {
-            return inconclusive("The run has a probe that the package does not have.");
+            return inconclusive(line::UNKNOWN_PROBE);
         };
         let Some(verdict) = ProbeVerdict::read(&probe.verdict) else {
             return inconclusive(if probe.verdict == AWAITED {
-                "A probe has no verdict yet."
+                line::PROBE_AWAITED
             } else {
-                "TARGET does not know the verdict Litmus gave for a probe."
+                line::UNKNOWN_PROBE_VERDICT
             });
         };
         let [precondition, hypothesis] = given.entry(name).or_default();
@@ -155,12 +139,12 @@ fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static s
             ProbeRole::Hypothesis => hypothesis,
         };
         if place.replace(verdict).is_some() {
-            return inconclusive("The run gives a probe more than once.");
+            return inconclusive(line::REPEATED_PROBE);
         }
         known += 1;
     }
     if known == 0 || known != package.0.len() {
-        return inconclusive("The run does not give every probe of the package.");
+        return inconclusive(line::MISSING_PROBE);
     }
 
     let any = |verdict| {
@@ -170,15 +154,13 @@ fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static s
             .any(|found| *found == Some(verdict))
     };
     if verdict == Verdict::Error {
-        return inconclusive(ENDED_WITH_AN_ERROR);
+        return inconclusive(line::ENDED_WITH_AN_ERROR);
     }
     if given
         .values()
         .any(|[precondition, _]| *precondition == Some(ProbeVerdict::Failed))
     {
-        return inconclusive(
-            "A precondition failed: the target was not answering before the fault.",
-        );
+        return inconclusive(line::PRECONDITION_FAILED);
     }
     if run.workloads.is_empty() {
         return (Reading::Inconclusive, None);
@@ -188,17 +170,11 @@ fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static s
         .values()
         .any(|probe| *probe == [Some(ProbeVerdict::Passed), Some(ProbeVerdict::Failed)]);
     match verdict {
-        Verdict::Pass if all_passed => (
-            Reading::Supports,
-            Some("Every probe passed, from before the first deletion to the end of the run."),
-        ),
-        Verdict::Fail | Verdict::Stopped if stopped_answering => (
-            Reading::Contradicts,
-            Some("A hypothesis probe failed during the run, after its precondition had passed."),
-        ),
-        Verdict::Stopped if !any(ProbeVerdict::Failed) => {
-            inconclusive("The run was stopped, and no probe had failed.")
+        Verdict::Pass if all_passed => (Reading::Supports, Some(line::EVERY_PROBE_PASSED)),
+        Verdict::Fail | Verdict::Stopped if stopped_answering => {
+            (Reading::Contradicts, Some(line::HYPOTHESIS_FAILED))
         }
-        _ => inconclusive("The verdict and the probes are not a combination that TARGET reads."),
+        Verdict::Stopped if !any(ProbeVerdict::Failed) => inconclusive(line::STOPPED_FROM_OUTSIDE),
+        _ => inconclusive(line::NO_COMBINATION),
     }
 }

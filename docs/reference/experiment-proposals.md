@@ -299,7 +299,9 @@ The files are untrusted. Each of these is listed with its reason and is neither 
 - a file that is unreadable or [invalid](#invalid), or larger than 262,144 bytes;
 - every file after the first 1,000, in the order of their names;
 - a link that leads out of the directory;
-- a result whose name does not follow from what it holds: it was edited or renamed.
+- a result whose name does not follow from what it holds: it was edited or renamed;
+- a result whose reading cannot follow from its own verdict and probes, or whose explanation holds a line
+  that TARGET does not write. A file that agrees with itself is read, whoever wrote it.
 
 Two proposals with one id are listed as duplicates, and neither as a proposal: one directory holds one
 version of a proposal.

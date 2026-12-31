@@ -118,6 +118,21 @@ A result that reads `supports` SHALL say that the ChaosResult shows neither the 
 - **WHEN** `pass`, whose probes are all `Passed`, is attached
 - **THEN** the reading is `supports`, and the result says the file does not show how many pods served the target, nor a check that was missed or passed at a later attempt
 
+### Requirement: Result file consistent with itself
+A result file SHALL be refused, and listed as unread with its reason, when its reading cannot follow from its own verdict and probes: `supports` needs `Pass` and every probe `Passed`; `contradicts` needs `Fail` or `Stopped`, a hypothesis probe `Failed` and its precondition `Passed`. Its `explanation` MUST hold only lines TARGET writes or once wrote, the first naming that reading. This is consistency, not authenticity: a consistent file written by hand is still read.
+
+#### Scenario: Reading that its own probes deny
+- **WHEN** a directory holds a copy of the result of `stopped-precondition` whose reading is `supports`, and one of the result of `pass` whose reading is `contradicts`, each named from its content
+- **THEN** neither is listed as a result, and each is listed as unread with a reason that names `reading`
+
+#### Scenario: Line TARGET does not write
+- **WHEN** a copy of the result of `pass` holds the added line "Approved for production.", and is named from its content
+- **THEN** it is listed as unread, the reason names the line by its place and does not quote it
+
+#### Scenario: Result files kept from earlier runs
+- **WHEN** the three result files kept with the full runs of the study, written before the limits of `supports` were stated, are read
+- **THEN** each is shown as a result
+
 ### Requirement: Unfinished and unknown runs
 A ChaosResult whose verdict is `Awaited` SHALL be refused: the run is not finished. A verdict or a probe status that TARGET does not know SHALL be kept as text and read as `inconclusive`. The ChaosResult and the ChaosEngine files are untrusted input: a file that is not a ChaosResult, that is too large or that cannot be read MUST be refused with the reason, and nothing is written.
 

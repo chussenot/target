@@ -590,7 +590,8 @@ fn unknown_field_refused() {
     assert_eq!(unread[0]["reasons"][0]["field"], "label");
 }
 
-/// Written by TARGET before a result kept the workloads, on the harness cluster.
+/// Written by TARGET before a result kept the workloads and a `supports` said its limits, on the
+/// harness cluster: also "Result files kept from earlier runs".
 #[test]
 fn result_file_without_workloads() {
     let runs = Path::new(env!("CARGO_MANIFEST_DIR"))

@@ -7,18 +7,27 @@
 //!
 //! The rules of the types are those of [`crate::Proposal`] (ADR 0019).
 
+use std::collections::BTreeSet;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::bounds;
 use crate::canonical_json::{CanonicalJsonError, sha256_hex, to_canonical_json};
 use crate::contract::ApiVersion;
+use crate::explanation;
 use crate::label_selector::is_dns_subdomain;
-use crate::read::{self, Problem, ReadError, Reason, joined};
+use crate::read::{self, Problem, ReadError, Reason, Reasons, joined};
 use crate::write::{self, WriteError};
 
 /// The end of the name of every result file.
 pub const RESULT_FILE_SUFFIX: &str = ".result.yaml";
+
+/// What the name of a precondition begins with, before the name of the probe of the proposal.
+pub const PRECONDITION_PREFIX: &str = "pre-";
+
+/// What the name of a hypothesis probe begins with.
+pub const HYPOTHESIS_PREFIX: &str = "hyp-";
 
 /// The characters of the digest of a result its file name holds.
 const NAME_CHARACTERS: usize = 12;
@@ -38,7 +47,7 @@ pub struct ExperimentResult {
     pub proposal_digest: String,
     /// What the outcome says of the hypothesis.
     pub reading: Reading,
-    /// The reading in words, with its limits.
+    /// The reading in words, with its limits: sentences of TARGET, and no other.
     pub explanation: Vec<String>,
     /// The verdict, as Litmus gave it.
     pub verdict: String,
@@ -277,7 +286,7 @@ impl ExperimentResult {
                 if broken.is_empty() {
                     Ok(result)
                 } else {
-                    Err(ResultReadError::Invalid(broken))
+                    Err(ResultReadError::Invalid(broken.given()))
                 }
             }
             Ok(_) => Err(ResultReadError::Invalid(reasons.given())),
@@ -295,43 +304,92 @@ impl ExperimentResult {
     }
 
     /// The rules the types do not say.
-    fn broken(&self) -> Vec<Reason> {
-        let mut reasons = Vec::new();
-        let mut must_be = |field: &str, expected: &str| {
-            reasons.push(Reason {
-                field: field.to_owned(),
-                problem: Problem::Type {
-                    expected: expected.to_owned(),
-                },
-            });
-        };
+    fn broken(&self) -> Reasons {
         const DIGEST: &str = "a SHA-256 in lower-case hexadecimal";
+        let mut reasons = Reasons::default();
+        let mut add = |field: String, problem| reasons.push(Reason { field, problem });
+        let not = |expected: &str| Problem::Type {
+            expected: expected.to_owned(),
+        };
         if !is_digest(&self.proposal_digest) {
-            must_be("proposalDigest", DIGEST);
+            add("proposalDigest".to_owned(), not(DIGEST));
+        }
+        if !self.reading_follows() {
+            add("reading".to_owned(), Problem::ReadingNotFollowing);
+        }
+        match self.explanation.first() {
+            None => add("explanation".to_owned(), Problem::NotTheOutcome),
+            Some(first) if first != explanation::outcome(self.reading) => {
+                add("explanation[0]".to_owned(), Problem::NotTheOutcome);
+            }
+            Some(_) => {}
+        }
+        for (index, line) in self.explanation.iter().enumerate().skip(1) {
+            if !explanation::is_line(line) {
+                add(format!("explanation[{index}]"), Problem::NotALine);
+            }
         }
         if let RunTime::ChaosEngine { at } = &self.time
             && !is_time(at)
         {
-            must_be("time.at", "a time in UTC, such as `2026-01-31T12:00:00Z`");
+            let expected = "a time in UTC, such as `2026-01-31T12:00:00Z`";
+            add("time.at".to_owned(), not(expected));
         }
         if self.workloads().len() > MAX_RUN_WORKLOADS {
-            must_be("workloads", "at most 20 workloads");
+            add("workloads".to_owned(), not("at most 20 workloads"));
         }
         for (index, workload) in self.workloads().iter().enumerate().take(MAX_RUN_WORKLOADS) {
             if !is_kind(&workload.kind) {
-                must_be(
-                    &format!("workloads[{index}].kind"),
-                    "a kind of 1 to 63 letters",
-                );
+                let expected = "a kind of 1 to 63 letters";
+                add(format!("workloads[{index}].kind"), not(expected));
             }
             if !is_dns_subdomain(&workload.name) {
-                must_be(&format!("workloads[{index}].name"), "a DNS-1123 subdomain");
+                let expected = "a DNS-1123 subdomain";
+                add(format!("workloads[{index}].name"), not(expected));
             }
         }
         if !is_digest(&self.original.sha256) {
-            must_be("original.sha256", DIGEST);
+            add("original.sha256".to_owned(), not(DIGEST));
         }
         reasons
+    }
+
+    /// Whether the reading can be the one of the verdict and the probes beside it. This finds a
+    /// file that contradicts itself, and says nothing of where a consistent one comes from.
+    fn reading_follows(&self) -> bool {
+        let with = |role, verdict: &'static str| {
+            self.probes
+                .iter()
+                .filter(move |probe| probe.role == role && probe.verdict == verdict)
+        };
+        // Nothing is read from a run with a probe the package does not have.
+        let of_the_package = self
+            .probes
+            .iter()
+            .all(|probe| probe.role != ProbeOutcomeRole::Unknown);
+        match self.reading {
+            Reading::Inconclusive => true,
+            Reading::Supports => {
+                of_the_package
+                    && self.verdict == "Pass"
+                    && !self.probes.is_empty()
+                    && self.probes.iter().all(|probe| probe.verdict == "Passed")
+            }
+            Reading::Contradicts => {
+                let answered: BTreeSet<&str> = with(ProbeOutcomeRole::Precondition, "Passed")
+                    .filter_map(|probe| probe.name.strip_prefix(PRECONDITION_PREFIX))
+                    .collect();
+                let stopped_answering = with(ProbeOutcomeRole::Hypothesis, "Failed")
+                    .filter_map(|probe| probe.name.strip_prefix(HYPOTHESIS_PREFIX))
+                    .any(|name| answered.contains(name));
+                of_the_package
+                    && matches!(self.verdict.as_str(), "Fail" | "Stopped")
+                    && with(ProbeOutcomeRole::Precondition, "Failed")
+                        .next()
+                        .is_none()
+                    && stopped_answering
+            }
+        }
     }
 
     /// The result as YAML with a final line feed: the same result always gives the same bytes.
