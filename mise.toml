@@ -108,16 +108,30 @@ run = [
   "yarn workspace @internal/backstage-plugin-target test",
 ]
 
+[tasks."plugin-backend"]
+description = "The backend plugin in plugins/backstage-plugin-target-backend: its types are the ones generated from openapi/target.openapi.json, then types, lint, tests and build; needs the install of `mise run backstage`"
+run = [
+  "yarn workspace @internal/backstage-plugin-target-backend types:check",
+  "yarn workspace @internal/backstage-plugin-target-backend tsc",
+  "yarn workspace @internal/backstage-plugin-target-backend lint",
+  "yarn workspace @internal/backstage-plugin-target-backend test",
+  "yarn workspace @internal/backstage-plugin-target-backend build",
+]
+
 [tasks."plugin-types"]
-description = "Write the plugin's TypeScript types from openapi/target.openapi.json; never run by check, which only compares"
-run = "yarn workspace @internal/backstage-plugin-target types"
+description = "Write the TypeScript types of both plugins from openapi/target.openapi.json; never run by check, which only compares"
+run = [
+  "yarn workspace @internal/backstage-plugin-target types",
+  "yarn workspace @internal/backstage-plugin-target-backend types",
+]
 
 [tasks.backstage]
-description = "The Yarn workspace of the plugin and of the test application: install exactly as yarn.lock has it, the plugin (`mise run plugin`), then types, lint and build of backstage/, which installs the plugin"
+description = "The Yarn workspace of the plugins and of the test application: install exactly as yarn.lock has it, the plugins (`mise run plugin`, `mise run plugin-backend`), then types, lint and build of backstage/, which installs the frontend plugin"
 run = [
   'mkdir -p "$YARN_GLOBAL_FOLDER"',
   "yarn install --immutable",
   "mise run plugin",
+  "mise run plugin-backend",
   "yarn --cwd backstage tsc",
   "yarn --cwd backstage lint",
   "yarn --cwd backstage build",
@@ -135,6 +149,10 @@ run = "scripts/live_test.sh"
 [tasks.e2e]
 description = "The plugin in Chromium, through the proxy of the Backstage test application, against a real `target serve` on fixtures; everything is started and stopped by the test; needs `mise run backstage` done once and Chromium for the pinned Playwright. Not part of check; arguments after -- go to `playwright test`"
 run = "scripts/e2e.sh"
+
+[tasks.mcp-test]
+description = "The tools for agents: a standard MCP client through the MCP Actions backend of the Backstage test application and the backend plugin, against a real `target serve`; everything is started and stopped by the test; needs `mise run backstage` done once. Not part of check"
+run = "scripts/mcp_test.sh"
 
 [tasks.check]
 description = "Run the full CI gate locally, serially, as CI does"

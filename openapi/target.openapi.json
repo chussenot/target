@@ -324,7 +324,7 @@
           "graph"
         ],
         "summary": "The neighbourhood of one node of the dependency projection.",
-        "description": "The nodes within `depth` declared edges of the centre and the declared edges between\nthem. At most 500 elements, nodes plus edges: when the cap or the depth leaves\nneighbours out, `data.truncated` is `true`, `data.truncatedBy` says why, each returned\nnode counts its neighbours that are not returned in `hiddenNeighbors`, and\n`data.hiddenEdges` counts the edges between returned nodes that are not returned. What\nis returned is the same for the same request and snapshot.",
+        "description": "The nodes within `depth` declared edges of the centre and the declared edges between\nthem. At most 500 elements, nodes plus edges, or fewer with `limit`: when the cap or\nthe depth leaves neighbours out, `data.truncated` is `true`, `data.truncatedBy` says\nwhy, each returned node counts its neighbours that are not returned in\n`hiddenNeighbors`, and `data.hiddenEdges` counts the edges between returned nodes that\nare not returned. What is returned is the same for the same request and snapshot.",
         "operationId": "getNeighborhood",
         "parameters": [
           {
@@ -384,6 +384,19 @@
             }
           },
           {
+            "name": "limit",
+            "in": "query",
+            "description": "The most elements returned, nodes plus edges. The centre is always returned. The\nothers come nearest first, each with its edges, up to the first that does not fit:\naround one node, what it requires before what requires it, each by entity ref.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1
+            }
+          },
+          {
             "name": "snapshot",
             "in": "query",
             "description": "The id of the snapshot to answer from: 64 lower-case hexadecimal characters, never\n`latest` and never a path. The service holds the snapshot it serves and the one it\nserved before. Without the parameter the served snapshot answers.",
@@ -398,7 +411,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The neighbourhood, in the envelope of its snapshot: at most 500 nodes and edges together.",
+            "description": "The neighbourhood, in the envelope of its snapshot: at most `limit` nodes and edges together, 500 without it.",
             "content": {
               "application/json": {
                 "schema": {

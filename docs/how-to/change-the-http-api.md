@@ -3,7 +3,7 @@ title: Change the HTTP API
 description: Change a handler or a response type, then regenerate the contract, the types of the plugin and the recorded answers.
 audience: contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Change the HTTP API
@@ -43,7 +43,7 @@ as an added requirement, or as a modified one with its whole new text.
    mise x -- cargo test --locked -p target-cli --test serve_openapi
    ```
 
-4. Write the types of the plugin:
+4. Write the types of both plugins:
 
    ```bash
    mise run plugin-types
@@ -69,10 +69,11 @@ as an added requirement, or as a modified one with its whole new text.
 
    For a new route or a new case, add a `record` line to the script first.
 
-6. Use the change in the plugin, then run its gates:
+6. Use the change in the plugins, then run their gates:
 
    ```bash
    mise run plugin
+   mise run plugin-backend
    ```
 
 7. Update [HTTP API](../reference/http-api.md), then run `mise run check`, and

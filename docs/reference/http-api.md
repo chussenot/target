@@ -63,6 +63,7 @@ All are query parameters. One the service does not know is ignored, not refused.
 | | `depth` | 1 to 3, 1 by default |
 | | `direction` | `dependents`, `dependencies` or `both`, the default |
 | | `classes` | the [edge classes](glossary.md#edge-classes) to follow: the four of projection D, by default |
+| | `limit` | the elements returned, nodes plus edges: 1 to 500, 500 by default. The centre is always one of them; `truncated` and each `hiddenNeighbors` stay exact |
 | `/api/v1/graph/path` | `from`, `to` | the entity ref that requires, and the one required. Required |
 | `/api/v1/proposal` | `ref`, `edge`, `id` | an entity ref; an edge id, `source class target`; the id of a stored proposal. Exactly one of the three, once |
 | | `label` | the [label](labels.md) the draft is for; without it, the one [`target proposal draft`](cli.md#target-proposal-draft) chooses |

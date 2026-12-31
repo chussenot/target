@@ -11,7 +11,7 @@ updated: 2026-12-31
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)), and at Gate 3 on
 2026-12-30 for the experiment proposals ([the gate packet](reviews/gate-3.md)). The sections say
 what is built, except [section 13](#13-tools-for-agents-approved-at-gate-4-not-built), which [Gate 4](reviews/gate-4.md) approved on
-2026-12-31 and which is not built. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
+2026-12-31 and which is built in part. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
 evidence is in [studies](studies/index.md); each decision has an [ADR](decisions/index.md). Where this
 document and a brief differ, the difference is an ADR and is listed in a gate packet. Risks are in
 [risks.md](risks.md).
@@ -364,7 +364,7 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 | Sorting | `sort=<dimension>` with `-` for descending; ties by entity ref |
 | Targets page and facets | Filters `kind`, `system`, `domain`, `owner`, `label` and `q` (a substring of the name or title) select rows and change no value or rank. A page over HTTP carries no edge list, and of the cycles and islands only those its rows cite, each with its size and a sample of its members. Every page carries `facets`: for kind, system, domain, owner and label, each value with the number of targets of the whole snapshot that have it, whatever the filters. The command output keeps the edges and every member |
 | Dossier | `format=json` or `md`. Over HTTP `listLimit` (1 to 500, default 20) bounds every list that stands beside its count; the count stays the exact size of the whole list. The command output keeps whole lists |
-| Neighborhood | `depth` max 3, at most 500 elements, `truncated: true` and per-node `hiddenNeighbors` counts when capped |
+| Neighborhood | `depth` max 3, at most `limit` elements (1 to 500, default 500), `truncated: true` and per-node `hiddenNeighbors` counts when capped |
 | What-if | At most 50 `remove` and `removeEdge` values; concurrent what-if requests are limited |
 | Proposals | `proposals`, `proposal`, `proposal/package` and `results` ([HTTP API](../reference/http-api.md)). The service reads `--proposals-dir` and never writes there; without it, drafts are still answered ([ADR 0020](decisions/0020-proposals-are-files.md)). It exports with the operator's allow-list, which no request can widen. A proposal as `format=yaml` is the file itself, with no envelope |
 | Refusals | A label that gives no draft and a proposal that cannot be exported are answers: `200` with a typed body ([ADR 0028](decisions/0028-package-as-one-json-document.md)) |
@@ -601,7 +601,8 @@ plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
 
 ## 13. Tools for agents (approved at Gate 4, not built)
 
-**Nothing in this section is built.** It is the design of [the change brief](brief-mcp.md), as
+**Built so far:** the backend plugin, its client, the permission and `get-snapshot`, served by the test
+application. The nine other actions, the reduction and the budget are not. This is the design of [the change brief](brief-mcp.md), as
 [Gate 4](reviews/gate-4.md) approved it on 2026-12-31. Evidence: [the study](studies/actions-registry-and-mcp.md).
 
 ```mermaid
@@ -621,7 +622,7 @@ flowchart LR
 
 | Answer of the service | What the caller gets |
 |---|---|
-| `invalid-parameter` | `InputError`: refine, with the detail of the service |
+| `invalid-parameter` | `InputError`: refine, with the name of the parameter and no text of the service, whose detail can quote an entity |
 | `not-found`, `proposal-not-stored` | `NotFoundError`: refine |
 | `snapshot-not-held`, `cursor-gone` | `NotFoundError`: start again from `get-snapshot` |
 | `busy` | `ServiceUnavailableError`: wait the seconds of `Retry-After` |

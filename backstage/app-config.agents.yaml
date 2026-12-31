@@ -1,0 +1,29 @@
+# Beside app-config.yaml, for the test of the tools for agents (`mise run mcp-test`): static tokens,
+# given by the environment and by nothing else. A list replaces the one of app-config.yaml, so the
+# token of the ingest is here too.
+backend:
+  auth:
+    externalAccess:
+      - type: static
+        options:
+          token: ${TARGET_CATALOG_TOKEN}
+          subject: target-ingest
+        accessRestrictions:
+          - plugin: catalog
+            permission: catalog.entity.read
+      # An agent (ADR 0032): the two plugins it needs, and no name of a permission, which gives no
+      # tool. Whoever holds it reads the whole graph.
+      - type: static
+        options:
+          token: ${TARGET_AGENT_TOKEN}
+          subject: target-agent
+        accessRestrictions:
+          - plugin: mcp-actions
+          - plugin: target
+      # For the test only: a token that reaches the MCP backend and no tool of TARGET.
+      - type: static
+        options:
+          token: ${TARGET_MCP_ONLY_TOKEN}
+          subject: mcp-only
+        accessRestrictions:
+          - plugin: mcp-actions

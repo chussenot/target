@@ -3,7 +3,7 @@ title: Write documentation
 description: "Add or change a documentation page: pick the Diátaxis section, write the front matter, register it in the navigation, run the gates, publish."
 audience: contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Write documentation
@@ -35,7 +35,7 @@ title: Take the data gate
 description: One sentence saying what the page gives the reader.
 audience: users
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 ```
 
@@ -84,6 +84,7 @@ workflow `docs.yml` runs both gates on every pull request.
 Markdown that describes one directory stays in it, and is linked from the section index it
 would belong to: [`fixtures/README.md`](../../fixtures/README.md),
 [`plugins/backstage-plugin-target/README.md`](../../plugins/backstage-plugin-target/README.md),
+[`plugins/backstage-plugin-target-backend/README.md`](../../plugins/backstage-plugin-target-backend/README.md),
 `spikes/graph-engine/README.md`. So does what a tool owns: `openspec/` (the specifications and the plan,
 owned by the OpenSpec workflow), `.beads/`, `.claude/` (agent roles and skills), `CLAUDE.md`
 and the golden dossiers under `fixtures/backstage/*/golden/`, which are test data.

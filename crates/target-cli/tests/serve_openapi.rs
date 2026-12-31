@@ -1711,6 +1711,9 @@ async fn the_documented_limits_are_those_of_the_handlers() {
     let depth = &parameter(&document, "/api/v1/graph/neighborhood", "depth")["schema"];
     assert_eq!(depth["default"], DEFAULT_DEPTH);
     assert_eq!(depth["maximum"], MAX_DEPTH);
+    let elements = &parameter(&document, "/api/v1/graph/neighborhood", "limit")["schema"];
+    assert_eq!(elements["default"], MAX_ELEMENTS);
+    assert_eq!(elements["maximum"], MAX_ELEMENTS);
     let list_limit = &parameter(&document, "/api/v1/dossier", "listLimit")["schema"];
     assert_eq!(list_limit["default"], DEFAULT_LIST_LIMIT);
     assert_eq!(list_limit["maximum"], MAX_LIST_LIMIT);
@@ -1737,7 +1740,7 @@ async fn the_documented_limits_are_those_of_the_handlers() {
             }
         }
     }
-    assert_eq!(bounded, 3, "limit, depth and listLimit");
+    assert_eq!(bounded, 4, "the two limits, depth and listLimit");
 
     // The default page: 50 rows, on a list long enough to need a second page.
     // (`default_limit` of serve_api holds the behaviour on the large fixture.)

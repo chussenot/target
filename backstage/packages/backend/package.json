@@ -17,7 +17,9 @@
     "@backstage/plugin-auth-backend": "^0.32.0",
     "@backstage/plugin-auth-backend-module-guest-provider": "^0.2.26",
     "@backstage/plugin-catalog-backend": "^4.1.0",
+    "@backstage/plugin-mcp-actions-backend": "^0.2.5",
     "@backstage/plugin-proxy-backend": "^0.6.21",
+    "@internal/backstage-plugin-target-backend": "workspace:^",
     "app": "link:../app",
     "better-sqlite3": "^13.2.0"
   }

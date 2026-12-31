@@ -44,8 +44,8 @@ jobs:
       - run: mise run demo-proposals
 
   backstage:
-    # `mise run backstage` runs the plugin's gates (generated types, types, lint, component
-    # tests) before it builds the application that installs the plugin.
+    # `mise run backstage` runs the gates of both plugins (generated types, types, lint, tests)
+    # before it builds the application that installs the frontend plugin.
     name: plugin and backstage test application
     runs-on: ubuntu-latest
     steps:
@@ -61,6 +61,9 @@ jobs:
       # "End-to-end browser test". Chromium only, at the version of the pinned Playwright.
       - run: mise exec -- yarn playwright install --with-deps chromium
       - run: mise run e2e
+      # The tools for agents with a standard MCP client: docs/reference/harness.md, "End-to-end
+      # test of the tools for agents".
+      - run: mise run mcp-test
 
   commits:
     # Every commit of a pull request must be conventional: Cocogitto derives the

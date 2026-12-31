@@ -6,7 +6,7 @@
 //! | Requirement | Tests |
 //! |---|---|
 //! | Response envelope | `same_envelope_across_endpoints` |
-//! | Neighborhood cap and truncation marker | `small_neighborhood_returned_whole`, `capped_neighborhood_on_the_large_fixture`, `depth_above_the_maximum`, and `a_neighborhood_follows_the_direction_and_the_classes_asked` |
+//! | Neighborhood cap and truncation marker | `small_neighborhood_returned_whole`, `capped_neighborhood_on_the_large_fixture`, `depth_above_the_maximum`, `limit_given_by_the_client`, `limit_outside_its_range`, `request_without_a_limit`, and `the_centre_is_returned_at_the_smallest_limit`, `a_neighborhood_follows_the_direction_and_the_classes_asked` |
 //! | What-if request limits | `too_many_removals`, `over_the_concurrency_bound`, `removal_outside_the_dependency_projection`, `snapshot_unchanged_by_what_if`, and `a_removal_the_snapshot_does_not_hold_is_not_found` |
 //! | Snapshot diff endpoint | `one_dependency_added`, `unknown_side` |
 //! | Dependency path endpoint | `path_along_the_chain`, `against_the_arrow`, and `a_path_between_refs_the_snapshot_does_not_hold_is_not_found` |
@@ -251,6 +251,126 @@ async fn depth_above_the_maximum() {
             .await;
         assert_eq!(document["data"]["query"]["depth"], depth);
     }
+}
+
+#[tokio::test]
+async fn limit_given_by_the_client() {
+    let served = Served::fixtures(&["star"]);
+    let uri = "/api/v1/graph/neighborhood?ref=resource:default/h&depth=1&limit=7";
+    let answer = served.get(uri).await;
+    assert_eq!(answer.status, 200, "{}", answer.text());
+    let data = &answer.json()["data"];
+    // The hub and the first 3 of its 5 dependents, in the order of their refs.
+    assert_eq!(
+        strings(&data["nodes"], "ref"),
+        [
+            component("s1"),
+            component("s2"),
+            component("s3"),
+            "resource:default/h".to_owned()
+        ]
+    );
+    // The 3 edges between them, and no edge without both its ends.
+    assert_eq!(
+        strings(&data["edges"], "source"),
+        ["s1", "s2", "s3"].map(component)
+    );
+    assert_eq!(
+        strings(&data["edges"], "target"),
+        ["resource:default/h"; 3].map(str::to_owned)
+    );
+    assert_eq!(data["returned"], json!({"nodes": 4, "edges": 3}));
+    assert_eq!(data["truncated"], true);
+    assert_eq!(data["truncatedBy"], json!(["limit"]));
+    assert_eq!(data["hiddenEdges"], 0);
+    let hidden: Vec<&Value> = data["nodes"]
+        .as_array()
+        .expect("nodes")
+        .iter()
+        .map(|node| &node["hiddenNeighbors"])
+        .collect();
+    assert_eq!(hidden, [0, 0, 0, 2]);
+    // The limit applied is stated, and the same request gives the same bytes.
+    assert_eq!(data["query"]["limit"], 7);
+    assert_eq!(served.get(uri).await.body, answer.body);
+}
+
+#[tokio::test]
+async fn the_centre_is_returned_at_the_smallest_limit() {
+    let served = Served::fixtures(&["star"]);
+    // A dependent costs its node and its edge: with room for one element more than the
+    // centre, neither is returned.
+    for limit in [1, 2] {
+        let document = served
+            .json(&format!(
+                "/api/v1/graph/neighborhood?ref=resource:default/h&limit={limit}"
+            ))
+            .await;
+        let data = &document["data"];
+        assert_eq!(strings(&data["nodes"], "ref"), ["resource:default/h"]);
+        assert_eq!(data["edges"], json!([]));
+        assert_eq!(data["nodes"][0]["hiddenNeighbors"], 5);
+        assert_eq!(data["truncated"], true);
+        assert_eq!(data["truncatedBy"], json!(["limit"]));
+    }
+    // 6 nodes and 5 edges: 11 elements are the whole neighbourhood.
+    let whole = served
+        .json("/api/v1/graph/neighborhood?ref=resource:default/h&limit=11")
+        .await;
+    assert_eq!(whole["data"]["truncated"], false);
+    assert_eq!(whole["data"]["returned"], json!({"nodes": 6, "edges": 5}));
+}
+
+#[tokio::test]
+async fn limit_outside_its_range() {
+    let served = Served::fixtures(&["star"]);
+    for limit in [
+        "0",
+        "501",
+        "-1",
+        "",
+        "ten",
+        "7.0",
+        "99999999999999999999999",
+    ] {
+        let document = served
+            .get(&format!(
+                "/api/v1/graph/neighborhood?ref=resource:default/h&limit={limit}"
+            ))
+            .await
+            .assert_problem(400);
+        assert_eq!(document["parameter"], "limit", "{limit}");
+        assert!(
+            document["detail"]
+                .as_str()
+                .expect("a detail")
+                .contains("limit")
+        );
+    }
+    // Given twice, neither is chosen.
+    let twice = served
+        .get("/api/v1/graph/neighborhood?ref=resource:default/h&limit=7&limit=9")
+        .await
+        .assert_problem(400);
+    assert_eq!(twice["parameter"], "limit");
+}
+
+#[tokio::test]
+async fn request_without_a_limit() {
+    async fn assert_same_bytes(served: &Served, uri: &str) {
+        let without = served.get(uri).await;
+        assert_eq!(without.status, 200, "{uri}: {}", without.text());
+        let greatest = served.get(&format!("{uri}&limit=500")).await;
+        assert_eq!(greatest.body, without.body, "{uri}");
+    }
+    let star = Served::fixtures(&["star"]);
+    assert_same_bytes(&star, "/api/v1/graph/neighborhood?ref=resource:default/h").await;
+    // And where 500 is what cuts the answer.
+    let served = large();
+    let top = served.json("/api/v1/targets?sort=-fan-in&limit=1").await;
+    let hub = top["data"]["targets"][0]["ref"].as_str().expect("a ref");
+    let uri = format!("/api/v1/graph/neighborhood?ref={}&depth=3", encoded(hub));
+    assert_same_bytes(served, &uri).await;
 }
 
 #[tokio::test]
