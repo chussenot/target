@@ -989,6 +989,46 @@ fn every_fixture_gives_one_id_from_files_and_from_the_mock_catalog() {
     assert_eq!(listed_ids(&temp.data_dir()).len(), seen);
 }
 
+/// `real-catalog` holds what an ingest keeps and no more: every entity becomes a node, and
+/// every relation is one `target` stores. It guards the next dump (`scripts/anonymise.py`).
+#[test]
+fn real_catalog_holds_only_what_an_ingest_keeps() {
+    const STORED: [&str; 10] = [
+        "dependsOn",
+        "dependencyOf",
+        "consumesApi",
+        "apiConsumedBy",
+        "providesApi",
+        "apiProvidedBy",
+        "partOf",
+        "hasPart",
+        "ownedBy",
+        "ownerOf",
+    ];
+    let entities = fixture_entities("real-catalog");
+    let nodes: BTreeSet<String> = normalized(&entities)
+        .content
+        .nodes
+        .iter()
+        .map(|node| node.id.to_string())
+        .collect();
+    for entity in &entities {
+        let entity_ref = entity_ref(entity).expect("a ref");
+        assert!(
+            nodes.contains(&entity_ref),
+            "{entity_ref} is not a node of an ingest: the fixture holds what `target` ingests"
+        );
+        for relation in entity["relations"].as_array().expect("relations") {
+            let relation = relation["type"].as_str().expect("a type");
+            assert!(
+                STORED.contains(&relation),
+                "{entity_ref} carries `{relation}`, a relation `target` does not store"
+            );
+        }
+    }
+    assert_eq!(nodes.len(), entities.len());
+}
+
 #[test]
 fn canonical_graph_file() {
     let temp = TempDir::new();
