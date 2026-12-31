@@ -11,6 +11,7 @@ import {
   explorerLocation,
   explorerRouteRef,
 } from '../../../routes';
+import { ExperimentsSection } from '../Experiments';
 import { WhatIfSection } from '../WhatIf';
 import {
   ConfidenceSection,
@@ -28,7 +29,7 @@ import { useDossier, type MarkdownState } from './useDossier';
  * The dossier of the target selected in the Targets view, as the API returns it, on the
  * snapshot of the view: who the target is, its labels with their evidence, what requires it
  * and what it requires, its surfaces, the questions, the unknowns and the confidence, then
- * the what-if. It lays out what the API computed and computes nothing of the graph.
+ * the what-if, then the experiments. It lays out what the API computed and computes nothing of the graph.
  */
 export function DossierPanel(props: {
   entityRef: string;
@@ -117,6 +118,12 @@ export function DossierPanel(props: {
             <ConfidenceSection dossier={dossier.value} />
             <WhatIfSection
               target={dossier.value.target.ref}
+              snapshot={dossier.value.snapshot.id}
+              onStale={onStale}
+            />
+            <ExperimentsSection
+              target={dossier.value.target.ref}
+              labels={dossier.value.why.map(({ label }) => label)}
               snapshot={dossier.value.snapshot.id}
               onStale={onStale}
             />

@@ -12,6 +12,7 @@ import bridgeDossier from '../../../__testUtils__/recorded/bridge/dossier-l1.jso
 import diamondDossier from '../../../__testUtils__/recorded/diamond/dossier-d.json';
 import largeDossier from '../../../__testUtils__/recorded/generated-large/dossier-first.json';
 import notFound from '../../../__testUtils__/recorded/problems/not-found.json';
+import routeNotFound from '../../../__testUtils__/recorded/problems/route-not-found.json';
 import unauthorized from '../../../__testUtils__/recorded/problems/unauthorized.json';
 import dbDossier from '../../../__testUtils__/recorded/shared-database/dossier-db.json';
 import { problem, replay, testApi, type Seen } from '../../../__testUtils__/api';
@@ -76,7 +77,9 @@ const items = (list: HTMLElement) =>
     .map(item => item.textContent);
 
 describe('DossierPanel', () => {
-  const server = setupServer();
+  // These tests are about the rest of the panel. The service they replay is one without the
+  // proposal route, as an older one is: the panel must be whole on it.
+  const server = setupServer(replay('/proposal', () => problem(routeNotFound)));
   registerMswTestHooks(server);
 
   it('shows the dossier of the shared database as the API returns it', async () => {
