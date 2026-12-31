@@ -71,7 +71,8 @@ export function tools(
   registerActions({
     registry,
     permissions: mockServices.permissions({ result }),
-    client: client as any,
+    // The deadline of the call is a third argument: registerReadAction.test.ts holds it.
+    client: ((route: string, query: any) => client(route, query)) as any,
   });
   const credentials = mockCredentials.user();
   return {

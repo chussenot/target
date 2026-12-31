@@ -8,6 +8,7 @@ export {
   failureReason,
   notAllowed,
   overBudget,
+  tooSlow,
   unexpected,
 } from './errors';
 export type { AnswerOf, QueryOf, Route } from './types';

@@ -5,8 +5,10 @@ import {
 import { actionsRegistryServiceMock } from '@backstage/backend-test-utils/alpha';
 import { AuthorizeResult } from '@backstage/plugin-permission-common';
 import { acceptedBy, tools } from '../__testUtils__/tools';
+import { TIMEOUT_MS } from '../client';
+import { noAnswerInTime } from '../client/errors';
 import { cutLists } from './reduction';
-import { registerReadAction } from './registerReadAction';
+import { DEADLINE_MS, registerReadAction } from './registerReadAction';
 
 const OLDER = 'b'.repeat(64);
 const ANSWER = {
@@ -100,6 +102,33 @@ describe('registerReadAction', () => {
     }
   });
 
+  it.each([
+    ['get-dossier', 'ref'],
+    ['get-proposal', 'ref'],
+    ['find-path', 'from'],
+    ['find-path', 'to'],
+  ])('says that a component of an excluded type is refused: %s, `%s`', async (action, parameter) => {
+    const { schema } = (await tools(() => ({})).registered()).find(
+      ({ name }) => name === action,
+    )!;
+    const { description } = (schema.input as any).properties[parameter];
+
+    expect(description).toContain('a component whose type is not excluded');
+    expect(description).toContain(
+      'A component of an excluded type, `library` by default, is refused: `analysis.excludedTypes` of `get-snapshot` names the types, and `get-neighbourhood` and `simulate-removal` take it.',
+    );
+  });
+
+  it.each(['from', 'to'])('says that find-path refuses a System: `%s`', async parameter => {
+    const { schema } = (await tools(() => ({})).registered()).find(
+      ({ name }) => name === 'find-path',
+    )!;
+
+    expect((schema.input as any).properties[parameter].description).toContain(
+      'A System, a Domain or any other kind is refused',
+    );
+  });
+
   it('asks the route its query, gives the reduced answer and logs no parameter', async () => {
     const { client, logger, invoke } = register(AuthorizeResult.ALLOW);
 
@@ -107,9 +136,11 @@ describe('registerReadAction', () => {
       output: { snapshot: ANSWER.snapshot },
     });
 
-    expect(client).toHaveBeenCalledWith('/api/v1/targets', {
-      q: 'a private text',
-    });
+    expect(client).toHaveBeenCalledWith(
+      '/api/v1/targets',
+      { q: 'a private text' },
+      expect.any(AbortSignal),
+    );
     expect(logger.info).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(logger.info.mock.calls)).not.toContain('private');
   });
@@ -135,7 +166,12 @@ describe('registerReadAction', () => {
   describe('an answer over the budget', () => {
     function limited(options: {
       asksAgain: boolean;
-      client: (route: string, query: { limit?: number }) => Promise<any>;
+      client: (
+        route: string,
+        query: { limit?: number },
+        deadline: AbortSignal,
+      ) => Promise<any>;
+      deadlineMs?: number;
     }) {
       const logger = mockServices.logger.mock();
       const registry = actionsRegistryServiceMock({ logger });
@@ -147,6 +183,7 @@ describe('registerReadAction', () => {
             result: AuthorizeResult.ALLOW,
           }),
           client: client as any,
+          deadlineMs: options.deadlineMs,
         },
         {
           name: 'limited',
@@ -197,6 +234,54 @@ describe('registerReadAction', () => {
       ]);
       expect(logger.info).toHaveBeenCalledTimes(1);
       expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    // A client gives a call 60 seconds, and halving can ask seven times.
+    it('stops asking at the deadline of the call, and says to ask for less', async () => {
+      const { client, logger, invoke } = limited({
+        asksAgain: true,
+        deadlineMs: 100,
+        client: async (_route, { limit = 0 }, deadline) => {
+          await new Promise(resolve => {
+            const answered = setTimeout(resolve, 70);
+            deadline.addEventListener('abort', () => {
+              clearTimeout(answered);
+              resolve(undefined);
+            });
+          });
+          if (deadline.aborted) {
+            throw noAnswerInTime();
+          }
+          return { snapshot, data: { total: 40, list: items(limit) } };
+        },
+      });
+
+      await expect(invoke()).rejects.toMatchObject({
+        name: 'InputError',
+        message:
+          'Refine the call: no answer that fits came in time. Ask for less at once, with a smaller `listLimit`: 4 or fewer.',
+      });
+
+      expect(client.mock.calls.map(([, query]) => query.limit)).toEqual([8, 4]);
+      expect(logger.warn).toHaveBeenCalledWith(
+        'TARGET action failed',
+        expect.objectContaining({ reason: 'deadline' }),
+      );
+    });
+
+    it('leaves the first request its own time, and its own error', async () => {
+      const { invoke } = limited({
+        asksAgain: true,
+        client: async () => {
+          throw noAnswerInTime();
+        },
+      });
+
+      await expect(invoke()).rejects.toMatchObject({
+        name: 'ServiceUnavailableError',
+      });
+      expect(DEADLINE_MS).toBe(50_000);
+      expect(DEADLINE_MS).toBeGreaterThan(TIMEOUT_MS);
     });
 
     it('cuts again an answer it already holds whole, without another request', async () => {

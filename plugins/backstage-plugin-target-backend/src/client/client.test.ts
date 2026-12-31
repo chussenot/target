@@ -113,6 +113,17 @@ describe('the client of the TARGET service', () => {
       expect(service.seen).toHaveLength(1);
     });
 
+    it('Service down: it does not answer before the deadline of the call', async () => {
+      service.answer(() => {});
+
+      const error = await failure(
+        client()('/api/v1/snapshots', {}, AbortSignal.timeout(100)),
+      );
+
+      expect(failureReason(error)).toBe('no-answer-in-time');
+      expect(service.seen).toHaveLength(1);
+    });
+
     it('Service down: it closes the connection', async () => {
       service.answer(request => request.socket.destroy());
 
@@ -176,6 +187,67 @@ describe('the client of the TARGET service', () => {
     },
   );
 
+  // The service reads 16 KiB of head, and refuses more before any of its own answers.
+  it.each([431, 414])('says to give fewer values when they are too long together: %i', async status => {
+    service.answer((_request, response) => {
+      response.writeHead(status);
+      response.end();
+    });
+
+    const error = await failure(client()('/api/v1/whatif', {}));
+
+    expect(error.name).toBe('InputError');
+    expect(error.message).toMatch(/^Refine the call: .*fewer values/);
+    expect(failureReason(error)).toBe('request-too-long');
+  });
+
+  describe('a component of an excluded type', () => {
+    it.each([
+      '`ref`: `component:default/lib` has the excluded type `library`: its nodes are crossed',
+      '`ref`: `component:default/lib` has an excluded type: a dependency path can cross it',
+    ])('is named as the cause: %s', async detail => {
+      service.answer(
+        problem('invalid-parameter', 400, { parameter: 'ref', detail }),
+      );
+
+      const error = await failure(client()('/api/v1/dossier', { ref: 'a:b/c' }));
+
+      expect(error.name).toBe('InputError');
+      expect(error.message).toMatch(
+        /^Refine the call: `ref` names a component of an excluded type/,
+      );
+      expect(error.message).not.toMatch(/component:default|library|crossed/);
+    });
+
+    it('is not guessed from another refusal', async () => {
+      service.answer(
+        problem('invalid-parameter', 400, {
+          parameter: 'ref',
+          detail: '`ref`: `system:default/a` is a system: it has an excluded type',
+        }),
+      );
+
+      const error = await failure(client()('/api/v1/dossier', { ref: 'a:b/c' }));
+
+      expect(error.message).toMatch(/the service refused the parameter `ref`/);
+    });
+
+    it.each([
+      ['dossier', 'has the excluded type `'],
+      ['graph', 'has an excluded type: '],
+    ])('is refused by the service in the words read here: %s', (route, words) => {
+      expect(
+        readFileSync(
+          join(
+            __dirname,
+            `../../../../crates/target-cli/src/serve/routes/${route}.rs`,
+          ),
+          'utf8',
+        ),
+      ).toContain(`"\`{}\` ${words}`);
+    });
+  });
+
   it('has an error for every problem the service writes', () => {
     const source = readFileSync(
       join(
@@ -231,6 +303,11 @@ describe('the client of the TARGET service', () => {
     ['a list', json([ANSWER]), 'unexpected-shape'],
     ['null', json(null), 'unexpected-shape'],
     ['another document', json({ nope: 1 }), 'unexpected-shape'],
+    [
+      'a document that names no snapshot',
+      json({ toolVersion: '9', data: 'nope' }),
+      'unexpected-shape',
+    ],
   ])('says unavailable for %s', async (_case, listener, reason) => {
     service.answer(listener);
 

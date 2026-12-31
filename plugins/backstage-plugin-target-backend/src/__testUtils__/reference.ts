@@ -1,10 +1,13 @@
 import { BUDGET } from '../actions/reduction';
+import { DEADLINE_MS } from '../actions/registerReadAction';
 import { TIMEOUT_MS } from '../client';
 import {
   errorOfProblem,
   noAnswerInTime,
   overBudget,
   PROBLEM_CODES,
+  requestTooLong,
+  tooSlow,
   unreachable,
   unusableAnswer,
 } from '../client/errors';
@@ -93,7 +96,7 @@ export async function referenceOfTheTools(): Promise<string> {
       ];
     }),
     '## Errors',
-    'In the words the caller reads. `ref` stands for the parameter at fault, `7` for the seconds of `Retry-After` and `62900` for the size.',
+    'In the words the caller reads. `ref` stands for the parameter at fault, `7` for the seconds of `Retry-After`, `62900` for the size, `listLimit` and `5` for the limit.',
     table(['When', 'Error', 'Message'], errors()),
   ].join('\n\n');
 }
@@ -115,8 +118,24 @@ function errors(): string[][] {
       )!,
     );
   }
+  add(
+    '`invalid-parameter`, for a component of an excluded type',
+    errorOfProblem(
+      {
+        type: 'urn:target:problem:invalid-parameter',
+        parameter: 'ref',
+        detail: '`ref`: `component:default/lib` has the excluded type `library`',
+      },
+      null,
+    )!,
+  );
+  add('values longer than the 16 KiB of a request', requestTooLong());
   add('an answer that is not one of the service', unusableAnswer('example'));
   add(`no whole answer within ${TIMEOUT_MS / 1000} seconds`, noAnswerInTime());
+  add(
+    `no answer that fits within ${DEADLINE_MS / 1000} seconds, the limit being halved`,
+    tooSlow('listLimit', 5),
+  );
   add('no connection', unreachable(undefined));
   add(
     'an answer over the budget that nothing shortens',

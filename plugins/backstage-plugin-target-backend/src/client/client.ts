@@ -2,6 +2,7 @@ import type { TargetConfig } from '../config';
 import {
   errorOfProblem,
   noAnswerInTime,
+  requestTooLong,
   unreachable,
   unusableAnswer,
 } from './errors';
@@ -28,6 +29,8 @@ export const MAX_ANSWER_BYTES = 8 * 1024 * 1024;
 export type TargetClient = <R extends Route>(
   route: R,
   query: QueryOf<R>,
+  /** Ends the request before its own time, for a call that sends more than one. */
+  deadline?: AbortSignal,
 ) => Promise<AnswerOf<R>>;
 
 /**
@@ -40,8 +43,13 @@ export function createTargetClient(
 ): TargetClient {
   const { timeoutMs = TIMEOUT_MS } = options;
 
-  return async <R extends Route>(route: R, query: QueryOf<R>) => {
-    const signal = AbortSignal.timeout(timeoutMs);
+  return async <R extends Route>(
+    route: R,
+    query: QueryOf<R>,
+    deadline?: AbortSignal,
+  ) => {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = deadline ? AbortSignal.any([timeout, deadline]) : timeout;
     let response: Response;
     let body: string | undefined;
     try {
@@ -71,14 +79,20 @@ export function createTargetClient(
     if (document === undefined) {
       throw unusableAnswer('not-json');
     }
-    if (!isAnswer(document)) {
+    if (!isAnswer(route, document)) {
       throw unusableAnswer('unexpected-shape');
     }
     return document as AnswerOf<R>;
   };
 }
 
+/** Refused for the length of the request: 431 by the service, 414 by what may stand before it. */
+const TOO_LONG = [414, 431];
+
 function refusal(response: Response, body: string): Error {
+  if (TOO_LONG.includes(response.status)) {
+    return requestTooLong();
+  }
   const problem = isMedia(response, 'application/problem+json')
     ? errorOfProblem(parse(body), response.headers.get('retry-after'))
     : undefined;
@@ -114,14 +128,17 @@ function parse(text: string): unknown {
   }
 }
 
-/** Every document of the service names its snapshot or, when it depends on none, its tool version. */
-function isAnswer(document: unknown): boolean {
+/** The one route whose answer depends on no snapshot, and names none. */
+const WITHOUT_SNAPSHOT: Route = '/api/v1/results';
+
+/** Every document of the service names its snapshot or, on that route, its tool version. */
+function isAnswer(route: Route, document: unknown): boolean {
   const { snapshot, toolVersion } = Object(document) as {
     snapshot?: unknown;
     toolVersion?: unknown;
   };
   const { id } = Object(snapshot) as { id?: unknown };
-  return typeof id === 'string' || typeof toolVersion === 'string';
+  return typeof (route === WITHOUT_SNAPSHOT ? toolVersion : id) === 'string';
 }
 
 /** Repeats a list parameter once per value, and leaves out what is absent. */

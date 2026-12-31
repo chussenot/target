@@ -9,6 +9,8 @@ import {
 interface Refusal {
   /** The query parameter at fault. */
   parameter?: string;
+  /** Whether the parameter names a component of an excluded type. */
+  excludedType?: boolean;
   /** The seconds of `Retry-After`. */
   retryAfterSeconds?: number;
 }
@@ -45,11 +47,13 @@ function unavailableUntilRepaired(): Error {
 const PROBLEMS: ReadonlyMap<string, ErrorOf> = new Map<string, ErrorOf>([
   [
     'invalid-parameter',
-    ({ parameter }) =>
+    ({ parameter, excludedType }) =>
       new InputError(
-        `Refine the call: the service refused ${
-          parameter ? `the parameter \`${parameter}\`` : 'its parameters'
-        }. The description of the tool says what it accepts.`,
+        parameter && excludedType
+          ? `Refine the call: \`${parameter}\` names a component of an excluded type, which this tool does not take. \`analysis.excludedTypes\` of \`get-snapshot\` names the types. \`get-neighbourhood\` and \`simulate-removal\` take it.`
+          : `Refine the call: the service refused ${
+              parameter ? `the parameter \`${parameter}\`` : 'its parameters'
+            }. The description of the tool says what it accepts.`,
       ),
   ],
   [
@@ -107,6 +111,14 @@ export const PROBLEM_CODES: readonly string[] = [...PROBLEMS.keys()];
 
 const PROBLEM_TYPE = 'urn:target:problem:';
 
+/**
+ * How the detail of a refusal begins when its cause is an excluded type, in the words of
+ * `crates/target-cli/src/serve/routes/`, `dossier.rs` and `graph.rs`: a test compares. A ref holds no
+ * space, so none can write them. The detail is read for this alone, and none of it is repeated:
+ * when the words change, the refusal is told without its cause.
+ */
+const EXCLUDED_TYPE = /^`[A-Za-z]{1,32}`: `\S*` has (the|an) excluded type\b/;
+
 const reasons = new WeakMap<object, string>();
 
 /**
@@ -135,7 +147,7 @@ export function errorOfProblem(
   if (typeof document !== 'object' || document === null) {
     return undefined;
   }
-  const { type, parameter } = document as Record<string, unknown>;
+  const { type, parameter, detail } = document as Record<string, unknown>;
   if (typeof type !== 'string' || !type.startsWith(PROBLEM_TYPE)) {
     return undefined;
   }
@@ -146,6 +158,7 @@ export function errorOfProblem(
       typeof parameter === 'string' && /^[A-Za-z]{1,32}$/.test(parameter)
         ? parameter
         : undefined,
+    excludedType: typeof detail === 'string' && EXCLUDED_TYPE.test(detail),
     retryAfterSeconds: /^\d{1,6}$/.test(retryAfter ?? '')
       ? Number(retryAfter)
       : undefined,
@@ -156,6 +169,26 @@ export function errorOfProblem(
 /** The error of an answer that is not one of the service. */
 export function unusableAnswer(reason: string): Error {
   return withReason(unavailableUntilRepaired(), reason);
+}
+
+/** The error of a call whose values, together, are longer than the service reads. */
+export function requestTooLong(): Error {
+  return withReason(
+    new InputError(
+      'Refine the call: its values are too long together for one request. Give fewer values, in more than one call.',
+    ),
+    'request-too-long',
+  );
+}
+
+/** The error of a call that asked for less and less until its time was over. */
+export function tooSlow(parameter: string, limit: number): Error {
+  return withReason(
+    new InputError(
+      `Refine the call: no answer that fits came in time. Ask for less at once, with a smaller \`${parameter}\`: ${limit} or fewer.`,
+    ),
+    'deadline',
+  );
 }
 
 /** The error of a caller the policy does not allow. */

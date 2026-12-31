@@ -6,6 +6,7 @@ import {
   CUT,
   DECLARED,
   LABELS,
+  NOT_EXCLUDED,
   shortened,
 } from './readingRules';
 import { cutList, type Cut, type Output } from './reduction';
@@ -20,7 +21,7 @@ export function registerGetDossier(services: ReadActionServices): void {
     title: 'Dossier of one target',
     description: [
       'Answers why one component, API or resource stands out in the declared dependency graph, what requires it, what it requires, which surfaces to probe, what to ask its owner and what the catalog cannot tell.',
-      'Returns `target`, what the catalog declares of it; `why`, each label with its rule, its evidence and the entities behind it; `impact`, the direct and transitive dependents, counted by kind, system, domain and owner; `exposure`, the same of its dependencies; `surfaces`, the APIs with their operations, the resources and the dependency edges to probe; `questions`; `unknowns`; and `confidence`, how complete the declarations around the target are, which says nothing of how likely a failure is.',
+      'Returns `target`, what the catalog declares of it; `why`, each label with its rule, its evidence and the entities behind it; `impact`, the direct and transitive dependents, counted by kind, system, domain and owner; `exposure`, the same of its dependencies. In both, `transitive` holds the `direct` ones too: never add the two. Then `surfaces`, the APIs with their operations, the resources and the dependency edges to probe; `questions`; `unknowns`; and `confidence`, how complete the declarations around the target are, which says nothing of how likely a failure is.',
       `${LABELS} ${BLAST_RADIUS}`,
       `${DECLARED} Read \`unknowns\` before concluding, and repeat those that bear on the conclusion. Components of an excluded type are in no count: \`analysis\` names the types, \`throughExcludedType\` the ones that dependency chains cross. The operations of an API are not ranked, and the catalog does not say which of them are used.`,
       `\`listLimit\` bounds each list that stands beside its count. ${shortened('listLimit')} ${CUT}`,
@@ -32,7 +33,7 @@ export function registerGetDossier(services: ReadActionServices): void {
         ref: entityRef(
           z,
           'ref',
-          'The target: a component, an API or a resource of the snapshot.',
+          `The target: a component whose type is not excluded, an API or a resource of the snapshot. ${NOT_EXCLUDED}`,
         ),
         listLimit: listLimit(z),
         snapshot: snapshot(z),

@@ -63,7 +63,7 @@ Dossier of one target. Reads `GET /api/v1/dossier`. Takes `listLimit` and `snaps
 
 | Parameter | Is | Default | Accepts |
 |---|---|---|---|
-| `ref` | The target: a component, an API or a resource of the snapshot. | required | `kind:namespace/name` |
+| `ref` | The target: a component whose type is not excluded, an API or a resource of the snapshot. | required | `kind:namespace/name` |
 
 ### `target.get-neighbourhood`
 
@@ -83,8 +83,8 @@ Declared path between two entities. Reads `GET /api/v1/graph/path`. Takes `snaps
 
 | Parameter | Is | Default | Accepts |
 |---|---|---|---|
-| `from` | The entity that requires. | required | `kind:namespace/name` |
-| `to` | The entity required. | required | `kind:namespace/name` |
+| `from` | The entity that requires: a component whose type is not excluded, an API or a resource of the snapshot. | required | `kind:namespace/name` |
+| `to` | The entity required: a component whose type is not excluded, an API or a resource of the snapshot. | required | `kind:namespace/name` |
 
 ### `target.simulate-removal`
 
@@ -110,7 +110,7 @@ One experiment proposal, stored or drafted. Reads `GET /api/v1/proposal`. `get-p
 | Parameter | Is | Default | Accepts |
 |---|---|---|---|
 | `id` | The stored proposal to give. | none | the id of a proposal |
-| `ref` | The target to draft for: a component, an API or a resource of the snapshot. | none | `kind:namespace/name` |
+| `ref` | The target to draft for: a component whose type is not excluded, an API or a resource of the snapshot. | none | `kind:namespace/name` |
 | `edge` | The dependency edge asked about, always answered by a refusal with its reason. | none | `source class target` |
 | `label` | The label the draft is for, only with `ref` or `edge`. | none | `cluster-coupling`, `cycle-member`, `fan-in-hub`, `fan-out-hub`, `potential-spof`, `shared-api`, `shared-resource`, `transit-point` |
 
@@ -124,7 +124,7 @@ Results of one experiment proposal. Reads `GET /api/v1/results`. Takes `listLimi
 
 ## Errors
 
-In the words the caller reads. `ref` stands for the parameter at fault, `7` for the seconds of `Retry-After` and `62900` for the size.
+In the words the caller reads. `ref` stands for the parameter at fault, `7` for the seconds of `Retry-After`, `62900` for the size, `listLimit` and `5` for the limit.
 
 | When | Error | Message |
 |---|---|---|
@@ -137,7 +137,10 @@ In the words the caller reads. `ref` stands for the parameter at fault, `7` for 
 | `timeout` | `ServiceUnavailableError` | Stop, or try again later: the TARGET service is unavailable. It did not finish the answer in its own time. |
 | `no-snapshot` | `ServiceUnavailableError` | Stop, or try again later: the TARGET service is unavailable. It has not loaded a snapshot yet. |
 | `unauthorized`, `route-not-found`, `method-not-allowed`, `body-refused`, `internal`, an answer that is not one of the service | `ServiceUnavailableError` | Stop: the TARGET service is unavailable, and calling again does not help. The operator of the instance finds the reason in the log of the plugin. |
+| `invalid-parameter`, for a component of an excluded type | `InputError` | Refine the call: `ref` names a component of an excluded type, which this tool does not take. `analysis.excludedTypes` of `get-snapshot` names the types. `get-neighbourhood` and `simulate-removal` take it. |
+| values longer than the 16 KiB of a request | `InputError` | Refine the call: its values are too long together for one request. Give fewer values, in more than one call. |
 | no whole answer within 35 seconds | `ServiceUnavailableError` | Stop, or try again later: the TARGET service is unavailable. It did not answer in time. |
+| no answer that fits within 50 seconds, the limit being halved | `InputError` | Refine the call: no answer that fits came in time. Ask for less at once, with a smaller `listLimit`: 5 or fewer. |
 | no connection | `ServiceUnavailableError` | Stop, or try again later: the TARGET service is unavailable. It cannot be reached. |
 | an answer over the budget that nothing shortens | `InputError` | Refine the call: its answer holds 62900 characters at its smallest, and a tool gives at most 30000. It is whole at the route `GET /api/v1/dossier` of the TARGET service, and from the command `target dossier <ref> --format json`. |
 
@@ -172,9 +175,10 @@ An answer with a limit adds two fields:
 | Field | Holds |
 |---|---|
 | `listLimit` | `parameter`, the name of the limit; `applied`, its value; `loweredByBudget`, whether the budget lowered it |
-| `cut` | for each list the plugin cut: its `path`, the number `returned` and the exact `total` |
+| `cut` | for each list the plugin cut: its `path`, the number `returned` and the exact `total`. For more than 1,000 unread files of `list-proposals`, which the service may not list whole, `atLeast` stands in place of `total`, and the last file listed, which says how many come after it, is kept |
 
-Every answer names its snapshot except that of `list-results`, whose route depends on none.
+Every answer names its snapshot, except that of `list-results`, whose route depends on none. With it
+comes `snapshot.catalogUrl`, the address the catalog was read from: often an internal one.
 
 ## Records
 

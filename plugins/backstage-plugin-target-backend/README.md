@@ -37,7 +37,8 @@ target:
 - hold at most 30,000 characters of compact JSON ([ADR 0033](../../docs/explanation/decisions/0033-agent-actions-and-answers.md)).
   Over it, the limit of the action is halved until the answer fits; what does not fit at 1 is refused with its
   size, its route, its command when there is one, and for some the tools that still answer. `listLimit` in the answer gives the parameter, the limit applied and whether the budget
-  lowered it; `cut` gives the path, the number returned and the exact total of each list the plugin shortened;
+  lowered it; `cut` gives the path, the number returned and the exact total of each list the plugin shortened, or `atLeast` for a list the service may have shortened first;
+- end after 50 seconds, however many times the route was asked;
 - leave one record in the log of the plugin for each call that reaches them: the action, the
   principal, the snapshot, the duration, and the reason of a failure. No other parameter is logged.
 
@@ -51,7 +52,7 @@ left out or cut is written by hand.
 
 `createTargetClient` gives one function: a route, its query, the document the route answers with. A
 call is one `GET`, with the token in the `Authorization` header alone. It is not repeated, not
-cached, and follows no redirect. It waits 35 seconds, five more than the service gives a request,
+cached, and follows no redirect. It waits 35 seconds, five more than the service gives a request, or less when the call is at its deadline,
 and reads at most 8 MiB.
 
 Every failure is an error of `@backstage/errors` that says to refine, to wait or to stop, and holds

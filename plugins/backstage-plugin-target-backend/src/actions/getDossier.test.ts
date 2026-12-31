@@ -173,4 +173,15 @@ describe('get-dossier', () => {
       'A blast radius is an upper bound over declared dependencies: every one of them is read as required. It is how many entities could be affected, not how many are.',
     );
   });
+
+  it('says that the transitive dependents hold the direct ones', async () => {
+    const { direct, transitive } = SOURCE.impact;
+    const listed = transitive.entities.map(({ ref }: any) => ref);
+    expect(listed).toEqual(expect.arrayContaining(direct.ids));
+    expect(listed).toHaveLength(transitive.count);
+
+    expect(await tools(() => SOURCE).description('get-dossier')).toContain(
+      '`transitive` holds the `direct` ones too: never add the two.',
+    );
+  });
 });
