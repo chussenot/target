@@ -88,11 +88,13 @@ describe('list-proposals', () => {
 
   // The service lists the files it left aside up to 1,001, and the last says how many more there are.
   it.each([
-    [1, ['f2000']],
-    [3, ['f0', 'f1', 'f2000']],
-  ])('gives no total of the unread files it cannot know, and keeps the last: %i', async (limit, files) => {
+    [2_001, 1, ['f2000']],
+    [2_001, 3, ['f0', 'f1', 'f2000']],
+    // 1,000 files read, and one entry for all those after them.
+    [1_001, 3, ['f0', 'f1', 'f1000']],
+  ])('gives no total of the unread files it cannot know, and keeps the last: %i, %i', async (length, limit, files) => {
     const recordedOne = recorded('stored/proposals');
-    const unread = Array.from({ length: 2_001 }, (_, index) => ({
+    const unread = Array.from({ length }, (_, index) => ({
       file: `f${index}`,
       reasons: [],
     }));
@@ -105,7 +107,7 @@ describe('list-proposals', () => {
 
     expect(data.unread.map(({ file }: any) => file)).toEqual(files);
     expect(cut.filter(({ path }: any) => path === 'data.unread')).toEqual([
-      { path: 'data.unread', returned: limit, atLeast: 2_001 },
+      { path: 'data.unread', returned: limit, atLeast: length },
     ]);
   });
 

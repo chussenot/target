@@ -40,7 +40,8 @@ Of the change ([ADR 0017](docs/explanation/decisions/0017-litmus-resources-as-fi
 
 Of the tools for agents ([ADR 0033](docs/explanation/decisions/0033-agent-actions-and-answers.md)):
 
-- Every tool only reads, one `GET` route each, and holds no analysis. A cut list gives its exact total.
+- Every tool only reads, one `GET` route each, and holds no analysis. A cut list gives its exact total, or `atLeast` when
+  the service does not know it.
 - The permission `target.analysis.read` closes the tools, not the graph: the proxy still gives it.
 
 ## Commands

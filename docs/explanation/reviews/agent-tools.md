@@ -10,8 +10,8 @@ updated: 2026-12-31
 
 **Date:** 2026-12-31. **Bead:** `tgt-mcp-4.4`. **Tree reviewed:** `d345709`.
 
-**Outcome: no blocker.** Two major and seven minor findings, all resolved. **The reviewer has not read the
-resolutions**: here, "resolved" means changed and tested by the one who changed it.
+**Outcome: no blocker.** Two major and seven minor findings, all resolved. The reviewer read the
+resolutions on `d32a0a5` and found four more minor points, resolved too. **Nobody has read the resolutions of those four.**
 
 ## Scope
 
@@ -36,6 +36,19 @@ reviewer called the tools through a standard MCP client on `real-catalog`, put a
 The reviewer also noted a comment that gave the test application a policy that allows everyone. Its permissions are
 off. Corrected in the test and in [the harness](../../reference/harness.md) (`f24b8b8`).
 
+### Second pass
+
+The reviewer ran the probes and the broken lines again: eight findings resolved, m2 in part. New, all minor:
+
+| Finding | Resolution |
+|---|---|
+| N1. The delta spec, the architecture and `CLAUDE.md` still promised an exact total for every list | The exception is in the spec, with a scenario, and in the two others |
+| N2. No test held the bound of 1,000 unread files | The test runs at 1,001 as well |
+| N3. No test held the 35 seconds of a request once a call has its deadline | A test with both |
+| N4. This page left out the reserve of the reviewer on point 2 | Added below |
+
+An answer is accepted when `snapshot.id` is any text: the reviewer judged that enough for a service the operator configures.
+
 ## The points of the change brief
 
 [Change brief](../brief-mcp.md) §11, as the reviewer judged them on `d345709`, before the resolutions:
@@ -43,7 +56,7 @@ off. Corrected in the test and in [the harness](../../reference/harness.md) (`f2
 | Point | Verdict |
 |---|---|
 | 1. A standard client discovers ten tools, and no MCP endpoint is TARGET's own | met |
-| 2. Each question of §1 is answered by the workflow | met on fixtures |
+| 2. Each question of §1 is answered by the workflow | met on fixtures. M2 was the gap for libraries |
 | 3. Every answer names its snapshot, fits the budget or says it was cut, and equals its route | met, except m2 and m5 |
 | 4. No call succeeds without credentials or without the permission | met. A denied user was seen only with a mocked policy |
 | 5. No analysis outside the Rust service | met |

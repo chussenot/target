@@ -124,6 +124,21 @@ describe('the client of the TARGET service', () => {
       expect(service.seen).toHaveLength(1);
     });
 
+    it('Service down: a request keeps its own time under a longer deadline', async () => {
+      service.answer(() => {});
+
+      const error = await failure(
+        client({ timeoutMs: 100 })(
+          '/api/v1/snapshots',
+          {},
+          AbortSignal.timeout(60_000),
+        ),
+      );
+
+      expect(failureReason(error)).toBe('no-answer-in-time');
+      expect(service.seen).toHaveLength(1);
+    });
+
     it('Service down: it closes the connection', async () => {
       service.answer(request => request.socket.destroy());
 

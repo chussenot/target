@@ -30,7 +30,8 @@ another gate. Built: Slice 1, the backend plugin with its first tool, `target.ge
 called by a standard MCP client (`mise run mcp-test`); Slice 2, `get-coverage`, `list-targets`, `get-dossier`, `get-neighbourhood` and `find-path`, each answer
 under 30,000 characters; Slice 3, `simulate-removal`, `list-proposals`, `get-proposal` and `list-results`; task 4.1, the ten
 tools compared with the service through a standard client; and tasks 4.2 and 4.3, [the reference page](agent-tools.md) and
-[the how-to](../how-to/connect-an-agent.md). The next task is 4.4, the independent review. Never installed on another
+[the how-to](../how-to/connect-an-agent.md). Task 4.4, [the independent review](../explanation/reviews/agent-tools.md),
+found no blocker, and its findings are resolved. The plan is done; the change is not archived. Never installed on another
 instance. Not tested: the sign-in of an MCP client by a user, a Backstage other than 1.58.0, and a client other than the MCP
 SDK and Claude Code 2.1.358.
 

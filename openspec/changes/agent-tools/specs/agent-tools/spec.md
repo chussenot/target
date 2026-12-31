@@ -22,7 +22,7 @@ A tool SHALL answer with the content of its route for the same parameters, apart
 
 #### Scenario: Parity on fixtures
 - **WHEN** each tool and its route are called with the same parameters on `shared-database`, `bridge` and `cycle`
-- **THEN** each value of the tool's answer, `cut` and `listLimit` aside, is at the same place in the route's answer
+- **THEN** each value of the tool's answer, `cut` and `listLimit` aside, is at the same place in the route's answer, but the entry a list of unread files keeps under "Nothing cut silently"
 
 ### Requirement: Credentials required
 A call without valid credentials SHALL be refused. A tool MUST NOT take an identity from its parameters.
@@ -88,6 +88,12 @@ An answer SHALL hold at most 30,000 characters of compact JSON, counted once. A 
 
 ### Requirement: Nothing cut silently
 An answer with a shortened list SHALL give the exact size of the whole list, whether the service or the plugin shortened it, and name the parameter that gives more. When the budget and not the caller set the limit, the answer MUST say so. The fields a tool always leaves out SHALL be named in its description.
+
+One list has no exact size when the service may have shortened it: the unread files of `target.list-proposals`, past 1,000. The answer SHALL then give the size known as `atLeast`, never as `total`, and keep the last entry of the service, which says how many files come after it.
+
+#### Scenario: More unread files than the service lists
+- **WHEN** `target.list-proposals` shortens a list of 1,001 unread files or more
+- **THEN** `cut` gives `atLeast` and no `total`, and the last entry returned is the last of the service
 
 #### Scenario: Long list
 - **WHEN** `target.simulate-removal` removes the target with the highest fan-in of `real-catalog`

@@ -623,7 +623,7 @@ flowchart LR
 | Backend plugin | Registers actions; no route of its own, no analysis, no MCP code | [ADR 0029](decisions/0029-agent-backend-plugin.md), [ADR 0030](decisions/0030-actions-registry-not-an-mcp-server.md) |
 | Client | One function over `fetch`, typed by a second generation from the OpenAPI document | [ADR 0031](decisions/0031-second-generation-of-types.md) |
 | Access | A user needs `target.analysis.read`; a static token needs its restriction to `target`; both read the whole graph. The permission closes the tools, not the proxy | [ADR 0032](decisions/0032-agent-authorization.md) |
-| Answers | One route per action; fields dropped by a fixed list, lists cut with exact totals, 30,000 characters or withheld | [ADR 0033](decisions/0033-agent-actions-and-answers.md) |
+| Answers | One route per action; fields dropped by a fixed list, lists cut with exact totals (`atLeast` for unread files past 1,000), 30,000 characters or withheld | [ADR 0033](decisions/0033-agent-actions-and-answers.md) |
 
 | Answer of the service | What the caller gets |
 |---|---|
