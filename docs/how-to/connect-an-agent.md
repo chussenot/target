@@ -12,7 +12,7 @@ Let an AI agent read the analysis of TARGET through your own Backstage, with ten
 [tools](../reference/agent-tools.md) over MCP.
 
 This was only ever run on the test application of this repository, in [`backstage/`](../../backstage). No other
-Backstage has had the plugin.
+Backstage has had the plugin: copying the package into another repository, and the steps that undo it, were not run.
 
 ## Before you start
 

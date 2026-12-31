@@ -66,8 +66,8 @@ whether it runs the MCP Actions backend. Nothing of this change was run against 
 - ADR 0032 and risks R65, R67 and R70 say what was run and what was decided. The requirement
   "Read permission of a user" asks the documentation to say that the permission closes the tools
   and not the interface.
-- [Architecture §13](../architecture.md#13-tools-for-agents) is headed "approved at Gate 4,
-  not built".
+- [Architecture §13](../architecture.md#13-tools-for-agents) was headed "approved at Gate 4,
+  not built" until the ten tools were built.
 - In the change: a delta on `http-api` holds the approved `limit`, and task 2.1 is not conditional
   any more; tasks 1.4 and 4.3 name what decisions 5, 2 and 3 added; `proposal.md` and `design.md`
   say what the gate decided. Two delta specs, fifteen tasks, one of them this gate; nothing is built.
