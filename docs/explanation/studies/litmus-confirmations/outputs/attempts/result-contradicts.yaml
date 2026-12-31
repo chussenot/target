@@ -1,0 +1,43 @@
+apiVersion: litmuschaos.io/v1alpha1
+kind: ChaosResult
+metadata:
+  creationTimestamp: "2026-12-31T02:06:45Z"
+  generation: 2
+  labels:
+    chaosUID: 87445e45-c70d-401c-aaed-a677aa3cfcd0
+  name: tgt-hub-selector-97126965a5-f759ac03c0d8-pod-delete
+  namespace: shop
+  resourceVersion: "1421"
+  uid: d9fc9f1f-f205-4285-ab3f-cc764a249af0
+spec:
+  engine: tgt-hub-selector-97126965a5-f759ac03c0d8
+  experiment: pod-delete
+status:
+  experimentStatus:
+    phase: Stopped
+    probeSuccessPercentage: "50"
+    verdict: Stopped
+  history:
+    failedRuns: 0
+    passedRuns: 0
+    stoppedRuns: 1
+    targets:
+    - chaosStatus: targeted
+      kind: deployment
+      name: hub-selector
+  probeStatuses:
+  - mode: SOT
+    name: pre-hub-selector
+    status:
+      description: 'The URL http://hub-selector.shop.svc.cluster.local:8080/health
+        did respond with correct status code. Actual code: ''200''. Expected code:
+        ''200'''
+      verdict: Passed
+    type: httpProbe
+  - mode: Continuous
+    name: hyp-hub-selector
+    status:
+      description: 'Get "http://hub-selector.shop.svc.cluster.local:8080/health":
+        dial tcp 10.96.180.229:8080: connect: connection refused'
+      verdict: Failed
+    type: httpProbe

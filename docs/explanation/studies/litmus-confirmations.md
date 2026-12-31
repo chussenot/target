@@ -187,6 +187,63 @@ start. The node of the test cluster has no network, and `Always` asks the regist
 script checks with `kubectl diff` that no other field differs from the file. The files of the package were
 not changed, and the engine was applied as it is.
 
+## Attempts of a check
+
+Does a run tell one replica from two, and at what price in false `contradicts`? Measured on 2026-12-31 by
+`scripts/litmus/attempts.sh`, on a cluster made for it and deleted: 66 runs of packages exported from copies of
+`fixtures/proposals/complete.yaml` whose `validation.probes[].attempts` alone differs. Each cell ran once
+as planned and none was repeated; three pilot runs, made before to check the script, are not counted.
+Status of the package: exported, run once on kind; not yet run by the operator.
+
+Three workloads, all with the readinessProbe of the harness:
+
+- `fixture`, that of the harness. **It stops abruptly**: it exits on SIGTERM, before its address is
+  withdrawn. A new pod answers after one to three seconds.
+- `fast`, the same, which goes on answering for 5 s after SIGTERM: a graceful stop.
+- `slow`, `fast` that needs 10 s before it answers.
+
+A pod of the cluster asked the same address about ten times a second, apart from the probe: "outage" is
+from its first failed request to its next answered one, so up to 1 s too long.
+
+| Workload | Attempts | One replica reads `contradicts` | Outages, one replica | Two replicas read `contradicts` | Requests lost, two replicas |
+|---|---|---|---|---|---|
+| `fixture` | 1 | 4 of 5 | 1.4 to 2.7 s | 0 of 5 | 1, in one run |
+| `fixture` | 2 | **0 of 3** | 1.2 to 2.6 s | 0 of 3 | 0 |
+| `fixture` | 3 | **0 of 3** | 1.5 to 2.7 s | 0 of 3 | 1, in one run |
+| `fast` | 1 | **0 of 5** | none | 0 of 5 | 0 |
+| `fast` | 2 | **0 of 3** | none | 0 of 3 | 0 |
+| `fast` | 3 | **0 of 3** | none | 0 of 3 | 0 |
+| `slow` | 1 | 5 of 5 | 6.5 to 6.6 s | 0 of 5 | 0 |
+| `slow` | 2 | 3 of 3 | 6.5 s | 0 of 3 | 0 |
+| `slow` | 3 | 3 of 3 | 6.5 to 6.8 s | 0 of 3 | 0 |
+
+Every other run read `supports`. There were two outcomes: `Pass` with both probes `Passed`
+([example](litmus-confirmations/outputs/attempts/result-supports.yaml)), and `Stopped`, `pre-` `Passed`, `hyp-`
+`Failed`, targets present ([example](litmus-confirmations/outputs/attempts/result-contradicts.yaml)). Each run:
+[`runs.tsv`](litmus-confirmations/outputs/attempts/runs.tsv).
+
+- **One replica and two read the same** for `fixture` with 2 or 3 attempts, and for `fast` with any. `fast` is
+  gone only once its replacement answers: there is no outage, and no probe can see one.
+- **Polling can miss an outage altogether.** Two checks are 4 s apart, `intervalSeconds` twice, and the
+  outages of `fixture` are shorter. With one attempt, three of its seven outages fell between two checks; in
+  the second run both did, and it read `supports`.
+- **What attempts cost**, computed from the 2 s between two attempts, for a target that refuses at once: with
+  `n` attempts an outage shorter than 2(n - 1) s never stops the run, one longer than 4 + 2(n - 1) s always
+  does. That is 0 and 4 s with one attempt, 2 and 6 s with two, 4 and 8 s with three.
+- **No false `contradicts` was seen**: 0 of 33 with two replicas, 0 of 15 with one attempt. The abrupt stop
+  did lose one request in two of the eleven runs of `fixture`. A check that met it would, with one attempt,
+  have read `contradicts`.
+
+What it does not show:
+
+- The runs of a cell are not independent draws. The first check after the first deletion came 2.0 s after it
+  in all 66 runs, and the first after the second deletion 1.9 s after it in most. An outage that ends within
+  2 s is missed for that reason, and another offset would give other counts.
+- 0 of 15 is compatible with a rate of false `contradicts` up to about 20 percent. One node, no load, no
+  other cause of a lost request: a real network or a rolling release was not measured.
+- It says nothing of another interval, of another duration, or of a probe that times out rather than being
+  refused.
+
 ## Answer
 
 The mechanism of the five ADRs holds. What changed because of these runs:
