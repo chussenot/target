@@ -49,10 +49,10 @@ reopened like the others:
   A token there would reach the package. The price: a health endpoint that needs a query cannot
   be probed.
 
-**After the full run (2026-12-31).** A default was changed after the gate, on a measurement and by
-recommendation: a draft writes one attempt for each check of a probe, not three
-([ADR 0027](../decisions/0027-http-probes-get-only.md#amendment-one-attempt-a-check)). The operator can
-reopen it at the experiment gate.
+**After the full run (2026-12-31).** A default was changed after the gate, on a measurement:
+a draft writes one attempt for each check of a probe, not three
+([ADR 0027](../decisions/0027-http-probes-get-only.md#amendment-one-attempt-a-check)). The operator
+agreed to it on 2026-12-31: "Ok pour 1 tentative par défaut".
 
 **The operator can reopen any of the sixteen.** The last column of section 1 says what the
 other choice costs, where the packet priced it. Three of those costs depend on when: the kind
