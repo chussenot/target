@@ -137,6 +137,17 @@ describe('simulate-removal', () => {
     expect(documented(ROUTE, 'removeEdge').maxItems).toBe(50);
   });
 
+  it('says that the transitive list leaves the direct ones out', async () => {
+    const { impact } = recorded('shared-database/whatif-db').data;
+    expect(impact.direct.length).toBeGreaterThan(0);
+    expect(impact.transitive.length).toBeGreaterThan(0);
+    expect(impact.count).toBe(impact.direct.length + impact.transitive.length);
+
+    expect(await tools(() => ({})).description('simulate-removal')).toContain(
+      '`transitive` leaves the `direct` ones out, and `impact.count` counts both',
+    );
+  });
+
   // Spec "Descriptions carry the reading rules".
   it('Reading rules present', async () => {
     const words = await tools(() => ({})).description('simulate-removal');
