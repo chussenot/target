@@ -6,6 +6,9 @@
 node_modules/
 # Yarn's install state. The workspace root is the repository root: backstage/ and plugins/.
 /.yarn/
+# What `yarn build` of a plugin writes: its declarations, then the package.
+/dist-types/
+/plugins/*/dist/
 /spikes/**/dist/
 /spikes/**/data/
 
