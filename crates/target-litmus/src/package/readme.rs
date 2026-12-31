@@ -2,9 +2,10 @@
 //! (`docs/explanation/decisions/0023-inert-export-without-owner-opt-in.md`).
 //!
 //! A text of the proposal is untrusted: it is written as a code span, by [`code`], and as
-//! nothing else, so it is no link, no HTML and no line of its own. The commands hold two texts
-//! of the proposal, the name of the engine and the namespace, and both are DNS labels: the id
-//! follows from the origin, and [`Exportable`] refuses another namespace.
+//! nothing else, so it is no link, no HTML and no line of its own. The commands hold three texts
+//! of the proposal. The name of the engine and the namespace are DNS labels: the id follows from
+//! the origin, and [`Exportable`] refuses another namespace. The selector is one `key=value` of
+//! label characters: [`Exportable`] refuses any other.
 
 use std::fmt::Write as _;
 
@@ -68,6 +69,7 @@ impl Exportable {
         let title = code(&proposal.title);
         let target = code(&proposal.origin.target_ref);
         let selector = code(&workload.selector);
+        let label = &workload.selector;
         let account = code(&workload.service_account);
         let declared = if proposal.safety.approval_required {
             " The proposal declares that an approval is required."
@@ -176,6 +178,17 @@ kubectl apply -n {namespace} -f {ENGINE}
 
 - The fault file, `{EXPERIMENT}`, names no namespace. Applied without `-n`, it goes to the namespace of the current context and replaces a `pod-delete` ChaosExperiment there.
 - The root of this package is not a GitOps source, nor a directory to apply: `package.json` is no Kubernetes resource.
+
+## Count the pods first
+
+TARGET did not count them. Right before you start, list the pods the selector matches:
+
+```sh
+kubectl get pods -n {namespace} -l {label}
+```
+
+- A pod is ready when `STATUS` is `Running` and `READY` shows the same number on both sides, as in `1/1`. When the list holds the pods of more than one workload, count those that serve the probe URL.
+- With fewer than two ready, do not start: the run would test the restart of one pod. Its result can read `supports` all the same, and nothing in it shows the difference.
 
 ## Start
 

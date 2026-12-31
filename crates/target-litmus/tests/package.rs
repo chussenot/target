@@ -263,6 +263,25 @@ fn warnings() {
     }
 }
 
+#[test]
+fn count_the_pods_before_the_start() {
+    let readme = readme();
+    let command = "kubectl get pods -n shop -l app=hub-selector";
+    assert_eq!(
+        commands(&readme)
+            .iter()
+            .filter(|line| **line == command)
+            .count(),
+        1
+    );
+    let sentence = "With fewer than two ready, do not start: the run would test the restart of \
+                    one pod.";
+    let at = |text: &str| readme.find(text).unwrap_or_else(|| panic!("{text}"));
+    assert!(at(command) < at(sentence));
+    assert!(at(sentence) < at("kubectl patch chaosengine"));
+    assert!(readme.contains("TARGET did not count them"));
+}
+
 /// What the document declares is said as declared, and only when it is.
 #[test]
 fn an_approval_is_declared_and_never_recorded() {
@@ -346,7 +365,7 @@ fn apply_commands_name_the_file_and_the_namespace() {
 fn every_command_names_the_namespace() {
     let readme = readme();
     let commands = commands(&readme);
-    assert_eq!(commands.len(), 8);
+    assert_eq!(commands.len(), 9);
     for command in commands {
         assert!(
             command.contains(" -n shop") || command == "kubectl config current-context",

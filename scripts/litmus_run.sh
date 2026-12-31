@@ -172,12 +172,15 @@ apply() {
   [ -z "$(k get pods --selector chaosUID --output name)$(k get chaosresults --output name)" ] || fail "no experiment pod and no result after the apply"
 }
 
-# run NAME: starts the engine, waits for the end, exports and attaches, as the README and
-# docs/how-to/attach-a-result.md say. Sets `reading` and `result`, the exported ChaosResult.
+# run NAME READY: counts the pods, fails unless READY are ready, starts the engine, waits for the
+# end, exports and attaches, as the README and docs/how-to/attach-a-result.md say. Sets `reading` and `result`, the exported ChaosResult.
 run() {
-  local before after directory="$work/runs/$1"
+  local before after ready directory="$work/runs/$1"
   mkdir "$directory"
   before="$(last_run)"
+  readme "Count the pods first" 1 "$work/package"
+  ready="$(awk 'NR > 1 { split($2, of, "/"); if ($3 == "Running" && of[1] > 0 && of[1] == of[2]) n++ } END { print n + 0 }' "$work/last-command")"
+  [ "$ready" = "$2" ] || fail "the README's list of pods shows $2 ready" "$(cat "$work/last-command")"
   readme Start 1 "$work/package"
   wait_until "the experiment starts" started_after "$before"
   # Until the pod ends: an aborted run deletes it, and its log with it.
@@ -237,7 +240,7 @@ replicas_are 2 || fail "the workload has two replicas"
 apply
 ok "applied, the engine has no status, and there is no experiment pod and no result after 10 s"
 pods_before="$(pods)"
-run two-replicas
+run two-replicas 2
 [ "$(pods)" != "$pods_before" ] || fail "a pod was deleted"
 [ "$(jq -r .status.experimentStatus.verdict <<<"$result")" = Pass ] && [ "$reading" = supports ] ||
   fail "two replicas: the verdict is Pass and the reading supports" "$(cat "$work/runs/two-replicas/attach.txt")"
@@ -253,7 +256,7 @@ k scale deployment/hub-selector --replicas=1 >/dev/null
 wait_until "the workload has one replica" replicas_are 1
 apply
 pods_before="$(pods)"
-run one-replica
+run one-replica 1
 [ "$(pods)" != "$pods_before" ] || fail "the one pod was deleted"
 [[ "$reading" =~ ^(supports|contradicts|inconclusive)$ ]] || fail "the result has a reading" "$reading"
 ok "one replica: its pod was deleted, and the result reads $reading, recorded as observed"
@@ -264,7 +267,7 @@ echo "run 3: the engine of run 2 a second time, the workload no longer answering
 wait_until "the workload is back" replicas_are 1
 k patch service hub-selector --type merge --patch '{"spec":{"selector":{"app":"nobody"}}}' >/dev/null
 pods_before="$(pods)"
-run second-start
+run second-start 1
 [ "$(pods)" = "$pods_before" ] || fail "nothing was deleted"
 jq -e '.status.probeStatuses | any(.name == "pre-hub-selector" and .status.verdict == "Failed")' <<<"$result" >/dev/null ||
   fail "the precondition failed"
