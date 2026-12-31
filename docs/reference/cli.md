@@ -56,8 +56,8 @@ With every flag and its default in one table: [Configuration](configuration.md).
 | `TARGET_CATALOG_TOKEN` | `ingest`, `serve` | the token the catalog is read with. It has no flag and is read from nowhere else; it needs the `catalog.entity.read` permission only |
 | `TARGET_API_TOKEN` | `serve` | the bearer token every path under `/api/` asks for. It has no flag |
 | `TARGET_APP_BASE_URL` | `dossier`, `serve` | the default of `--app-base-url` |
-| `TARGET_ALLOWED_ENVIRONMENTS` | `proposal export` | the default of `--allow-environment`: names separated by commas, with no space taken off |
-| `TARGET_PROPOSALS_DIR` | `proposal status` | the proposals directory, when none is given |
+| `TARGET_ALLOWED_ENVIRONMENTS` | `proposal export`, `serve` | the default of `--allow-environment`: names separated by commas, with no space taken off |
+| `TARGET_PROPOSALS_DIR` | `proposal status`, `serve` | the proposals directory, when none is given |
 
 ## Options shared by several commands
 
@@ -340,6 +340,8 @@ answered. It takes the analysis configuration, `--data-dir`, `--threads` and:
 | `--log-level <LEVEL>` | `info` | `error`, `warn`, `info` (every request but the probes, every refresh, start and stop), `debug` (the probes too) or `trace` |
 | `--app-base-url <URL>` | `TARGET_APP_BASE_URL`, else no link | the base URL of the Backstage app: every dossier then links to the entity page of its target |
 | `--whatif-concurrency <N>` | 2 | the most what-if computations at once; one more is answered `503` with `Retry-After` |
+| `--proposals-dir <DIR>` | `TARGET_PROPOSALS_DIR`, else none | the [proposals directory](experiment-proposals.md#the-proposals-directory), read again at each request that needs it and never written. Without one the service has no [stored proposal](http-api.md#stored-proposals) |
+| `--allow-environment <NAME>` | `TARGET_ALLOWED_ENVIRONMENTS`, else none | an environment you allow a package for, as in [`proposal export`](#target-proposal-export); repeatable. No request can add one |
 | `--catalog-url <URL>` | `TARGET_CATALOG_URL`, else no refresh | the URL of the Backstage backend to read again on an interval |
 | `--refresh-interval <SECONDS>` | 300 | the seconds between two refreshes. The first one starts with the service; a refresh that takes longer than the interval delays the next one |
 | `--collapse-threshold <PERCENT>` | 50 | a refresh that reads fewer than this share of the entities of the snapshot being served is refused, and the previous snapshot stays. `0` turns the guard off; zero entities is refused whatever this says |

@@ -16,7 +16,8 @@ decision and follow them. The sixteen recommendations of
 operator did not answer them one by one and can reopen any of them. Of the change,
 the contract of a proposal, its generation, its export, the results and the status of a stored proposal
 are built, with five commands, `target proposal draft`, `validate`, `export` and `status` and
-`target result attach`, and the draft at `/api/v1/proposal`: the dossier panel of the plugin shows the draft. See "Experiment proposals, Phases 0 to 3" below.
+`target result attach`, and four routes, `/api/v1/proposal`, `proposals`, `proposal/package` and
+`results`: the dossier panel of the plugin shows the draft, and nothing yet of the stored proposals. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -106,8 +107,9 @@ readers, writer, id, digest, validation and JSON Schema, in `crates/target-propo
 `target proposal draft`, with three catalog fixtures; so is the export, in `crates/target-litmus`, and
 `target proposal export`; so are the results and the computed status: `target result attach`, the reader
 of a proposals directory, the comparison of a stored origin with the snapshot, and
-`target proposal status`. The route `/api/v1/proposal` answers a draft or a refusal, and the
-OpenAPI document holds the schema of a proposal. The dossier panel shows that draft in its
+`target proposal status`. The route `/api/v1/proposal` answers a draft, a refusal or a stored
+proposal, `/api/v1/proposals` the stored proposals, `/api/v1/proposal/package` a package and
+`/api/v1/results` the results; the OpenAPI document holds the schemas of a proposal and of a result. The dossier panel shows that draft in its
 Experiments section. **No other route or view of the change exists.**
 
 Done:

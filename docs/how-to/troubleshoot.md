@@ -88,6 +88,7 @@ The `type` is `urn:target:problem:` followed by:
 | `invalid-parameter` | 400 | Read `parameter` and `detail` |
 | `route-not-found` | 404 | Check the path |
 | `not-found` | 404 | The entity or the edge is not in the snapshot |
+| `proposal-not-stored` | 404 | `detail` says why: no proposals directory is configured, no stored file has the id, or several have it |
 | `snapshot-not-held` | 404 | Drop `snapshot`: the service holds the current one and the one before |
 | `method-not-allowed` | 405 | Send `GET` |
 | `cursor-gone` | 410 | Start again without the cursor |
@@ -95,7 +96,7 @@ The `type` is `urn:target:problem:` followed by:
 | `no-snapshot` | 503 | See [The service is not ready](#the-service-is-not-ready) |
 | `busy` | 503 | Wait the seconds of `Retry-After` |
 | `timeout` | 503 | Not provoked. Ask for less, or without `recomputeBetweenness` |
-| `internal` | 500 | Not provoked. Report it with the `x-request-id` |
+| `internal` | 500 | On a route of stored proposals, the proposals directory cannot be read: the log says why. Elsewhere not provoked. Report it with the `x-request-id` |
 
 `431` with no problem document means the request head is larger than 16 KiB.
 
