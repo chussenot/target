@@ -63,7 +63,8 @@ record() {
 }
 
 # record_text <fixture> <file> <path-and-query>: one body that is not JSON, as it was sent. A
-# Markdown body is named `.md.txt`: it is a recording, not a document of the repository.
+# Markdown body is named `.md.txt`, and a YAML one `.yaml.txt`: it is a recording, not a
+# document of the repository.
 record_text() {
   mkdir -p "$out/$1"
   curl -sS -H "$auth" "$api$3" >"$out/$1/$2"
@@ -141,6 +142,26 @@ record bridge whatif-l1-r3-edge "/api/v1/whatif?remove=component:default/l1&remo
 
 serve_fixture diamond
 record diamond dossier-d "/api/v1/dossier?ref=component:default/d"
+
+# The drafts of an experiment proposal. A hub that declares its selector and its namespace,
+# under its two labels and as the YAML to copy; a hub whose selector is guessed from its name;
+# then two refusals, which are answers: an API with two providers and a resource with no hint.
+serve_fixture workload-hints
+record workload-hints targets "/api/v1/targets?limit=50"
+record workload-hints dossier-hub-selector "/api/v1/dossier?ref=component:default/hub-selector"
+record workload-hints proposal-hub-selector "/api/v1/proposal?ref=component:default/hub-selector"
+record workload-hints proposal-hub-selector-fan-in-hub "/api/v1/proposal?ref=component:default/hub-selector&label=fan-in-hub"
+record_text workload-hints proposal-hub-selector.yaml.txt "/api/v1/proposal?ref=component:default/hub-selector&label=potential-spof&format=yaml"
+record workload-hints proposal-hub-name "/api/v1/proposal?ref=component:default/hub-name"
+
+serve_fixture proposal-rows
+record proposal-rows targets "/api/v1/targets?limit=50"
+record proposal-rows dossier-pay-api "/api/v1/dossier?ref=api:default/pay-api"
+record proposal-rows proposal-pay-api "/api/v1/proposal?ref=api:default/pay-api"
+record proposal-rows dossier-ledger "/api/v1/dossier?ref=resource:default/ledger"
+record proposal-rows proposal-ledger "/api/v1/proposal?ref=resource:default/ledger"
+# What a service answers for a route it does not have, as one older than the plugin does.
+record problems route-not-found "/api/v1/no-such-route"
 
 # generated-large (fixtures/README.md): two pages of five targets, whole. A page holds the
 # facets of its snapshot and the groups its rows cite, and nothing that grows with the

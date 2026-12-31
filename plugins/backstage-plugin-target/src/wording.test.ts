@@ -68,7 +68,13 @@ describe('the static text of the plugin', () => {
   });
 
   it('never calls the service by its own address', () => {
-    expect(occurrences(/https?:\/\/(?!backstage\.io)/)).toEqual([]);
+    // The one address in the source: the documentation, for a link and never for a request.
+    expect(occurrences(/https?:\/\/(?!backstage\.io)/)).toEqual([
+      "documentation.ts:6: export const COMPLETE_A_DRAFT_URL = 'https://chussenot.github.io/target/how-to/export-a-proposal/';",
+    ]);
+    expect(
+      occurrences(/COMPLETE_A_DRAFT_URL/).filter(line => !/: (import|export) /.test(line)),
+    ).toEqual([expect.stringMatching(/DraftYaml\.tsx:\d+: <Link href=/)]);
     expect(occurrences(/TARGET_API_TOKEN|Bearer /)).toEqual([]);
   });
 });

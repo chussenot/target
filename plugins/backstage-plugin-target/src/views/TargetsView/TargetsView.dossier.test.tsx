@@ -11,6 +11,7 @@ import bridgeDossier from '../../__testUtils__/recorded/bridge/dossier-l1.json';
 import bridgeTargets from '../../__testUtils__/recorded/bridge/targets.json';
 import bridgeWhatIf from '../../__testUtils__/recorded/bridge/whatif-l1.json';
 import passThrough from '../../__testUtils__/recorded/library-pass-through/targets.json';
+import routeNotFound from '../../__testUtils__/recorded/problems/route-not-found.json';
 import snapshotNotHeld from '../../__testUtils__/recorded/problems/snapshot-not-held.json';
 import dbDossier from '../../__testUtils__/recorded/shared-database/dossier-db.json';
 import sharedDatabase from '../../__testUtils__/recorded/shared-database/targets.json';
@@ -38,7 +39,9 @@ const select = async (name: string) =>
   userEvent.click(await screen.findByRole('link', { name }));
 
 describe('TargetsView, the dossier panel and the what-if', () => {
-  const server = setupServer();
+  // These tests are about the rest of the panel. The service they replay is one without the
+  // proposal route, as an older one is: the panel must be whole on it.
+  const server = setupServer(replay('/proposal', () => problem(routeNotFound)));
   registerMswTestHooks(server);
 
   // Spec topology-visualization, "Dossier panel".

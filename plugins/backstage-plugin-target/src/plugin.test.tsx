@@ -7,9 +7,10 @@ import userEvent from '@testing-library/user-event';
 import { setupServer } from 'msw/node';
 import plugin from '.';
 import dossier from './__testUtils__/recorded/shared-database/dossier-db.json';
+import routeNotFound from './__testUtils__/recorded/problems/route-not-found.json';
 import neighborhood from './__testUtils__/recorded/shared-database/neighborhood-db.json';
 import sharedDatabase from './__testUtils__/recorded/shared-database/targets.json';
-import { replay, testApi, type Seen } from './__testUtils__/api';
+import { problem, replay, testApi, type Seen } from './__testUtils__/api';
 
 jest.mock('./components/GraphCanvas/cytoscape', () =>
   jest.requireActual('./__testUtils__/fakeCytoscape').fakeCytoscapeModule(),
@@ -66,6 +67,32 @@ describe('the TARGET plugin', () => {
     expect(screen.getAllByRole('link', { name: 'TARGET' }).length).toBeGreaterThan(0);
   });
 
+  // Spec topology-visualization, "Experiments section in the dossier panel".
+  it('Still two views', async () => {
+    server.use(replay('/targets', sharedDatabase));
+    await renderTestApp({
+      features: [plugin],
+      apis: [testApi()],
+      initialRouteEntries: ['/target/targets'],
+    });
+
+    // The table is there, and with it the link of the view to the explorer.
+    await screen.findByRole('link', { name: 'db' });
+    expect(Object.keys(plugin.routes).sort()).toEqual(['explorer', 'root', 'targets']);
+    expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual([
+      'Targets',
+      'Topology Explorer',
+    ]);
+    expect(
+      new Set(
+        screen
+          .getAllByRole('link')
+          .map(link => link.getAttribute('href') ?? '')
+          .filter(href => /^\/target(\/|$)/.test(href) && !href.includes('?')),
+      ),
+    ).toEqual(new Set(['/target', '/target/explorer']));
+  });
+
   it('Explorer has its own address', async () => {
     const seen: Seen[] = [];
     server.use(replay('/graph/neighborhood', neighborhood, seen));
@@ -89,6 +116,7 @@ describe('the TARGET plugin', () => {
       replay('/targets', sharedDatabase),
       replay('/dossier', dossier, seen),
       replay('/graph/neighborhood', neighborhood, seen),
+      replay('/proposal', () => problem(routeNotFound)),
     );
     await renderTestApp({
       features: [plugin],

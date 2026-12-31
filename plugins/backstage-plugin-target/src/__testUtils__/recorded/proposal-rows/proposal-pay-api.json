@@ -1,0 +1,48 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "a77a364309dc99538b3c49b7ccc22289ac1a9239bc8924af11e9962256a1f013",
+    "firstIngestedAt": "2026-12-30T23:55:22.646Z",
+    "lastSeenAt": "2026-12-30T23:55:22.646Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "outcome": "refusal",
+    "reason": "multi-provider-api",
+    "explanation": "`api:default/pay-api` has 2 declared providers: `component:default/pay-a`, `component:default/pay-b`. The catalog does not say whether either one suffices.",
+    "targetRef": "api:default/pay-api",
+    "label": "shared-api",
+    "ids": [
+      "component:default/pay-a",
+      "component:default/pay-b"
+    ]
+  }
+}

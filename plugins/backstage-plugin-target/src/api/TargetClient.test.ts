@@ -13,6 +13,7 @@ import overview from '../__testUtils__/recorded/shared-database/overview.json';
 import dossier from '../__testUtils__/recorded/shared-database/dossier-db.json';
 import targets from '../__testUtils__/recorded/shared-database/targets.json';
 import whatIf from '../__testUtils__/recorded/shared-database/whatif-db.json';
+import proposal from '../__testUtils__/recorded/workload-hints/proposal-hub-selector.json';
 import {
   API_URL,
   PROXY_URL,
@@ -86,6 +87,47 @@ describe('TargetClient', () => {
       expect(request.method).toBe('GET');
       expect(request.url.href.startsWith(`${PROXY_URL}/target/`)).toBe(true);
     }
+  });
+
+  it('asks for the draft of one target, as JSON and as YAML, by GET', async () => {
+    const seen: Seen[] = [];
+    server.use(
+      replay(
+        '/proposal',
+        url =>
+          url.searchParams.get('format') === 'yaml'
+            ? new Response('kind: ResilienceExperimentProposal\n', {
+                headers: { 'content-type': 'application/yaml' },
+              })
+            : proposal,
+        seen,
+      ),
+    );
+    const request = {
+      ref: 'component:default/hub-selector',
+      label: 'potential-spof',
+      snapshot: 'abc',
+    } as const;
+
+    await expect(
+      testClient().getProposal({ ref: request.ref, snapshot: 'abc' }),
+    ).resolves.toEqual(proposal);
+    await expect(testClient().getProposalYaml(request)).resolves.toBe(
+      'kind: ResilienceExperimentProposal\n',
+    );
+
+    expect(seen.map(({ method, url }) => [method, url.pathname, url.search])).toEqual([
+      [
+        'GET',
+        '/api/proxy/target/api/v1/proposal',
+        '?ref=component%3Adefault%2Fhub-selector&snapshot=abc',
+      ],
+      [
+        'GET',
+        '/api/proxy/target/api/v1/proposal',
+        '?ref=component%3Adefault%2Fhub-selector&label=potential-spof&snapshot=abc&format=yaml',
+      ],
+    ]);
   });
 
   it('asks for the declared dependency path from one entity to another, by GET', async () => {
