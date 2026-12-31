@@ -3,7 +3,7 @@ title: "ADR 0028: A package travels over GET as one JSON document of files and h
 description: "Decides how the routes of change brief §10 return a proposal, a package and a refusal, adds two exceptions to the response envelope, and keeps ADR 0007."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0028: A package travels over GET as one JSON document of files and hashes, and the plugin gets a section, not a third view
@@ -26,7 +26,7 @@ question 14, run against the proxy router of Backstage 1.58.0 with a stand-in au
 - The lock has no archive crate, and an archive is byte-identical only with fixed times,
   owners, modes and order.
 
-Not run: a download in a browser; the routes themselves.
+Run since: the routes, and a download in Chromium through the proxy, by the browser test of task 5.9.
 
 ## Decision
 
@@ -81,7 +81,7 @@ section has been used.
 
 ## Consequences
 
-- `architecture.md` §7 lists five exceptions to the envelope once this ships.
+- `architecture.md` §7 lists five exceptions to the envelope.
 - A draft is computed on request for one target, from the whole dossier in memory, not from
   the bounded one the dossier route returns. No route drafts in bulk (brief §4.5).
 - An edge has no dossier, and `proposal draft` takes an entity ref. So that the refusal for

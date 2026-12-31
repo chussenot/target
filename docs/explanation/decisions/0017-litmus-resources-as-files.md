@@ -3,7 +3,7 @@ title: "ADR 0017: TARGET may generate Litmus resources as files, and nothing mor
 description: "Reverses one item of the exclusions of brief §2; the rest of the list stands."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0017: TARGET may generate Litmus resources as files, and nothing more
@@ -53,7 +53,7 @@ When each text changes:
 | Text | Changes when | Why |
 |---|---|---|
 | Brief §2 | Gate 3 approves: done on 2026-12-30 | it states intent |
-| README, `CLAUDE.md`, the boundaries in [architecture](../architecture.md) | the capability ships | they state facts |
+| README, `CLAUDE.md`, the boundaries in [architecture](../architecture.md) | the capability ships: the README and the architecture done on 2026-12-31, `CLAUDE.md` still to change | they state facts |
 
 ## Alternatives
 
