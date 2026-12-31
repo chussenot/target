@@ -1,0 +1,64 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+    "firstIngestedAt": "2026-12-31T00:46:58.517Z",
+    "lastSeenAt": "2026-12-31T00:46:58.517Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "proposals": [
+      {
+        "file": "markup-title.yaml",
+        "id": "tgt-hub-selector-97126965a5",
+        "digest": "46cce5213481bbb0052ab074bd8582a5f57d451f37548c88daa3d747343b39e0",
+        "title": "<img src=x onerror=alert(1)> <b>hub-selector</b>",
+        "targetRef": "component:default/hub-selector",
+        "labelId": "potential-spof",
+        "completeness": {
+          "outcome": "complete",
+          "reasons": []
+        },
+        "origin": {
+          "outcome": "current",
+          "proposalSnapshotId": "5f2b4a1c9d8e7f60514233241506f7e8d9cabbacbdcedff00112233445566778",
+          "servedSnapshotId": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+          "differences": [],
+          "notCompared": "Workload hints are not compared: the Kubernetes annotations a proposal copied, its namespace or its selector, may no longer be what the catalog declares while its origin is `current`."
+        },
+        "results": []
+      }
+    ],
+    "resultsWithoutProposal": [],
+    "duplicates": [],
+    "unread": []
+  }
+}
