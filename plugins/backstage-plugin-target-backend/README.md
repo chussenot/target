@@ -12,7 +12,8 @@ reaches through the MCP Actions backend of a Backstage instance, for the release
 `backstage/backstage.json`. The requirements are the spec `agent-tools` of the change
 `agent-tools`; the decisions are ADR 0029 to 0033.
 
-**It is not finished**: it registers `get-snapshot` alone, of the ten actions of the spec.
+**It is not finished**: it registers six of the ten actions of the spec. The what-if and the three on
+proposals are missing.
 
 ## Configuration
 
@@ -33,11 +34,24 @@ target:
 - are closed to a user without the permission `target.analysis.read`, which the package exports
   as `targetAnalysisReadPermission` for a policy. The registry checks it, and the function a
   second time. The policy is never asked about a static token ([ADR 0032](../../docs/explanation/decisions/0032-agent-authorization.md));
+- hold at most 30,000 characters of compact JSON ([ADR 0033](../../docs/explanation/decisions/0033-agent-actions-and-answers.md)).
+  Over it, the limit of the action is halved until the answer fits; what does not fit at 1 is refused with its
+  size, its route and its command. `listLimit` in the answer gives the parameter, the limit applied and whether the budget
+  lowered it; `cut` gives the path, the number returned and the exact total of each list the plugin shortened;
 - leave one record in the log of the plugin for each call that reaches them: the action, the
   principal, the snapshot, the duration, and the reason of a failure. No other parameter is logged.
 
+| Action | Route | Limit | Left out or cut by the plugin |
+|---|---|---|---|
+| `get-snapshot` | `snapshots` | none | nothing |
+| `get-coverage` | `coverage` | `listLimit`, 1 to 100, default 10 | every list of `data` is cut |
+| `list-targets` | `targets` | `limit`, 1 to 25, default 10 | `facets`, `groups`, `rule` and `evidence` of a label; no row is cut |
+| `get-dossier` | `dossier` | `listLimit`, 1 to 100, default 10 | `parts` and `ids` of a question and an unknown; `surfaces.apis` and `surfaces.resources` are cut |
+| `get-neighbourhood` | `graph/neighborhood` | `limit`, 1 to 100, default 100 | nothing: the service shortens it |
+| `find-path` | `graph/path` | none | nothing |
+
 To add one: a file in `src/actions/` that gives a name, a title, a description, the parameters,
-the route with its query, and what is kept of the answer; a line in `src/actions/index.ts`.
+the route with its query, the parameter that bounds its lists, and what is kept of the answer; a line in `src/actions/index.ts`.
 `src/plugin.test.ts` then checks its description and its parameters with the others.
 
 ## The client
@@ -66,7 +80,7 @@ code for the log of the plugin.
 |---|---|
 | `config.d.ts`, `src/config.ts` | the schema of the configuration, and its reader |
 | `src/plugin.ts`, `src/permissions.ts` | the plugin, and its one permission |
-| `src/actions/` | `registerReadAction.ts`, the parameters actions share, and one file per action |
+| `src/actions/` | `registerReadAction.ts`, `reduction.ts` with the budget, the parameters and the sentences actions share, and one file per action |
 | `src/client/generated/openapi.ts` | the types of every API document, generated: never edited |
 | `src/client/types.ts` | the routes the client reads, their queries and answers. No shape is written by hand |
 | `src/client/client.ts`, `errors.ts` | the client, and its table of errors |

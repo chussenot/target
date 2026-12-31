@@ -166,6 +166,22 @@ tool name. `coreServices.auditor` and the logger are available to the plugin.
 | `get-snapshot` | 803 | not needed |
 | `list-proposals`, one stored | 1,386 | lists cut |
 
+**Sizes of the actions as built (run, 2026-12-31, tasks 2.3 to 2.5).** The registered actions against `target serve`
+0.3.1, a release build, on `real-catalog`: 166 hubs, the first 40 targets by fan-in, fan-out, blast radius, exposure
+and betweenness. "Whole" is the route without the limit of the tool: 500 for a dossier and a neighbourhood, the same page for the targets.
+
+| Call | Largest, whole | Largest, given | Lowest limit applied | Lowered by the budget | Withheld |
+|---|---:|---:|---:|---:|---:|
+| `get-coverage` | 681,331 | 18,504 | 5 of 10 | 1 of 1 | 0 |
+| `get-coverage`, `listLimit` 100 | 681,331 | 22,411 | 6 of 100 | 1 of 1 | 0 |
+| `list-targets`, 10 rows, 5 orders | 54,929 | 12,702 | 10 of 10 | 0 of 5 | 0 |
+| `list-targets`, 25 rows, 5 orders | 113,529 | 28,190 | 25 of 25 | 0 of 5 | 0 |
+| `get-dossier` | 211,134 | 29,192 | 2 of 10 | 8 of 166 | 0 |
+| `get-dossier`, `listLimit` 100 | 211,134 | 29,891 | 3 of 100 | 85 of 166 | 0 |
+| `get-neighbourhood`, depth 1 and 3, `both` and `dependents` | 126,776 | 27,254 | 100 of 100 | 0 of 664 | 0 |
+
+Every value of the coverages and of the dossiers was at its place in the whole document.
+
 A stored proposal can hold 262,144 bytes: the independent review stored a valid one that was answered in 87,700.
 A dossier cuts most of its lists itself and puts the exact count beside them, but returns
 `surfaces.apis` and `surfaces.resources` whole: three hubs of 166 stay over 30,000 at `listLimit=1`.
