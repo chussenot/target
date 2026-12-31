@@ -1,6 +1,6 @@
 ---
 title: TARGET architecture
-description: Context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model and deployment. Approved at Gate 1, then kept in step with what was built.
+description: Context, boundaries, components, data flow, canonical schema, metric catalogue, API contract, security model, deployment and the documents of an experiment proposal. Approved at Gates 1 and 3, then kept in step with what was built.
 audience: contributors
 status: approved
 updated: 2026-12-31
@@ -8,20 +8,16 @@ updated: 2026-12-31
 
 # TARGET architecture
 
-Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)). Since then it has
-been corrected where the implementation settled what the proposal left open: the sections say
-what is built. Intent is in [the brief](brief.md); evidence is in [studies](studies/index.md); each
-decision has an [ADR](decisions/index.md). Where this document and the brief differ, the difference is an
-ADR and is listed in the gate packet. Risks are in [risks.md](risks.md).
-
-[§12](#12-experiment-proposals-approved-at-gate-3-built-in-part) is the exception: it describes the
-change of [the change brief](brief-experiment-proposals.md), which Gate 3 approved on
-2026-12-30 ([the gate packet](reviews/gate-3.md)) and of which the five commands
-and the four routes are built, and of the view the draft.
-Sections 1 to 11 say nothing of it but the crates, and stay true until it ships.
+Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)), and at Gate 3 on
+2026-12-30 for the experiment proposals ([the gate packet](reviews/gate-3.md)). The sections say
+what is built. Intent is in [the brief](brief.md) and [the change brief](brief-experiment-proposals.md);
+evidence is in [studies](studies/index.md); each decision has an [ADR](decisions/index.md). Where this
+document and a brief differ, the difference is an ADR and is listed in a gate packet. Risks are in
+[risks.md](risks.md).
 
 Pinned versions: Rust 1.100.1, rustworkx-core 0.18.1 (test oracle only), Backstage 1.58.0
-(catalog-backend 4.1.0, React 18.3.1), Node 26, Cytoscape.js 3.35.1.
+(catalog-backend 4.1.0, React 18.3.1), Node 26, Cytoscape.js 3.35.1, Litmus 3.33.0
+(`litmuschaos.io/v1alpha1`, operator mode).
 
 ## 1. Context
 
@@ -38,17 +34,57 @@ flowchart LR
   CLI -->|by-query, read-only token| CAT
   SRV --> VOL[(snapshot files)]
   CLI --> VOL
+  CLI -->|drafts, packages, results: files| DIR[(proposals directory)]
+  DIR -->|read only| SRV
 ```
 
-TARGET reads the catalog and nothing else. It writes only its own snapshot files. It has no
-write endpoint and executes nothing.
+TARGET reads the catalog, its own snapshot files and the files of the experiment proposals it is given.
+The service writes snapshot files and nothing else. The command line also writes a package where the
+caller says, and a result beside its proposal.
+
+### From a label to a result
+
+```mermaid
+flowchart LR
+  LAB[label on a target] --> DOS[dossier]
+  DOS --> DRAFT[draft]
+  DRAFT -->|a person completes and merges a file| PROP[proposal file]
+  PROP --> PKG[package]
+  PKG -->|someone else applies and starts it| RUN[run on a cluster]
+  RUN -->|someone exports the ChaosResult| RES[result file]
+  RES -.->|shown beside, never merged into| LAB
+```
+
+TARGET computes the draft, validates the proposal file, renders the package and turns an exported
+ChaosResult into a result file. Completing, applying, starting and exporting are done by people,
+outside TARGET. One fault, pod deletion; one hypothesis, of kind `replica-tolerance`: the target keeps
+answering while one of its pods is deleted; one platform, Litmus. The Litmus package is
+"exported, run once on kind; not yet run by the operator".
+
+### Boundaries
+
+**TARGET executes nothing.** It opens no connection to a cluster, holds no kubeconfig, and offers no
+control that applies, starts, schedules, stops or approves
+([ADR 0017](decisions/0017-litmus-resources-as-files.md)). Deliberately not built:
+
+- A write route, a store of proposals in the service, a recorded approval.
+- Any fault but pod deletion; the dependent-tolerance hypothesis; drafts for edges, cycles,
+  multi-provider APIs.
+- ChaosCenter mode; a second platform; an abstraction over platforms.
+- Headers, tokens or secrets in a probe.
+- A ServiceAccount, Role or RoleBinding in a package.
+- Bulk generation; a third view; an archive built by the service.
+- Workload hints in `content` of the snapshot.
+- Any effect of a result on a label, a rank or a dimension.
+- Datadog, in any form.
 
 ## 2. Components and crate boundaries
 
 ```mermaid
 flowchart TB
   subgraph target-cli [crate target-cli: binary target]
-    CMD[cli: ingest coverage targets dossier whatif diff serve]
+    CMD[cli: ingest coverage targets dossier whatif diff proposal result serve]
+    FIL[proposals directory, package and result files]
     CC[catalog client]
     ST[snapshot store]
     HTTP[http server and refresh loop]
@@ -64,7 +100,15 @@ flowchart TB
     DOS[dossier JSON and Markdown]
     COV[coverage]
     WI[what-if and diff]
+    GEN[proposal: hints, draft or refusal, origin comparison]
     DTO[dto: response types shared by CLI and HTTP]
+  end
+  subgraph target-proposal [crate target-proposal: no IO, no clock]
+    CON[contract, schema, validation, id, digest, canonical JSON]
+  end
+  subgraph target-litmus [crate target-litmus: no IO, no clock]
+    PKG[package: engine, vendored fault file, README]
+    RUN[reading of a ChaosResult]
   end
   CMD --> CC --> NORM
   NORM --> APIP
@@ -77,17 +121,25 @@ flowchart TB
   PROJ --> WI
   CMD --> DTO
   HTTP --> DTO
+  DOS --> GEN --> CON
+  MODEL --> CON
+  CMD --> FIL --> CON
+  HTTP --> FIL
+  CMD --> PKG --> CON
+  HTTP --> PKG
+  CMD --> RUN --> CON
 ```
 
 | Crate | Depends on | Must not depend on |
 |---|---|---|
 | `target-core` | `target-proposal`, for canonical JSON and the types of a draft; serde, serde_json, rayon, thiserror, the four definition parsers (serde_json, serde-saphyr, protox-parse, apollo-parser), the schema derives of utoipa on the response types (rustworkx-core and petgraph in tests only, as an oracle) | `target-litmus`, tokio, reqwest, axum, std::fs, std::net, system time |
-| `target-cli` | `target-core`, `target-proposal`, `target-litmus`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle | |
-| `target-proposal` | serde, serde_json, serde-saphyr, schemars, sha2, thiserror (jsonschema in tests only). Owns the types of a proposal, their YAML and JSON readers, their YAML writer, their JSON Schema and their validation, and canonical JSON and SHA-256, behind every snapshot id; `target-core` re-exports them ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)) | any crate of TARGET; std::fs, std::net, system time |
-| `target-litmus` | `target-proposal`, serde, serde-saphyr, thiserror (jsonschema, serde_json and serde_yaml_ng in tests only). Owns the export of a complete proposal: the engine, the vendored fault file, the manifest and the README ([§12.6](#126-the-package)) | any other crate of TARGET, a Kubernetes client; std::fs, std::net, system time |
+| `target-cli` | `target-core`, `target-proposal`, `target-litmus`, tokio, reqwest (rustls), axum on hyper, clap, utoipa, tracing, subtle, sha2. Owns every read and write of a file, the proposals directory included | |
+| `target-proposal` | serde, serde_json, serde-saphyr, schemars, sha2, thiserror (jsonschema in tests only). Owns the types of a proposal, a result and a package manifest, their YAML and JSON readers, their YAML writer, their JSON Schema and their validation, and canonical JSON and SHA-256, behind every snapshot id; `target-core` re-exports them ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)) | any crate of TARGET; std::fs, std::net, system time |
+| `target-litmus` | `target-proposal`, serde, serde_json, serde-saphyr, thiserror (jsonschema and serde_yaml_ng in tests only). Owns the export of a complete proposal ([§12.6](#126-the-package)) and the reading of an exported ChaosResult ([§12.7](#127-results)) | any other crate of TARGET, a Kubernetes client; std::fs, std::net, system time |
 | `target-fixtures` | serde_json | anything of the product: it is the seeded generator of `generated-large` and `generated-dense`, a development dependency of `target-cli` and never in the binary |
 
-`scripts/crate-deps.sh` holds the rules between the crates of TARGET, in `check`.
+`scripts/crate-deps.sh` holds the rules between the crates of TARGET, in `check`, and `deny.toml` bans
+the Kubernetes client crates ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)).
 
 The frontend is a separate package, `backstage-plugin-target` (npm scope `@internal`), in
 `plugins/`. Its TypeScript types are generated from the OpenAPI document.
@@ -125,6 +177,39 @@ and logs why ([ADR 0004](decisions/0004-catalog-access.md)).
 
 `target ingest --from-file` feeds entity YAML or a canonical graph file into the same
 `normalize` step. Fixtures and the mock catalog server use it.
+
+### A proposal
+
+```mermaid
+sequenceDiagram
+  participant P as person
+  participant T as target
+  participant G as proposals directory
+  participant K as cluster of someone else
+  P->>T: proposal draft, an entity ref and a label
+  T->>T: dossier of the target, raw entity, rule table of ADR 0024
+  T-->>P: a draft with the source of each field, or a typed refusal
+  P->>G: completes the file, review and merge
+  P->>T: proposal validate, proposal export
+  T-->>P: a package, or a typed refusal and no file
+  P->>K: applies the package, starts the engine, exports the ChaosResult
+  P->>T: result attach
+  T->>G: one result file beside the proposal
+  T->>G: serve reads the directory, never writes
+```
+
+| Step | Input | Output | Deterministic in |
+|---|---|---|---|
+| Generation (`target-core`) | the dossier, built in memory with whole lists; the raw entity of the target, or of the single provider of an API; the analysis configuration | a draft, or a refusal with a reason id | the snapshot file, the tool version, the analysis configuration |
+| Validation (`target-proposal`) | one file | valid or not; complete or each reason it is not | the file |
+| Export (`target-litmus`) | a complete proposal; the allow-list of environments | a package, or a refusal; never a partial package | the file, the tool version, the allow-list |
+| Attachment (`target-cli`) | the proposal file, a ChaosResult file, optionally the ChaosEngine file | a result file | the three files |
+| Status (`target-cli`) | the directory, the served snapshot | completeness, origin, results | the directory, the snapshot, the analysis configuration |
+
+No step reads a clock. A draft is computed for one target on request; nothing drafts in bulk.
+
+Which labels give a draft, and which are refused:
+[Experiment proposals](../reference/experiment-proposals.md#which-labels-give-a-draft).
 
 ## 4. Canonical schema
 
@@ -271,7 +356,7 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 
 | Rule | Detail |
 |---|---|
-| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data`. `lastSeenAt` is carried over HTTP only. Three exceptions: `openapi.json` has no envelope; the sections of a dossier stand beside `snapshot` and `analysis`, without `data`; the diff compares two snapshots and names them `from` and `to` |
+| Envelope | Every response: `snapshot: {id, firstIngestedAt, lastSeenAt, toolVersion}`, `analysis: {excludedTypes, excludedCounts, thresholds}`, then `data`. `lastSeenAt` is carried over HTTP only. Five exceptions: `openapi.json` has no envelope; the sections of a dossier stand beside `snapshot` and `analysis`, without `data`; the diff compares two snapshots and names them `from` and `to`; a package and the results of a proposal depend on no snapshot and carry `toolVersion` alone |
 | Snapshot pinning | Optional `snapshot=<id>` on every endpoint. `serve` keeps the current and the previous analysis in memory, so a view made of several requests can stay on one snapshot across a refresh |
 | Refs | Query parameters only |
 | Pagination | `limit` (default 50, max 500) and an opaque `cursor` bound to a snapshot id. A cursor for a snapshot no longer in memory returns `410 Gone` |
@@ -280,6 +365,8 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 | Dossier | `format=json` or `md`. Over HTTP `listLimit` (1 to 500, default 20) bounds every list that stands beside its count; the count stays the exact size of the whole list. The command output keeps whole lists |
 | Neighborhood | `depth` max 3, at most 500 elements, `truncated: true` and per-node `hiddenNeighbors` counts when capped |
 | What-if | At most 50 `remove` and `removeEdge` values; concurrent what-if requests are limited |
+| Proposals | `proposals`, `proposal`, `proposal/package` and `results` ([HTTP API](../reference/http-api.md)). The service reads `--proposals-dir` and never writes there; without it, drafts are still answered ([ADR 0020](decisions/0020-proposals-are-files.md)). It exports with the operator's allow-list, which no request can widen. A proposal as `format=yaml` is the file itself, with no envelope |
+| Refusals | A label that gives no draft and a proposal that cannot be exported are answers: `200` with a typed body ([ADR 0028](decisions/0028-package-as-one-json-document.md)) |
 | Errors | RFC 9457 problem JSON; unknown ref is `404`; invalid parameter is `400` |
 | Health | `/healthz` and `/readyz` need no token and expose nothing but status |
 | Contract | The OpenAPI document is generated from the handlers (utoipa); a test compares it with the committed copy from which the plugin types are generated. The schemas of a proposal in it are those of its published JSON Schema ([ADR 0019](decisions/0019-rust-types-are-the-schema.md)) |
@@ -290,9 +377,11 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 |---|---|
 | Catalog credential | Static token restricted to `catalog.entity.read`. From the environment only. Never logged, never in a snapshot. Type wrapped so that `Debug` prints nothing |
 | Inbound access | With `TARGET_API_TOKEN` set, every `/api/` request needs it (constant-time comparison). Without it, `serve` refuses to bind to anything but loopback |
-| Methods | GET only; the Backstage proxy also allows only GET (refused methods return 404) |
-| Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](decisions/0008-service-token-visibility.md)) |
-| Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](decisions/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API |
+| Methods | GET only; the Backstage proxy also allows only GET (refused methods return 404). No route writes or executes |
+| Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](decisions/0008-service-token-visibility.md)) and every stored proposal: namespaces, selectors, in-cluster addresses, service account names |
+| Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](decisions/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API. Proposal files, result files and exported ChaosResults are untrusted too: closed types, the limits of the YAML reader, a bound on count and size |
+| Credentials in a proposal | None. A proposal and a package hold no secret, token or header; a URL with user information or a query is refused |
+| Kubernetes permissions | TARGET needs none, creates none and ships none. The README of a package lists the eleven rules Litmus publishes for pod deletion |
 | Data at rest | Snapshots hold the whole catalog minus definitions, and dossiers rank what is most consequential to lose. The volume needs the same protection as the catalog database. On Unix the store creates its directories with the mode `0700` and its files with `0600`: only the user that ran the ingest reads them, so a `target` command or service run as another user on the same data directory is refused by the system. A data directory that already exists keeps its mode (a mount point is the operator's), and files written before this rule keep theirs: tighten those by hand. Nothing is encrypted |
 | Logs | Structured JSON; no response bodies from the catalog; no entity payloads |
 | Supply chain | `cargo deny` (advisories, licenses) in `mise run check`; serde-saphyr pinned exactly |
@@ -343,13 +432,17 @@ flowchart TB
   takes no lock to enforce it ([R27](risks.md)). `Recreate` avoids two pods on one volume.
 - Without a volume, history is lost on restart and the current snapshot is rebuilt from the
   catalog; `/readyz` stays `503` until then.
+- A proposals directory is an optional read-only mount, `deploy/kubernetes/proposals`. TARGET fills none:
+  how it is filled is the operator's choice, with a price
+  ([ADR 0020](decisions/0020-proposals-are-files.md), [R42](risks.md)).
 - Retention: keep the newest `N` snapshots by last-seen time (default 30), plus the latest and
   the one a running service serves. Every catalog change creates a full file, so retention is
   required, not optional.
 - Probes go to `/healthz` and `/readyz` directly, not through the proxy.
 - Configuration by flags and environment: catalog URL, tokens, listen address, data directory,
   refresh interval, collapse threshold, excluded types, label thresholds, platform entities,
-  retention, worker threads, what-if concurrency, log level, and the Backstage app base URL
+  retention, worker threads, what-if concurrency, the proposals directory, the environments an export
+  is allowed for, log level, and the Backstage app base URL
   used for entity links in dossiers. The two tokens have no flag: environment only.
 
 ## 10. Frontend
@@ -359,6 +452,12 @@ flowchart TB
 - Targets view: table, facets, dossier panel, what-if. Topology Explorer: Cytoscape.js canvas
   with dagre, loaded lazily, one instance owned by a `useRef`/`useEffect` wrapper, colors from
   the Backstage theme ([ADR 0006](decisions/0006-cytoscape.md)).
+- An **Experiments** section, last in the dossier panel of the Targets view, for the selected target. No
+  third view: [ADR 0007](decisions/0007-two-views.md) stands. Label, proposal, package and result are
+  four blocks. A draft shows the source of each field and is completed in a file, outside the plugin; a
+  stored proposal shows its three facts side by side; a package is previewed and its files saved from a
+  `Blob`, so the proxy configuration does not change; the results stand beside the labels with their
+  limits. No control writes or executes ([the plugin](../reference/plugin.md)).
 - TARGET links to the Catalog Graph plugin for free-form relation browsing and does not rebuild
   its filters ([plugin study](studies/backstage-plugin.md)).
 - Development: the test application of `backstage/` ([harness](../reference/harness.md)): the app with the
@@ -379,113 +478,26 @@ flowchart TB
 | The proxy path and the two views | `mise run e2e`, Chromium through the Backstage proxy; `mise run demo`, point 10 |
 | The image and the manifests | `mise run smoke`, on the kind cluster; not in `check`, not in CI |
 
-## 12. Experiment proposals (approved at Gate 3, built in part)
+For the experiment proposals ([change brief](brief-experiment-proposals.md) §11):
 
-**Of this section, the contract, the generation of a draft, the export, the results and the computed
-status are built:** the two new crates of §12.2, all of §12.4 to §12.7, the five commands of §12.8,
-`mise run schema` and `mise run litmus`
-([reference](../reference/experiment-proposals.md)). So are the four
-routes, over a proposals directory the service only reads. The proposals directory of a
-deployment (§12.10) is an optional read-only mount; TARGET fills none. The plugin section (§12.9) shows
-the drafts, the stored proposals, the packages and the results. The text below is the design of
-[the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
-([the gate packet](reviews/gate-3.md), "Outcome"). Its
-decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to
-[0028](decisions/0028-package-as-one-json-document.md), approved, five of them confirmed
-and amended by the runs of task 3.3 on kind; its evidence is five
-studies ([operator mode](studies/litmus-operator-mode.md),
-[pod deletion](studies/litmus-pod-delete-semantics.md),
-[confirmations](studies/litmus-confirmations.md),
-[contract mechanics](studies/proposal-contract-mechanics.md),
-[hints and downloads](studies/workload-hints-and-downloads.md)); its risks are R35 to R50, and R51 to R59 from the review of Gate 3.
-When a part ships, it moves into the section above that it changes, and leaves this one.
+| Item | Where |
+|---|---|
+| Fixtures with Kubernetes annotations, one per label and per source | `workload-hints`, `workload-hints-changed`, `proposal-rows`; the shape fixtures keep no annotation |
+| Golden drafts and packages | `fixtures/proposals/` |
+| Determinism of drafts and exports; an incomplete proposal always refuses; one `inferred` field blocks | tests of `target-core`, `target-proposal` and `target-litmus` |
+| The dependency rule and the schema file | `check`: `scripts/crate-deps.sh`, the committed-copy test |
+| Manifests against the pinned CRDs | `check`, a test of `target-litmus`. The schemas accept anything directly under `.spec`: it catches wrong types, missing quotes and malformed probes, not a misspelt top-level field ([R36](risks.md)) |
+| Every existing document byte-identical | the golden files and fixtures that existed before the change |
+| Server-side dry run; a full run under Litmus 3.33.0 | `mise run litmus -- dry-run` and `mise run litmus-run`, on kind clusters of the harness, outside `check` ([R44](risks.md)) |
+| The eleven acceptance points | `mise run demo-proposals` |
 
-New pins: Litmus 3.33.0 (`litmuschaos.io/v1alpha1`, operator mode), schemars 1.2.3, the
-`serialize` feature of serde-saphyr 3.2.0.
+## 12. The documents of an experiment proposal
 
-### 12.1 What it adds, and what it does not
-
-```mermaid
-flowchart LR
-  LAB[label on a target] --> DOS[dossier]
-  DOS --> DRAFT[draft]
-  DRAFT -->|a person completes and merges a file| PROP[proposal file]
-  PROP --> PKG[package]
-  PKG -->|someone else applies and starts it| RUN[run on a cluster]
-  RUN -->|someone exports the ChaosResult| RES[result file]
-  RES -.->|shown beside, never merged into| LAB
-```
-
-TARGET computes the draft, validates the proposal file, renders the package and turns an
-exported ChaosResult into a result file. The two arrows that carry words are done by people,
-outside TARGET. It opens no connection to a cluster, holds no kubeconfig, and offers no
-control that applies, starts, schedules, stops or approves
-([ADR 0017](decisions/0017-litmus-resources-as-files.md)).
-
-One fault, pod deletion. One hypothesis, of kind `replica-tolerance`: the target keeps
-answering while one of its pods is deleted. One platform, Litmus.
-
-### 12.2 Crates
-
-```mermaid
-flowchart TB
-  CLI[target-cli: commands, routes, proposals directory, files]
-  CORE[target-core: graph, dossier, generation]
-  LIT[target-litmus: adapter, vendored fault file]
-  PROP[target-proposal: contract, schema, validation, id, digest, canonical JSON]
-  CLI --> CORE
-  CLI --> LIT
-  CLI --> PROP
-  CORE --> PROP
-  LIT --> PROP
-```
-
-| Crate | New role | Must not depend on |
-|---|---|---|
-| `target-proposal` (new) | the types of a proposal, a result and a package manifest; the JSON Schema; validation and completeness; the id and the digest; YAML and JSON; canonical JSON, moved here unchanged | any crate of TARGET; IO, a clock |
-| `target-litmus` (new) | a `CompleteProposal` and an export configuration in, a package out: the ChaosEngine from closed types of its own, the upstream ChaosExperiment byte for byte, the manifest, the README | `target-core`, `target-cli`, in any kind of dependency; a Kubernetes client; IO, a clock |
-| `target-core` | generation: a dossier, a raw entity and the analysis configuration in, a draft or a typed refusal out. Re-exports canonical JSON | `target-litmus` |
-| `target-cli` | the five commands, the four routes, reading the proposals directory, writing files where the caller says | |
-
-`scripts/crate-deps.sh` holds the table over `cargo metadata` in `check`, and `deny.toml` bans
-the Kubernetes client crates ([ADR 0018](decisions/0018-contract-and-adapter-crates.md)).
-
-### 12.3 Data flow
-
-```mermaid
-sequenceDiagram
-  participant P as person
-  participant T as target
-  participant G as proposals directory
-  participant K as cluster of someone else
-  P->>T: proposal draft, an entity ref and a label
-  T->>T: dossier of the target, raw entity, rule table of ADR 0024
-  T-->>P: a draft with the source of each field, or a typed refusal
-  P->>G: completes the file, review and merge
-  P->>T: proposal validate, proposal export
-  T-->>P: a package, or a typed refusal and no file
-  P->>K: applies the package, starts the engine, exports the ChaosResult
-  P->>T: result attach
-  T->>G: one result file beside the proposal
-  T->>G: serve reads the directory, never writes
-```
-
-| Step | Input | Output | Deterministic in |
-|---|---|---|---|
-| Generation (`target-core`) | the dossier, built in memory with whole lists; the raw entity of the target, or of the single provider of an API; the analysis configuration | a draft, or a refusal with a reason id | the snapshot file, the tool version, the analysis configuration |
-| Validation (`target-proposal`) | one file | valid or not; complete or each reason it is not | the file |
-| Export (`target-litmus`) | a complete proposal; the allow-list of environments | a package, or a refusal; never a partial package | the file, the tool version, the allow-list |
-| Attachment (`target-cli`) | the proposal file, a ChaosResult file, optionally the ChaosEngine file | a result file | the three files |
-| Status (`target-cli`) | the directory, the served snapshot | completeness, origin, results | the directory, the snapshot, the analysis configuration |
-
-No step reads a clock. A draft is computed for one target on request; nothing drafts in bulk.
-
-Which labels give a draft is the table of change brief §4.4: a Component carrying
-`potential-spof`, `fan-in-hub` or `transit-point`; an API carrying `shared-api` with exactly
-one declared provider, the draft being on the provider; a Resource carrying one of the three
-labels of a Component, when it declares workload hints. Every other case is a typed refusal:
-a multi-provider API, a Resource without declared workload hints, an edge, `cycle-member`, an
-API under another label than `shared-api`, a Resource under `shared-resource`.
+What the four documents hold and why they are shaped this way; their fields, bounds and messages are in
+the [reference](../reference/experiment-proposals.md). The rest of the change is in the sections above.
+The numbers start at 12.4 because the code cites them. The decisions are ADRs
+[0017](decisions/0017-litmus-resources-as-files.md) to
+[0028](decisions/0028-package-as-one-json-document.md); the risks are R35 to R61.
 
 ### 12.4 The contract
 
@@ -541,8 +553,7 @@ Nothing is stored. For each stored proposal, three facts, kept apart:
 
 "Approved" is the merge, where the files live. "Exported" is not a state: the export is a
 function. The comparison of origins reads `content` and cannot see a hint that changed in
-the catalog. The change brief says "origin drift"; this design says "origin: changed",
-because [drift](../reference/glossary.md) already means something else.
+the catalog.
 
 ### 12.6 The package
 
@@ -551,7 +562,7 @@ because [drift](../reference/glossary.md) already means something else.
 | `manifests/chaosengine.yaml` | generated: `engineState: stop`; `appns`, `applabel` with one equality requirement, `appkind`; the supplied service account; every tunable of pod deletion as a quoted string; for each probe an `SOT` precondition and a `Continuous` hypothesis probe, both stopping on failure; id, digest prefix and versions in labels, the whole digest, the refs and the snapshot id in annotations |
 | `manifests/chaosexperiment-pod-delete.yaml` | the upstream fault file of Litmus 3.33.0, unmodified, identified by its SHA-256. It names no namespace |
 | `package.json` | the files and their hashes, proposal id and digest, tool version, Litmus version, the environment |
-| `README.md` | the environment and "TARGET cannot tell which cluster this is applied to."; what applying does, one apply command per file with `-n`, the patch that starts, the patch that stops, how to export the result, what the cluster must already have, and the warnings |
+| `README.md` | the environment and "TARGET cannot tell which cluster this is applied to."; what applying does, one apply command per file with `-n`, the count of ready pods to make before the start, the patch that starts, the patch that stops, how to export the result, what the cluster must already have, and the warnings |
 
 Applying a package starts nothing. It does replace a `pod-delete` ChaosExperiment already in
 the namespace, and starts an engine that was waiting for one
@@ -569,8 +580,8 @@ environment not allowed, Litmus version mismatch. A refusal writes nothing.
 
 Offline, `check` validates the golden manifests against the vendored CRD schemas. Those
 schemas accept anything directly under `.spec`, so this catches wrong types, missing quotes
-and malformed probes, and not a misspelt top-level field: only the run on kind shows that a
-package works ([R36](risks.md)).
+and malformed probes, and not a misspelt top-level field: only a run shows that a package works
+([R36](risks.md)).
 
 ### 12.7 Results
 
@@ -584,86 +595,5 @@ name. It keeps the verdict as Litmus gave it and adds a reading:
 | `contradicts` | a hypothesis probe failed after the precondition passed, whether Litmus says `Fail` or `Stopped` |
 | `inconclusive` | aborted from outside, precondition failed, `Error`, or anything the table does not know |
 
-Structural evidence is declared and is an upper bound. A result was observed once, in one
-environment. They are separate types, separate documents and separate blocks in the plugin.
-A result changes no label, rank or dimension, and "Potential SPOF" stays "Potential".
-
-### 12.8 Commands and routes
-
-```text
-target proposal draft <entity-ref> [--label <id>]     a draft or a refusal; also takes an edge id, and refuses
-target proposal validate <file>                       schema and completeness
-target proposal export <file> --to litmus -o <dir> --allow-environment <name>
-target proposal status [<dir>]                        completeness, origin, results
-target result attach <proposal-file> --from <chaosresult> [--engine <chaosengine>]
-```
-
-| Route, `GET` only | Returns | Envelope of §7 |
-|---|---|---|
-| `/api/v1/proposals` | stored proposals with their status; filter by ref | yes |
-| `/api/v1/proposal` | `?id=` a stored one with its status; `?ref=&label=` a draft or a refusal; `format=json` or `yaml`, a refusal being JSON in both | yes, except a proposal as `format=yaml` |
-| `/api/v1/proposal/package` | `?id=`: one JSON document of the files with their hashes and text, or a refusal | no |
-| `/api/v1/results` | `?proposal=`: the results of that id | no |
-
-A refusal is a `200` with a typed body: it is the documented answer for most labels. The
-service reads `--proposals-dir` and never writes there; without it, drafts are still
-answered ([ADR 0020](decisions/0020-proposals-are-files.md)). The service exports with the
-operator's allow-list, which no request can widen. Existing routes, documents and command
-output change by addition only, and the dossier keeps its bytes
-([ADR 0028](decisions/0028-package-as-one-json-document.md)).
-
-New tasks: `mise run schema` rewrites the committed schema file and `check` only compares;
-a task outside `check` runs a package on the kind cluster under the pinned Litmus.
-
-### 12.9 The plugin
-
-An **Experiments** section in the dossier panel of the Targets view, for the selected
-target. No third view: [ADR 0007](decisions/0007-two-views.md) stands.
-
-- The draft, each field marked with its source, and what is missing.
-- The stored proposals of the target, with completeness, origin and results side by side.
-- The YAML to copy and a link to the how-to: completing a draft is a change to a file, made
-  outside the plugin.
-- The preview of the package and the download of each file, fetched through `fetchApi` and
-  saved from a `Blob`; the proxy configuration does not change.
-- The results, in a block of their own beside the labels, with the reading and its limits.
-- The sentence about the absent opt-in, beside the preview.
-
-No control writes or executes. Label, proposal, package and result are drawn as four
-different things.
-
-### 12.10 Security and deployment
-
-| Concern | Change |
-|---|---|
-| Methods | still `GET` only; no route is added for another method |
-| Untrusted input | proposal files, result files and exported ChaosResults join the catalog: closed types, the limits of the YAML reader, a bound on count and size; text is rendered, never HTML |
-| Credentials | none new in TARGET. A proposal and a package hold no secret, token or header; a URL with user information is refused |
-| Visibility | every signed-in user sees every stored proposal: namespaces, selectors, in-cluster addresses, service account names |
-| Data at rest | the proposals directory is mounted read-only; how it is filled is the operator's choice, with a price ([ADR 0020](decisions/0020-proposals-are-files.md), [R42](risks.md)) |
-| Kubernetes permissions | TARGET creates none and ships none. The README lists the eleven rules Litmus publishes for pod deletion |
-
-### 12.11 Deliberately not built
-
-- Applying, starting, scheduling, stopping or approving anything, from any interface.
-- A write route, a store of proposals in the service, a recorded approval.
-- Any fault but pod deletion; the dependent-tolerance hypothesis; drafts for edges, cycles,
-  multi-provider APIs.
-- ChaosCenter mode; a second platform; an abstraction over platforms.
-- Headers, tokens or secrets in a probe.
-- A ServiceAccount, Role or RoleBinding in a package.
-- Bulk generation; a third view; an archive built by the service.
-- Workload hints in `content` of the snapshot.
-- Any effect of a result on a label, a rank or a dimension.
-
-### 12.12 Verification
-
-| Change brief §11 item | Where |
-|---|---|
-| Fixtures with Kubernetes annotations, one per row of §4.4 and per source | new fixtures; the shape fixtures keep no annotation |
-| Golden drafts and packages | beside the fixtures |
-| Determinism of drafts and exports; an incomplete proposal always refuses; one `inferred` field blocks | property tests of `target-core` and `target-litmus` |
-| The dependency rule and the schema file | `check`: `scripts/crate-deps.sh`, the committed-copy test |
-| Manifests against the pinned CRDs | `check`, a test of `target-litmus`; covers about half of what can be wrong |
-| Every existing document byte-identical | the existing golden files and fixtures, unchanged |
-| Server-side dry run; a full run under Litmus 3.33.0 | the kind cluster, outside `check`: about 620 MB of images loaded into the node and a patched pull policy, in the harness only ([R44](risks.md)) |
+Structural and experimental evidence are separate types, separate documents and separate blocks in the
+plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
