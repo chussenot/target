@@ -51,7 +51,9 @@ load, or for the loss of the whole service.
 
 A probe that watches the hypothesis failed during the run, after its precondition had passed. It is **a
 failed probe, not a cause**: the file does not show whether the failure came before or after the first
-deletion ([risks](risks.md), R53). Look for the cause in the logs of the run and of the target.
+deletion ([risks](risks.md), R53). The order is in `experiment.log`, the
+log of the experiment that the README of the package has followed to a file during the run: the abort deletes
+the pod and its log ([risks](risks.md), R62). The cause is to look for in the logs of the target.
 
 ### `inconclusive`
 

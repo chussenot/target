@@ -269,10 +269,14 @@ minutes. Status of the package: exported, run once on kind; not yet run by the o
 What it observed: [Litmus confirmations](../explanation/studies/litmus-confirmations.md#the-full-run).
 
 - **The harness executes, the product does not.** Every `kubectl` command that applies, counts the
-  pods, starts or exports is read from the `README.md` of the package and run as written, on the kubeconfig and the
+  pods, starts, follows the log, reads the status, exports or cleans up is read from the `README.md` of the package and run as written, on the kubeconfig and the
   context of the harness. `target` runs with an empty environment and in a network namespace with no
   route: the script first checks that the API server answers itself, and that a request from where `target`
   runs is refused.
+- **Cleaned up as the README says**, after the first run and at the end: no engine, result,
+  experiment, job or pod of the package is left, and the pods of the workload are the same. Of the third run,
+  `experiment.log` holds the failed precondition. None of the three is an abort, which deletes the pod with
+  its log.
 - **One change on the cluster.** The fault file of the package says `imagePullPolicy: Always`, and the
   node has no network. After the apply, the script sets the field to `IfNotPresent` on the
   ChaosExperiment of the cluster, and checks that nothing else differs from the file. The package is not
@@ -297,8 +301,8 @@ the others, and makes the exit status 1. A point that was not asked for is `not 
 
 | Points | Need | Run |
 |---|---|---|
-| 1 to 9 | cargo and jq | `target` on files; the CRD validation of `crates/target-litmus/tests/crd.rs`; the dependency tree of the adapter |
-| 10, `--plugin` | `mise run backstage` done once, Chromium, the two ports of the [browser test](#end-to-end-browser-test) | the component tests of the Experiments section, then `mise run e2e`. The line says whether a browser test of the Experiments section passed, or its component tests alone |
+| 1 to 9 | cargo and jq | `target` on files; the CRD validation of `crates/target-litmus/tests/crd.rs`; the rule between the crates (`scripts/crate-deps.sh`) and the dependency tree of the adapter, every platform and feature |
+| 10, `--plugin` | `mise run backstage` done once, Chromium, the two ports of the [browser test](#end-to-end-browser-test) | the component tests of the Experiments section, then `mise run e2e`. It requires, by name, `controls.test.tsx` and the browser test "Controls of the section" |
 | 11, `--kind` | Docker | `mise run litmus-run` |
 
 `DEMO_KEEP=1` keeps the temporary directory.

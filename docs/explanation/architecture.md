@@ -497,7 +497,7 @@ What the four documents hold and why they are shaped this way; their fields, bou
 the [reference](../reference/experiment-proposals.md). The rest of the change is in the sections above.
 The numbers start at 12.4 because the code cites them. The decisions are ADRs
 [0017](decisions/0017-litmus-resources-as-files.md) to
-[0028](decisions/0028-package-as-one-json-document.md); the risks are R35 to R61.
+[0028](decisions/0028-package-as-one-json-document.md); the risks are R35 to R63.
 
 ### 12.4 The contract
 

@@ -41,6 +41,8 @@ This package holds none of these:
 - a registry its nodes can pull these images from, the last one at every run: `litmuschaos.docker.scarf.sh/litmuschaos/chaos-operator:3.33.0`, `litmuschaos.docker.scarf.sh/litmuschaos/chaos-runner:3.33.0`, `litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0`;
 - a network path from the pods of `shop` to each probe URL above.
 
+How to prepare and check each of them, for whoever owns the namespace: <https://chussenot.github.io/target/how-to/prepare-a-namespace-for-an-experiment/>.
+
 What Litmus documents for pod deletion, all of it in the namespace `shop`. TARGET creates none of these permissions:
 
 | API group | Resources | Verbs |
@@ -91,13 +93,43 @@ kubectl get pods -n shop -l app=hub-selector
 
 ## Start
 
-This deletes pods:
+This deletes pods. Have the two commands of the next section ready: they are run during the run.
 
 ```sh
 kubectl patch chaosengine tgt-hub-selector-97126965a5-46cce5213481 -n shop --type merge -p '{"spec":{"engineState":"active"}}'
 ```
 
 Not verified: a GitOps controller that reverts drift would turn `active` back to `stop`, and that aborts the run. Under GitOps, the start is a commit.
+
+## Follow the run
+
+When a probe that watches the hypothesis fails, or somebody stops the run, it is aborted: the pod of the experiment is deleted, and its log with it. That log alone shows whether the failure came before or after the first deletion. Write it to a file while the run goes on.
+
+Right after the start, list the pod of the experiment. Repeat until its `STATUS` is `Running`, some seconds, or longer while its image is pulled:
+
+```sh
+kubectl get pods -n shop -l target.internal/proposal-id=tgt-hub-selector-97126965a5,target.internal/proposal-digest=46cce5213481
+```
+
+Then at once, and leave it until it ends by itself, with the experiment. Started late, it still writes the log from its first line, as long as the pod is there:
+
+```sh
+kubectl logs -n shop -l target.internal/proposal-id=tgt-hub-selector-97126965a5,target.internal/proposal-digest=46cce5213481 --tail=-1 --timestamps -f > experiment.log
+```
+
+Then read the status of the engine and the verdict, and repeat until the run has ended:
+
+```sh
+kubectl get chaosengine tgt-hub-selector-97126965a5-46cce5213481 -n shop -o jsonpath='{.status.engineStatus} {.status.experiments[0].verdict}{"\n"}'
+```
+
+The run has ended when it prints `completed` or `stopped` followed by a verdict other than `Awaited`.
+
+When nothing starts:
+
+- Still an empty line a minute after the start: no operator of Litmus acts on `shop`. It does not run, or it watches another namespace.
+- `initialized` and no pod of the experiment: the service account is missing or lacks a permission above, or an image cannot be pulled.
+- An apply command refused with `no matches for kind`: the CRDs of Litmus are missing.
 
 ## Stop
 
@@ -114,4 +146,35 @@ When the run has ended, and before another run of this engine, which rewrites it
 ```sh
 kubectl get chaosresult tgt-hub-selector-97126965a5-46cce5213481-pod-delete -n shop -o yaml > chaosresult.yaml
 kubectl get chaosengine tgt-hub-selector-97126965a5-46cce5213481 -n shop -o yaml > chaosengine-after.yaml
+```
+
+## Send it back
+
+Give `chaosresult.yaml`, `chaosengine-after.yaml` and `experiment.log` to whoever handed you this package, with the number of ready pods you counted. They hold names and addresses of the cluster. The first two are attached to the proposal this package was made from, `tgt-hub-selector-97126965a5`, with `target result attach <proposal-file> --from chaosresult.yaml --engine chaosengine-after.yaml`. The log is attached to nothing: keep it with them, to read a failed probe.
+
+## Clean up
+
+Delete nothing before the export: the ChaosResult goes with the clean-up. A run leaves in `shop` the engine, the pod of its runner, the job and the pod of the experiment unless the run was aborted, the ChaosResult and the ChaosExperiment. The operator removes the runner, the job and the pod when the engine is deleted:
+
+```sh
+kubectl delete chaosengine tgt-hub-selector-97126965a5-46cce5213481 -n shop
+kubectl delete chaosresult tgt-hub-selector-97126965a5-46cce5213481-pod-delete -n shop
+```
+
+This then lists nothing:
+
+```sh
+kubectl get jobs,pods -n shop -l target.internal/proposal-id=tgt-hub-selector-97126965a5,target.internal/proposal-digest=46cce5213481
+```
+
+The ChaosExperiment `pod-delete` is not of this package alone: it may serve other engines of `shop`. See which are left:
+
+```sh
+kubectl get chaosengines -n shop
+```
+
+Only when there is none, and nobody else uses it:
+
+```sh
+kubectl delete chaosexperiment pod-delete -n shop
 ```

@@ -155,10 +155,12 @@ point_6() {
 
 point_7() {
   (cd "$repo" && cargo build --locked --quiet -p target-litmus) || fail "the adapter builds"
-  (cd "$repo" && cargo tree --locked -p target-litmus --edges normal,build,dev --prefix none) >"$work/tree" || fail "cargo prints the dependency tree"
+  # The rule of ADR 0018, on what every manifest declares; then the tree, for every platform and feature.
+  "$here/crate-deps.sh" >"$work/crate-deps" 2>&1 || fail "the dependency rule between the crates holds" "$(cat "$work/crate-deps")"
+  (cd "$repo" && cargo tree --locked -p target-litmus --edges normal,build,dev --target all --all-features --prefix none) >"$work/tree" || fail "cargo prints the dependency tree"
   grep -q '^target-proposal ' "$work/tree" || fail "the tree holds the contract" "$(cat "$work/tree")"
   if grep '^target-core ' "$work/tree" >&2; then fail "target-core is not in the dependency tree of the adapter"; fi
-  seen "target-litmus builds, and target-core is not in its dependency tree; target-proposal is"
+  seen "target-litmus builds, and target-core is not in its dependency tree, whatever the platform or the feature; target-proposal is"
 }
 
 # The structural outputs, one file each in $1, with a proposals directory in the environment.
@@ -209,21 +211,22 @@ point_9() {
 point_10() {
   # The component tests of the section, among them the one that lists its controls and what each does.
   # Jest fails when no file matches.
-  (cd "$repo" && yarn workspace @internal/backstage-plugin-target test views/TargetsView/Experiments) >"$work/plugin.log" 2>&1 ||
+  (cd "$repo" && yarn workspace @internal/backstage-plugin-target test views/TargetsView/Experiments --json --outputFile="$work/plugin.json") >"$work/plugin.log" 2>&1 ||
     fail "the component tests of the Experiments section pass" "$(tail -n 30 "$work/plugin.log")"
   local components
   components="$(sed -n 's/^Tests: *\([1-9][0-9]*\) passed, \1 total$/\1/p' "$work/plugin.log")"
   [[ -n "$components" ]] || fail "every component test of the Experiments section ran and passed" "$(tail -n 10 "$work/plugin.log")"
+  # The point is about the controls: the test that lists them, by its name, ran and passed.
+  has "the component tests of controls.test.tsx ran and passed, \`Controls of the section\` among them" \
+    '[.testResults[] | select((.name | endswith("/controls.test.tsx")) and .status == "passed") | .assertionResults[] | select(.ancestorTitles | index("Controls of the section")) | .status] | length > 0 and all(.[]; . == "passed")' \
+    "$work/plugin.json"
   (cd "$repo" && mise run e2e) >"$work/e2e.log" 2>&1 || fail "the browser test passes" "$(tail -n 30 "$work/e2e.log")"
   grep -E '^ok .* saw GET requests only' "$work/e2e.log" | sed 's/^/    /' || fail "the service saw GET only" "$(tail -n 20 "$work/e2e.log")"
-  # Said as it was: whether a test of the section passed in the browser is read from the run.
+  grep -qE '✓.*experiments\.spec\.ts.*Controls of the section' "$work/e2e.log" ||
+    fail "the browser test \`Controls of the section\` ran and passed" "$(grep 'experiments\.spec\.ts' "$work/e2e.log" || echo "no test of experiments.spec.ts in the log")"
   local driven
-  driven="$(grep -cE '✓.*experiments\.spec\.ts' "$work/e2e.log" || true)"
-  if [[ "$driven" -gt 0 ]]; then
-    seen "the Experiments section in $driven browser tests and $components component tests, which list its controls: none writes or executes; target serve and the proxy saw GET only"
-  else
-    seen "the Experiments section in $components component tests, which list its controls: none writes or executes; in the browser test, which has no test of the section, target serve and the proxy saw GET only"
-  fi
+  driven="$(grep -cE '✓.*experiments\.spec\.ts' "$work/e2e.log")"
+  seen "the Experiments section in $driven browser tests and $components component tests, \`Controls of the section\` in both: none writes or executes; target serve and the proxy saw GET only"
 }
 
 point_11() {

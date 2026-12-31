@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "02c2f3961531098abe8421a9e0fcc38274f4cb58994e85c1c4be11496c7f835c"
+      "sha256": "c946986cf3da78e2391218f74500bde68bfb8da96bd477020deeb5649b46f087"
     },
     {
       "path": "manifests/chaosengine.yaml",
