@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The end-to-end browser test of Slice 4: Chromium drives the plugin of
+# The end-to-end browser test: Chromium drives the plugin of
 # plugins/backstage-plugin-target in the Backstage test application, which reaches a real
 # `target serve` through its proxy (spec topology-visualization; docs/reference/harness.md, "End-to-end
 # browser test").
@@ -10,10 +10,12 @@
 # into a temporary directory, starts the backend of backstage/ on 127.0.0.1:7007 with tokens
 # generated for the run, and runs the Playwright tests of e2e/. The tests start and stop
 # `target serve` themselves, on 127.0.0.1:${E2E_TARGET_PORT:-8792}: one of them needs it
-# down, one with a token the proxy does not send, two on a snapshot it no longer holds.
+# down, one with a token the proxy does not send, two on a snapshot it no longer holds, and
+# those of the Experiments section with a proposals directory.
 #
 # After the tests it reads the logs: `target serve` and the proxy saw GET only, and the
-# TARGET token is in no log and no output of the run.
+# TARGET token is in no log and no output of the run. It also compares the proposals directory
+# with what it was before the first test.
 #
 # Every process started here or by the tests is stopped on every exit, and the script checks
 # that none is left and that both ports are free. Everything it writes is in a temporary
@@ -163,7 +165,8 @@ target_bin="$(cd "$repo" && cargo metadata --locked --format-version 1 --no-deps
 # The catalogs the tests serve, one data directory each:
 #   shared-database        the fixture, as it is;
 #   shared-database-next   the same catalog one entity later, as a refresh would find it;
-#   generated              200 generated entities (fixtures/README.md), more targets than a page.
+#   generated              200 generated entities (fixtures/README.md), more targets than a page;
+#   workload-hints         the fixture, for the Experiments section.
 ingest() {
   "$target_bin" ingest --from-file "$2" --data-dir "$work/data/$1" >"$work/logs/ingest-$1.log" 2>&1 ||
     fail "the catalog of $1 is ingested" "$(cat "$work/logs/ingest-$1.log")"
@@ -185,7 +188,20 @@ ingest shared-database-next "$work/shared-database-next"
 (cd "$repo" && cargo run --locked --quiet -p target-fixtures --bin generated-large -- \
   --entities 200 "$work/generated-catalog") >/dev/null
 ingest generated "$work/generated-catalog"
-ok "three catalogs are ingested, one data directory each"
+ingest workload-hints "$repo/fixtures/backstage/workload-hints"
+ok "four catalogs are ingested, one data directory each"
+
+# The proposals directory the Experiments section is read from: a copy, so that a write would
+# never reach the fixture. What it holds is written down before the tests, and compared after.
+cp -R "$repo/fixtures/directories/stored" "$work/stored"
+# Every entry with its type and its times, the directory itself included: a file made and
+# removed again leaves its mark there. Then the bytes of every file.
+listing() {
+  (cd "$work/stored" &&
+    find . -printf '%y %s %T@ %p\n' | LC_ALL=C sort -k 4 &&
+    find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
+}
+listing >"$work/stored.before"
 
 # --- The backend ---------------------------------------------------------------------------
 
@@ -271,6 +287,11 @@ proxied="$(grep -o '"[A-Z]* /api/proxy/target[^ ]*' "$work/logs/backend.log" | c
 [[ "$proxied" =~ ^\ ?[0-9]+\ GET\ ?$ ]] ||
   fail "the proxy saw GET requests only" "methods in the backend's log:${proxied:- none}"
 ok "the proxy saw GET requests only:$proxied"
+
+listing >"$work/stored.after"
+diff "$work/stored.before" "$work/stored.after" >"$work/stored.diff" ||
+  fail "the proposals directory holds the files and the bytes it held before" "$(cat "$work/stored.diff")"
+ok "the proposals directory holds the files and the bytes it held before"
 
 # In no log of `target serve`, of the backend, of an ingest or of the test runner, and in no
 # file of a data directory.

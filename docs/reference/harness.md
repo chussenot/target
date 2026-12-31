@@ -385,7 +385,7 @@ The browser is Chromium, driven by Playwright (`@playwright/test`, pinned exactl
 `package.json`; the tests are in `e2e/`).
 
 The script type-checks the tests, builds the `target` binary and the application (so the
-browser never runs an older plugin than the one in the tree), ingests four catalogs into a
+browser never runs an older plugin than the one in the tree), ingests five catalogs into a
 temporary directory, and starts the backend with tokens generated for the run: they are in the
 environment of the processes that need them, in no file, and never printed. The tests start
 and stop `target serve` themselves, without a trace, a video or a screenshot.
@@ -395,6 +395,7 @@ and stop `target serve` themselves, without a trace, a video or a screenshot.
 | `fixtures/backstage/shared-database` | both views, the dossier, the what-if, the explorer |
 | the same with one more entity | the snapshot a refresh would bring |
 | 200 generated entities (`fixtures/README.md`) | more targets than a page: the cursor |
+| `fixtures/backstage/workload-hints`, with a copy of `fixtures/directories/stored` as the proposals directory and `kind-test` allowed | the Experiments section |
 | `backstage/catalog`, read from the backend as `target ingest` reads it | the links from a dossier to Catalog Graph and to the catalog, whose pages exist for these entities only |
 
 One line per test, each named after the scenarios of spec `topology-visualization` it shows:
@@ -412,13 +413,18 @@ One line per test, each named after the scenarios of spec `topology-visualizatio
 | Service down; Retry succeeds | With `target serve` stopped: "TARGET is unavailable", a retry, no table. Started again, the retry loads the view |
 | Unauthorized | With `target serve` asking for a token the proxy does not send: `401`, "Access was refused" in both views |
 | Snapshot no longer held | A second page, then `410` for the cursor, and `404` for an expansion, once the service serves another snapshot: "The data was refreshed", nothing of the two snapshots shown together, and a reload on the current one |
+| Section for a labelled hub; Complete proposal with results; Supporting result | The draft with its sources and what blocks an export, a stored proposal with its three facts, two results in blocks of their own, and the label still "Potential SPOF" in the panel and in the table |
+| Preview of the complete proposal; Download of a file | The four files as text, then saved from the browser: the text and the bytes are those of `fixtures/proposals/complete/golden` |
+| Refusal shown with its reason | A target whose label gives no draft: the reason, no error, nothing to press |
+| Controls of the section; The service saw GET only | Every control the section shows is activated once; the link to the how-to is followed up to the navigation, which is held back; the log of the service holds every route of the section, by GET alone |
 
 Every test also ends with the same three checks on everything its browser sent and received:
 the TARGET token is in no request, no response, no console message and no page; the browser
 called the address of the application and no other, so never the service itself; every TARGET
 request was a GET to the proxy endpoint with the user's Backstage credential. After the tests
-the script reads the logs: `target serve` and the proxy saw GET only, and neither token is in
-a log or a data directory.
+the script reads the logs: `target serve` and the proxy saw GET only, a log without a request
+fails, and neither token is in a log or a data directory. It also compares the proposals
+directory with what it was before the first test: the names, the times and the bytes.
 
 The service loses a snapshot here by being started again on another data directory, not by
 two refreshes: a refresh needs a catalog that changes twice under the test. The refresh

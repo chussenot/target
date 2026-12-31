@@ -152,21 +152,28 @@ describe('TargetsView, the experiments of the selected target', () => {
       return seen;
     };
 
-    it('Supporting result', async () => {
-      const { rows, labels } = await drawn(true);
+    // The whole view is slow to draw: once with results and once without, for both tests.
+    let withResults: Awaited<ReturnType<typeof drawn>>;
+    let without: Awaited<ReturnType<typeof drawn>>;
+    beforeAll(async () => {
+      withResults = await drawn(true);
+    });
+    beforeAll(async () => {
+      without = await drawn(false);
+    });
+
+    it('Supporting result', () => {
+      const { rows, labels } = withResults;
 
       expect(labels).toMatch(/Potential SPOF/);
       expect(labels).not.toMatch(/supports|contradicts|inconclusive/);
       const row = rows.find(text => text?.includes('hub-selector'));
       expect(row).toMatch(/Potential SPOF/);
       expect(row).not.toMatch(/supports|contradicts|inconclusive/);
-      expect(labels).toBe((await drawn(false)).labels);
+      expect(labels).toBe(without.labels);
     });
 
-    it('Table untouched', async () => {
-      const withResults = await drawn(true);
-      const without = await drawn(false);
-
+    it('Table untouched', () => {
       expect(withResults.rows.length).toBeGreaterThan(1);
       expect(withResults.rows).toEqual(without.rows);
     });

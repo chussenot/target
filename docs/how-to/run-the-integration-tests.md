@@ -14,7 +14,7 @@ touches:
 | You changed | Run | Takes |
 |---|---|---|
 | the catalog client, the normalization, the coverage | `mise run live-test` | about 30 s |
-| the plugin, the HTTP API, the proxy | `mise run e2e` | about 40 s |
+| the plugin, the HTTP API, the proxy | `mise run e2e` | about a minute |
 | the image, the manifests, what the service writes | `mise run smoke` | about a minute once the image is built, several minutes before |
 | the export for Litmus, the reading of a result, the pinned Litmus | `mise run litmus-run` | about six minutes |
 
