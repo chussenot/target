@@ -19,6 +19,10 @@ MCP Actions backend, called by the client of the MCP SDK as four principals, in 
 Measured the routes of `target serve` 0.3.1 on `real-catalog`, on 166 hubs. Code:
 [`spikes/mcp-actions`](../../../spikes/mcp-actions/README.md).
 
+A second run, on 2026-12-31 before [Gate 4](../reviews/gate-4.md) was answered, took the three points its
+packet had reasoned without running: five actions, eight principals, the proxy endpoint of the frontend
+plugin in front of `target serve`, and a second backend plugin, under a policy that allows and one that denies.
+
 §2 of the change brief was checked against the repository at `3f68d19`: it holds, with one addition.
 The five exceptions to the envelope: a dossier has no `data`, and `results` names no snapshot.
 
@@ -74,8 +78,39 @@ Sign-in of an MCP client needs `auth.clientIdMetadataDocuments` or `auth.staticC
 frontend plugin `@backstage/plugin-auth` (read, not run). The test application can exercise a static
 token, and a user token taken from the guest provider; not the sign-in of a client.
 
-**5. Other callers (read).** The scaffolder backend 4.3.2 and the actions module of the Backstage
-command line 0.1.6 use the same service. Other callers exist at the pin; none was run.
+**3 and 4, the second run.** Each caller against the tools over MCP, the registry endpoint of the plugin
+(an action that checks the permission itself), and the proxy endpoint `/api/proxy/target`, configured
+as the frontend plugin has it, with `credentials: require`:
+
+| Caller | Tools over MCP | Registry endpoint | Proxy endpoint |
+|---|---|---|---|
+| Token restricted to `mcp-actions` and `target` | served | 200 | 403 |
+| **Token without restrictions** | **served** | 200 | **200** |
+| Token restricted to `mcp-actions` | none | 403 | 403 |
+| Token restricted to `target` by the name of the permission | none | 200 | 403 |
+| Token restricted to `proxy` | refused | 403 | 200 |
+| Token restricted to `catalog` | refused | 403 | 403 |
+| User, the policy allows | served | 200 | 200 |
+| **User, the policy denies** | gated tools absent | 403 | **200** |
+| Another backend plugin, with its own credentials | not its path | lists the four, calls a gated one and one that checks | not run |
+| No credentials | 401 | 401 | 401 |
+
+Under the policy that denies, only the row of the user differs. The two policies were asked 30 times
+in all, each time about the user, never about a token or a plugin. The fifth action, left out by the
+configuration, is in no list.
+
+- **A token without restrictions gets the tools, and gains nothing by them**: it already reads every
+  route of the service through the proxy, as a user the policy denies does. The permission decides
+  who uses the tools, not who reads the graph.
+- Another backend plugin of the instance lists and calls the actions as `plugin:<its id>`, under either policy.
+- An action sees the type of its caller. One written to answer users only refused both static tokens
+  with `NotAllowedError` and answered the user.
+- `backend.actions.filter.exclude` of the instance leaves an action out, with no code of the plugin: it
+  is not listed, a call over MCP answers "not found", and the registry endpoint answers 404.
+
+**5. Other callers (read, one run).** The scaffolder backend 4.3.2 and the actions module of the
+Backstage command line 0.1.6 use the same service, `actionsServiceRef`. A plugin of the spike that
+uses it was run: the last row but one of the table above.
 
 **6. Tests (read).** `actionsRegistryServiceMock` calls an action with chosen credentials;
 `startTestBackend` with its factory gives the real registry over HTTP.
@@ -118,7 +153,8 @@ targets, `facets` take 12,637. A neighbourhood is at most 269 characters an elem
 ## Answer
 
 Option 1 of the brief holds: no MCP code in TARGET. Two assumptions of the brief do not: a static token
-is outside the permission policy, and the plugin cannot name the agent behind one. What was measured
+is outside the permission policy, and the plugin cannot name the agent behind one. The permission
+closes the tools and not the graph: the proxy answers every authenticated caller. What was measured
 fits the budget by dropping and cutting, except the neighbourhood, which needs one parameter on its
 route, and a large stored proposal, which is withheld.
 
@@ -130,7 +166,10 @@ counted: 30,000 characters stands for 10,000 tokens at 3 characters a token, an 
 ## Effect on the design
 
 - §5.4: "a principal without the permission is refused" holds for users. For a static token the
-  grant is its restriction to `target` ([ADR 0032](../decisions/0032-agent-authorization.md)).
+  grant is its restriction to `target` ([ADR 0032](../decisions/0032-agent-authorization.md)). Refusing a
+  caller that is not a user can be built, and would close nothing the proxy leaves open.
+- An instance that does not want agents to read stored proposals leaves the three actions out by
+  configuration: nothing to build.
 - §5.5: a parameter `limit` on the neighbourhood route ([ADR 0033](../decisions/0033-agent-actions-and-answers.md)).
   `list-results` names no snapshot, because its route depends on none.
 - §5.7: no cancellation at the pin, a timeout only. The principal is in the audit events of the MCP backend.
