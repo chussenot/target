@@ -266,6 +266,9 @@ describe('the plugin target', () => {
       'target:get-neighbourhood',
       'target:find-path',
       'target:simulate-removal',
+      'target:list-proposals',
+      'target:get-proposal',
+      'target:list-results',
     ]);
     for (const { description, attributes, schema } of actions) {
       expect(attributes).toEqual({

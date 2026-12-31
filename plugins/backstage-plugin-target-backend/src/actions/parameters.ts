@@ -62,6 +62,28 @@ const EDGE_ID = /^[^\s:/]+:[^\s:/]+\/[^\s:/]+ [a-z-]+ [^\s:/]+:[^\s:/]+\/[^\s:/]
 const EDGE_FORM =
   'the id of a declared dependency edge, `source class target`, as the edges of `get-neighbourhood` and the `edgeIds` of `find-path` give it, such as `component:default/orders infrastructure resource:default/db`';
 
+/** One id of a declared dependency edge. */
+export function edgeId(z: Zod, name: string, description: string) {
+  const refusal = `Refine the call: \`${name}\` is the id of a declared dependency edge, \`source class target\`.`;
+  return z
+    .string({ invalid_type_error: refusal })
+    .max(MAX_REF_LENGTH, refusal)
+    .regex(EDGE_ID, refusal)
+    .describe(`${description} It is ${EDGE_FORM}.`);
+}
+
+/** The id of a proposal. The service compares it, and gives it a meaning. */
+export function proposalId(z: Zod, name: string, description: string) {
+  const refusal = `Refine the call: \`${name}\` is the id of a proposal, as \`list-proposals\` gives it.`;
+  return z
+    .string({ required_error: refusal, invalid_type_error: refusal })
+    .max(MAX_REF_LENGTH, refusal)
+    .regex(/^\S+$/, refusal)
+    .describe(
+      `${description} It is an id that \`list-proposals\` gives, such as \`tgt-orders-97126965a5\`.`,
+    );
+}
+
 /** The ids of declared dependency edges: absent, or one at least. */
 export function edgeIds(
   z: Zod,
