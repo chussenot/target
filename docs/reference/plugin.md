@@ -13,7 +13,7 @@ updated: 2026-12-31
 | Package | `@internal/backstage-plugin-target`, private, on no registry |
 | Plugin id | `target` |
 | Frontend system | the new one, Backstage 1.58 |
-| Backend | none: the Backstage proxy |
+| Backend | none: the Backstage proxy. The [tools for agents](agent-tools.md) are another package, with the same plugin id |
 
 ## Extensions
 

@@ -10,10 +10,12 @@ updated: 2026-12-31
 
 | Term | Means |
 |---|---|
+| Agent | an AI program that reads TARGET through the tools, as a signed-in user or with a static token |
 | Analysis configuration | the excluded types, the thresholds and the platform entities. Printed in every output, never part of a snapshot |
 | Articulation point, bridge | a node, or an edge, whose removal splits an island. A fact of connectivity, not of impact |
 | Betweenness | how much a node or an edge lies on the shortest declared dependency chains between others |
 | Blast radius | of `v`: every node that can reach `v`, so everything declared to require it, directly or not. Always an upper bound |
+| Budget | of an answer to an agent: 30,000 characters of compact JSON. Past it, lists are shortened with their exact totals, or the answer is refused with its size |
 | Catalog | the Backstage Software Catalog |
 | Collapse guard | the refusal of a refresh that reads far fewer entities than the snapshot being served holds |
 | Completeness | of an experiment proposal: `complete`, or `incomplete` with every reason. Read from the file alone |
@@ -47,6 +49,7 @@ updated: 2026-12-31
 | Snapshot | the content of a catalog at one time, named by the hash of that content |
 | Structural evidence | what the catalog declares, as the labels and the dossier show it: who requires what, and upper bounds |
 | Target | a Component, an API or a Resource whose type is not excluded |
+| Tool | one read-only question an agent can ask, answered by one route of the service: `target.get-dossier`. Backstage calls it an action |
 | Upper bound | a count that takes every declared dependency as required. The real impact can be smaller; what nobody declared is not in it |
 | What-if | the same analysis on a copy of the graph with something removed |
 | Workload | the pods an experiment acts on: environment, namespace, kind, selector and service account. Not the target, which is an entity of the catalog |

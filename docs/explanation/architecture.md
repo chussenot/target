@@ -10,8 +10,8 @@ updated: 2026-12-31
 
 Approved at Gate 1 on 2026-12-29 ([the gate packet](reviews/gate-1.md)), and at Gate 3 on
 2026-12-30 for the experiment proposals ([the gate packet](reviews/gate-3.md)). The sections say
-what is built, except [section 13](#13-tools-for-agents-approved-at-gate-4-not-built), which [Gate 4](reviews/gate-4.md) approved on
-2026-12-31 and which is built in part. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
+what is built. [Section 13](#13-tools-for-agents), the tools for agents, was approved at [Gate 4](reviews/gate-4.md) on
+2026-12-31. Intent is in [the brief](brief.md) and the change briefs, for [experiment proposals](brief-experiment-proposals.md) and for [agents](brief-mcp.md);
 evidence is in [studies](studies/index.md); each decision has an [ADR](decisions/index.md). Where this
 document and a brief differ, the difference is an ADR and is listed in a gate packet. Risks are in
 [risks.md](risks.md).
@@ -378,6 +378,9 @@ differences the table names. Endpoints are those of brief §9. Additions and rul
 |---|---|
 | Catalog credential | Static token restricted to `catalog.entity.read`. From the environment only. Never logged, never in a snapshot. Type wrapped so that `Debug` prints nothing |
 | Inbound access | With `TARGET_API_TOKEN` set, every `/api/` request needs it (constant-time comparison). Without it, `serve` refuses to bind to anything but loopback |
+| Agents | They read through ten read-only [tools](../reference/agent-tools.md) of a second Backstage plugin, and see what a signed-in user sees: the whole graph and every stored proposal. A user needs the permission `target.analysis.read`. A static token needs `target` among its restrictions, or none at all, and the policy is not asked about it. The permission closes the tools, not the graph: the proxy still answers a user it denies ([ADR 0032](decisions/0032-agent-authorization.md)). The tools give no Litmus package |
+| Text of the catalog read by a model | It travels as the value of a field, never in a sentence the plugin writes. What an agent does with it is outside TARGET ([R69](risks.md)) |
+| Records of the calls of agents | The audit events of the MCP Actions backend name the caller and hold the refused calls; the log of the plugin holds the tool, the snapshot and the duration, and no other parameter |
 | Methods | GET only; the Backstage proxy also allows only GET (refused methods return 404). No route writes or executes |
 | Visibility | Every signed-in Backstage user, service principals included, sees the whole graph ([ADR 0008](decisions/0008-service-token-visibility.md)) and every stored proposal: namespaces, selectors, in-cluster addresses, service account names |
 | Untrusted input | Catalog content is untrusted: definition parsers run with the limits of [ADR 0013](decisions/0013-do-not-store-definitions.md); entity strings are escaped in Markdown output; the plugin renders text, never HTML, from the API. Proposal files, result files and exported ChaosResults are untrusted too: closed types, the limits of the YAML reader, a bound on count and size |
@@ -599,10 +602,12 @@ name. It keeps the verdict as Litmus gave it and adds a reading:
 Structural and experimental evidence are separate types, separate documents and separate blocks in the
 plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
 
-## 13. Tools for agents (approved at Gate 4, not built)
+## 13. Tools for agents
 
 **Built so far:** the backend plugin, its client, the permission, the budget with its reduction, and the ten
-actions, served by the test application. This is the design of [the change brief](brief-mcp.md), as
+actions, served by the test application and by no other instance. To install them:
+[Connect an AI agent](../how-to/connect-an-agent.md). The tools: [reference](../reference/agent-tools.md).
+This is the design of [the change brief](brief-mcp.md), as
 [Gate 4](reviews/gate-4.md) approved it on 2026-12-31. Evidence: [the study](studies/actions-registry-and-mcp.md).
 
 ```mermaid
