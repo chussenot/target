@@ -120,9 +120,17 @@ export async function serveSnapshot(fixture: string): Promise<void> {
   );
 }
 
-/** Starts `target serve` on the catalog, which it reads again twice a second. */
-export async function startService(): Promise<void> {
-  start(
+let service: ChildProcess | undefined;
+
+/**
+ * Starts `target serve` on the catalog, which it reads again twice a second, in place of the one
+ * before. Without a directory of proposals, it has none.
+ */
+export async function startService(proposals?: string): Promise<void> {
+  if (service) {
+    await stop(service);
+  }
+  service = start(
     'serve',
     settings.targetBin,
     [
@@ -135,6 +143,7 @@ export async function startService(): Promise<void> {
       `http://${catalogAddress}`,
       '--refresh-interval-ms',
       '500',
+      ...(proposals ? ['--proposals-dir', proposals] : []),
     ],
     {
       TARGET_API_TOKEN: settings.tokens.api,
@@ -155,6 +164,17 @@ export function requestsOfTheService(): number {
     .filter(({ message, route }) => message === 'request' && route?.startsWith('/api/')).length;
 }
 
+/** A route with its parameters, a list repeated once per value. */
+export function routeOf(route: string, parameters: Record<string, unknown> = {}): string {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(parameters)) {
+    for (const item of [value].flat()) {
+      query.append(name, String(item));
+    }
+  }
+  return query.size ? `${route}?${query}` : route;
+}
+
 /** One answer of the service, read without Backstage. */
 export async function fromService(route: string): Promise<unknown> {
   const response = await fetch(`http://${settings.serviceAddress}${route}`, {
@@ -164,6 +184,20 @@ export async function fromService(route: string): Promise<unknown> {
     throw new Error(`the service answered ${response.status} to ${route}`);
   }
   return response.json();
+}
+
+/** The token of a signed-in user of the instance: the guest of the test application. */
+export async function signIn(): Promise<string> {
+  const response = await fetch(`${settings.backendUrl}/api/auth/guest/refresh`, {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  });
+  const { backstageIdentity } = (await response.json()) as {
+    backstageIdentity?: { token?: string };
+  };
+  if (!backstageIdentity?.token) {
+    throw new Error(`the sign-in of the guest answered ${response.status} without a token`);
+  }
+  return backstageIdentity.token;
 }
 
 /** Connects a standard MCP client to the focused server `target`, as whoever holds the token. */

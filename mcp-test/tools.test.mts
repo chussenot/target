@@ -3,16 +3,21 @@
 // `scripts/mcp_test.sh` (`mise run mcp-test`), which starts the application. Each test is named
 // after a scenario of the spec `agent-tools`.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { misplaced } from '../plugins/backstage-plugin-target-backend/src/__testUtils__/partOf.ts';
 import {
   call,
   connect,
   fromService,
   requestsOfTheService,
+  routeOf,
   serveCatalog,
   serveSnapshot,
   settings,
+  signIn,
   startService,
   stopAll,
   until,
@@ -23,10 +28,25 @@ const TOOLS = [
   'target.get-coverage',
   'target.get-dossier',
   'target.get-neighbourhood',
+  'target.get-proposal',
   'target.get-snapshot',
+  'target.list-proposals',
+  'target.list-results',
   'target.list-targets',
+  'target.simulate-removal',
 ];
 const BUDGET = 30_000;
+/** The proposal `complete`, which a directory holds alone. */
+const PROPOSALS = path.join(settings.work, 'proposals');
+const COMPLETE = 'tgt-hub-selector-97126965a5';
+
+/** What stands at a path such as `data.findings[0].findings`. */
+function at(document: any, place: string): any {
+  return place
+    .split(/[.[\]]+/)
+    .filter(Boolean)
+    .reduce((value, name) => value[name], document);
+}
 
 /** The answer of a tool, which must be one, without what the plugin adds to it. */
 async function answerOf(client: Client, name: string, args: Record<string, unknown> = {}) {
@@ -39,14 +59,36 @@ async function answerOf(client: Client, name: string, args: Record<string, unkno
   return { cut, listLimit, document };
 }
 
+/**
+ * One call and the answer of its route. Every value of the tool is at its place in the route, and
+ * the total of each list that was cut is the one the route gives.
+ */
+async function sameAsRoute(
+  client: Client,
+  name: string,
+  args: Record<string, unknown>,
+  route: string,
+  parameters: Record<string, unknown> = args,
+) {
+  const answer = await answerOf(client, name, args);
+  const whole = (await fromService(routeOf(route, parameters))) as any;
+  assert.deepEqual(misplaced(answer.document, whole), [], name);
+  for (const { path: place, returned, total } of answer.cut ?? []) {
+    const list = at(whole, place);
+    const beside = place.endsWith('.sample') && at(whole, place.replace(/\.sample$/, '')).total;
+    assert.equal(total, beside === false ? list.length : beside, `${name}: ${place}`);
+    assert.equal(at(answer.document, place).length, returned, `${name}: ${place}`);
+  }
+  return { ...answer, whole };
+}
 
 before(async () => {
   await serveCatalog('workload-hints');
-  await startService();
+  await startService(PROPOSALS);
 });
 after(stopAll);
 
-// "Ten read-only tools". The list grows with the tasks of the change.
+// "Ten read-only tools".
 test('Discovery by a standard client', async () => {
   const client = await connect(settings.tokens.agent);
   const { tools } = await client.listTools();
@@ -56,6 +98,45 @@ test('Discovery by a standard client', async () => {
     assert.equal(tool.annotations?.destructiveHint, false, tool.name);
   }
   await client.close();
+});
+
+test('Nothing served beside the instance', async () => {
+  const { paths } = JSON.parse(
+    fs.readFileSync(new URL('../openapi/target.openapi.json', import.meta.url), 'utf8'),
+  );
+  const routes = Object.keys(paths);
+  assert.ok(routes.length > 0);
+  // The routes of the service, those of the plugin, and where an MCP server usually stands.
+  const urls = [
+    ...[...routes, '/', '/mcp', '/sse', '/api/v1/mcp'].map(
+      route => `http://${settings.serviceAddress}${route}`,
+    ),
+    ...['', '/', '/mcp', '/sse', '/v1', '/api/v1/targets'].map(
+      route => `${settings.backendUrl}/api/target${route}`,
+    ),
+  ];
+  for (const url of urls) {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${url.includes(settings.serviceAddress) ? settings.tokens.api : settings.tokens.agent}`,
+        Accept: 'application/json, text/event-stream',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-06-18',
+          capabilities: {},
+          clientInfo: { name: 'target-mcp-test', version: '0' },
+        },
+      }),
+    });
+    assert.ok([404, 405, 413].includes(response.status), `${url}: ${response.status}`);
+    assert.doesNotMatch(await response.text(), /"jsonrpc"/, url);
+  }
 });
 
 // "Credentials required".
@@ -86,6 +167,127 @@ test('Token without the plugin', async () => {
   assert.deepEqual((await client.listTools()).tools, []);
   assert.equal((await call(client, 'target.get-snapshot')).isError, true);
   assert.equal(requestsOfTheService(), requests);
+  await client.close();
+});
+
+// "Read permission of a user": the policy of the test application allows everyone.
+test('Allowed user', async () => {
+  const client = await connect(await signIn());
+  const { document } = await answerOf(client, 'target.get-snapshot');
+  const { snapshot } = (await fromService('/api/v1/snapshots')) as any;
+  assert.equal(document.snapshot.id, snapshot.id);
+  await client.close();
+});
+
+// "Whole graph for every allowed caller".
+test('Two callers', async () => {
+  const user = await connect(await signIn());
+  const agent = await connect(settings.tokens.agent);
+  const args = { ref: 'component:default/hub-selector' };
+  assert.deepEqual(
+    await answerOf(user, 'target.get-dossier', args),
+    await answerOf(agent, 'target.get-dossier', args),
+  );
+  await user.close();
+  await agent.close();
+});
+
+// "Questions answered by a workflow".
+test('From a list to a proposal', async () => {
+  const client = await connect(settings.tokens.agent);
+  const { snapshot } = (await answerOf(client, 'target.get-snapshot')).document;
+  const pinned = { snapshot: snapshot.id };
+  const listed = await answerOf(client, 'target.list-targets', {
+    sort: '-blast-radius',
+    ...pinned,
+  });
+  const [{ ref }] = listed.document.data.targets;
+  const answers = [listed.document];
+  for (const [name, args] of [
+    ['target.get-dossier', { ref }],
+    ['target.get-neighbourhood', { ref }],
+    ['target.simulate-removal', { remove: [ref] }],
+    ['target.get-proposal', { ref }],
+  ] as const) {
+    answers.push((await answerOf(client, name, { ...args, ...pinned })).document);
+  }
+  for (const answer of answers) {
+    assert.equal(answer.snapshot.id, snapshot.id);
+  }
+  const { data } = answers.at(-1)!;
+  assert.ok(
+    data.outcome === 'draft'
+      ? data.proposal.origin.snapshotId === snapshot.id
+      : data.outcome === 'refusal' && data.reason,
+  );
+  await client.close();
+});
+
+// "One tool reads one route" and "Budget of an answer", for the proposals.
+test('Stored proposal `complete`, served alone', async () => {
+  const client = await connect(settings.tokens.agent);
+  const { document } = await sameAsRoute(client, 'target.list-proposals', {}, '/api/v1/proposals');
+  assert.deepEqual(document.data.proposals.map((proposal: any) => proposal.id), [COMPLETE]);
+  assert.equal(document.data.proposals[0].completeness.outcome, 'complete');
+  assert.deepEqual(document.data.duplicates, []);
+
+  const stored = await answerOf(client, 'target.get-proposal', { id: COMPLETE });
+  assert.deepEqual(stored.document, await fromService(`/api/v1/proposal?id=${COMPLETE}`));
+  assert.equal(stored.document.data.proposal.id, COMPLETE);
+
+  const results = await answerOf(client, 'target.list-results', { proposal: COMPLETE });
+  assert.deepEqual(results.document, await fromService(`/api/v1/results?proposal=${COMPLETE}`));
+  assert.deepEqual(results.document.data.results, []);
+
+  const unknown = await call(client, 'target.get-proposal', { id: 'tgt-nope-0000000000' });
+  assert.equal(unknown.isError, true);
+  assert.match(unknown.text, /^NotFoundError: Refine .*list-proposals/);
+  await client.close();
+});
+
+test('Stored proposal over the budget', async () => {
+  const directory = path.join(settings.work, 'proposals-large');
+  fs.mkdirSync(directory);
+  const complete = fs.readFileSync(path.join(PROPOSALS, 'complete.yaml'), 'utf8');
+  const [line] = complete.match(/^  constraints:\n/m)!;
+  const constraints = Array.from(
+    { length: 400 },
+    (_, index) => `  - Constraint ${index} ${'x'.repeat(80)}.\n`,
+  );
+  fs.writeFileSync(
+    path.join(directory, 'large.yaml'),
+    complete.replace(line, line + constraints.join('')),
+  );
+  await startService(directory);
+  const size = JSON.stringify(await fromService(`/api/v1/proposal?id=${COMPLETE}`)).length;
+  assert.ok(size > BUDGET);
+
+  const client = await connect(settings.tokens.agent);
+  const { isError, text } = await call(client, 'target.get-proposal', { id: COMPLETE });
+  assert.equal(isError, true);
+  assert.ok(text.includes(` ${size} characters`), text);
+  assert.match(text, /`GET \/api\/v1\/proposal`/);
+  assert.doesNotMatch(text, /Constraint|xxx/);
+  // What the error says still answers.
+  const { document } = await answerOf(client, 'target.list-proposals');
+  assert.equal(document.data.proposals[0].id, COMPLETE);
+  await client.close();
+});
+
+test('A service without a proposals directory', async () => {
+  await startService();
+  const client = await connect(settings.tokens.agent);
+  for (const [name, args, route] of [
+    ['target.list-proposals', {}, '/api/v1/proposals'],
+    ['target.list-results', { proposal: COMPLETE }, '/api/v1/results'],
+  ] as const) {
+    const { document } = await sameAsRoute(client, name, args, route);
+    assert.match(document.data.noDirectory, /No proposals directory is configured/);
+  }
+  const { isError, text } = await call(client, 'target.get-proposal', { id: COMPLETE });
+  assert.equal(isError, true);
+  assert.match(text, /^NotFoundError: Refine /);
+  await startService(PROPOSALS);
   await client.close();
 });
 
@@ -152,6 +354,53 @@ test('Unknown entity', async () => {
   });
   assert.equal(isError, true);
   assert.match(text, /^NotFoundError: Refine .*not in the snapshot/);
+  await client.close();
+});
+
+// "One tool reads one route": the ten, each with the parameters of its route.
+test('Parity on fixtures', async () => {
+  const client = await connect(settings.tokens.agent);
+  const cases: [string, string, string, string][] = [
+    ['shared-database', 'resource:default/db', 'component:default/w', 'resource:default/db'],
+    ['bridge', 'component:default/r3', 'component:default/l1', 'component:default/r3'],
+    ['cycle', 'component:default/x', 'component:default/in', 'component:default/out'],
+  ];
+  for (const [fixture, ref, from, to] of cases) {
+    await serveSnapshot(fixture);
+    const seen = new Set<string>();
+    const same = async (
+      name: string,
+      args: Record<string, unknown>,
+      route: string,
+      parameters?: Record<string, unknown>,
+    ) => {
+      seen.add(`target.${name}`);
+      return sameAsRoute(client, `target.${name}`, args, `/api/v1/${route}`, parameters);
+    };
+
+    await same('get-snapshot', {}, 'snapshots');
+    await same('list-targets', { sort: '-fan-in', limit: 5 }, 'targets');
+    await same('get-neighbourhood', { ref, depth: 2, direction: 'both', limit: 100 }, 'graph/neighborhood');
+    const joined = await same('find-path', { from, to }, 'graph/path');
+    assert.equal(joined.document.data.found, true);
+    const [edge] = joined.document.data.edgeIds;
+    // Two limits: one that leaves everything, one that cuts.
+    for (const listLimit of [100, 2]) {
+      await same('get-coverage', { listLimit }, 'coverage', {});
+      await same('get-dossier', { ref, listLimit }, 'dossier');
+      for (const removal of [{ remove: [ref] }, { removeEdge: [edge] }]) {
+        await same('simulate-removal', { ...removal, listLimit }, 'whatif', removal);
+      }
+      await same('list-proposals', { listLimit }, 'proposals', {});
+      await same('list-results', { proposal: COMPLETE, listLimit }, 'results', { proposal: COMPLETE });
+    }
+    const draft = await same('get-proposal', { ref }, 'proposal');
+    assert.deepEqual(draft.document, draft.whole);
+    assert.match(draft.document.data.outcome, /^(draft|refusal)$/);
+    const refused = await same('get-proposal', { edge }, 'proposal');
+    assert.equal(refused.document.data.outcome, 'refusal');
+    assert.deepEqual([...seen].sort(), TOOLS);
+  }
   await client.close();
 });
 
@@ -233,5 +482,117 @@ test('Long path', async () => {
   assert.equal(document.data.length, 14);
   assert.equal(document.data.nodes.length, 15);
   assert.equal(document.data.edgeIds.length, 14);
+  await client.close();
+});
+
+// "Budget of an answer". `answerOf` checks the size of each.
+test('Largest hubs of a real catalog', async () => {
+  await serveSnapshot('real-catalog');
+  const client = await connect(settings.tokens.agent);
+  const called = new Set<string>();
+  const under = async (name: string, args: Record<string, unknown> = {}) => {
+    called.add(name);
+    return answerOf(client, name, args);
+  };
+  await under('target.get-snapshot');
+  await under('target.get-coverage');
+  await under('target.list-proposals');
+  await under('target.list-results', { proposal: COMPLETE });
+
+  const hubs = new Set<string>();
+  for (const sort of ['-fan-in', '-fan-out', '-blast-radius', '-exposure']) {
+    const { document } = await under('target.list-targets', { sort, limit: 25 });
+    for (const { ref } of document.data.targets.slice(0, 3)) {
+      hubs.add(ref);
+    }
+  }
+  assert.ok(hubs.size >= 4);
+  const [first] = hubs;
+  for (const ref of hubs) {
+    for (const listLimit of [10, 100]) {
+      await under('target.get-dossier', { ref, listLimit });
+      await under('target.simulate-removal', { remove: [ref], listLimit });
+    }
+    for (const direction of ['dependents', 'dependencies', 'both']) {
+      await under('target.get-neighbourhood', { ref, direction, depth: 3 });
+    }
+    await under('target.find-path', { from: ref, to: first });
+    await under('target.get-proposal', { ref });
+  }
+  assert.deepEqual([...called].sort(), TOOLS);
+  await client.close();
+});
+
+// "Nothing cut silently".
+test('Long list', async () => {
+  await serveSnapshot('real-catalog');
+  const client = await connect(settings.tokens.agent);
+  const [{ ref }] = (await answerOf(client, 'target.list-targets', { sort: '-fan-in', limit: 1 }))
+    .document.data.targets;
+  const { document, cut, whole } = await sameAsRoute(
+    client,
+    'target.simulate-removal',
+    { remove: [ref] },
+    '/api/v1/whatif',
+  );
+  const { length } = whole.data.impact.direct;
+  assert.ok(length > 10);
+  assert.deepEqual(
+    cut.find((one: any) => one.path === 'data.impact.direct'),
+    {
+      path: 'data.impact.direct',
+      returned: document.data.impact.direct.length,
+      total: length,
+    },
+  );
+  await client.close();
+});
+
+// "Questions answered by a workflow": the ten of the change brief, §1, in one or two calls each.
+test('The ten questions of the change brief', async () => {
+  await serveSnapshot('real-catalog');
+  const client = await connect(settings.tokens.agent);
+  const ask = async (name: string, args: Record<string, unknown> = {}) =>
+    (await answerOf(client, `target.${name}`, args)).document;
+
+  // 1. Which targets have the largest blast radius?
+  const largest = (await ask('list-targets', { sort: '-blast-radius' })).data.targets;
+  assert.ok(largest[0].blastRadius.count >= largest[1].blastRadius.count);
+  // 2. Why does this target carry the label "Potential SPOF"?
+  const [spof] = (await ask('list-targets', { label: ['potential-spof'], limit: 1 })).data.targets;
+  const dossier = await ask('get-dossier', { ref: spof.ref });
+  assert.match(JSON.stringify(dossier.why), /potential-spof.*upper bound/);
+  // 3. What does this entity require, and what requires it?
+  for (const direction of ['dependencies', 'dependents']) {
+    const { data } = await ask('get-neighbourhood', { ref: spof.ref, direction });
+    assert.ok(Array.isArray(data.edges));
+  }
+  // 4. Which resources and APIs are shared across systems, domains or owners?
+  const shared = await ask('list-targets', { label: ['shared-resource', 'shared-api'] });
+  assert.ok(shared.data.matched > 0);
+  assert.ok(shared.data.targets[0].sharing);
+  // 5. What changes, structurally, if this entity or this dependency is removed?
+  const removal = await ask('simulate-removal', { remove: [spof.ref] });
+  assert.ok(removal.data.impact.count > 0);
+  // 6. Which declared path connects two entities?
+  const [dependent] = removal.data.impact.transitive;
+  const joined = await ask('find-path', { from: dependent, to: spof.ref });
+  assert.equal(joined.data.found, true);
+  // 7. Which targets are transit points?
+  const transit = await ask('list-targets', { label: ['transit-point'], sort: '-betweenness' });
+  assert.ok(transit.data.matched > 0);
+  // 8. Which targets deserve an investigation first? By one dimension at a time, never combined.
+  const exposed = await ask('list-targets', { sort: '-exposure' });
+  assert.ok(exposed.data.labelCounts);
+  // 9. What experiment proposals exist, and what do they say?
+  const [{ id }] = (await ask('list-proposals')).data.proposals;
+  assert.ok((await ask('get-proposal', { id })).data.proposal.hypothesis.statement);
+  // 10. What is missing before an experiment on this target could be prepared?
+  const { data } = await ask('get-proposal', { ref: spof.ref });
+  assert.ok(
+    data.outcome === 'refusal'
+      ? data.explanation
+      : data.proposal.resolution.some(({ source }: any) => source === 'missing'),
+  );
   await client.close();
 });
