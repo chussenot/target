@@ -119,7 +119,7 @@ sentences.
 |---|---|
 | `hypothesis.kind` | `replica-tolerance`: the entity keeps answering while one of its pods is deleted |
 | `fault` | `pod-delete` on `one-pod`, `durationSeconds` 30, `intervalSeconds` 10 |
-| `validation.probes` | one, a `GET` on the entity: `expectedStatus` 200, `timeoutSeconds` 2, `intervalSeconds` 2, `attempts` 3, no `url` |
+| `validation.probes` | one, a `GET` on the entity: `expectedStatus` 200, `timeoutSeconds` 2, `intervalSeconds` 2, `attempts` 1, no `url`. With one attempt, a check that got no answer is not hidden by the next ([ADR 0027](../explanation/decisions/0027-http-probes-get-only.md)) |
 | `validation.recovery.withinSeconds` | 180 |
 | `safety` | `approvalRequired: true`, `allowedEnvironments: []` |
 | `executionRequirements` | Litmus 3.33.0, operator mode |
@@ -256,7 +256,8 @@ The package holds none of it, and TARGET checks none of it:
 - **That anybody agreed.** TARGET records no approval, and Litmus 3.33.0 has no opt-in of the
   workload: any pod the selector matches, in a namespace where the service account may delete pods,
   can be deleted.
-- **How many replicas run.** With one, "one pod" is every pod.
+- **How many replicas run.** With one, "one pod" is every pod. The README gives the command that lists
+  the pods, before the one that starts, and says not to start with fewer than two ready.
 
 Why the engine is stopped and what it does not protect from:
 [ADR 0023](../explanation/decisions/0023-inert-export-without-owner-opt-in.md). Why operator mode:
@@ -354,7 +355,7 @@ are the start of the SHA-256 of its own content, so two different runs give two 
 
 It holds no label, no rank and no blast radius, and a field the document does not define makes it
 unreadable. An example:
-[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml).
+[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml).
 
 ### How a run is read
 
@@ -376,6 +377,9 @@ The first row that applies:
 
 - Every reading is of what was observed once, in one environment.
 - `supports` does not say that the target is no SPOF: the label stays "Potential SPOF".
+- `supports` is about continuity of service, not about a second pod. The ChaosResult shows neither how
+  many pods served the target nor an outage between two checks or covered by a later attempt: a workload
+  of one pod that is replaced in time gives the same file ([R61](../explanation/risks.md)).
 - `contradicts` does not say that the deletion caused the failure. The ChaosResult does not show whether
   the hypothesis probe failed before or after the first deletion: that probe starts before the fault, and
   Litmus writes the same verdict in both cases. The passed precondition is the only sign that the target

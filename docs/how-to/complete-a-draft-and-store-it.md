@@ -59,7 +59,7 @@ target ingest --from-file fixtures/backstage/workload-hints/entities.yaml --data
    ```text
    valid, incomplete
    id:     tgt-hub-selector-97126965a5
-   digest: cc21870c9371b331243b490433961446ab481f30f98e22fc211199ccf1e33ab2
+   digest: 771cfda9bd1f0f0c050b5c1b02b551d1dd5b25174b8c03ddce51443abcb251db
 
    To complete it, 4 reasons:
      - `workload.environment` is `missing`: a person must supply it
@@ -113,7 +113,8 @@ target ingest --from-file fixtures/backstage/workload-hints/entities.yaml --data
    value in its field, and set the entry to `supplied`.
 
 7. Read the rest of the file: the duration, the timings of the probe, the abort conditions and the
-   constraints are defaults. Then validate again:
+   constraints are defaults. A check of the probe is one attempt, so one request that gets no answer
+   during the run is enough to read `contradicts`. Then validate again:
 
    ```sh
    target proposal validate proposals/hub-selector.yaml

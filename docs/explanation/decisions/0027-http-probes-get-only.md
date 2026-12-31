@@ -3,7 +3,7 @@ title: "ADR 0027: Probes are HTTP GET without headers, a precondition before the
 description: "Confirms change brief §4.6 and corrects its reason: an operator-mode HTTP probe has no headers field at all. Decides the probe modes."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0027: Probes are HTTP GET without headers, a precondition before the fault and a Continuous probe for the hypothesis
@@ -11,7 +11,8 @@ updated: 2026-12-30
 **Approved at Gate 3 on 2026-12-30**, subject to task 3.3 ([Gate 3](../reviews/gate-3.md),
 decision 14). That run is done ([Litmus confirmations](../studies/litmus-confirmations.md)) and
 confirms the pair: it passes, it stops on its precondition with nothing deleted, and it stops when
-the target ceases to answer. Amended on how soon a failed hypothesis probe stops the run.
+the target ceases to answer. Amended on how soon a failed hypothesis probe stops the run, and on
+2026-12-31 on the attempts of a check: a draft writes one ([below](#amendment-one-attempt-a-check)).
 
 ## Context
 
@@ -82,6 +83,42 @@ run with nothing deleted ([ADR 0025](0025-results-come-in-by-file.md), [R53](../
 
 The role is in the name because the reading of a result needs it
 ([ADR 0025](0025-results-come-in-by-file.md)).
+
+## Amendment: one attempt a check
+
+Decided on 2026-12-31, after the gate, on a measurement: **a draft writes `attempts: 1`**. It wrote 3.
+The bounds stay 1 to 255, the export writes what the proposal says, and a stored proposal keeps the
+number it holds.
+
+A check of three attempts passes when its third request is answered: it hides the outage the hypothesis is
+about. Runs that read `contradicts`, on the test cluster
+([Litmus confirmations](../studies/litmus-confirmations.md#attempts-of-a-check)); every other run read
+`supports`:
+
+| Workload | Attempts | One replica | Two replicas |
+|---|---|---|---|
+| stops abruptly, back in 1 to 3 s | 1 | 4 of 5 | 0 of 5 |
+| | 2 | 0 of 3 | 0 of 3 |
+| | 3 | 0 of 3 | 0 of 3 |
+| stops gracefully, gone only once its replacement answers | 1, 2 or 3 | 0 of 11 | 0 of 11 |
+| stops gracefully, needs 10 s to answer | 1, 2 or 3 | 11 of 11 | 0 of 11 |
+
+**The price.** One lost request during the run is enough to read `contradicts`. None did in 15 runs of two
+replicas with one attempt, on one idle node: a rate up to about 20 percent is not excluded. Two of the
+eleven runs of two replicas that stop abruptly did lose one request, and none of them stopped.
+
+**What it does not buy.** Two checks are 4 s apart, so a shorter outage can still fall between them, and a
+graceful replacement of one pod gives no outage to see. No number of attempts tells one pod from two: a
+`supports` says so ([ADR 0025](0025-results-come-in-by-file.md)), and the README of the package has the ready
+pods counted before the start ([R61](../risks.md)).
+
+| Option | Price |
+|---|---|
+| One attempt (chosen) | One lost request contradicts |
+| Two | An outage under 2 s never stops the run: 0 of 3 on the workload that stops abruptly |
+| Three, as before | The same, under 4 s |
+| A shorter interval between checks | Fewer outages between two checks. More requests against the target, and a graceful replacement still gives nothing to see. Not measured |
+| A number of replicas read from the cluster | The question answered at its source. TARGET, or the package, would need a permission to read the cluster, which [ADR 0017](0017-litmus-resources-as-files.md) keeps out |
 
 ## Alternatives
 

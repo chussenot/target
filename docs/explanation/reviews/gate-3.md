@@ -3,7 +3,7 @@ title: Gate 3
 description: The outcome of the gate, the decisions for the operator, departures from the change brief, open risks, the independent review, the critical path and what will not be built, for the change "experiment proposals" after its Phases 0 to 3.
 audience: maintainers
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Gate 3
@@ -48,6 +48,11 @@ reopened like the others:
 - **A probe URL with a query or a fragment is refused** ([ADR 0027](../decisions/0027-http-probes-get-only.md)).
   A token there would reach the package. The price: a health endpoint that needs a query cannot
   be probed.
+
+**After the full run (2026-12-31).** A default was changed after the gate, on a measurement and by
+recommendation: a draft writes one attempt for each check of a probe, not three
+([ADR 0027](../decisions/0027-http-probes-get-only.md#amendment-one-attempt-a-check)). The operator can
+reopen it at the experiment gate.
 
 **The operator can reopen any of the sixteen.** The last column of section 1 says what the
 other choice costs, where the packet priced it. Three of those costs depend on when: the kind

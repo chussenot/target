@@ -3,7 +3,7 @@ title: How to read what TARGET says
 description: Why every output says declared, upper bound and Potential SPOF, why there is no score, what the catalog cannot tell, and how to read the draft of an experiment proposal and the status of a stored one.
 audience: everyone
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # How to read what TARGET says
@@ -75,6 +75,10 @@ can move without the others.
   environment. `contradicts` says that a probe failed during the run and not why. Neither touches the
   label: a "Potential SPOF" is a reading of what the catalog declares, and a run does not change what it
   declares.
+- **`supports` is about continuity of service, not about a second pod.** It says that no check failed. A
+  workload of one pod whose replacement answers in time gives the same file, and a short outage can fall
+  between two checks ([risks](risks.md), R61). How many pods were ready is known only to whoever counted
+  them before the start.
 - **A result of another version stays visible.** A changed title is enough to make one. Compare the two
   versions of the file before you decide that the run still speaks of the one stored.
 

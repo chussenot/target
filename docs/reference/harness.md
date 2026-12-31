@@ -268,8 +268,8 @@ minutes. Status of the package: exported, run once on kind; not yet run by the o
 
 What it observed: [Litmus confirmations](../explanation/studies/litmus-confirmations.md#the-full-run).
 
-- **The harness executes, the product does not.** Every `kubectl` command that applies, starts or
-  exports is read from the `README.md` of the package and run as written, on the kubeconfig and the
+- **The harness executes, the product does not.** Every `kubectl` command that applies, counts the
+  pods, starts or exports is read from the `README.md` of the package and run as written, on the kubeconfig and the
   context of the harness. `target` runs with an empty environment and in a network namespace with no
   route: the script first checks that the API server answers itself, and that a request from where `target`
   runs is refused.

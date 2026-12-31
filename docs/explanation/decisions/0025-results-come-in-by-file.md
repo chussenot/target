@@ -3,7 +3,7 @@ title: "ADR 0025: A result is a file made from an exported ChaosResult, bound by
 description: "Confirms change brief §5.8. Refines §9 on two points the study forces: the ChaosResult holds no time, and one kind of stopped run is an observation, not an abort."
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # ADR 0025: A result is a file made from an exported ChaosResult, bound by the engine name, and a run stopped by a failed hypothesis probe reads as contradicts
@@ -12,7 +12,8 @@ updated: 2026-12-30
 decision 14). That run is done ([Litmus confirmations](../studies/litmus-confirmations.md)).
 The pair writes the third row of the table as expected. Amended: the shape of a run aborted from
 outside, and the labels a stopped result keeps. Amended too: a run that
-deleted nothing no longer reads `contradicts` (decision 2, below).
+deleted nothing no longer reads `contradicts` (decision 2, below). Amended on 2026-12-31: a
+`supports` states its limit too.
 
 ## Context
 
@@ -101,6 +102,15 @@ that way. The reading is then `inconclusive`, "nothing was deleted", because a h
 deletion is not contradicted by a run without one. It costs one more field to read, whose meaning
 when absent rests on five runs and the source of one version. With `targets` present nothing
 changes.
+
+**What a `supports` does not show**, decided on 2026-12-31. A workload of one pod whose replacement
+answers in time gives the same ChaosResult as a workload of two: the file holds no number of pods, and
+neither an outage between two checks nor one covered by a later attempt. One replica read `supports` in 18
+of 33 runs ([Litmus confirmations](../studies/litmus-confirmations.md#attempts-of-a-check)). Every
+`supports` therefore says that the file does not show how many pods served the target, nor a check that was
+missed or passed at a later attempt ([R61](../risks.md)). The reading rule does not change: `supports` is
+about continuity of service, not about a second pod. The name of a result file follows from its content,
+so a run attached before this line and attached again gives a second file beside the first, for one run.
 
 A reading says what was observed once, in one environment. `contradicts` means the probe
 failed during the run, after the precondition passed; it does not show that the deletion

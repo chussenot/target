@@ -42,12 +42,13 @@ The steps use fixtures and run from the root of the repository. With a run of yo
    ```
 
    ```text
-   attached: proposals/tgt-hub-selector-97126965a5.c41f94281a0b.result.yaml
+   attached: proposals/tgt-hub-selector-97126965a5.45421ec7b1f5.result.yaml
    reading: supports
    time of the run: 2026-12-30T21:45:22Z, from the ChaosEngine
 
    The outcome supports the hypothesis. It was observed once, in one environment.
    Every probe passed, from before the first deletion to the end of the run.
+   The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result.
    A result changes no label, no rank and no dossier.
    ```
 
@@ -57,7 +58,7 @@ The steps use fixtures and run from the root of the repository. With a run of yo
 
    | Reading | It says | It does not say |
    |---|---|---|
-   | `supports` | every probe passed while pods were deleted, once, in one environment | that it holds in another environment, under another load, or for the loss of the whole service. The label stays "Potential SPOF" |
+   | `supports` | every probe passed while pods were deleted, once, in one environment | that it holds in another environment, under another load, or for the loss of the whole service. Nor that a second pod was there: it is about continuity of service, and one pod replaced in time gives the same file. Ask how many pods were ready before the start. The label stays "Potential SPOF" |
    | `contradicts` | a hypothesis probe failed during the run, after its precondition had passed | that the deletion caused it: the ChaosResult does not show whether the probe failed before or after the first deletion. Look at the logs of the run and of the target |
    | `inconclusive` | nothing about the hypothesis. The lines below the reading say why | that the target answered, or that it did not. Correct what stopped the run, and run it again |
 
@@ -93,7 +94,7 @@ ls proposals
 
 ```text
 hub-selector.yaml
-tgt-hub-selector-97126965a5.c41f94281a0b.result.yaml
+tgt-hub-selector-97126965a5.45421ec7b1f5.result.yaml
 ```
 
 Run step 2 again: the first line starts with `already attached`, and no file changes.

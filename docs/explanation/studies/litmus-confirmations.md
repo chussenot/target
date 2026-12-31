@@ -164,7 +164,9 @@ those of the test cluster.
 | The engine of the run above started again, its Service with no pod behind it | `Stopped`, `pre-` `Failed`, `hyp-` `N/A`, no pod deleted | `passedRuns` 1, `stoppedRuns` 1, targets **absent** | `inconclusive` | [`second-start`](litmus-confirmations/outputs/full-run/second-start/chaosresult.yaml) |
 
 The script ran three times from start to end, with the same verdicts, readings and `history` each time.
-The kept files are from the second.
+The kept files are from the second. They predate two changes and stay as they were produced: a `supports`
+now has one more line, that the file does not show how many pods served the target, and the `README.md` has
+the ready pods counted before the start.
 
 **One replica read `supports`.** The one pod was deleted twice and the workload has no second one, and
 no check failed. A check is up to three attempts 2 s apart, one check every 4 s, and the new pod answered
@@ -193,7 +195,9 @@ Does a run tell one replica from two, and at what price in false `contradicts`? 
 `scripts/litmus/attempts.sh`, on a cluster made for it and deleted: 66 runs of packages exported from copies of
 `fixtures/proposals/complete.yaml` whose `validation.probes[].attempts` alone differs. Each cell ran once
 as planned and none was repeated; three pilot runs, made before to check the script, are not counted.
-Status of the package: exported, run once on kind; not yet run by the operator.
+Status of the package: exported, run once on kind; not yet run by the operator. The outputs predate the line
+that a `supports` now has on its limit, and stay as they were produced. A draft wrote 3 attempts then and
+writes 1 since ([ADR 0027](../decisions/0027-http-probes-get-only.md#amendment-one-attempt-a-check)).
 
 Three workloads, all with the readinessProbe of the harness:
 
