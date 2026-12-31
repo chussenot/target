@@ -25,7 +25,7 @@ exported, run once on kind; not yet run by the operator. See "Experiment proposa
 2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029
 to 0033, risks R64 to R71, two delta specs, a plan of 15 tasks and their beads `tgt-mcp-*`.
 [Gate 4](../explanation/reviews/gate-4.md) approved it on 2026-12-31, by the operator's instruction that the author decide on
-its recommendations. No production code yet: the next task is 1.2.
+its recommendations. The operator asked on 2026-12-31 that the build go to its end without stopping at another gate. No production code yet: the next task is 1.2.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), which Slice 2 was built without (R39); and the experiment gate, task 6.6, at the end
@@ -206,7 +206,8 @@ Not run, by anyone:
   five commands, the routes and the views were run on the fixtures only: no draft was made from the
   real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
-  still asked.
+  still asked. A count shared on 2026-12-31 was of the anonymised `real-catalog`, recognised by its snapshot id:
+  its zeros say nothing, and the script now refuses such a snapshot.
 - **The record of Gate 3**, by anyone but its author: the edits to the specs, the design, the
   plan, the ADRs and the build brief were reviewed by nobody.
 - **Ran, output not kept**, and not run again: the experiment log of the run with

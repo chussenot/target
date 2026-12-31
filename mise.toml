@@ -70,6 +70,7 @@ run = [
   "scripts/vendor_test.sh",
   "scripts/litmus_test.sh",
   "scripts/demo_proposals_test.sh",
+  "scripts/count_workload_hints_test.sh",
 ]
 
 [tasks."commits-check"]
