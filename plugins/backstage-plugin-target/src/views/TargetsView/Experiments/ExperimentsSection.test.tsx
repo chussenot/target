@@ -18,6 +18,7 @@ import hubName from '../../../__testUtils__/recorded/workload-hints/proposal-hub
 import fanInHub from '../../../__testUtils__/recorded/workload-hints/proposal-hub-selector-fan-in-hub.json';
 import hubSelector from '../../../__testUtils__/recorded/workload-hints/proposal-hub-selector.json';
 import { problem, replay, testApi, type Seen } from '../../../__testUtils__/api';
+import { withoutDirectory } from '../../../__testUtils__/stored';
 import type { Label } from '../../../api';
 import { ExperimentsSection } from './ExperimentsSection';
 
@@ -77,7 +78,8 @@ const fact = async (name: RegExp) =>
     .map(cell => cell.textContent);
 
 describe('ExperimentsSection', () => {
-  const server = setupServer();
+  // These tests are about the draft: the service has no proposals directory unless a test says so.
+  const server = setupServer(withoutDirectory());
   registerMswTestHooks(server);
 
   // Spec topology-visualization, "Draft shown with the source of each fact".
