@@ -32,22 +32,27 @@ export function sizeOf(document: unknown): number {
 
 /**
  * The first items of one list the service gave whole, with a record of the cut. What the items
- * hold is left alone. Never for a list the service may have shortened: its length is not a total.
+ * hold is left alone. The length of a list the service may have shortened is not a total: give
+ * the `total` that stands beside it, or do not cut it.
  */
 export function cutList<T>(
   list: T[],
   limit: number,
   path: string,
   cut: Cut[],
+  total = list.length,
 ): T[] {
   if (list.length <= limit) {
     return list;
   }
-  cut.push({ path, returned: limit, total: list.length });
+  cut.push({ path, returned: limit, total });
   return list.slice(0, limit);
 }
 
-/** The same of every list of a value, for a route that gives all of them whole. */
+/**
+ * The same of every list of a value, for a route that gives all of them whole but its samples: a
+ * `sample` holds the first items of a list, and the `total` beside it is the size of that list.
+ */
 export function cutLists<T>(
   value: T,
   limit: number,
@@ -63,11 +68,18 @@ export function cutLists<T>(
     return Object.fromEntries(
       Object.entries(value).map(([name, member]) => [
         name,
-        cutLists(member, limit, `${path}.${name}`, cut),
+        name === 'sample' && isSample(value)
+          ? cutList(value.sample, limit, `${path}.${name}`, cut, value.total)
+          : cutLists(member, limit, `${path}.${name}`, cut),
       ]),
     ) as T;
   }
   return value;
+}
+
+function isSample(value: object): value is { sample: string[]; total: number } {
+  const { sample, total } = value as { sample?: unknown; total?: unknown };
+  return Array.isArray(sample) && typeof total === 'number';
 }
 
 /**

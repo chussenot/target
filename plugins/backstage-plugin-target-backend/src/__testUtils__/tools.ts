@@ -21,6 +21,14 @@ export function recorded(name: string): any {
   );
 }
 
+/** What stands at a path such as `data.findings[0].findings`. */
+export function at(document: any, path: string): any {
+  return path
+    .split(/[.[\]]+/)
+    .filter(Boolean)
+    .reduce((value, name) => value[name], document);
+}
+
 /** One parameter of a route, as the OpenAPI document describes it. */
 export function documented(route: string, parameter: string): any {
   const { paths } = JSON.parse(

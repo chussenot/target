@@ -182,6 +182,21 @@ describe('the plugin target', () => {
     expect(service.seen).toHaveLength(0);
   });
 
+  // Spec "Errors that say what to do".
+  it('Busy', async () => {
+    await start(AuthorizeResult.ALLOW);
+    service.answer(problem('busy', 503, {}, { 'retry-after': '7' }));
+
+    const { status, body } = await invoke('simulate-removal', {
+      remove: ['resource:default/db'],
+    });
+
+    expect(status).toBe(503);
+    expect(body.error.name).toBe('ServiceUnavailableError');
+    expect(body.error.message).toContain('Wait 7 seconds, then call again');
+    expect(service.seen).toHaveLength(1);
+  });
+
   // Spec "Each call is logged". The filter of the scenario comes with `list-targets`.
   it('Record of a call', async () => {
     await start(AuthorizeResult.ALLOW);
@@ -250,6 +265,7 @@ describe('the plugin target', () => {
       'target:get-dossier',
       'target:get-neighbourhood',
       'target:find-path',
+      'target:simulate-removal',
     ]);
     for (const { description, attributes, schema } of actions) {
       expect(attributes).toEqual({

@@ -1,15 +1,7 @@
 import { misplaced } from '../__testUtils__/partOf';
-import { recorded, tools } from '../__testUtils__/tools';
+import { at, recorded, tools } from '../__testUtils__/tools';
 
 const SOURCE = recorded('shared-database/coverage');
-
-/** What stands at a path such as `data.findings[0].findings`. */
-function at(document: any, path: string): any {
-  return path
-    .split(/[.[\]]+/)
-    .filter(Boolean)
-    .reduce((value, name) => value[name], document);
-}
 
 describe('get-coverage', () => {
   it('cuts each list, keeps every value at its place and gives the exact totals', async () => {

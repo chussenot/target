@@ -43,6 +43,11 @@ export interface ReadAction<R extends Route, I extends InputSchema> {
    * message of a refusal starts with "Refine the call": the registry gives it to the caller.
    */
   parameters: (z: Zod) => I;
+  /**
+   * Why the parameters, each valid, do not go together, for a rule on several of them: a message
+   * that starts with "Refine the call". The schema an agent reads cannot say it.
+   */
+  together?: (input: I['_output']) => string | undefined;
   route: R;
   /** The parameters of the route. `limit` is the limit that applies, which the budget may lower. */
   query: (input: I['_output'], limit: number) => QueryOf<R>;
@@ -77,7 +82,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
   action: ReadAction<R, I>,
 ): void {
   const { registry, permissions, client } = services;
-  const { name, title, description, parameters } = action;
+  const { name, title, description, parameters, together } = action;
 
   registry.register({
     name,
@@ -87,7 +92,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
     // The registry hides the action from a user without it, and refuses the call.
     visibilityPermission: targetAnalysisReadPermission,
     schema: {
-      input: z => strictParameters(z, name, parameters(z)),
+      input: z => strictParameters(z, name, parameters(z), together),
       // The types come from the OpenAPI document, and MCP does not send this schema (ADR 0033).
       output: z => z.object({}).passthrough(),
     },
