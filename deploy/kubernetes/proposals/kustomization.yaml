@@ -1,0 +1,44 @@
+# Optional: a proposals directory for `target serve`, mounted read-only from the ConfigMap
+# `target-proposals`. The base does not name this component, and the service works without it.
+# How to fill the directory, and the two other ways to bring one:
+# docs/how-to/bring-a-proposals-directory-to-the-service.md.
+#
+# An overlay takes it beside the base:
+#
+#   resources:
+#     - ../base
+#   components:
+#     - ../base/proposals
+#
+# It adds a volume, a read-only mount and one variable: no container, no permission on the
+# Kubernetes API, no token.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      kind: Deployment
+      name: target
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: target
+      spec:
+        template:
+          spec:
+            containers:
+              - name: target
+                env:
+                  - name: TARGET_PROPOSALS_DIR
+                    value: /proposals
+                volumeMounts:
+                  # The whole directory and no `subPath`: a `subPath` would never follow a change.
+                  - name: proposals
+                    mountPath: /proposals
+                    readOnly: true
+            volumes:
+              - name: proposals
+                configMap:
+                  name: target-proposals
+                  # The pod starts without it, on an empty directory, and sees it once it is made.
+                  optional: true
