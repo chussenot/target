@@ -298,7 +298,7 @@ the others, and makes the exit status 1. A point that was not asked for is `not 
 | Points | Need | Run |
 |---|---|---|
 | 1 to 9 | cargo and jq | `target` on files; the CRD validation of `crates/target-litmus/tests/crd.rs`; the dependency tree of the adapter |
-| 10, `--plugin` | `mise run backstage` done once, Chromium, the two ports of the [browser test](#end-to-end-browser-test) | `mise run plugin`, then `mise run e2e`. The line says whether a browser test of the Experiments section passed, or its component tests alone |
+| 10, `--plugin` | `mise run backstage` done once, Chromium, the two ports of the [browser test](#end-to-end-browser-test) | the component tests of the Experiments section, then `mise run e2e`. The line says whether a browser test of the Experiments section passed, or its component tests alone |
 | 11, `--kind` | Docker | `mise run litmus-run` |
 
 `DEMO_KEEP=1` keeps the temporary directory.

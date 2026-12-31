@@ -201,7 +201,7 @@ description = "The eleven acceptance points of brief §15 on fixtures, one line 
 run = "scripts/demo.sh"
 
 [tasks."demo-proposals"]
-description = "The eleven acceptance points of the change brief §14 (experiment proposals) on fixtures, one line per point: 1 to 9 with files alone, no service and no cluster, which is what CI runs; `-- --plugin` adds point 10 (`mise run plugin`, then `mise run e2e`) and `-- --kind` point 11 (`mise run litmus-run`), otherwise `not run`. The status is 1 when a point fails"
+description = "The eleven acceptance points of the change brief §14 (experiment proposals) on fixtures, one line per point: 1 to 9 with files alone, no service and no cluster, which is what CI runs; `-- --plugin` adds point 10 (the component tests of the Experiments section, then `mise run e2e`) and `-- --kind` point 11 (`mise run litmus-run`), otherwise `not run`. The status is 1 when a point fails"
 run = "scripts/demo_proposals.sh"
 
 [tasks."hints-count"]

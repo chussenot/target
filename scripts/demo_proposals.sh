@@ -8,8 +8,8 @@
 # Points 1 to 9 always run: `target` and cargo on files, no service, no Docker, no cluster. That is
 # the form CI runs. The two others start something and run when asked:
 #
-#   --plugin   point 10: the component tests of the plugin (`mise run plugin`), then the browser
-#              test (`mise run e2e`); needs `mise run backstage` done once, Chromium, and two ports
+#   --plugin   point 10: the component tests of the Experiments section, then the browser test
+#              (`mise run e2e`); needs `mise run backstage` done once, Chromium, and two ports
 #   --kind     point 11: the full run of a package under the pinned Litmus on a kind cluster made
 #              for it and deleted (`mise run litmus-run`); needs Docker; about six minutes
 #
@@ -207,18 +207,22 @@ point_9() {
 }
 
 point_10() {
-  (cd "$repo" && mise run plugin) >"$work/plugin.log" 2>&1 || fail "the component tests of the plugin pass" "$(tail -n 30 "$work/plugin.log")"
-  grep -E 'PASS .*Experiments/ExperimentsSection\.test\.tsx' "$work/plugin.log" | sed 's/^/    /' ||
-    fail "the tests of the Experiments section ran" "$(grep -E 'PASS|FAIL' "$work/plugin.log")"
+  # The component tests of the section, among them the one that lists its controls and what each does.
+  # Jest fails when no file matches.
+  (cd "$repo" && yarn workspace @internal/backstage-plugin-target test views/TargetsView/Experiments) >"$work/plugin.log" 2>&1 ||
+    fail "the component tests of the Experiments section pass" "$(tail -n 30 "$work/plugin.log")"
+  local components
+  components="$(sed -n 's/^Tests: *\([1-9][0-9]*\) passed, \1 total$/\1/p' "$work/plugin.log")"
+  [[ -n "$components" ]] || fail "every component test of the Experiments section ran and passed" "$(tail -n 10 "$work/plugin.log")"
   (cd "$repo" && mise run e2e) >"$work/e2e.log" 2>&1 || fail "the browser test passes" "$(tail -n 30 "$work/e2e.log")"
   grep -E '^ok .* saw GET requests only' "$work/e2e.log" | sed 's/^/    /' || fail "the service saw GET only" "$(tail -n 20 "$work/e2e.log")"
   # Said as it was: whether a test of the section passed in the browser is read from the run.
   local driven
   driven="$(grep -cE '✓.*experiments\.spec\.ts' "$work/e2e.log" || true)"
   if [[ "$driven" -gt 0 ]]; then
-    seen "the Experiments section in $driven browser tests and in its component tests, which list its controls: none writes or executes; target serve and the proxy saw GET only"
+    seen "the Experiments section in $driven browser tests and $components component tests, which list its controls: none writes or executes; target serve and the proxy saw GET only"
   else
-    seen "the Experiments section in its component tests, which list its controls: none writes or executes; in the browser test, which has no test of the section, target serve and the proxy saw GET only"
+    seen "the Experiments section in $components component tests, which list its controls: none writes or executes; in the browser test, which has no test of the section, target serve and the proxy saw GET only"
   fi
 }
 

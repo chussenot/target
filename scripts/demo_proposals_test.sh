@@ -49,7 +49,7 @@ done
 
 # The points as they are, against commands that end with 0 and do nothing.
 mkdir "$work/bin"
-for tool in target cargo mise; do
+for tool in target cargo mise yarn; do
   printf '#!/bin/sh\nexit 0\n' >"$work/bin/$tool"
   chmod +x "$work/bin/$tool"
 done
