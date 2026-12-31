@@ -53,7 +53,7 @@ When each text changes:
 | Text | Changes when | Why |
 |---|---|---|
 | Brief §2 | Gate 3 approves: done on 2026-12-30 | it states intent |
-| README, `CLAUDE.md`, the boundaries in [architecture](../architecture.md) | the capability ships: the README and the architecture done on 2026-12-31, `CLAUDE.md` still to change | they state facts |
+| README, `CLAUDE.md`, the boundaries in [architecture](../architecture.md) | the capability ships: done on 2026-12-31 | they state facts |
 
 ## Alternatives
 

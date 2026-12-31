@@ -12,7 +12,7 @@
 //! | `proposal-generation`, Deterministic drafts | `whole_lists` |
 //! | Problem JSON errors | `no_problem_reflects_what_was_sent`, `a_configuration_no_proposal_can_hold_is_a_failure_of_the_service` |
 //!
-//! "Refused package" and "YAML of a stored proposal" need routes that are not built yet.
+//! "Refused package" and "YAML of a stored proposal" are in `serve_stored.rs`.
 //! `405` for every other method is held for every documented route in `serve_openapi.rs`.
 
 mod serve_support;
