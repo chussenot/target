@@ -183,6 +183,12 @@ field was already gone and the counters were kept (seen on the cluster, not kept
 nothing deleted" of `execution-results` holds for a ChaosResult of several runs, and needs no other. The
 field names the workload (`deployment`, `hub-selector`), never a pod.
 
+**An engine applied again can read `stopped`.** In one run out of those made, the engine applied again 10 s
+before had `engineStatus: stopped` and not an empty status. The operator ends the deletion of an engine by
+patching the engine of that name, without its version (`reconcileForDelete`, `chaosengine_controller.go` of
+3.33.0): read, and consistent with what was seen, not reproduced on purpose. It starts nothing: there was no
+experiment pod, and with `engineState: stop` the operator acts on no `stopped` engine.
+
 **What was changed on the cluster to run the package.** One field: `spec.definition.imagePullPolicy` of the
 ChaosExperiment `pod-delete`, from `Always` to `IfNotPresent`, patched after the apply and before the
 start. The node of the test cluster has no network, and `Always` asks the registry at every start. The
