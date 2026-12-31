@@ -116,7 +116,7 @@ PLANS = {
     },
     "agent-tools": {
         "prefix": "tgt-mcp",
-        "specs": {"1.1": []},
+        "specs": {"1.1": [], "2.1": ["http-api"]},
         "default": {n: ["agent-tools"] for n in "1234"},
         "blockers": {
             "1.2": ["1.1"], "1.3": ["1.2"], "1.4": ["1.3"],

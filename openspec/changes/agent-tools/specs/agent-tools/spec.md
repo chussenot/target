@@ -32,7 +32,7 @@ A call without valid credentials SHALL be refused. A tool MUST NOT take an ident
 - **THEN** the connection is refused as unauthenticated and the service receives no request
 
 ### Requirement: Read permission of a user
-A signed-in user SHALL read through the tools only with the permission `target.analysis.read`. Without it, every tool MUST be refused and the service MUST receive no request.
+A signed-in user SHALL read through the tools only with the permission `target.analysis.read`. Without it, every tool MUST be refused and the service MUST receive no request. The documentation MUST state that the permission closes the tools and not the interface: the proxy answers every signed-in user.
 
 #### Scenario: Denied user
 - **WHEN** a user whose policy denies `target.analysis.read` lists the tools and calls each of the ten

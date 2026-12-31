@@ -18,7 +18,7 @@
 | `get-coverage` | `coverage` | `listLimit` | lists cut |
 | `list-targets` | `targets` | `sort`, `kind`, `system`, `domain`, `owner`, `label`, `q`, `limit` 1 to 25, `cursor` | `facets`, `groups`, `rule` and `evidence` dropped |
 | `get-dossier` | `dossier` | `ref`, `listLimit` | `parts` and `ids` dropped; the route cuts, the plugin cuts `surfaces.apis` and `surfaces.resources` |
-| `get-neighbourhood` | `graph/neighborhood` | `ref`, `depth`, `direction`, `classes`, `limit` 1 to 100 if the gap is approved | no |
+| `get-neighbourhood` | `graph/neighborhood` | `ref`, `depth`, `direction`, `classes`, `limit` 1 to 100 | no |
 | `find-path` | `graph/path` | `from`, `to` | no |
 | `simulate-removal` | `whatif` | `remove`, `removeEdge`, `listLimit` | lists cut |
 | `list-proposals` | `proposals` | `ref`, `listLimit` | lists cut |
@@ -47,15 +47,28 @@
 - The change brief, §7: every error says refine, wait or stop. A user without the permission gets "not found" from the registry.
 - The change brief, §11 point 3: "equals its route". Read as: apart from the documented reduction (§7).
 
+## After Gate 4
+
+The gate was answered on 2026-12-31 (`docs/explanation/reviews/gate-4.md`, "Outcome"). What it adds to this design:
+
+- The gap is approved: a delta on `http-api` holds the optional `limit`, and task 2.1 builds it. A value outside 1 to
+  500 is refused with `400`, as `depth` is.
+- The budget is provisional until task 1.4. If Claude Code counts both copies of an answer, it becomes 15,000
+  characters and the sizes of ADR 0033 are measured again before task 2.2.
+- The permission closes the tools, not the proxy: a user the policy denies still reads the service through the
+  interface. The how-to and the security model say so.
+- An instance leaves `target:list-proposals`, `target:get-proposal` and `target:list-results` out with
+  `backend.actions.filter.exclude`. The how-to shows it; the plugin has no code for it.
+- Reading `backend.auth.externalAccess` is a step of the how-to, not a condition of the build.
+
 ## Risks / Trade-offs
 
 R64 to R71 of `docs/explanation/risks.md`.
 
 ## Critical path and parallel work
 
-1.1 → 1.2 → 1.3 → 1.4 → 2.2 → 2.4 → 4.1 → 4.2 → 4.3 → 4.4. Task 2.1, in Rust, waits for the gate alone; if the gate
-refuses the gap, its bead is closed as not done and 2.5 goes on without `limit`. 2.3, 2.5, 3.1
-and 3.2 can run beside 2.4.
+1.1 → 1.2 → 1.3 → 1.4 → 2.2 → 2.4 → 4.1 → 4.2 → 4.3 → 4.4. Task 2.1, in Rust, waited for the gate alone:
+the gate approved the gap, and it can start beside 1.2. 2.3, 2.5, 3.1 and 3.2 can run beside 2.4.
 
 ## Open Questions
 
