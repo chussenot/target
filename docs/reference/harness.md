@@ -55,9 +55,10 @@ keep the version they were made at.
 | `lint-scripts` | shellcheck on `scripts/` and `.claude/hooks/`, then `pins_test.sh`, `crate-deps_test.sh`, the self-test of `crate-deps.sh`, `vendor_test.sh`, which recomputes the SHA-256 of the files of Litmus carried in `crates/target-litmus/vendor/`, `litmus_test.sh`, against stand-ins for kind, docker and kubectl: the refusals of `scripts/litmus.sh` and `scripts/litmus_run.sh`, and that the full run removes its cluster when it fails or is interrupted; `demo_proposals_test.sh`, the lines and the exit status of `scripts/demo_proposals.sh`; and `count_workload_hints_test.sh`, the refusal of a snapshot without annotations | `ci` |
 | `openspec-check` | `openspec validate --all --strict`: every spec and open change | `ci` |
 | `rust` | `scripts/crate-deps.sh`: which crate of TARGET each crate may depend on, in any kind of dependency ([ADR 0018](../explanation/decisions/0018-contract-and-adapter-crates.md)); then `cargo fmt --check`, clippy with `-D warnings`, tests, `cargo deny check` | `ci` |
-| `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin`, then types, lint and build of `backstage/`, which installs the plugin | `ci` |
+| `backstage` | the Yarn workspace: install from `yarn.lock`, then `plugin` and `plugin-backend`, then types, lint and build of `backstage/`, which installs the frontend plugin | `ci` |
 | `plugin` | `plugins/backstage-plugin-target`: its generated types equal what `openapi/target.openapi.json` gives, then types, lint and component tests; needs the install of `backstage` | `ci`, through `backstage` |
-| `plugin-types` | writes the plugin's types from `openapi/target.openapi.json`; `plugin` only compares; not part of `check` | |
+| `plugin-backend` | `plugins/backstage-plugin-target-backend`: the same comparison of its own generated types, then types, lint, tests against a loopback stand-in for the service, and build; needs the install of `backstage` | `ci`, through `backstage` |
+| `plugin-types` | writes the types of both plugins from `openapi/target.openapi.json`; `plugin` and `plugin-backend` only compare; not part of `check` | |
 | `backstage-start` | serve the test Backstage on `127.0.0.1:7007` | |
 | `live-test` | `scripts/live_test.sh`: `target ingest` and `target coverage` against the test Backstage, which it starts and stops; not part of `check` | `ci`, in the `backstage` job |
 | `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
@@ -84,7 +85,7 @@ appears in the tree.
 
 | Workflow | Runs |
 |---|---|
-| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `demo-proposals`, `backstage` (the plugin's gates and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
+| `ci.yml` | `check-docs`, `lint-scripts`, `openspec-check`, `rust`, `fixtures`, `demo -- --no-serve`, `demo-proposals`, `backstage` (the gates of both plugins and the build of the test application) then `live-test`, then Chromium for the pinned Playwright and `e2e`; on pull requests, `cog check` on every commit |
 | `docs.yml` | `check-docs` and `docs-build` on every pull request; on `main`, the site to GitHub Pages, and only when Pages is enabled ([Write documentation](../how-to/write-documentation.md#publishing)) |
 | `tools.yml` | weekly: keeps one issue open listing outdated pins |
 | `dependabot.yml` | weekly pull requests for the pinned action SHAs |

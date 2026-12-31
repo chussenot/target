@@ -44,8 +44,8 @@ jobs:
       - run: mise run demo-proposals
 
   backstage:
-    # `mise run backstage` runs the plugin's gates (generated types, types, lint, component
-    # tests) before it builds the application that installs the plugin.
+    # `mise run backstage` runs the gates of both plugins (generated types, types, lint, tests)
+    # before it builds the application that installs the frontend plugin.
     name: plugin and backstage test application
     runs-on: ubuntu-latest
     steps:

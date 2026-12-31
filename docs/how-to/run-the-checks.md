@@ -3,7 +3,7 @@ title: Run the checks
 description: Run the gates before a commit, find which one failed, run it alone, and fix the usual failures.
 audience: contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Run the checks
@@ -61,11 +61,12 @@ Four commands, in this order: format, clippy, tests, `cargo deny`.
 
 ### `backstage`
 
-It installs the Yarn workspace, runs `mise run plugin`, then checks and builds the test
-application. After one full run, the plugin alone is quicker:
+It installs the Yarn workspace, runs `mise run plugin` and `mise run plugin-backend`, then checks and
+builds the test application. After one full run, one plugin alone is quicker:
 
 ```bash
 mise run plugin
+mise run plugin-backend
 yarn workspace @internal/backstage-plugin-target test ExplorerView   # the tests of one view
 ```
 

@@ -3,7 +3,7 @@ title: TARGET
 description: "Backstage topology and structural resilience intelligence: the documentation, sorted by the question a reader asks."
 audience: everyone
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # TARGET
@@ -51,6 +51,7 @@ Markdown that stays beside what it describes, in the
 |---|---|
 | [`fixtures/README.md`](../fixtures/README.md) | the fixtures and their expected properties |
 | [`plugins/backstage-plugin-target/README.md`](../plugins/backstage-plugin-target/README.md) | the Backstage plugin: what it adds to an application, its proxy configuration, how to work on it |
+| [`plugins/backstage-plugin-target-backend/README.md`](../plugins/backstage-plugin-target-backend/README.md) | the Backstage backend plugin for agents, not finished: its configuration, its client of the service, how to work on it |
 | [`openspec/specs/`](../openspec/specs/) | the specifications of what is built, one per capability |
 | [`openspec/changes/experiment-proposals/`](../openspec/changes/experiment-proposals/) | the active change: what it adds to the specifications, and the plan |
 | [`openspec/changes/archive/2026-12-30-target-mvp/`](../openspec/changes/archive/2026-12-30-target-mvp/) | the plan of the MVP, archived |
