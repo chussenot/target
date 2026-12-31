@@ -25,6 +25,10 @@ export const FILE_TEXT =
 export const NO_DIRECTORY =
   'When the service has no proposals directory, `data.noDirectory` says so and the lists are empty: say that, not that no experiment was proposed.';
 
+/** Of a parameter that takes a target: what follows its first sentence. */
+export const NOT_EXCLUDED =
+  'A component of an excluded type, `library` by default, is refused: `analysis.excludedTypes` of `get-snapshot` names the types, and `get-neighbourhood` and `simulate-removal` take it.';
+
 /** How an answer says what was left out of it. `parameter` is the one that gives more. */
 export function shortened(parameter: 'limit' | 'listLimit'): string {
   return `An answer holds at most ${BUDGET.toLocaleString('en-US')} characters. When it would hold more, \`${parameter}\` is halved until it fits: \`listLimit\` in the answer gives the parameter, the value \`applied\` and whether the budget lowered it (\`loweredByBudget\`). When it did, asking for more than you did gives no more.`;

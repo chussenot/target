@@ -1,9 +1,11 @@
 import { entityRef, snapshot } from './parameters';
-import { DECLARED } from './readingRules';
+import { DECLARED, NOT_EXCLUDED } from './readingRules';
 import {
   registerReadAction,
   type ReadActionServices,
 } from './registerReadAction';
+
+const END = `a component whose type is not excluded, an API or a resource of the snapshot. A System, a Domain or any other kind is refused. ${NOT_EXCLUDED} A chain can still cross it.`;
 
 export function registerFindPath(services: ReadActionServices): void {
   registerReadAction(services, {
@@ -18,8 +20,8 @@ export function registerFindPath(services: ReadActionServices): void {
     ].join('\n\n'),
     parameters: z =>
       z.object({
-        from: entityRef(z, 'from', 'The entity that requires.'),
-        to: entityRef(z, 'to', 'The entity required.'),
+        from: entityRef(z, 'from', `The entity that requires: ${END}`),
+        to: entityRef(z, 'to', `The entity required: ${END}`),
         snapshot: snapshot(z),
       }),
     route: '/api/v1/graph/path',

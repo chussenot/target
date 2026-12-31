@@ -25,6 +25,7 @@ function large(_route: string, { listLimit }: { listLimit: number }) {
     surfaces: {
       ...SOURCE.surfaces,
       apis: refs(40).map(api => ({ api, consumers: listed(57) })),
+      resources: Array(30).fill(SOURCE.surfaces.resources[0] ?? {}),
     },
   };
 }
@@ -82,8 +83,12 @@ describe('get-dossier', () => {
     expect(impact.transitive.entities).toHaveLength(2);
     expect(surfaces.apis).toHaveLength(2);
     expect(surfaces.apis[0].consumers.count).toBe(57);
-    // The only total the plugin gives is that of the one list it held whole.
-    expect(cut).toEqual([{ path: 'surfaces.apis', returned: 2, total: 40 }]);
+    expect(surfaces.resources).toHaveLength(2);
+    // The only totals the plugin gives are those of the two lists it held whole.
+    expect(cut).toEqual([
+      { path: 'surfaces.apis', returned: 2, total: 40 },
+      { path: 'surfaces.resources', returned: 2, total: 30 },
+    ]);
   });
 
   it('asks the route again with half of the limit until the answer is under the budget', async () => {
@@ -102,6 +107,7 @@ describe('get-dossier', () => {
     });
     expect(answer.cut).toEqual([
       { path: 'surfaces.apis', returned: applied, total: 40 },
+      { path: 'surfaces.resources', returned: applied, total: 30 },
     ]);
     expect(answer.impact.transitive.count).toBe(93);
     expect(sizeOf(answer)).toBeLessThanOrEqual(30_000);
@@ -163,6 +169,19 @@ describe('get-dossier', () => {
     expect(words).toContain(
       '"Potential SPOF" says nothing of replicas or failover',
     );
-    expect(words).toContain('A blast radius is an upper bound');
+    expect(words).toContain(
+      'A blast radius is an upper bound over declared dependencies: every one of them is read as required. It is how many entities could be affected, not how many are.',
+    );
+  });
+
+  it('says that the transitive dependents hold the direct ones', async () => {
+    const { direct, transitive } = SOURCE.impact;
+    const listed = transitive.entities.map(({ ref }: any) => ref);
+    expect(listed).toEqual(expect.arrayContaining(direct.ids));
+    expect(listed).toHaveLength(transitive.count);
+
+    expect(await tools(() => SOURCE).description('get-dossier')).toContain(
+      '`transitive` holds the `direct` ones too: never add the two.',
+    );
   });
 });

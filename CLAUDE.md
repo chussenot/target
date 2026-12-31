@@ -38,6 +38,12 @@ Of the change ([ADR 0017](docs/explanation/decisions/0017-litmus-resources-as-fi
 - Until task 6.6 closes, say of the Litmus package exactly:
   "exported, run once on kind; not yet run by the operator". Datadog stays excluded in every form.
 
+Of the tools for agents ([ADR 0033](docs/explanation/decisions/0033-agent-actions-and-answers.md)):
+
+- Every tool only reads, one `GET` route each, and holds no analysis. A cut list gives its exact total, or `atLeast` when
+  the service does not know it.
+- The permission `target.analysis.read` closes the tools, not the graph: the proxy still gives it.
+
 ## Commands
 
 | Command | Does |
@@ -50,6 +56,7 @@ Of the change ([ADR 0017](docs/explanation/decisions/0017-litmus-resources-as-fi
 | `mise run fixtures` | checks every fixture against its `expected.json` |
 | `mise run live-test` | ingest and coverage against the Backstage test application |
 | `mise run e2e` | the plugin in Chromium through the Backstage proxy to `target serve`; about a minute, not part of `check` |
+| `mise run mcp-test` | the tools for agents, called by a standard MCP client through the Backstage test application; about a minute, not part of `check` |
 | `mise run openapi` | rewrites `openapi/target.openapi.json` from the handlers; `check` only compares |
 | `mise run schema` | rewrites `schemas/resilience-experiment-proposal.schema.json` from the types of the contract; `check` only compares |
 | `mise run litmus -- up` | the pinned Litmus on a kind cluster of its own, for the harness only; `-- down` deletes it |

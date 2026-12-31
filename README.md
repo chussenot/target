@@ -32,8 +32,9 @@ the same analysis over a read-only HTTP API, shown in Backstage by a frontend pl
 views: **Targets** (the ranked table with facets, the dossier of the selected target, a
 what-if from it) and the **Topology Explorer** (the neighbourhood of one entity, expanded on
 demand, never the whole catalog). The plugin calls the service through the Backstage proxy,
-with `GET` only, and never holds the TARGET token. It is private to this repository and is
-published to no registry. The service runs as one container on Kubernetes, one replica.
+with `GET` only, and never holds the TARGET token. A second, backend plugin gives AI agents
+ten read-only tools over the same analysis, through the MCP support of Backstage; it has run on
+the test application only. Both are private to this repository and published to no registry. The service runs as one container on Kubernetes, one replica.
 
 ## How to read what it says
 
@@ -58,7 +59,7 @@ the ranking dimensions. Each of these words, and the rules behind them:
   exported, run once on kind; not yet run by the operator.
 - **Not in the MVP:** a database, per-user permissions, write endpoints, notifications, trend
   dashboards, multi-tenancy. TARGET reads the catalog with a service token, so every signed-in
-  Backstage user sees the whole graph ([ADR 0008](docs/explanation/decisions/0008-service-token-visibility.md)).
+  Backstage user, and every agent let in, sees the whole graph ([ADR 0008](docs/explanation/decisions/0008-service-token-visibility.md)).
 - **Not validated on real data.** Everything here was built and measured on fixtures, generated
   catalogs and the example catalog of the test application. One real catalog was ingested and
   its coverage read, for [the data gate](docs/explanation/reviews/data-gate.md); no label was compared with an
@@ -83,13 +84,15 @@ The documentation is in [`docs/`](docs/index.md), sorted on the four
 | To | Read |
 |---|---|
 | learn it, step by step | [Tutorials](docs/tutorials/index.md): seven lessons, from [a first analysis](docs/tutorials/01-your-first-analysis.md) to a local cluster and [the result of a recorded experiment](docs/tutorials/07-from-a-label-to-a-result.md) |
-| do one task | [How-to guides](docs/how-to/index.md): [install and build](docs/how-to/install-and-build.md), [ingest a catalog](docs/how-to/ingest-from-backstage.md), [take the data gate](docs/how-to/take-the-data-gate.md), [deploy on Kubernetes](docs/how-to/deploy-on-kubernetes.md), [set up to contribute](docs/how-to/set-up-a-development-environment.md) |
+| do one task | [How-to guides](docs/how-to/index.md): [install and build](docs/how-to/install-and-build.md), [ingest a catalog](docs/how-to/ingest-from-backstage.md), [take the data gate](docs/how-to/take-the-data-gate.md), [deploy on Kubernetes](docs/how-to/deploy-on-kubernetes.md), [connect an AI agent](docs/how-to/connect-an-agent.md), [set up to contribute](docs/how-to/set-up-a-development-environment.md) |
 | look a fact up | [Reference](docs/reference/index.md): the [command line](docs/reference/cli.md), the [HTTP API](docs/reference/http-api.md), the [harness](docs/reference/harness.md), the [status](docs/reference/status.md) |
 | understand why | [Explanation](docs/explanation/index.md): the [brief](docs/explanation/brief.md), the source of intent; the [architecture](docs/explanation/architecture.md); the [decisions](docs/explanation/decisions/index.md); the [risks](docs/explanation/risks.md); the [studies](docs/explanation/studies/index.md); the [gate reviews](docs/explanation/reviews/index.md) |
 
 Beside what they describe: [fixtures/README.md](fixtures/README.md), the fixtures and their
 expected properties; [plugins/backstage-plugin-target](plugins/backstage-plugin-target/README.md),
-the plugin and its proxy configuration; [openspec/specs/](openspec/specs/), the specifications;
+the plugin and its proxy configuration;
+[plugins/backstage-plugin-target-backend](plugins/backstage-plugin-target-backend/README.md), the plugin for agents; [openspec/specs/](openspec/specs/), the specifications;
 [openspec/changes/experiment-proposals/](openspec/changes/experiment-proposals/), the active change
-and its plan, built up to its last gate; [CLAUDE.md](CLAUDE.md), the invariants and the rules for
+and its plan, built up to its last gate; [openspec/changes/agent-tools/](openspec/changes/agent-tools/), the change
+for agents; [CLAUDE.md](CLAUDE.md), the invariants and the rules for
 whoever works here, agent or not.

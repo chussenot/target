@@ -3,7 +3,7 @@ title: Install the plugin in your Backstage
 description: Add the TARGET page to a Backstage app of yours, with a proxy entry that keeps the token on the server.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Install the plugin in your Backstage
@@ -80,4 +80,5 @@ These steps were not run on a Backstage other than the test application of this 
 | "TARGET is unavailable" | The backend cannot reach the address of step 4, or no snapshot is served yet: [Troubleshoot](troubleshoot.md) |
 | No entry in the navigation | The package is not a dependency of the app, or `app.packages` is not `all` |
 
-The routes and extensions: [The plugin](../reference/plugin.md).
+The routes and extensions: [The plugin](../reference/plugin.md). To let an AI agent read the same analysis:
+[Connect an AI agent](connect-an-agent.md).

@@ -6,12 +6,14 @@ export const BUDGET = 30_000;
 
 export type Output = Record<string, unknown>;
 
-/** One list the plugin shortened. */
-export interface Cut {
-  path: string;
-  returned: number;
-  total: number;
-}
+/**
+ * One list the plugin shortened, with its exact size: `atLeast` in place of `total` when the
+ * service may have shortened the list too, so that the size is not known.
+ */
+export type Cut = { path: string; returned: number } & (
+  | { total: number }
+  | { atLeast: number }
+);
 
 /** The parameter that bounds the lists of an answer, and the value the caller gave or left. */
 export interface Limit {
@@ -47,6 +49,23 @@ export function cutList<T>(
   }
   cut.push({ path, returned: limit, total });
   return list.slice(0, limit);
+}
+
+/**
+ * The same of a list the service may have shortened, when its last item is then the one that says
+ * so: that item is kept, after the first ones, and the length is given as what it is.
+ */
+export function cutOpenList<T>(
+  list: T[],
+  limit: number,
+  path: string,
+  cut: Cut[],
+): T[] {
+  if (list.length <= limit) {
+    return list;
+  }
+  cut.push({ path, returned: limit, atLeast: list.length });
+  return [...list.slice(0, limit - 1), ...list.slice(-1)];
 }
 
 /**

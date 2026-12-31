@@ -13,6 +13,7 @@ import {
   failureReason,
   notAllowed,
   overBudget,
+  tooSlow,
   unexpected,
   type AnswerOf,
   type QueryOf,
@@ -22,6 +23,13 @@ import {
 import { targetAnalysisReadPermission } from '../permissions';
 import { asSnapshotId, strictParameters } from './parameters';
 import { BUDGET, withinBudget, type Cut, type Limit, type Output } from './reduction';
+
+/**
+ * How long a call may take in all. Halving a limit can ask the route seven times, and an MCP
+ * client waits 60 seconds by default: past them nobody reads the answer. The first request keeps
+ * the time of the client of the service, which is shorter.
+ */
+export const DEADLINE_MS = 50_000;
 
 /** The schema library as the registry hands it to an action: this package depends on none. */
 export type Zod = Parameters<
@@ -71,6 +79,8 @@ export interface ReadActionServices {
   registry: ActionsRegistryService;
   permissions: PermissionsService;
   client: TargetClient;
+  /** For the tests. */
+  deadlineMs?: number;
 }
 
 /**
@@ -81,7 +91,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
   services: ReadActionServices,
   action: ReadAction<R, I>,
 ): void {
-  const { registry, permissions, client } = services;
+  const { registry, permissions, client, deadlineMs = DEADLINE_MS } = services;
   const { name, title, description, parameters, together } = action;
 
   registry.register({
@@ -97,6 +107,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
       output: z => z.object({}).passthrough(),
     },
     action: async ({ input, credentials, logger }) => {
+      const deadline = AbortSignal.timeout(deadlineMs);
       const record = startRecord(logger, name, credentials);
       try {
         // A second time: the registry is an alpha, and may stop asking.
@@ -107,7 +118,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
         if (decision.result !== AuthorizeResult.ALLOW) {
           throw notAllowed(targetAnalysisReadPermission.name);
         }
-        const output = await answerOf(client, action, input);
+        const output = await answerOf(client, action, input, deadline);
         record.answered(snapshotOf(output));
         return { output };
       } catch (error) {
@@ -125,6 +136,7 @@ async function answerOf<R extends Route, I extends InputSchema>(
   client: TargetClient,
   { route, query, limitedBy, reduce, command, instead }: ReadAction<R, I>,
   input: I['_output'],
+  deadline: AbortSignal,
 ): Promise<Output> {
   let asked: string | undefined;
   let answer: AnswerOf<R>;
@@ -132,7 +144,12 @@ async function answerOf<R extends Route, I extends InputSchema>(
     async limit => {
       const parameters = query(input, limit);
       if (asked !== JSON.stringify(parameters)) {
-        answer = await client(route, parameters);
+        answer = await client(route, parameters, deadline).catch(error => {
+          // The first request ends by its own time: this one is what halving had left.
+          throw limitedBy && deadline.aborted
+            ? tooSlow(limitedBy, limit)
+            : error;
+        });
         asked = JSON.stringify(parameters);
       }
       const cut: Cut[] = [];

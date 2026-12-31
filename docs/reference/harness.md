@@ -410,9 +410,12 @@ the test runner of Node, and named after the scenarios of the spec `agent-tools`
 | A service without a proposals directory | the lists are empty, and the answer says why |
 | Token without the plugin | a token restricted to `mcp-actions` alone sees no tool, and a call sends no request |
 | Snapshot gone | the error names `get-snapshot`, and not the address of the service |
-| Pinned across a refresh | the first snapshot still answers once the catalog has changed |
+| Pinned across a refresh | the nine tools that take a snapshot still answer from the first one once the catalog has changed |
 | Next page | following the cursors of `list-targets` gives every target of `star` once, in the order of the route |
 | Unknown entity | the error says that the entity is not in the snapshot |
+| Component of an excluded type | on `real-catalog`: three tools refuse a library and name the cause, two take it |
+| Values longer than a request | fifty long edge ids: the error says to give fewer values |
+| More unread files than the service lists | 3,000 files: the answer gives no total it does not know, and keeps the file that says how many are not listed |
 | Parity on fixtures | the ten tools on `shared-database`, `bridge` and `cycle`: every value at its place in the route, every total of a cut list the one of the route |
 | Neighbourhood and path on linear-chain and bridge | both equal their route, in each direction, and a path is found one way only |
 | List the service shortened, in an answer the budget lowered | on `real-catalog`: a dossier halved from 10 to 5 that still gives 93 dependents, the coverage with the exact total of a cut list, a page of 25 rows |
@@ -422,7 +425,7 @@ the test runner of Node, and named after the scenarios of the spec `agent-tools`
 | The ten questions of the change brief | each answered on `real-catalog` in one or two calls |
 
 That a user without the permission is refused on every registered action is in the unit tests of the plugin
-(`src/plugin.test.ts`): the policy of the test application allows everyone.
+(`src/plugin.test.ts`): permissions are off in the test application, where every user may read.
 
 Every answer is checked to be under the 30,000 characters.
 

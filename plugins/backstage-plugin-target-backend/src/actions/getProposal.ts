@@ -1,6 +1,12 @@
 import { LABEL_IDS } from './listTargets';
 import { edgeId, entityRef, oneOf, proposalId, snapshot } from './parameters';
-import { DECLARED, EXECUTES_NOTHING, FILE_TEXT, OUTCOME } from './readingRules';
+import {
+  DECLARED,
+  EXECUTES_NOTHING,
+  FILE_TEXT,
+  NOT_EXCLUDED,
+  OUTCOME,
+} from './readingRules';
 import { BUDGET } from './reduction';
 import {
   registerReadAction,
@@ -31,7 +37,7 @@ export function registerGetProposal(services: ReadActionServices): void {
         ref: entityRef(
           z,
           'ref',
-          'The target to draft for: a component, an API or a resource of the snapshot. Exactly one of `id`, `ref` and `edge`.',
+          `The target to draft for: a component whose type is not excluded, an API or a resource of the snapshot. ${NOT_EXCLUDED} Exactly one of \`id\`, \`ref\` and \`edge\`.`,
         ).optional(),
         edge: edgeId(
           z,

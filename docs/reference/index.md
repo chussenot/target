@@ -3,7 +3,7 @@ title: Reference
 description: Facts about the commands, the API, the configuration, the output, the deployment, the harness and where the work stands.
 audience: everyone
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Reference
@@ -15,6 +15,7 @@ updated: 2026-12-30
 - [Configuration](configuration.md): every flag and environment variable with its default, and the fixed limits
 - [HTTP API](http-api.md): the routes of `target serve`, their parameters, its tokens, and where the contract is
 - [The Backstage plugin](plugin.md): its extensions, routes and proxy entry
+- [The tools for agents](agent-tools.md): the ten read-only tools, their parameters, errors, limits and records
 - [Kubernetes manifests](kubernetes-manifests.md): every setting of the base, what an overlay replaces, and what the sizes are based on
 
 ## What it computes and stores

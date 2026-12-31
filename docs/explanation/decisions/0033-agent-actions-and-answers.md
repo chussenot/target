@@ -36,6 +36,11 @@ each label. `get-dossier`: `parts` and `ids` of a question or an unknown, which 
 
 Two lists of these routes are not whole. The members of a group of `whatif` are a sample beside its `total`: cut further, it
 keeps that total. The reasons of an unread file of `proposals` stop at ten, and the last entry says so: they are not cut.
+Past 1,000 unread files, the list of them may not be whole either: `cut` then gives `atLeast` in place of `total`, and the last
+item, which says how many files come after it, is kept.
+
+**One call, 50 seconds in all,** whatever the number of times the route is asked: an MCP client waits 60 by default. Each request
+keeps its 35 seconds. Past the deadline, the error says to ask for less.
 
 The answer carries the limit applied, whether the budget lowered it, and `cut`: for each list the plugin cut, its
 path, the number returned and the total.
