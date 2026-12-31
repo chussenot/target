@@ -1,0 +1,35 @@
+apiVersion: target.internal/v1alpha1
+kind: ResilienceExperimentResult
+proposalId: tgt-hub-selector-97126965a5
+proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
+reading: supports
+explanation:
+- The outcome supports the hypothesis. It was observed once, in one environment.
+- Every probe passed, from before the first deletion to the end of the run.
+verdict: Pass
+phase: Completed
+time:
+  kind: chaosEngine
+  at: "2026-12-31T01:35:23Z"
+probes:
+- name: pre-hub-selector
+  role: precondition
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+- name: hyp-hub-selector
+  role: hypothesis
+  verdict: Passed
+  description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
+counters:
+  passedRuns: 1
+  failedRuns: 0
+  stoppedRuns: 0
+chaosResult:
+  name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
+  namespace: shop
+  uid: 1707430d-55a1-490e-9fb1-e85f4b43385d
+  chaosUid: e5b6e49f-8bed-44c2-a6a1-822248cf00a0
+  jobName: pod-delete-w24orp
+original:
+  fileName: chaosresult.yaml
+  sha256: a97e8cffe12caac61a4d441e18abcb87370c3c1dee63b07c8670e42846c50117

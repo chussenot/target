@@ -3,7 +3,7 @@ title: Litmus confirmations
 description: What Litmus 3.33.0 does on a kind cluster for every point ADRs 0022 to 0025 and 0027 had only read, the probe pair as exported included, each with its kept output.
 audience: contributors
 status: complete
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Litmus confirmations
@@ -146,6 +146,47 @@ those of its table, case by case.
 replaces `appinfo`. ADRs 0022 and 0023 said one of the files refuses it and did not say where it
 goes.
 
+## The full run
+
+On 2026-12-31 the package `target proposal export` writes for `fixtures/proposals/complete.yaml` was run
+three times by [`mise run litmus-run`](../../reference/harness.md#full-run-of-a-package), on a cluster
+made for it and deleted. Status of the package: exported, run once on kind; not yet run by the operator.
+
+The harness applied it, started it and exported the two files with the commands of its `README.md`, as
+written. `target` exported and attached with an empty environment, in a network namespace from which the
+API server refused the connection. The files are as they were exported: names, addresses and labels are
+those of the test cluster.
+
+| Run | Verdict and probes | `status.history` | Reading | Files |
+|---|---|---|---|---|
+| Two replicas | `Pass`, both `Passed` | `passedRuns` 1, targets present | `supports` | [`two-replicas`](litmus-confirmations/outputs/full-run/two-replicas/chaosresult.yaml) |
+| One replica, the package applied again | `Pass`, both `Passed` | `passedRuns` 1, targets present | **`supports`** | [`one-replica`](litmus-confirmations/outputs/full-run/one-replica/chaosresult.yaml), [log](litmus-confirmations/outputs/full-run/one-replica/experiment.log) |
+| The engine of the run above started again, its Service with no pod behind it | `Stopped`, `pre-` `Failed`, `hyp-` `N/A`, no pod deleted | `passedRuns` 1, `stoppedRuns` 1, targets **absent** | `inconclusive` | [`second-start`](litmus-confirmations/outputs/full-run/second-start/chaosresult.yaml) |
+
+The script ran twice from start to end, with the same verdicts, readings and `history` both times. The
+kept files are from the second.
+
+**One replica read `supports`.** The one pod was deleted twice and the workload has no second one, and
+no check failed. A check is up to three attempts 2 s apart, one check every 4 s, and the new pod answered
+within seconds: in both runs the first check after the first deletion took 2.0 s in place of some
+milliseconds, which is one failed attempt and a second that passed (read from the times of the log: Litmus
+does not print a failed attempt). So `supports` says that no check failed through all its attempts. It does
+not say that no request failed, nor that a second replica was there. A workload that restarts slower than
+the attempts allow stops the run: `pair-fault` above.
+
+**`status.history.targets` is not left over from an earlier run.** Here the earlier run had ended
+`Pass`, in [`rerun`](litmus-confirmations/outputs/rerun/result.yaml) `Stopped`: in both, the field is
+absent from the ChaosResult of the second run, which deleted nothing. While that run was in progress the
+field was already gone and the counters were kept (seen on the cluster, not kept). The rule "no target,
+nothing deleted" of `execution-results` holds for a ChaosResult of several runs, and needs no other. The
+field names the workload (`deployment`, `hub-selector`), never a pod.
+
+**What was changed on the cluster to run the package.** One field: `spec.definition.imagePullPolicy` of the
+ChaosExperiment `pod-delete`, from `Always` to `IfNotPresent`, patched after the apply and before the
+start. The node of the test cluster has no network, and `Always` asks the registry at every start. The
+script checks with `kubectl diff` that no other field differs from the file. The files of the package were
+not changed, and the engine was applied as it is.
+
 ## Answer
 
 The mechanism of the five ADRs holds. What changed because of these runs:
@@ -184,4 +225,4 @@ High on what is in the outputs: executed, on one single-node cluster, at one ver
 delays: they depend on the load of the operator. Medium on "targets absent means nothing deleted":
 five cases and the source. Not run: a budget with `parallel` at 100 percent, the reduced Role on the
 two other kinds, two engines on one selector, `labelMatchMode: intersection` in an experiment, a
-GitOps controller.
+GitOps controller, a package on a cluster whose nodes pull their images.

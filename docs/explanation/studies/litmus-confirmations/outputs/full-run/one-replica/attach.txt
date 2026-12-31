@@ -1,0 +1,7 @@
+attached: proposals/tgt-hub-selector-97126965a5.ce105d7a62d5.result.yaml
+reading: supports
+time of the run: 2026-12-31T01:35:23Z, from the ChaosEngine
+
+The outcome supports the hypothesis. It was observed once, in one environment.
+Every probe passed, from before the first deletion to the end of the run.
+A result changes no label, no rank and no dossier.

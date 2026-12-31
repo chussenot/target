@@ -1,0 +1,8 @@
+attached: proposals/tgt-hub-selector-97126965a5.8264502dbf7c.result.yaml
+reading: inconclusive
+time of the run: 2026-12-31T01:36:08Z, from the ChaosEngine
+
+The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
+A precondition failed: the target was not answering before the fault.
+Nothing was deleted: the ChaosResult names no target.
+A result changes no label, no rank and no dossier.
