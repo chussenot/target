@@ -169,6 +169,16 @@ workload:
   serviceAccount: litmus-runner
 ```
 
+`completed.yaml` was written by hand and not from your draft, so it differs in more than the four facts:
+
+- **`attempts` is 3, where your draft says 1.** A check then passes if one of three attempts does. The run you
+  attach in this lesson was made with 3, which hides more short outages than a draft of today.
+- `safety.allowedEnvironments` names `kind-test`, without which the export is refused, and four entries of
+  `resolution` moved from `missing` to `supplied`.
+- The title, the description and the sentences of the hypothesis, of the abort conditions and of the
+  preconditions are worded differently.
+- The two `snapshotId` are an example, and name no snapshot of yours.
+
 ## 6. Export the package
 
 ```sh

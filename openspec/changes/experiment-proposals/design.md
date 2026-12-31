@@ -271,7 +271,7 @@ a row above or a line here.
 
 ## Risks / Trade-offs
 
-See `docs/explanation/risks.md`, R35 to R61. Those that shape the task order: R36 (the CRD
+See `docs/explanation/risks.md`, R35 to R63. Those that shape the task order: R36 (the CRD
 schemas are half open), R44 (620 MB of images) and R53 (the probe pair was never run as a
 pair) put the Litmus harness and the confirmation on kind right after the gate, before a line
 of the contract and before a golden file exists; R50 (the OpenAPI splice and the moved module

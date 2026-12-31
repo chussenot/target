@@ -247,6 +247,39 @@ Before the command that starts the experiment, the README SHALL give the command
 - **WHEN** the README of the package of `complete` is read
 - **THEN** before the command that sets the engine to `active` it gives `kubectl get pods -n shop -l app=hub-selector`, and says that with fewer than two ready the experiment is not to be started, because the run would test the restart of one pod
 
+### Requirement: README keeps the log of the run
+An aborted run deletes the pod of the experiment and its log, which alone shows whether a failed probe came before or after the first deletion. The README SHALL give, after the command that starts, the one that lists that pod by the labels of this package and the one that follows its log into a file until the experiment ends, and say to run them while the run goes on. It MUST say what is lost otherwise.
+
+#### Scenario: Log followed to a file
+- **WHEN** the README of the package of `complete` is read
+- **THEN** between the command that starts and those that export, one command writes the whole log of the pods labelled with the id and the short digest of `complete` to `experiment.log`, with no name left for a person to fill in
+
+### Requirement: README says when a run has ended
+The README SHALL give one command that prints the status of the engine and the verdict, and say which values mean that the run has ended. It MUST say what an empty status means a minute after the start, what a status with no experiment pod means, and what a refused apply means.
+
+#### Scenario: Ended, or never started
+- **WHEN** the README of the package of `complete` is read
+- **THEN** it says the run has ended at `completed` or `stopped` followed by a verdict other than `Awaited`, that an empty line means that no operator acts on the namespace, and that `no matches for kind` means that the CRDs are missing
+
+### Requirement: README sends the run back and cleans up
+After the export, the README SHALL say which files go back to whoever handed the package over and the command that attaches them. It SHALL then say what a run leaves in the namespace, and give the commands that delete the engine and the ChaosResult of this package by name. It MUST say that nothing is deleted before the export, and that the ChaosExperiment `pod-delete` may serve other engines of the namespace before it gives the command that deletes it.
+
+#### Scenario: Clean up after the export
+- **WHEN** the README of the package of `complete` is read
+- **THEN** every command that deletes comes after the two that export, the engine and the ChaosResult are deleted by name, and the list of the engines of the namespace comes before the deletion of the ChaosExperiment
+
+#### Scenario: Nothing left on the test cluster
+- **GIVEN** the test cluster of the harness, after a run whose files were exported
+- **WHEN** the harness runs the commands of the clean-up as the README writes them
+- **THEN** no engine, result, experiment, job or pod of the package is left, and the pods of the workload are
+
+### Requirement: README points to the preparation of the namespace
+The README SHALL give the address of the guide that prepares a namespace, beside what the cluster must already have. The package MUST carry no part of that preparation.
+
+#### Scenario: Address of the guide
+- **WHEN** the README of the package of `complete` is read
+- **THEN** it gives the address of the guide, and the package holds no Role, no RoleBinding and no ServiceAccount
+
 ### Requirement: README names the environment and the reach of the selector
 The README SHALL open with the environment the package was exported for and the sentence "TARGET cannot tell which cluster this is applied to.". It MUST state that the selector may match the pods of several workloads, that Litmus picks among all of them, and that the reading of a result assumes the deleted pod serves the probe URL.
 

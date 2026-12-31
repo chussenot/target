@@ -22,8 +22,8 @@
   },
   "snapshot": {
     "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
-    "firstIngestedAt": "2026-12-31T03:42:41.739Z",
-    "lastSeenAt": "2026-12-31T03:42:41.739Z",
+    "firstIngestedAt": "2026-12-31T05:10:43.830Z",
+    "lastSeenAt": "2026-12-31T05:10:43.830Z",
     "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [

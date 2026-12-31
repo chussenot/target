@@ -78,7 +78,7 @@ run on a real catalog, was taken on 2026-12-30: continue. What is done, what was
 
 The documentation is in [`docs/`](docs/index.md), sorted on the four
 [Diátaxis](https://diataxis.fr/) sections, and is built as a site
-(<https://chussenot.github.io/target/> once GitHub Pages is enabled for the repository).
+(<https://chussenot.github.io/target/>).
 
 | To | Read |
 |---|---|

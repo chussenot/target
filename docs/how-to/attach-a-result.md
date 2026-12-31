@@ -21,6 +21,8 @@ hand: the review of the change that adds the result is the only control.
   [Export a proposal and hand over the package](export-a-proposal.md).
 - The two files the README of the package exports once the run has ended: the ChaosResult and the
   ChaosEngine. They are exported before the engine is started again, which overwrites the ChaosResult.
+- `experiment.log`, the log the README has followed during the run. Nothing attaches it. When a
+  probe that watches the hypothesis fails, the pod is deleted with its log: this file is then the only copy.
 
 The steps use fixtures and run from the root of the repository. With a run of your own, skip step 1.
 
@@ -59,7 +61,7 @@ The steps use fixtures and run from the root of the repository. With a run of yo
    | Reading | It says | It does not say |
    |---|---|---|
    | `supports` | every probe passed while pods were deleted, once, in one environment | that it holds in another environment, under another load, or for the loss of the whole service. Nor that a second pod was there: it is about continuity of service, and one pod replaced in time gives the same file. Ask how many pods were ready before the start. The label stays "Potential SPOF" |
-   | `contradicts` | a hypothesis probe failed during the run, after its precondition had passed | that the deletion caused it: the ChaosResult does not show whether the probe failed before or after the first deletion. Look at the logs of the run and of the target |
+   | `contradicts` | a hypothesis probe failed during the run, after its precondition had passed | that the deletion caused it: the ChaosResult does not show whether the probe failed before or after the first deletion. Compare in `experiment.log` the time of the first `Killing the following pods` with that of the first `probe has been Failed`, and look at the logs of the target |
    | `inconclusive` | nothing about the hypothesis. The lines below the reading say why | that the target answered, or that it did not. Correct what stopped the run, and run it again |
 
 4. Ingest the catalog, and ask the status of the directory:

@@ -231,7 +231,7 @@ directory of four files, for Litmus 3.33.0 in operator mode.
 
 | File | Is |
 |---|---|
-| `README.md` | for the person who runs it: the environment, what a run can delete, what the cluster must already have, and the commands that apply, start, stop and export the result |
+| `README.md` | for the person who runs it: the environment, what a run can delete, what the cluster must already have, the commands that apply, start, stop and export the result, those that follow the log and the status of the run, and the clean-up |
 | `package.json` | the [manifest](output-documents.md#package-manifest): what the package was made from, and the hash of the three other files |
 | `manifests/chaosengine.yaml` | the experiment, generated, always with `engineState: stop` |
 | `manifests/chaosexperiment-pod-delete.yaml` | the fault file Litmus publishes, byte for byte, the same in every package. It names no namespace |

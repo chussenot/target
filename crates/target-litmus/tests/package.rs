@@ -2,6 +2,8 @@
 //! four files. What the command writes of them is tested in `target-cli`.
 
 use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
 
 use serde_json::Value as Json;
 use serde_yaml_ng::Value;
@@ -263,6 +265,136 @@ fn warnings() {
     }
 }
 
+/// Where a text stands in the README, which holds it once.
+fn place(readme: &str, text: &str) -> usize {
+    assert_eq!(readme.matches(text).count(), 1, "{text}");
+    readme.find(text).expect("it is there")
+}
+
+const OF_THE_PACKAGE: &str = "-l target.internal/proposal-id=tgt-hub-selector-97126965a5,\
+                              target.internal/proposal-digest=8d8cabb09eef";
+
+#[test]
+fn log_followed_to_a_file() {
+    let readme = readme();
+    let list = place(
+        &readme,
+        &format!("\nkubectl get pods -n shop {OF_THE_PACKAGE}\n"),
+    );
+    let follow = place(
+        &readme,
+        &format!(
+            "\nkubectl logs -n shop {OF_THE_PACKAGE} --tail=-1 --timestamps -f > experiment.log\n"
+        ),
+    );
+    assert!(place(&readme, "\"engineState\":\"active\"") < list);
+    assert!(list < follow);
+    assert!(follow < place(&readme, "> chaosresult.yaml\n"));
+    assert!(readme.contains("the pod of the experiment is deleted, and its log with it"));
+
+    // The engine carries the two labels, and Litmus gives them to the pods of the experiment.
+    let package = package("complete");
+    let engine = read(file(&package, ENGINE));
+    let labels = at(&engine, "metadata.labels");
+    let label = |name: &str| labels.get(name).and_then(Value::as_str).expect("a label");
+    assert_eq!(
+        format!(
+            "-l target.internal/proposal-id={},target.internal/proposal-digest={}",
+            label("target.internal/proposal-id"),
+            label("target.internal/proposal-digest")
+        ),
+        OF_THE_PACKAGE
+    );
+}
+
+#[test]
+fn ended_or_never_started() {
+    let readme = readme();
+    let status = "kubectl get chaosengine tgt-hub-selector-97126965a5-8d8cabb09eef -n shop \
+                  -o jsonpath='{.status.engineStatus} {.status.experiments[0].verdict}{\"\\n\"}'";
+    assert!(commands(&readme).contains(&status));
+    for sentence in [
+        "The run has ended when it prints `completed` or `stopped` followed by a verdict other \
+         than `Awaited`",
+        "Still an empty line a minute after the start",
+        "no operator of Litmus acts on `shop`",
+        "`initialized` and no pod of the experiment",
+        "`no matches for kind`",
+    ] {
+        assert!(readme.contains(sentence), "{sentence}");
+    }
+}
+
+#[test]
+fn clean_up_after_the_export() {
+    let readme = readme();
+    let engine = "tgt-hub-selector-97126965a5-8d8cabb09eef";
+    let deletes: Vec<&str> = commands(&readme)
+        .into_iter()
+        .filter(|command| command.starts_with("kubectl delete"))
+        .collect();
+    assert_eq!(
+        deletes,
+        [
+            &format!("kubectl delete chaosengine {engine} -n shop"),
+            &format!("kubectl delete chaosresult {engine}-pod-delete -n shop"),
+            "kubectl delete chaosexperiment pod-delete -n shop",
+        ]
+    );
+    let first = place(&readme, "kubectl delete chaosengine ");
+    assert!(place(&readme, "> chaosengine-after.yaml\n") < first);
+    assert!(place(&readme, "target result attach") < first);
+    assert!(place(&readme, "Delete nothing before the export") < first);
+    let shared = place(&readme, "\nkubectl get chaosengines -n shop\n");
+    assert!(first < shared && shared < place(&readme, "kubectl delete chaosexperiment"));
+    assert!(readme.contains("may serve other engines of `shop`"));
+    for file in [
+        "chaosresult.yaml",
+        "chaosengine-after.yaml",
+        "experiment.log",
+    ] {
+        assert!(readme.contains(&format!("`{file}`")), "{file}");
+    }
+}
+
+#[test]
+fn address_of_the_guide() {
+    let address =
+        "https://chussenot.github.io/target/how-to/prepare-a-namespace-for-an-experiment/";
+    let readme = readme();
+    assert!(readme.contains(&format!("<{address}>")));
+    // The page is there, on the site the address names.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let site = fs::read_to_string(root.join("mkdocs.yml")).expect("mkdocs.yml");
+    assert!(site.contains("site_url: https://chussenot.github.io/target/\n"));
+    assert!(site.contains("how-to/prepare-a-namespace-for-an-experiment.md"));
+}
+
+/// The account the guide has the owner of a namespace create: that of the harness, word for
+/// word, with the permissions of the vendored fault file and no other.
+#[test]
+fn the_guide_and_the_harness_give_the_published_permissions() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let account = fs::read_to_string(root.join("scripts/litmus/service-account.yaml"))
+        .expect("the file of the harness");
+    let account = &account[account.find("apiVersion:").expect("a document")..];
+    let guide =
+        fs::read_to_string(root.join("docs/how-to/prepare-a-namespace-for-an-experiment.md"))
+            .expect("the guide")
+            .lines()
+            .map(|line| line.strip_prefix("   ").unwrap_or(line).to_owned() + "\n")
+            .collect::<String>();
+    assert!(guide.contains(account), "the guide does not hold {account}");
+
+    let role = account.split("---\n").nth(1).expect("the Role");
+    let package = package("complete");
+    let experiment = read(file(&package, EXPERIMENT));
+    assert_eq!(
+        at(&read(role), "rules"),
+        at(&experiment, "spec.definition.permissions")
+    );
+}
+
 #[test]
 fn count_the_pods_before_the_start() {
     let readme = readme();
@@ -365,7 +497,7 @@ fn apply_commands_name_the_file_and_the_namespace() {
 fn every_command_names_the_namespace() {
     let readme = readme();
     let commands = commands(&readme);
-    assert_eq!(commands.len(), 9);
+    assert_eq!(commands.len(), 17);
     for command in commands {
         assert!(
             command.contains(" -n shop") || command == "kubectl config current-context",

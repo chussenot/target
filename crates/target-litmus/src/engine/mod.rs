@@ -157,7 +157,7 @@ pub(crate) fn engine_name(id: &str, digest: &str) -> String {
 }
 
 /// A digest is hexadecimal: a byte is a character.
-fn digest_prefix(digest: &str) -> &str {
+pub(crate) fn digest_prefix(digest: &str) -> &str {
     digest.get(..DIGEST_PREFIX).unwrap_or(digest)
 }
 

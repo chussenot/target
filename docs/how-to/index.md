@@ -44,7 +44,9 @@ repository. If you are new to it, begin with the [tutorials](../tutorials/index.
 
 - [Complete a draft and store it](complete-a-draft-and-store-it.md): from the command or the plugin to a validated file under review
 - [Export a proposal and hand over the package](export-a-proposal.md): from a complete proposal, and what to give to whom
+- [Prepare a namespace for an experiment](prepare-a-namespace-for-an-experiment.md): for whoever owns it, Litmus, the account and its permissions to review, and the checks before a package is applied
 - [Attach the result of a run](attach-a-result.md): from the two exported files to a result beside the proposal, and what its reading does and does not say
+- [Take the experiment gate](take-the-experiment-gate.md): for the operator, the first run on a cluster of their own, from a labelled target to the attached result
 
 ## Serve and integrate
 
