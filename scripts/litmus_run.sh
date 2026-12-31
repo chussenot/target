@@ -147,7 +147,7 @@ readme() {
 
 # What a person looks for in what a command prints, as the README says it.
 shows_a_running_pod() { as_written "$1" "$work" && [ "$(awk '$3 == "Running"' "$work/last-command" | wc -l)" = 1 ]; }
-shows_the_end() { as_written "$1" "$work" && grep -E '^(completed|stopped) .' "$work/last-command" | grep -qv Awaited; }
+shows_the_end() { as_written "$1" "$work" && awk '/^(completed|stopped) ./ && $2 != "Awaited" { ended = 1 } END { exit !ended }' "$work/last-command"; }
 
 # follow DIRECTORY: the section "Follow the run", the log written to DIRECTORY.
 follow() {
@@ -224,7 +224,7 @@ run() {
   readme Start 1 "$work/package"
   follow "$directory"
   ended_after "$before" || fail "the run has ended when the README says so" "$(k get chaosengine "$engine" --output yaml)"
-  head -n 1 "$directory/experiment.log" | grep -q 'Experiment Name: pod-delete' || fail "the log of the experiment is in the file, from its first line" "$(cat "$directory/experiment.log")"
+  [[ "$(head -n 1 "$directory/experiment.log")" == *"Experiment Name: pod-delete"* ]] || fail "the log of the experiment is in the file, from its first line" "$(cat "$directory/experiment.log")"
   readme "Export the result" 2 "$directory"
   after="$(ls "$work/proposals")"
   product result attach "$work/proposals/complete.yaml" --from "$directory/chaosresult.yaml" \
