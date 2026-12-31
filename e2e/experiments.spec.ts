@@ -32,7 +32,7 @@ const PACKAGED = [
   'manifests/chaosexperiment-pod-delete.yaml',
   'package.json',
 ];
-const HOW_TO = 'https://chussenot.github.io/target/how-to/export-a-proposal/';
+const HOW_TO = 'https://chussenot.github.io/target/how-to/complete-a-draft-and-store-it/';
 const HOW_TO_LINK = 'How to complete a draft, outside this page';
 
 const SERVING = {

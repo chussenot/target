@@ -540,7 +540,7 @@ describe('the stored proposals of a target', () => {
 
     expect(section().querySelector('img, script, b, [onerror], [onclick]')).toBeNull();
     for (const anchor of section().querySelectorAll('a')) {
-      expect(anchor.getAttribute('href')).toMatch(/\/how-to\/export-a-proposal\/$/);
+      expect(anchor.getAttribute('href')).toMatch(/\/how-to\/complete-a-draft-and-store-it\/$/);
     }
   });
 
