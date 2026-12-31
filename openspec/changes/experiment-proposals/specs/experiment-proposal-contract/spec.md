@@ -215,7 +215,7 @@ A JSON Schema of the proposal, generated from the contract, SHALL be committed, 
 - **THEN** each is refused, and `complete` and `draft-as-generated` are accepted
 
 ### Requirement: Proposal validate command
-`target proposal validate <file>` SHALL read one file and print whether it is valid, its `id`, its digest and whether it is `complete` or `incomplete` with each reason, as text or with `--format json`. It SHALL exit `0` for a valid document, complete or not, and `1` for a file that is unreadable or invalid, with every reason. It reads no snapshot, no directory and no clock, writes nothing, and the same file gives the same output bytes.
+`target proposal validate <file>` SHALL read one file and print whether it is valid, its `id`, its digest and whether it is `complete` or `incomplete` with each reason, as text or with `--format json`. It SHALL exit `0` for a valid document, complete or not, and `1` for a file that is unreadable or invalid, with its reasons. It reads no snapshot, no directory and no clock, writes nothing, and the same file gives the same output bytes.
 
 #### Scenario: Valid and incomplete
 - **WHEN** `target proposal validate` reads `draft-as-generated`
@@ -229,6 +229,24 @@ A JSON Schema of the proposal, generated from the contract, SHALL be committed, 
 - **GIVEN** a machine with no data directory and no snapshot
 - **WHEN** `target proposal validate` reads `complete` twice
 - **THEN** both runs exit `0` with byte-identical output
+
+### Requirement: At most a hundred reasons for one file
+A file SHALL be given at most 100 reasons, in the order they are found, wherever they are shown. When it has more defects, one last entry that names no field MUST say so; reading and judging the file stop there. The work a file costs SHALL grow with its size and not with the square of it. A file with 100 defects or fewer is given every one.
+
+#### Scenario: A hundred defects, and one more
+- **WHEN** a copy of `complete` with 100 unknown fields, and one with 101, are validated
+- **THEN** the first is given 100 reasons, the second the same 100 and one entry that says there are more defects than are listed
+
+#### Scenario: Directory of files with thousands of defects
+- **WHEN** a proposals directory holds 30 files of 27,000 bytes, each a list of empty probes, and its status is asked
+- **THEN** each is listed with 101 entries, and the answer is shorter than 1,000,000 bytes
+
+### Requirement: At most twenty probes
+The `validation` section SHALL hold at most 20 probes. A proposal with more MUST be invalid, the reason naming `validation.probes` and the bound, and the published JSON Schema refuses it too. Each probe becomes two of Litmus, checked against one target through the whole run.
+
+#### Scenario: Twenty probes, and one more
+- **WHEN** a copy of `complete` with 20 probes, and one with 21, each with its own name and entry, are validated
+- **THEN** the first is valid, and the second is invalid with one reason, which names `validation.probes` and the bound of 20
 
 ### Requirement: Stored proposals directory
 Stored proposals SHALL be the `.yaml` and `.json` files directly in a proposals directory, with their result files beside them. The files are untrusted input: a file that cannot be read or is invalid MUST be listed with its reason and never served as a proposal; two files with one `id` MUST both be listed as duplicates and neither served; at most 1,000 files of at most 262,144 bytes each are read, and the excess is listed. No command but `result attach` and no route writes in that directory.

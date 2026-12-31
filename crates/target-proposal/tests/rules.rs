@@ -440,6 +440,36 @@ fn two_probes_with_one_name() {
     assert_eq!(reasons(Proposal::from_json(&document.to_string())), []);
 }
 
+#[test]
+fn more_probes_than_the_bound() {
+    let with_probes = |count: usize| {
+        let mut document = complete_value();
+        let probe = document["validation"]["probes"][0].clone();
+        for index in 1..count {
+            let mut probe = probe.clone();
+            probe["name"] = json!(format!("p{index}"));
+            document["validation"]["probes"]
+                .as_array_mut()
+                .expect("a list")
+                .push(probe);
+            document["resolution"]
+                .as_array_mut()
+                .expect("a list")
+                .push(json!({
+                    "field": format!("validation.probes[{index}].url"), "source": "supplied",
+                }));
+        }
+        reasons(Proposal::from_json(&document.to_string()))
+    };
+    assert_eq!(with_probes(20), []);
+    let reason = only(with_probes(21));
+    assert_eq!(
+        reason.to_string(),
+        "`validation.probes` holds more than the 20 probes a proposal may have"
+    );
+    assert_eq!(reason.field, "validation.probes");
+}
+
 /// A probe with no attempt or no time would pass or fail without a request.
 #[test]
 fn a_probe_that_cannot_observe() {

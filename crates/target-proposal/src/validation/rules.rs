@@ -5,9 +5,10 @@
 
 use std::collections::BTreeSet;
 
+use super::Judged;
 use crate::bounds;
 use crate::contract::{Fault, FaultScope, Hypothesis, Probe, Proposal, Validation};
-use crate::read::{Problem, Reason, shown};
+use crate::read::{Problem, shown};
 
 const SAFETY_BOUND: &str = "whole seconds, and a safety bound: the duration and the interval \
                             together allow at most 60 rounds of deletion in one run";
@@ -15,29 +16,18 @@ const SAFETY_BOUND: &str = "whole seconds, and a safety bound: the duration and 
 /// The longest scheme a refusal names. A longer text before `://` is something else.
 const MAX_SCHEME: usize = 16;
 
-/// Every rule the document breaks, in the order of the contract.
-pub(super) fn broken(proposal: &Proposal) -> Vec<Reason> {
-    let mut reasons = Reasons(Vec::new());
+/// The rules the document breaks, in the order of the contract.
+pub(super) fn broken(proposal: &Proposal, reasons: &mut Judged<'_>) {
     let expected = proposal.expected_id();
     if proposal.id != expected {
         reasons.add("id", Problem::WrongId { expected });
     }
-    hypothesis(&proposal.hypothesis, &mut reasons);
-    fault(&proposal.fault, &mut reasons);
-    validation(&proposal.validation, &mut reasons);
-    reasons.0
+    hypothesis(&proposal.hypothesis, reasons);
+    fault(&proposal.fault, reasons);
+    validation(&proposal.validation, reasons);
 }
 
-struct Reasons(Vec<Reason>);
-
-impl Reasons {
-    fn add(&mut self, field: impl Into<String>, problem: Problem) {
-        self.0.push(Reason {
-            field: field.into(),
-            problem,
-        });
-    }
-
+impl Judged<'_> {
     fn bound(
         &mut self,
         field: impl Into<String>,
@@ -52,7 +42,7 @@ impl Reasons {
     }
 }
 
-fn hypothesis(hypothesis: &Hypothesis, reasons: &mut Reasons) {
+fn hypothesis(hypothesis: &Hypothesis, reasons: &mut Judged<'_>) {
     for (field, observations) in [
         ("hypothesis.supportedBy", &hypothesis.supported_by),
         ("hypothesis.contradictedBy", &hypothesis.contradicted_by),
@@ -64,7 +54,7 @@ fn hypothesis(hypothesis: &Hypothesis, reasons: &mut Reasons) {
     }
 }
 
-fn fault(fault: &Fault, reasons: &mut Reasons) {
+fn fault(fault: &Fault, reasons: &mut Judged<'_>) {
     if let FaultScope::Percent { percent } = fault.scope {
         reasons.bound(
             "fault.scope.percent",
@@ -90,9 +80,16 @@ fn fault(fault: &Fault, reasons: &mut Reasons) {
     );
 }
 
-fn validation(validation: &Validation, reasons: &mut Reasons) {
+fn validation(validation: &Validation, reasons: &mut Judged<'_>) {
+    if validation.probes.len() > bounds::MAX_PROBES {
+        let most = bounds::MAX_PROBES;
+        reasons.add("validation.probes", Problem::TooManyProbes { most });
+    }
     let mut names = BTreeSet::new();
     for (index, probe) in validation.probes.iter().enumerate() {
+        if reasons.is_done() {
+            return;
+        }
         let path = format!("validation.probes[{index}]");
         if !names.insert(probe.name.as_str()) {
             reasons.add(format!("{path}.name"), Problem::RepeatedName);
@@ -112,7 +109,7 @@ fn validation(validation: &Validation, reasons: &mut Reasons) {
     );
 }
 
-fn numbers(probe: &Probe, path: &str, reasons: &mut Reasons) {
+fn numbers(probe: &Probe, path: &str, reasons: &mut Judged<'_>) {
     reasons.bound(
         format!("{path}.expectedStatus"),
         probe.expected_status,

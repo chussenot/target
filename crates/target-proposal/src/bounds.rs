@@ -22,6 +22,10 @@ pub(crate) const SOME_SECONDS: (u16, u16) = (1, u16::MAX);
 /// The bounds of the number of attempts of a probe.
 pub(crate) const ATTEMPTS: (u8, u8) = (1, u8::MAX);
 
+/// The most probes of a proposal. Each is two of Litmus, checked against one target through the
+/// whole run: a question asked with more is another question.
+pub(crate) const MAX_PROBES: usize = 20;
+
 /// The URLs a probe can have, for the JSON Schema. Validation judges a URL in code, to say what
 /// is wrong with it: a test holds the two together.
 pub(crate) const URL_PATTERN: &str =

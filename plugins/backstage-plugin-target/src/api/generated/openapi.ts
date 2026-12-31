@@ -2905,7 +2905,7 @@ export interface components {
         };
         /** @description What is observed during the experiment. */
         ProposalValidation: {
-            /** @description The probes. */
+            /** @description The probes, at most 20. */
             probes: components["schemas"]["ProposalProbe"][];
             /** @description The recovery observation. */
             recovery: components["schemas"]["ProposalRecovery"];

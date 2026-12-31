@@ -8,7 +8,7 @@ use std::io::{self, Read};
 use std::path::Path;
 
 use serde::Serialize;
-use target_proposal::{Completeness, MAX_DOCUMENT_BYTES, Proposal, ReadError, Reason};
+use target_proposal::{Completeness, MAX_DOCUMENT_BYTES, MAX_REASONS, Proposal, ReadError, Reason};
 
 pub mod attach;
 pub mod directory;
@@ -48,7 +48,8 @@ pub enum ValidationReport {
     },
     /// The file is a document, and no valid proposal.
     Invalid {
-        /// Every reason. Never empty.
+        /// The reasons. Never empty, and at most [`MAX_REASONS`] with one last entry when there are
+        /// more.
         reasons: Vec<ReportReason>,
     },
     /// The file could not be read as one YAML or JSON document.
@@ -228,6 +229,7 @@ impl ValidationReport {
 fn counted(reasons: &[ReportReason]) -> String {
     match reasons.len() {
         1 => "1 reason".to_owned(),
+        count if count > MAX_REASONS => format!("more than {MAX_REASONS} reasons"),
         count => format!("{count} reasons"),
     }
 }

@@ -13,8 +13,11 @@ use crate::contract::{FaultScope, LabelEvidence, Proposal, Source};
 use crate::result::RunTime;
 use crate::validation;
 
+mod reasons;
 mod tree;
 
+pub use reasons::MAX_REASONS;
+pub(crate) use reasons::Reasons;
 pub(crate) use tree::shown;
 use tree::{Reader, Tree};
 
@@ -46,8 +49,9 @@ pub enum ReadError {
     /// The text is not one YAML or JSON document within the limits.
     #[error("the document cannot be read: {0}")]
     Unreadable(String),
-    /// The document is not a proposal: every defect of its shape in the order of the text, then
-    /// every rule it breaks among those whose values could be read. Never empty.
+    /// The document is not a proposal: the defects of its shape in the order of the text, then
+    /// the rules it breaks among those whose values could be read. Never empty, and at most
+    /// [`MAX_REASONS`], with one last entry when there are more.
     #[error("the document is not a valid proposal: {}", joined(.0))]
     Invalid(Vec<Reason>),
 }
@@ -182,6 +186,18 @@ pub enum Problem {
         /// What it holds none of.
         what: &'static str,
     },
+    /// There are more probes than a proposal may have.
+    #[error("holds more than the {most} probes a proposal may have")]
+    TooManyProbes {
+        /// How many it may have.
+        most: usize,
+    },
+    /// The document has more defects than are listed: the last entry of a full list.
+    #[error(
+        "has more defects than the {MAX_REASONS} reasons listed here: correct these, then \
+         validate it again"
+    )]
+    More,
     /// The environment is not one the proposal itself allows.
     #[error(
         "is `{environment}`, which is not in `safety.allowedEnvironments`: it holds {}",
@@ -267,16 +283,16 @@ pub fn untrusted_json(text: &str) -> Result<Value, ReadError> {
     from_bounded_json(text)
 }
 
-/// A type of the contract from YAML: what was read, and every defect of the shape. The value
+/// A type of the contract from YAML: what was read, and the defects of the shape. The value
 /// means something only when there is no defect.
 pub(crate) fn shape<T: DeserializeOwned>(
     text: &str,
-) -> Result<(Result<T, Reason>, Vec<Reason>), ReadError> {
+) -> Result<(Result<T, Reason>, Reasons), ReadError> {
     Ok(shape_of(&from_bounded_yaml::<Tree>(text)?))
 }
 
-fn shape_of<T: DeserializeOwned>(tree: &Tree) -> (Result<T, Reason>, Vec<Reason>) {
-    let refused = RefCell::new(Vec::new());
+fn shape_of<T: DeserializeOwned>(tree: &Tree) -> (Result<T, Reason>, Reasons) {
+    let refused = RefCell::new(Reasons::default());
     let value = T::deserialize(Reader::new(tree, &refused));
     (value, refused.into_inner())
 }
@@ -345,28 +361,34 @@ fn yaml_refusal(error: &serde_saphyr::Error) -> String {
     )
 }
 
-/// Reads the whole document whatever is wrong with it, to give every reason: a value that
-/// cannot be read is replaced, and what replaces it is never judged.
+/// Reads the document whatever is wrong with it, to give more than the first reason: a value
+/// that cannot be read is replaced, and what replaces it is never judged. The reading stops when
+/// the list is full, and no rule is judged then.
 fn from_tree(tree: &Tree) -> Result<Proposal, ReadError> {
     let (proposal, mut reasons) = shape_of::<Proposal>(tree);
     match proposal {
         Ok(proposal) if reasons.is_empty() => Ok(proposal),
         Ok(proposal) => {
-            let broken = validation::judged_beside(&proposal, &reasons);
-            // Another fault has other parameters: what is wrong is the fault.
-            if reasons.iter().any(is_another_fault) {
-                reasons.retain(|reason| {
-                    is_another_fault(reason) || !reason.field.starts_with("fault.")
-                });
+            let fillers = validation::Fillers::of(&reasons);
+            only_the_fault(&mut reasons);
+            if !reasons.is_full() {
+                validation::judge_beside(&proposal, &fillers, &mut reasons);
             }
-            reasons.extend(broken);
-            Err(ReadError::Invalid(reasons))
+            Err(ReadError::Invalid(reasons.given()))
         }
-        // Not reached: the reader gives every type a value.
+        // The reading stopped: the reader gives every type a value until then.
         Err(reason) => {
+            only_the_fault(&mut reasons);
             reasons.push(reason);
-            Err(ReadError::Invalid(reasons))
+            Err(ReadError::Invalid(reasons.given()))
         }
+    }
+}
+
+/// Another fault has other parameters: what is wrong is the fault.
+fn only_the_fault(reasons: &mut Reasons) {
+    if reasons.iter().any(is_another_fault) {
+        reasons.retain(|reason| is_another_fault(reason) || !reason.field.starts_with("fault."));
     }
 }
 

@@ -32,7 +32,9 @@ pub use contract::{
 };
 pub use identity::proposal_id;
 pub use package::{PackageKind, PackageManifest, PackagedFile};
-pub use read::{MAX_DOCUMENT_BYTES, Problem, ReadError, Reason, untrusted_json, untrusted_yaml};
+pub use read::{
+    MAX_DOCUMENT_BYTES, MAX_REASONS, Problem, ReadError, Reason, untrusted_json, untrusted_yaml,
+};
 pub use result::{
     ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, OriginalFile, ProbeOutcome,
     ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime,

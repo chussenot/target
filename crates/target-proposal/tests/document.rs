@@ -266,6 +266,79 @@ fn every_defect_of_the_shape_is_a_reason() {
     );
 }
 
+/// A document with `count` probes that say nothing: eight reasons each for its fields that are
+/// missing, and more for the rules.
+fn empty_probes(count: usize) -> Value {
+    with("/validation/probes", json!(vec![json!({}); count]))
+}
+
+const MORE: &str = "the document has more defects than the 100 reasons listed here: correct \
+                    these, then validate it again";
+
+/// 100 defects are 100 reasons, whether the shape or a rule finds them; one more is one entry.
+#[test]
+fn a_document_gives_a_hundred_reasons_at_most() {
+    let unknown = |count: usize| {
+        let mut document = complete_value();
+        for index in 0..count {
+            document[format!("extra{index:03}")] = json!(1);
+        }
+        document
+    };
+    let entries = |count: usize| {
+        let mut document = complete_value();
+        let list = document["resolution"].as_array_mut().expect("a list");
+        for index in 0..count {
+            list.push(json!({"field": format!("extra{index:03}"), "source": "missing"}));
+        }
+        document
+    };
+    let one_of_each = |count: usize| {
+        let mut document = entries(count - 1);
+        document["surprise"] = json!(1);
+        document
+    };
+    // What the reader refuses, or the rules after it.
+    let reasons = |document: &Value| -> Vec<Reason> {
+        match Proposal::from_json(&document.to_string()) {
+            Ok(proposal) => proposal.validate().expect_err("an invalid document"),
+            Err(ReadError::Invalid(reasons)) => reasons,
+            Err(error) => panic!("the document cannot be read: {error}"),
+        }
+    };
+    for document in [unknown(100), entries(100), one_of_each(100)] {
+        let reasons = reasons(&document);
+        assert_eq!(reasons.len(), 100);
+        assert!(reasons.iter().all(|reason| reason.problem != Problem::More));
+    }
+    for (document, whole) in [
+        (unknown(101), unknown(100)),
+        (unknown(5_000), unknown(100)),
+        (entries(101), entries(100)),
+        (one_of_each(102), one_of_each(100)),
+    ] {
+        let mut found = reasons(&document);
+        let more = found.pop().expect("a last entry");
+        assert_eq!(more.to_string(), MORE);
+        assert_eq!(more.field, "");
+        assert_eq!(found, reasons(&whole));
+    }
+}
+
+/// 27 KB of defects took four seconds and gave 10 MB: the reading stops, and nothing is judged
+/// beside a list that is full.
+#[test]
+fn the_reading_stops_when_the_list_is_full() {
+    let reasons = reasons(&empty_probes(20_000));
+    assert_eq!(reasons.len(), 101);
+    let last = &reasons[99].field;
+    assert!(last.starts_with("validation.probes[1"), "{last}");
+    assert!(
+        reasons.iter().map(|r| r.to_string().len()).sum::<usize>() < 20_000,
+        "the reasons are short"
+    );
+}
+
 /// A rule is judged when every value it reads could be read.
 #[test]
 fn the_rules_are_judged_beside_the_shape() {

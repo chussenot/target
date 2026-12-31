@@ -22,7 +22,7 @@ Seven cases to know:
   standard error.
 - `target proposal validate` ends with `0` for a valid proposal, complete or not. For one that is
   unreadable or invalid it ends with `1`, and prints its report on standard output all the same:
-  every reason is there.
+  its reasons are there, at most 100.
 - `target proposal draft` ends with `0` for a refusal too: it is an answer, on standard output, with
   a reason id. In JSON, `data.outcome` tells a `draft` from a `refusal`.
 - `target proposal export` ends with `1` for a refusal: no package was written. The line on standard

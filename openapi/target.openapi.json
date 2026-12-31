@@ -7875,10 +7875,11 @@
         "description": "What is observed during the experiment.",
         "properties": {
           "probes": {
-            "description": "The probes.",
+            "description": "The probes, at most 20.",
             "items": {
               "$ref": "#/components/schemas/ProposalProbe"
             },
+            "maxItems": 20,
             "type": "array"
           },
           "recovery": {

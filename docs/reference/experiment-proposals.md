@@ -162,6 +162,7 @@ supplies it.
 | `fault.scope` | `kind: one-pod`, or `kind: percent` with `percent` from 1 to 99: a share stays below all pods |
 | `fault.durationSeconds` | 10 to 600 |
 | `fault.intervalSeconds` | 10 to the duration. With the bounds of the duration, at most 60 rounds of deletion in one run |
+| `validation.probes` | at most 20 |
 | `validation.probes[].method` | `GET` |
 | `validation.probes[].url` | `http` or `https`, with a host; no user information, no query, no fragment, no `{{` |
 | `validation.probes[].expectedStatus` | 100 to 599 |
@@ -186,12 +187,12 @@ Also refused, though they may look harmless:
 - a list where the contract has a mapping, even with the right values in the right order;
 - `30.0` or `3e1` for a whole number, and `30` without quotes for text;
 - an empty `supportedBy` or `contradictedBy`;
-- two probes with one name;
+- two probes with one name, and more than 20 probes;
 - a URL without a host, and an empty query or fragment (`http://host/?`);
 - a status outside 100 to 599, and a time or a number of attempts of zero.
 
-Every reason is given: the defects of the shape in the order of the file, then the rules the
-document breaks. A rule is judged when every value it reads could be read, so correcting the
+At most 100 reasons are given, and one last entry says when there are more: the defects of the shape
+in the order of the file, then the rules the document breaks. A rule is judged when every value it reads could be read, so correcting the
 shape can bring another reason. When the kind of the fault is not known, nothing else is said of
 the fault. A reason never quotes a URL nor a value of the wrong type.
 

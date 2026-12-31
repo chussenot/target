@@ -357,7 +357,8 @@ pub enum FaultScope {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Validation {
-    /// The probes.
+    /// The probes, at most 20.
+    #[schemars(length(max = bounds::MAX_PROBES))]
     pub probes: Vec<Probe>,
     /// The recovery observation.
     pub recovery: Recovery,

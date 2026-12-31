@@ -214,6 +214,12 @@ fn the_ranges_are_those_of_validation() {
         assert_eq!(valid(&document), taken, "{interval}");
         assert_eq!(schema.is_valid(&document), schema_takes, "{interval}");
     }
+    // As many probes as the contract takes, and one more: only the shape is of interest here.
+    for (count, taken) in [(20, true), (21, false)] {
+        let probe = complete_value()["validation"]["probes"][0].clone();
+        let document = with("/validation/probes", json!(vec![probe; count]));
+        assert_eq!(schema.is_valid(&document), taken, "{count} probes");
+    }
     for field in ["supportedBy", "contradictedBy"] {
         let document = with(&format!("/hypothesis/{field}"), json!([]));
         assert!(!valid(&document) && !schema.is_valid(&document), "{field}");

@@ -227,10 +227,10 @@ impl ExperimentResult {
                     Err(ResultReadError::Invalid(broken))
                 }
             }
-            Ok(_) => Err(ResultReadError::Invalid(reasons)),
+            Ok(_) => Err(ResultReadError::Invalid(reasons.given())),
             Err(reason) => {
                 reasons.push(reason);
-                Err(ResultReadError::Invalid(reasons))
+                Err(ResultReadError::Invalid(reasons.given()))
             }
         }
     }

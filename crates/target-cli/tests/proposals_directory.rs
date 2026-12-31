@@ -175,6 +175,29 @@ fn the_reader_has_no_way_to_write() {
     }
 }
 
+/// Files that are nothing but defects: each is listed with a bounded number of reasons.
+#[test]
+fn directory_of_files_with_thousands_of_defects() {
+    let scratch = Scratch::new();
+    let probes = vec!["{}"; 9_000].join(",");
+    let text = format!("{{\"validation\":{{\"probes\":[{probes}]}}}}");
+    assert!(text.len() > 27_000);
+    for index in 0..30 {
+        scratch.write(&format!("{index}.json"), &text);
+    }
+    let found = read(&scratch.0);
+    assert_eq!(found.unread.len(), 30);
+    let mut bytes = 0;
+    for unread in &found.unread {
+        assert_eq!(unread.reasons.len(), 101, "{}", unread.file);
+        let (last, listed) = unread.reasons.split_last().expect("reasons");
+        assert!(last.message.contains("more defects than the 100 reasons"));
+        assert!(listed.iter().all(|reason| !reason.message.contains("more")));
+        bytes += serde_json::to_string(&unread.reasons).expect("JSON").len();
+    }
+    assert!(bytes < 1_000_000, "{bytes}");
+}
+
 /// The first 1,000 names are read, whatever they hold, and the others listed.
 #[test]
 fn excess_files_are_listed() {

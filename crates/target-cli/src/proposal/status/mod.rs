@@ -7,6 +7,7 @@
 //! none is a word for the whole proposal. The files are untrusted: the document holds their text
 //! as it is, and the table escapes it.
 
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -287,13 +288,11 @@ pub struct UnreadEntry {
 /// for every proposal; without it every origin is `unknown`.
 #[must_use]
 pub fn report(stored: &StoredProposals, served: Option<(&Snapshot, &Analysis)>) -> ProposalsReport {
-    let listed = |result: &&StoredResult| {
-        let id = &result.result.proposal_id;
-        stored
-            .proposals
-            .iter()
-            .any(|stored| stored.proposal.id == *id)
-    };
+    let listed: BTreeSet<&str> = stored
+        .proposals
+        .iter()
+        .map(|stored| stored.proposal.id.as_str())
+        .collect();
     ProposalsReport {
         proposals: stored
             .proposals
@@ -303,7 +302,7 @@ pub fn report(stored: &StoredProposals, served: Option<(&Snapshot, &Analysis)>) 
         results_without_proposal: stored
             .results
             .iter()
-            .filter(|result| !listed(result))
+            .filter(|result| !listed.contains(result.result.proposal_id.as_str()))
             .map(|result| result_fact(result, None))
             .collect(),
         duplicates: stored

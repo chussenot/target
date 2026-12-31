@@ -214,7 +214,7 @@ document.
 | Member | Holds |
 |---|---|
 | `verdict` | `valid`, `invalid` or `unreadable` |
-| `reasons` | each a `field`, the path in the file, empty for the whole of it, and a `message`. For a valid proposal, what is left to complete it; otherwise every reason it is refused for |
+| `reasons` | each a `field`, the path in the file, empty for the whole of it, and a `message`. For a valid proposal, what is left to complete it; otherwise the reasons it is refused for, at most 100 and one last entry when there are more |
 | `id`, `digest` | of a valid proposal only |
 | `completeness` | `complete` or `incomplete`, of a valid proposal only |
 | `approvalRequired`, `approval` | of a valid proposal only: what it declares, and the sentence that TARGET records no approval |

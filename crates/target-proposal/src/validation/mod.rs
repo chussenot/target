@@ -1,12 +1,14 @@
 //! What makes a readable document a valid proposal, and a valid proposal a complete one
 //! (`docs/explanation/decisions/0026-contract-identity-and-resolution-section.md`).
 //!
-//! Everything here is a function of the document alone. Every reason is given, whatever the
-//! order of the fields in the file: the id, the hypothesis, the fault and the probes, then the
-//! facts and their entries. None of them quotes a URL.
+//! Everything here is a function of the document alone. The reasons are given whatever the order
+//! of the fields in the file: the id, the hypothesis, the fault and the probes, then the facts and
+//! their entries, up to the end of the list. None of them quotes a URL.
+
+use std::collections::BTreeSet;
 
 use crate::contract::{Probe, Proposal, WorkloadKind};
-use crate::read::{Problem, Reason, joined, shown};
+use crate::read::{Problem, Reason, Reasons, joined, shown};
 
 mod resolution;
 mod rules;
@@ -86,11 +88,19 @@ impl Proposal {
     ///
     /// # Errors
     ///
-    /// Fails when the document breaks a rule, with every reason.
+    /// Fails when the document breaks a rule, with the reasons, at most [`crate::MAX_REASONS`] and
+    /// one last entry when there are more.
     pub fn validate(&self) -> Result<Completeness, Vec<Reason>> {
-        let invalid = broken(self);
+        let mut invalid = Reasons::default();
+        broken(
+            self,
+            &mut Judged {
+                reasons: &mut invalid,
+                fillers: None,
+            },
+        );
         if !invalid.is_empty() {
-            return Err(invalid);
+            return Err(invalid.given());
         }
         let mut defects = resolution::unresolved(self);
         if self.validation.probes.is_empty() {
@@ -111,7 +121,7 @@ impl Proposal {
     ///
     /// # Errors
     ///
-    /// Fails when the document is not valid or not complete, with every reason.
+    /// Fails when the document is not valid or not complete, with the reasons.
     pub fn into_complete(self) -> Result<CompleteProposal, NotComplete> {
         if let Completeness::Incomplete(defects) = self.validate().map_err(NotComplete::Invalid)? {
             return Err(NotComplete::Incomplete(defects));
@@ -131,64 +141,114 @@ impl Proposal {
     }
 }
 
-/// Every rule the document breaks.
-fn broken(proposal: &Proposal) -> Vec<Reason> {
-    let mut reasons = rules::broken(proposal);
-    reasons.extend(resolution::inconsistencies(proposal));
-    reasons
+/// The rules the document breaks.
+fn broken(proposal: &Proposal, found: &mut Judged<'_>) {
+    rules::broken(proposal, found);
+    resolution::inconsistencies(proposal, found);
 }
 
-/// The rules a document breaks beside the defects of its shape, `refused`. A rule that reads a
-/// value that was refused judged a filler: it says nothing.
-pub(crate) fn judged_beside(proposal: &Proposal, refused: &[Reason]) -> Vec<Reason> {
-    // A field the contract does not define replaced nothing.
-    let fillers: Vec<&str> = refused
-        .iter()
-        .filter(|reason| !matches!(reason.problem, Problem::UnknownField { .. }))
-        .map(|reason| reason.field.as_str())
-        .collect();
-    let is_filler = |field: &str| fillers.iter().any(|filler| is_in(field, filler));
-    let mut reasons = broken(proposal);
-    reasons.retain(|reason| {
-        let judged_a_filler = match reason.problem {
-            Problem::WrongId { .. } => [
-                "origin.targetRef",
-                "origin.labelId",
-                "hypothesis.kind",
-                "fault.kind",
-            ]
-            .into_iter()
-            .any(is_filler),
-            // Another fault has other parameters, and the interval is held to the duration.
-            Problem::OutOfBounds { .. } if reason.field.starts_with("fault.") => {
-                is_filler("fault.kind")
-                    || reason.field == "fault.intervalSeconds" && is_filler("fault.durationSeconds")
-            }
-            Problem::RepeatedName => fillers.iter().any(|filler| {
-                filler.starts_with("validation.probes[")
-                    && (filler.ends_with(']') || filler.ends_with(".name"))
+/// Adds the rules a document breaks beside the defects of its shape, which left `fillers`. A rule
+/// that reads a value that was refused judged a filler: it says nothing.
+pub(crate) fn judge_beside(proposal: &Proposal, fillers: &Fillers, reasons: &mut Reasons) {
+    let mut found = Judged {
+        reasons,
+        fillers: Some(fillers),
+    };
+    broken(proposal, &mut found);
+}
+
+/// Where the rules that are broken go: a list with an end, past the ones that judged a filler.
+struct Judged<'a> {
+    reasons: &'a mut Reasons,
+    fillers: Option<&'a Fillers>,
+}
+
+impl Judged<'_> {
+    fn add(&mut self, field: impl Into<String>, problem: Problem) {
+        let field = field.into();
+        if self
+            .fillers
+            .is_none_or(|fillers| !fillers.explain(&field, &problem))
+        {
+            self.reasons.push(Reason { field, problem });
+        }
+    }
+
+    /// Whether there are more reasons than are given: nothing more is worth judging.
+    const fn is_done(&self) -> bool {
+        self.reasons.is_full()
+    }
+}
+
+/// The paths of the values that were refused, each replaced by a filler. What a reason asks of
+/// them is answered once, or by looking up the path of its field: a document can have as many of
+/// both as it has bytes.
+pub(crate) struct Fillers {
+    paths: BTreeSet<String>,
+    of_the_id: bool,
+    of_a_probe_name: bool,
+    of_the_resolution: bool,
+}
+
+impl Fillers {
+    pub(crate) fn of(refused: &Reasons) -> Self {
+        // A field the contract does not define replaced nothing.
+        let paths: BTreeSet<String> = refused
+            .iter()
+            .filter(|reason| !matches!(reason.problem, Problem::UnknownField { .. }))
+            .map(|reason| reason.field.clone())
+            .collect();
+        let mut fillers = Self {
+            of_the_id: false,
+            of_a_probe_name: paths.iter().any(|path| {
+                path.starts_with("validation.probes[")
+                    && (path.ends_with(']') || path.ends_with(".name"))
             }),
-            Problem::NotAFact { .. } => is_filler("validation.probes"),
+            of_the_resolution: paths.iter().any(|path| path.starts_with("resolution")),
+            paths,
+        };
+        fillers.of_the_id = [
+            "origin.targetRef",
+            "origin.labelId",
+            "hypothesis.kind",
+            "fault.kind",
+        ]
+        .into_iter()
+        .any(|field| fillers.hold(field));
+        fillers
+    }
+
+    /// Whether the value at `path`, or one it is in, is a filler.
+    fn hold(&self, path: &str) -> bool {
+        let above = path
+            .match_indices(['.', '['])
+            .filter_map(|(end, _)| path.get(..end));
+        std::iter::once("")
+            .chain(above)
+            .chain([path])
+            .any(|path| self.paths.contains(path))
+    }
+
+    /// Whether a rule says this of a field because it judged a filler.
+    fn explain(&self, field: &str, problem: &Problem) -> bool {
+        let judged_a_filler = match problem {
+            Problem::WrongId { .. } => self.of_the_id,
+            // Another fault has other parameters, and the interval is held to the duration.
+            Problem::OutOfBounds { .. } if field.starts_with("fault.") => {
+                self.hold("fault.kind")
+                    || field == "fault.intervalSeconds" && self.hold("fault.durationSeconds")
+            }
+            Problem::RepeatedName => self.of_a_probe_name,
+            Problem::NotAFact { .. } => self.hold("validation.probes"),
             Problem::NoEntry
             | Problem::SeveralEntries
             | Problem::ValueUnder(_)
             | Problem::NoValueUnder(_)
-            | Problem::NotFollowing { .. } => fillers
-                .iter()
-                .any(|filler| filler.starts_with("resolution")),
+            | Problem::NotFollowing { .. } => self.of_the_resolution,
             _ => false,
         };
-        !judged_a_filler && !is_filler(&reason.field)
-    });
-    reasons
-}
-
-/// Whether `path` is `parent` or below it.
-fn is_in(path: &str, parent: &str) -> bool {
-    parent.is_empty()
-        || path
-            .strip_prefix(parent)
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with(['.', '[']))
+        judged_a_filler || self.hold(field)
+    }
 }
 
 fn complete_workload(proposal: &Proposal) -> Option<CompleteWorkload> {
