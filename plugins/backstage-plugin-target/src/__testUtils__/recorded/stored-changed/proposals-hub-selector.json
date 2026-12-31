@@ -2,8 +2,8 @@
   "toolVersion": "0.2.0",
   "snapshot": {
     "id": "c559262de1ac7547600b495efa73fed5f5e7f8953c631fd37c534b0c981d6b23",
-    "firstIngestedAt": "2026-12-31T00:46:59.219Z",
-    "lastSeenAt": "2026-12-31T00:46:59.219Z",
+    "firstIngestedAt": "2026-12-31T03:42:42.688Z",
+    "lastSeenAt": "2026-12-31T03:42:42.688Z",
     "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -39,7 +39,7 @@
       {
         "file": "fan-in-hub.yaml",
         "id": "tgt-hub-selector-18394924ee",
-        "digest": "efa3bfcc12a5f22d54e6872105b6b2612c46894681d53df74b43877a57dd6f12",
+        "digest": "e70840ba76449f3fdcc445a5e78348b2029b4891c35346d40e2efe5fad4b1e6b",
         "title": "hub-selector keeps answering while one of its pods is deleted (Fan-in hub)",
         "targetRef": "component:default/hub-selector",
         "labelId": "fan-in-hub",
