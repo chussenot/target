@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The deployment smoke test of Slice 5: the image of the Dockerfile, deployed by the manifests
 # of deploy/kubernetes on the kind cluster of this machine, answers /readyz, and holds the two
-# scenarios of spec http-api, "Single read-only container" (docs/reference/harness.md, "Deployment
+# scenarios of spec http-api, "Single read-only container", and the one of its container with a
+# proposals directory, "Directory mounted read-only" (docs/reference/harness.md, "Deployment
 # smoke test").
 #
 #   scripts/smoke.sh        or: mise run smoke
@@ -27,6 +28,13 @@
 #   whose root filesystem is writable: had the service tried to write anywhere else, that
 #   pod would show it.
 #
+#   "Directory mounted read-only": all of the above runs on the manifests as they are, which
+#   give no proposals directory. Then deploy/smoke-proposals adds the optional one, a ConfigMap
+#   made from fixtures/directories/stored. A write in it is refused by the mount, to root too;
+#   the stored proposal, its golden package and its results are served; every answer is the one
+#   of a second pod that has the same files in a directory it may write to; and there, as here,
+#   the listing of every file is the same before and after: no write was attempted and refused.
+#
 # Everything it made is removed on every exit: the port-forwards by their process ids, the
 # namespace, the images from the node, and the cluster itself when the script created it (a
 # node it found stopped is stopped again). SMOKE_KEEP=1 keeps the namespace, the cluster and
@@ -44,6 +52,10 @@ image="target:smoke"     # the tags of deploy/smoke
 mock_image="target-mock-catalog:smoke"
 timeout="${SMOKE_TIMEOUT:-180}" # seconds, for each wait
 star="resource:default/h"       # the hub of fixtures/backstage/star
+stored="$repo/fixtures/directories/stored"  # the proposals directory of the second deployment
+complete="tgt-hub-selector-97126965a5"      # its complete proposal, with two results
+incomplete="tgt-hub-name-a041c74ddf"        # its incomplete one
+node_stored="/var/lib/target-smoke-stored"  # a writable copy of it on the node, for the control
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/target-smoke.XXXXXX")"
 mkdir "$work/logs"
@@ -52,6 +64,7 @@ checks=0
 cluster_before=""    # absent, stopped or running, once looked at
 namespace_made=""    # set once this script has created the namespace
 images_loaded=""     # set once this script has copied its images into the node
+node_with_stored=""  # the node this script has copied the proposals directory to
 api_token=""
 catalog_token=""
 
@@ -99,6 +112,9 @@ cleanup() {
             docker exec "$node" ctr --namespace k8s.io images rm \
               "docker.io/library/$image" "docker.io/library/$mock_image" >/dev/null 2>&1 || true
           done
+        fi
+        if [[ -n "$node_with_stored" ]]; then
+          docker exec "$node_with_stored" rm -rf "$node_stored" >/dev/null 2>&1 || true
         fi
         if [[ "$cluster_before" == stopped ]]; then
           # shellcheck disable=SC2046 # one node name per word
@@ -308,18 +324,23 @@ k apply --kustomize "$repo/deploy/smoke" >"$work/logs/apply.log" 2>&1 ||
   fail "the manifests of deploy/smoke are applied" "$(cat "$work/logs/apply.log")"
 
 # The control of "no write was attempted and refused": the same Deployment, as the cluster
-# holds it, with a root filesystem it may write to and a volume of its own.
-k get deployment target --output json | jq '
-  del(.status, .metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp,
-      .metadata.generation, .metadata.annotations, .metadata.managedFields)
-  | .metadata.name = "target-writable"
-  | .metadata.labels["app.kubernetes.io/name"] = "target-writable"
-  | .spec.selector.matchLabels["app.kubernetes.io/name"] = "target-writable"
-  | .spec.template.metadata.labels["app.kubernetes.io/name"] = "target-writable"
-  | .spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem = false
-  | .spec.template.spec.volumes = [{name: "data", emptyDir: {}}]' |
-  k apply --filename - >>"$work/logs/apply.log" 2>&1 ||
-  fail "the control with a writable root filesystem is applied" "$(cat "$work/logs/apply.log")"
+# holds it, with a root filesystem it may write to and a volume of its own. `$@`: arguments of
+# jq that end with a filter for what else differs.
+apply_control() {
+  k get deployment target --output json | jq '
+    del(.status, .metadata.uid, .metadata.resourceVersion, .metadata.creationTimestamp,
+        .metadata.generation, .metadata.annotations, .metadata.managedFields)
+    | .metadata.name = "target-writable"
+    | .metadata.labels["app.kubernetes.io/name"] = "target-writable"
+    | .spec.selector.matchLabels["app.kubernetes.io/name"] = "target-writable"
+    | .spec.template.metadata.labels["app.kubernetes.io/name"] = "target-writable"
+    | .spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem = false
+    | (.spec.template.spec.volumes[] | select(.name == "data")) |= {name: "data", emptyDir: {}}' |
+    jq "$@" |
+    k apply --filename - >>"$work/logs/apply.log" 2>&1 ||
+    fail "the control with a writable root filesystem is applied" "$(cat "$work/logs/apply.log")"
+}
+apply_control .
 
 pod="$(running_pod target)"
 control="$(running_pod target-writable)"
@@ -378,6 +399,9 @@ ok "the first ingest succeeded: /readyz went from 503 to 200, and the readiness 
 # Every route of the OpenAPI document, once, with the token; and the two probes.
 query_of() {
   case "$1" in
+    /api/v1/proposals) echo "" ;;
+    /api/v1/proposal/package) echo "id=$complete" ;;
+    /api/v1/results) echo "proposal=$complete" ;;
     /api/v1/coverage | /api/v1/graph/overview | /api/v1/openapi.json | /api/v1/snapshots | /api/v1/targets) echo "" ;;
     /api/v1/dossier | /api/v1/proposal) echo "ref=$star" ;;
     /api/v1/graph/neighborhood) echo "ref=$star&depth=2" ;;
@@ -389,9 +413,10 @@ query_of() {
 }
 
 # The requests of "Nothing written outside the data directory" on one pod: the snapshot it
-# serves, a refresh, every endpoint. `$1` the pod, `$2` its forwarded address.
+# serves, a refresh, every endpoint. `$1` the pod, `$2` its forwarded address, `$3` the status
+# of a package: 200 with a proposals directory, 404 without one, where no proposal has an id.
 exercise() {
-  local pod="$1" address="$2" status served route query routes count=0
+  local pod="$1" address="$2" package="$3" status expected served route query routes count=0
   forwarded="$address"
   wait_until "$pod is ready" ready
   status="$(get "$address/api/v1/targets" token)"
@@ -405,6 +430,8 @@ exercise() {
   [[ "$(get "$address/api/v1/openapi.json" token)" == 200 ]] || fail "$pod serves its OpenAPI document"
   routes="$(jq -r '.paths | keys[]' "$work/body")"
   for route in /healthz /readyz $routes; do
+    expected=200
+    if [[ "$route" == /api/v1/proposal/package ]]; then expected="$package"; fi
     case "$route" in
       /healthz | /readyz) status="$(get "$address$route")" ;;
       *)
@@ -412,16 +439,16 @@ exercise() {
         status="$(get "$address$route?$query" token)"
         ;;
     esac
-    [[ "$status" == 200 ]] || fail "$pod answers $route" "status $status" "$(head -c 400 "$work/body")"
+    [[ "$status" == "$expected" ]] || fail "$pod answers $route" "status $status, expected $expected" "$(head -c 400 "$work/body")"
     count=$((count + 1))
   done
   exercised="$count"
 }
 exercised=0
 
-exercise "$pod" "$service"
-ok "the pod serves the star snapshot ${star_id:0:12} read from the stand-in catalog, refreshed once more, and answered 200 on $exercised endpoints"
-exercise "$control" "$control_service"
+exercise "$pod" "$service" 404
+ok "the pod serves the star snapshot ${star_id:0:12} read from the stand-in catalog, refreshed once more, and answered on $exercised endpoints"
+exercise "$control" "$control_service" 404
 
 # --- Nothing written outside the data directory ----------------------------------------------
 
@@ -430,9 +457,9 @@ listing "$control" >"$work/control-after"
 cmp --silent "$work/before" "$work/after" ||
   fail "no file outside the data directory was created or changed" "$(diff "$work/before" "$work/after" | head -n 20)"
 locate "$pod"
-stored="$(docker exec "$node" sh -c "find /proc/$pid/root/data -type f | wc -l")"
-[[ "$stored" -ge 1 ]] || fail "the snapshot is stored under the data directory" "$stored files there"
-ok "after an ingest, a refresh and every endpoint: the $(grep -c '' "$work/after") entries outside /data are what they were (size, time, digest); /data holds $stored files"
+written="$(docker exec "$node" sh -c "find /proc/$pid/root/data -type f | wc -l")"
+[[ "$written" -ge 1 ]] || fail "the snapshot is stored under the data directory" "$written files there"
+ok "after an ingest, a refresh and every endpoint: the $(grep -c '' "$work/after") entries outside /data are what they were (size, time, digest); /data holds $written files"
 
 cmp --silent "$work/control-before" "$work/control-after" ||
   fail "with a writable root filesystem, nothing is written outside the data directory" "$(diff "$work/control-before" "$work/control-after" | head -n 20)"
@@ -442,6 +469,131 @@ if grep -i -E 'read-only file system|permission denied' "$work/logs/pod.log" >"$
   fail "no write was refused" "$(head -n 5 "$work/refused")"
 fi
 ok "no write to the root filesystem was attempted: the same image and arguments on a writable root filesystem changed nothing outside /data either, and the log reports no refusal"
+
+# --- Directory mounted read-only -------------------------------------------------------------
+
+status="$(get "$service/api/v1/proposals" token)"
+jq -e '.data.proposals == [] and (.data.noDirectory | length > 0)' "$work/body" >/dev/null ||
+  fail "without a proposals directory, the list is empty and says so" "status $status" "$(head -c 400 "$work/body")"
+ok "the manifests as they are give no proposals directory: the list of stored proposals is empty and says so, and the route of the drafts still answers"
+
+k create configmap target-proposals --from-file="$stored" >/dev/null
+k apply --kustomize "$repo/deploy/smoke-proposals" >>"$work/logs/apply.log" 2>&1 ||
+  fail "the manifests of deploy/smoke-proposals are applied" "$(tail -n 20 "$work/logs/apply.log")"
+# The control has the same files in a directory of the node that its user owns and may write to.
+locate "$pod"
+node_with_stored="$node"
+docker exec "$node" rm -rf "$node_stored"
+docker cp --quiet "$stored" "$node:$node_stored"
+docker exec "$node" chown -R 65532:65532 "$node_stored"
+# shellcheck disable=SC2016 # a variable of jq
+apply_control --arg path "$node_stored" '
+  (.spec.template.spec.volumes[] | select(.name == "proposals")) |=
+    {name: "proposals", hostPath: {path: $path, type: "Directory"}}
+  | (.spec.template.spec.containers[0].volumeMounts[] | select(.name == "proposals")) |= del(.readOnly)'
+for deployment in target target-writable; do
+  k rollout status "deployment/$deployment" --timeout "${timeout}s" >/dev/null 2>&1 ||
+    fail "the pod of $deployment is replaced by one with the proposals directory" "$(k describe pods --selector "app.kubernetes.io/name=$deployment" 2>&1 | tail -n 20)"
+done
+pod="$(running_pod target)"
+control="$(running_pod target-writable)"
+forward "$pod"
+service="$forwarded"
+forward "$control"
+control_service="$forwarded"
+
+# The options of the mount of /proposals in a pod, and what a write in it gives, tried from the
+# node as root through the root of the process: neither the user nor the mode of a file is what
+# refuses it.
+mounted() {
+  locate "$1"
+  docker exec "$node" awk '$5 == "/proposals" {print $6}' "/proc/$pid/mountinfo"
+}
+write_in() {
+  locate "$1"
+  docker exec "$node" sh -c "LC_ALL=C touch /proc/$pid/root/proposals/written && rm /proc/$pid/root/proposals/written" 2>&1 || true
+}
+options="$(mounted "$pod")"
+[[ "$options" == ro* ]] || fail "the proposals directory is mounted read-only" "its options: ${options:-not mounted}"
+refused="$(write_in "$pod")"
+[[ "$refused" == *"Read-only file system"* ]] || fail "a write in the proposals directory is refused" "it gave: ${refused:-no error}"
+options="$(mounted "$control")"
+[[ "$options" == rw* && -z "$(write_in "$control")" ]] ||
+  fail "the control may write in its proposals directory" "its options: ${options:-not mounted}" "$(write_in "$control")"
+[[ -z "$(k get deployment target --output jsonpath='{.spec.template.spec.containers[1:].name}{.spec.template.spec.initContainers}{.spec.template.spec.serviceAccountName}')" ]] ||
+  fail "the proposals directory brings no container and no service account"
+ok "deploy/kubernetes/proposals mounts the ConfigMap read-only on /proposals: a write from the node, as root, is refused; no container and no service account is added"
+
+listing "$pod" >"$work/before"
+listing "$control" >"$work/control-before"
+for file in before control-before; do
+  grep -q ' \./proposals/.*complete\.yaml$' "$work/$file" ||
+    fail "the listings of the two containers hold the proposals directory" "$file does not"
+done
+exercise "$pod" "$service" 200
+exercise "$control" "$control_service" 200
+
+# Every kind of request for a stored proposal, a package, a result and a draft, to both pods. The
+# two ingested at different times, and refresh: the times of the snapshot are set apart.
+answers=0
+for request in \
+  "proposals" \
+  "proposals?ref=$star" \
+  "proposal?id=$complete" \
+  "proposal?id=$complete&format=yaml" \
+  "proposal?id=$incomplete" \
+  "proposal?id=tgt-nope-0000000000" \
+  "proposal?ref=$star" \
+  "proposal/package?id=$complete" \
+  "proposal/package?id=$incomplete" \
+  "results?proposal=$complete" \
+  "results?proposal=$incomplete"; do
+  answers=$((answers + 1))
+  for side in "$service" "$control_service"; do
+    file="$work/answer-$answers"
+    if [[ "$side" == "$control_service" ]]; then file="$work/control-answer-$answers"; fi
+    get "$side/api/v1/$request" token >"$file"
+    if [[ "$request" == *format=yaml ]]; then
+      cat "$work/body" >>"$file"
+    else
+      jq 'del(.snapshot.firstIngestedAt, .snapshot.lastSeenAt)' "$work/body" >>"$file"
+    fi
+  done
+  cmp --silent "$work/answer-$answers" "$work/control-answer-$answers" ||
+    fail "$request is answered as with a writable directory" "$(diff "$work/answer-$answers" "$work/control-answer-$answers" | head -n 20)"
+done
+
+# What is served is what is stored: the list, the golden package byte for byte, the results.
+status="$(get "$service/api/v1/proposals" token)"
+jq -e '(.data | has("noDirectory") | not)
+    and ([.data.proposals[].file] == ["one-inferred.yaml", "complete.yaml"])
+    and ([.data.unread[].file] == ["broken.yaml"])' "$work/body" >/dev/null ||
+  fail "the stored proposals are listed" "status $status" "$(head -c 600 "$work/body")"
+[[ "$(get "$service/api/v1/proposal/package?id=$complete" token)" == 200 ]] || fail "the package is served"
+golden="$repo/fixtures/proposals/complete/golden"
+[[ "$(jq -r '.data.files[].path' "$work/body" | LC_ALL=C sort)" == "$(cd "$golden" && find . -type f -printf '%P\n' | LC_ALL=C sort)" ]] ||
+  fail "the package holds the files of the golden one" "$(jq -c '.data | del(.files[]?.text)' "$work/body" | head -c 600)"
+while read -r file; do
+  jq -j --arg path "$file" '.data.files[] | select(.path == $path) | .text' "$work/body" | cmp --silent - "$golden/$file" ||
+    fail "$file of the package has the bytes of the golden one"
+done < <(jq -r '.data.files[].path' "$work/body")
+[[ "$(get "$service/api/v1/results?proposal=$complete" token)" == 200 ]] &&
+  [[ "$(jq -c '[.data.results[].result.reading]' "$work/body")" == '["supports","contradicts"]' ]] ||
+  fail "the two results are served" "$(head -c 600 "$work/body")"
+ok "the stored proposals, the golden package byte for byte and the two results are served; $answers requests are answered as with a writable directory"
+
+listing "$pod" >"$work/after"
+listing "$control" >"$work/control-after"
+cmp --silent "$work/before" "$work/after" ||
+  fail "with a proposals directory, nothing outside the data directory was created or changed" "$(diff "$work/before" "$work/after" | head -n 20)"
+cmp --silent "$work/control-before" "$work/control-after" ||
+  fail "in a proposals directory it may write to, the service writes nothing" "$(diff "$work/control-before" "$work/control-after" | head -n 20)"
+k logs "$pod" >"$work/logs/pod-proposals.log" 2>&1
+k logs "$control" >"$work/logs/control-proposals.log" 2>&1
+if grep -i -E 'read-only file system|permission denied' "$work/logs/pod-proposals.log" "$work/logs/control-proposals.log" >"$work/refused"; then
+  fail "no write was refused" "$(head -n 5 "$work/refused")"
+fi
+ok "nothing was written outside /data: the $(grep -c '' "$work/after") entries, /proposals included, are what they were, also where the directory and the root filesystem are writable, and the log reports no refusal"
 
 # --- Empty volume, then restart: the restart -------------------------------------------------
 
@@ -477,7 +629,7 @@ locate "$restarted"
 leaks="$(printf '%s\n%s\n' "$api_token" "$catalog_token" |
   docker exec -i "$node" sh -c "grep -rlF -f /dev/stdin /proc/$pid/root/data" || true)"
 [[ -z "$leaks" ]] || fail "the tokens occur in no file of the data directory" "found in:" "$leaks"
-manifests="$(kubectl kustomize "$repo/deploy/smoke")"
+manifests="$(kubectl kustomize "$repo/deploy/smoke-proposals")"
 if grep -qE 'kind: Secret' <<<"$manifests"; then
   fail "no manifest holds a Secret" "deploy/ declares one"
 fi

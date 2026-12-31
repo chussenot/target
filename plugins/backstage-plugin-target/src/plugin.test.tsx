@@ -117,6 +117,7 @@ describe('the TARGET plugin', () => {
       replay('/dossier', dossier, seen),
       replay('/graph/neighborhood', neighborhood, seen),
       replay('/proposal', () => problem(routeNotFound)),
+      replay('/proposals', () => problem(routeNotFound)),
     );
     await renderTestApp({
       features: [plugin],

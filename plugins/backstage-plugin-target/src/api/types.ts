@@ -62,7 +62,8 @@ export type WhatIf = Schemas['WhatIf'];
 export type ProposalResponse = Schemas['Envelope_DraftAnswer'];
 /**
  * A draft is asked for by the ref of a target. As JSON or as YAML by two methods: `format` is
- * theirs. The section of a target asks for no edge, and a stored proposal is asked for by its id.
+ * theirs. The section of a target asks for no edge, and a stored proposal is asked for by its id,
+ * by a request of its own.
  */
 export type ProposalRequest = Required<Pick<QueryOf<'getProposal'>, 'ref'>> &
   Omit<QueryOf<'getProposal'>, 'ref' | 'edge' | 'id' | 'format'>;
@@ -74,7 +75,31 @@ export type ProposalProbe = Schemas['ProposalProbe'];
 /** Where one fact of a proposal comes from: its source, its rule, its evidence. */
 export type ProposalResolutionEntry = Schemas['ProposalResolutionEntry'];
 
-/** What every JSON answer of the API carries beside its data. */
+/** The stored proposals of the proposals directory, each with its three facts. */
+export type StoredProposalsResponse = Schemas['Envelope_ProposalsReport'];
+export type StoredProposalsRequest = QueryOf<'listProposals'>;
+/** One stored proposal as it is listed: which one it is, and three facts read separately. */
+export type StoredProposal = Schemas['ProposalEntry'];
+export type ProposalOrigin = Schemas['OriginFact'];
+export type StoredResult = Schemas['ResultFact'];
+/** A stored proposal is asked for by its id. The snapshot is the one its origin is compared with. */
+export type StoredProposalRequest = Required<Pick<QueryOf<'getProposal'>, 'id'>> &
+  Pick<QueryOf<'getProposal'>, 'snapshot'>;
+
+/** The files of a package, or the refusal: `data.outcome` says which. It names no snapshot. */
+export type PackageResponse = Schemas['VersionEnvelope_PackageAnswer'];
+export type PackageRequest = QueryOf<'getProposalPackage'>;
+export type LitmusPackage = Extract<PackageResponse['data'], { outcome: 'package' }>;
+export type PackageRefusal = Extract<PackageResponse['data'], { outcome: 'refusal' }>;
+export type PackagedFile = Schemas['PackagedFile'];
+
+/** The results that name one proposal. It names no snapshot. */
+export type ResultsResponse = Schemas['VersionEnvelope_ResultsAnswer'];
+export type ResultsRequest = QueryOf<'listResults'>;
+/** One result file: what one run gave, observed once, in one environment. */
+export type ResultEntry = Schemas['ResultEntry'];
+
+/** What every JSON answer read from a snapshot carries beside its data. */
 export type Provenance = {
   snapshot: SnapshotInfo;
   analysis: AnalysisInfo;

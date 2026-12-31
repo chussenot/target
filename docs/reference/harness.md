@@ -3,7 +3,7 @@ title: Development harness
 description: The pinned tools, the mise tasks, the CI workflows, the cloud session hook, the kind cluster, the image, the Backstage test application and every test that is not in check.
 audience: contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Development harness
@@ -57,7 +57,7 @@ release. The steps of a bump: [Bump a pinned tool](../how-to/bump-a-pinned-tool.
 | `e2e` | `scripts/e2e.sh`: Chromium drives the plugin in the test Backstage, through its proxy, against a real `target serve` on fixtures; it starts and stops everything; not part of `check` | `ci`, in the `backstage` job |
 | `kind -- up \| load IMAGE... \| down` | the kind cluster | |
 | `image` | `scripts/image.sh`: builds the container image of `target` from the `Dockerfile`, as `target:<version>`; needs Docker; not part of `check` | |
-| `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
+| `smoke` | `scripts/smoke.sh`: builds the image, deploys `deploy/kubernetes` on the kind cluster with a stand-in catalog, and checks `/readyz`, an authenticated route, a restart on the same volume, the optional proposals directory mounted read-only and that nothing is written outside the data directory; it starts the cluster when there is none and removes what it made; needs Docker; not part of `check` | |
 | `litmus` | `scripts/litmus.sh`, test only: `mise run litmus -- up` creates the kind cluster `target-litmus` and installs the pinned Litmus on it, `down` deletes it ([below](#litmus-on-a-cluster-of-its-own)); needs Docker; not part of `check` | |
 | `outdated` | pinned tools with a newer release | `tools` (weekly) |
 | `fixtures` | every directory of `fixtures/` against its `expected.json` and the rules of `fixtures/README.md` (the same test runs in `rust`), then the analysis expectations against their test oracle, `scripts/oracle.py`, which needs the `python3` of the machine | `ci`, the oracle included; `check` runs the test, through `rust`, and not the oracle |
@@ -173,12 +173,16 @@ and applies `deploy/smoke` to the namespace `target-smoke`: the manifests of
 `deploy/kubernetes` unchanged, plus a stand-in catalog, the image tags, the stand-in as
 `TARGET_CATALOG_URL` and a refresh every two seconds. The Secret is made by the script, with
 two tokens generated for the run, given to `kubectl` on its standard input and never printed.
+Once these manifests are checked, it applies `deploy/smoke-proposals`: the same, plus the optional
+[proposals directory](kubernetes-manifests.md#the-proposals-directory), a ConfigMap made from
+`fixtures/directories/stored`, and the environment `kind-test` allowed.
 
 The service gets its snapshot as it does in production, by reading a catalog: the stand-in is
 the mock catalog of the integration tests, serving `fixtures/backstage/star` from a ConfigMap. The volume
 is not seeded.
 
-One line per check. The scenarios are those of spec `http-api`, "Single read-only container":
+One line per check. The scenarios are those of spec `http-api`, "Single read-only container" and,
+for the proposals directory, "Directory mounted read-only":
 
 | Check | Shows |
 |---|---|
@@ -189,18 +193,24 @@ One line per check. The scenarios are those of spec `http-api`, "Single read-onl
 | The catalog stopped and the pod deleted: the new pod, on the same volume, answers `/readyz` 200 and the same `snapshot.id`, read from the volume | the same scenario: the restart |
 | Every file the container sees outside `/data`, `/proc` and `/sys`, listed from the node with size, time and digest before the first ingest and after an ingest, a refresh and one request to every route of the OpenAPI document: the two listings are equal, and `/data` holds files | "Nothing written outside the data directory": every file created or changed lies under the data directory |
 | The same listings, equal too, on a second pod of the same image and arguments whose root filesystem is writable; no refusal in the log | the same scenario: no write to the root filesystem was attempted and refused. A refused write leaves nothing to list; on a writable root it would have left a file or changed a directory |
+| `/api/v1/proposals` answers an empty list that says no directory is configured, and the draft route answers | the manifests as they are, without a proposals directory |
+| `/proposals` is mounted read-only; a write in it, tried from the node as root, gives "Read-only file system"; the Deployment has one container and no service account | "Directory mounted read-only": the pod cannot write in the directory, and the mount brings nothing else |
+| The two stored proposals and the unreadable file are listed, the package of `complete` has the bytes of its golden one, its two results are served; eleven requests for proposals, packages, results and a draft get the same answers from a second pod that has the same files in a directory it may write to | the same scenario: every answer is the one given with a writable mount |
+| The listing of every file outside `/data`, `/proposals` included, is the same before and after one request to every route, in both pods; no refusal in the log | the same scenario: no write to the directory was attempted and refused |
 | The tokens occur in no pod log, no output of the run and no file of the data directory; no manifest declares a Secret | the tokens are neither logged nor stored nor committed |
 
 Requests go through `kubectl port-forward` to the pod, on a local port kubectl chooses.
 
 It removes what it made on every exit, failure and interrupt included: the port-forwards by
-their process ids, the namespace, its two images from the node, and the cluster when it
+their process ids, the namespace, its two images and its copy of the proposals directory from the
+node, and the cluster when it
 created it; a node it found stopped is stopped again. The two images stay in Docker on the
 machine, as build products. `SMOKE_KEEP=1` keeps the namespace, the cluster and the temporary
 directory with the logs; the test refuses to run while the namespace of a kept run exists.
 `SMOKE_TIMEOUT` (seconds, default 180) bounds each wait.
 
-It does not cover: whether the NetworkPolicy is enforced (the cluster has no pod to connect
+It does not cover: how long a change of the ConfigMap takes to reach the pod, a proposals
+directory from another volume, whether the NetworkPolicy is enforced (the cluster has no pod to connect
 from, and requests through a port-forward are not subject to it), a catalog over HTTPS, a
 volume other than the local-path volume of kind, a node of another architecture, and a write
 the service would attempt and undo without changing the time of a directory.
@@ -320,7 +330,7 @@ The browser is Chromium, driven by Playwright (`@playwright/test`, pinned exactl
 `package.json`; the tests are in `e2e/`).
 
 The script type-checks the tests, builds the `target` binary and the application (so the
-browser never runs an older plugin than the one in the tree), ingests four catalogs into a
+browser never runs an older plugin than the one in the tree), ingests five catalogs into a
 temporary directory, and starts the backend with tokens generated for the run: they are in the
 environment of the processes that need them, in no file, and never printed. The tests start
 and stop `target serve` themselves, without a trace, a video or a screenshot.
@@ -330,6 +340,7 @@ and stop `target serve` themselves, without a trace, a video or a screenshot.
 | `fixtures/backstage/shared-database` | both views, the dossier, the what-if, the explorer |
 | the same with one more entity | the snapshot a refresh would bring |
 | 200 generated entities (`fixtures/README.md`) | more targets than a page: the cursor |
+| `fixtures/backstage/workload-hints`, with a copy of `fixtures/directories/stored` as the proposals directory and `kind-test` allowed | the Experiments section |
 | `backstage/catalog`, read from the backend as `target ingest` reads it | the links from a dossier to Catalog Graph and to the catalog, whose pages exist for these entities only |
 
 One line per test, each named after the scenarios of spec `topology-visualization` it shows:
@@ -347,13 +358,18 @@ One line per test, each named after the scenarios of spec `topology-visualizatio
 | Service down; Retry succeeds | With `target serve` stopped: "TARGET is unavailable", a retry, no table. Started again, the retry loads the view |
 | Unauthorized | With `target serve` asking for a token the proxy does not send: `401`, "Access was refused" in both views |
 | Snapshot no longer held | A second page, then `410` for the cursor, and `404` for an expansion, once the service serves another snapshot: "The data was refreshed", nothing of the two snapshots shown together, and a reload on the current one |
+| Section for a labelled hub; Complete proposal with results; Supporting result | The draft with its sources and what blocks an export, a stored proposal with its three facts, two results in blocks of their own, and the label still "Potential SPOF" in the panel and in the table |
+| Preview of the complete proposal; Download of a file | The four files as text, then saved from the browser: the text and the bytes are those of `fixtures/proposals/complete/golden` |
+| Refusal shown with its reason | A target whose label gives no draft: the reason, no error, nothing to press |
+| Controls of the section; The service saw GET only | Every control the section shows is activated once; the link to the how-to is followed up to the navigation, which is held back; the log of the service holds every route of the section, by GET alone |
 
 Every test also ends with the same three checks on everything its browser sent and received:
 the TARGET token is in no request, no response, no console message and no page; the browser
 called the address of the application and no other, so never the service itself; every TARGET
 request was a GET to the proxy endpoint with the user's Backstage credential. After the tests
-the script reads the logs: `target serve` and the proxy saw GET only, and neither token is in
-a log or a data directory.
+the script reads the logs: `target serve` and the proxy saw GET only, a log without a request
+fails, and neither token is in a log or a data directory. It also compares the proposals
+directory with what it was before the first test: the names, the times and the bytes.
 
 The service loses a snapshot here by being started again on another data directory, not by
 two refreshes: a refresh needs a catalog that changes twice under the test. The refresh

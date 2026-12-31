@@ -183,6 +183,35 @@ record stored package-complete "/api/v1/proposal/package?id=$complete"
 record stored package-incomplete "/api/v1/proposal/package?id=$incomplete"
 record problems proposal-not-stored "/api/v1/proposal?id=tgt-nope-0000000000"
 
+# A proposals directory whose files say other things of the same target. A proposal with markup
+# in its texts, which the export carries into its README.
+directory="$repo/fixtures/directories"
+mkdir "$work/stored-markup" "$work/stored-changed"
+cp "$repo/fixtures/proposals/markup-title.yaml" "$work/stored-markup/"
+serve_fixture workload-hints --proposals-dir "$work/stored-markup" --allow-environment kind-test
+record stored-markup proposals-hub-selector "/api/v1/proposals?ref=component:default/hub-selector"
+record_text stored-markup proposal.yaml.txt "/api/v1/proposal?id=$complete&format=yaml"
+record stored-markup package "/api/v1/proposal/package?id=$complete"
+
+# Two files with one id: neither is listed, and their results have no proposal.
+cp -R "$directory/stored-duplicate" "$work/stored-duplicate"
+cp "$directory/stored/"*.result.yaml "$work/stored-duplicate/"
+serve_fixture workload-hints --proposals-dir "$work/stored-duplicate"
+record stored-duplicate proposals-hub-selector "/api/v1/proposals?ref=component:default/hub-selector"
+
+# The catalog has changed since: the draft of the fan-in label, stored as it is given, whose
+# evidence holds the rank and the population. Beside it the complete proposal, whose origin still
+# holds, with the result of a run that deleted nothing, its time read from the engine.
+curl -sS -H "$auth" "$api/api/v1/proposal?ref=component:default/hub-selector&label=fan-in-hub&format=yaml" \
+  >"$work/stored-changed/fan-in-hub.yaml"
+cp "$directory/stored/complete.yaml" "$work/stored-changed/"
+"$target" result attach "$work/stored-changed/complete.yaml" \
+  --from "$repo/fixtures/litmus/stopped-precondition.yaml" \
+  --engine "$repo/fixtures/litmus/engine-complete.yaml" >/dev/null
+serve_fixture workload-hints-changed --proposals-dir "$work/stored-changed"
+record stored-changed proposals-hub-selector "/api/v1/proposals?ref=component:default/hub-selector"
+record stored-changed results-complete "/api/v1/results?proposal=$complete"
+
 serve_fixture proposal-rows
 record proposal-rows targets "/api/v1/targets?limit=50"
 record proposal-rows dossier-pay-api "/api/v1/dossier?ref=api:default/pay-api"

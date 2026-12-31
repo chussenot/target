@@ -46,6 +46,9 @@ describe('the static text of the plugin', () => {
     expect(occurrences(/redundan/i)).toEqual([]);
     expect(occurrences(/alternative\s+(path|route)/i)).toEqual([]);
     expect(occurrences(/fall-?\s?back/i)).toEqual([]);
+    // Spec "Experiment wording in the interface", scenario "Static text": what a result never
+    // does, and what TARGET never records.
+    expect(occurrences(/\b(proves|proof|confirms|disproves|approved)\b/i)).toEqual([]);
     // "SPOF" only ever as "Potential SPOF".
     expect(occurrences(/(?<!Potential )SPOF/)).toEqual([]);
   });
@@ -70,7 +73,7 @@ describe('the static text of the plugin', () => {
   it('never calls the service by its own address', () => {
     // The one address in the source: the documentation, for a link and never for a request.
     expect(occurrences(/https?:\/\/(?!backstage\.io)/)).toEqual([
-      "documentation.ts:6: export const COMPLETE_A_DRAFT_URL = 'https://chussenot.github.io/target/how-to/export-a-proposal/';",
+      "documentation.ts:6: export const COMPLETE_A_DRAFT_URL = 'https://chussenot.github.io/target/how-to/complete-a-draft-and-store-it/';",
     ]);
     expect(
       occurrences(/COMPLETE_A_DRAFT_URL/).filter(line => !/: (import|export) /.test(line)),

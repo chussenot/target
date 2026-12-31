@@ -1,0 +1,83 @@
+{
+  "toolVersion": "0.2.0",
+  "snapshot": {
+    "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
+    "firstIngestedAt": "2026-12-31T00:46:58.517Z",
+    "lastSeenAt": "2026-12-31T00:46:58.517Z",
+    "toolVersion": "0.2.0",
+    "catalogUrl": "file",
+    "kindsIngested": [
+      "api",
+      "component",
+      "domain",
+      "group",
+      "resource",
+      "system",
+      "user"
+    ],
+    "drift": false
+  },
+  "analysis": {
+    "excludedTypes": [
+      "library"
+    ],
+    "excludedCounts": {
+      "library": 1
+    },
+    "thresholds": {
+      "topPercent": 5,
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "transitFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5
+    },
+    "platformEntities": []
+  },
+  "data": {
+    "proposals": [],
+    "resultsWithoutProposal": [
+      {
+        "file": "tgt-hub-selector-97126965a5.18c3d539ec27.result.yaml",
+        "proposalId": "tgt-hub-selector-97126965a5",
+        "proposalDigest": "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c",
+        "reading": "supports",
+        "summary": "The result supports the hypothesis, observed once in one environment.",
+        "explanation": [
+          "The outcome supports the hypothesis. It was observed once, in one environment.",
+          "Every probe passed, from before the first deletion to the end of the run."
+        ],
+        "verdict": "Pass",
+        "time": {
+          "kind": "notKnown"
+        }
+      },
+      {
+        "file": "tgt-hub-selector-97126965a5.8b846057787f.result.yaml",
+        "proposalId": "tgt-hub-selector-97126965a5",
+        "proposalDigest": "5dbba65157f52ed60d5da209688cb974f0ce1473f879f5033b7332594750651d",
+        "reading": "contradicts",
+        "summary": "The result contradicts the hypothesis, observed once in one environment.",
+        "explanation": [
+          "The outcome contradicts the hypothesis. It was observed once, in one environment.",
+          "A hypothesis probe failed during the run, after its precondition had passed.",
+          "The ChaosResult does not show whether the hypothesis probe failed before or after the first deletion."
+        ],
+        "verdict": "Stopped",
+        "time": {
+          "kind": "notKnown"
+        }
+      }
+    ],
+    "duplicates": [
+      {
+        "id": "tgt-hub-selector-97126965a5",
+        "files": [
+          "complete-retitled.yaml",
+          "complete.yaml"
+        ]
+      }
+    ],
+    "unread": []
+  }
+}

@@ -23,6 +23,8 @@ export const settings = {
   work: need('E2E_WORK'),
   /** The `target` binary. */
   bin: need('E2E_TARGET_BIN'),
+  /** The copy of `fixtures/directories/stored` a service reads, compared after the run. */
+  proposalsDir: path.join(need('E2E_WORK'), 'stored'),
   /** The port `target serve` listens on, on 127.0.0.1: where the proxy forwards. */
   port,
   /**
@@ -40,7 +42,8 @@ export type Catalog =
   | 'shared-database'
   | 'shared-database-next'
   | 'generated'
-  | 'backstage-catalog';
+  | 'backstage-catalog'
+  | 'workload-hints';
 
 export function dataDir(catalog: Catalog): string {
   return path.join(settings.work, 'data', catalog);

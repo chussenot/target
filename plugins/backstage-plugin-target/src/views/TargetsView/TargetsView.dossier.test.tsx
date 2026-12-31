@@ -40,8 +40,11 @@ const select = async (name: string) =>
 
 describe('TargetsView, the dossier panel and the what-if', () => {
   // These tests are about the rest of the panel. The service they replay is one without the
-  // proposal route, as an older one is: the panel must be whole on it.
-  const server = setupServer(replay('/proposal', () => problem(routeNotFound)));
+  // proposal routes, as an older one is: the panel must be whole on it.
+  const server = setupServer(
+    replay('/proposal', () => problem(routeNotFound)),
+    replay('/proposals', () => problem(routeNotFound)),
+  );
   registerMswTestHooks(server);
 
   // Spec topology-visualization, "Dossier panel".

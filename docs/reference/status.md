@@ -3,7 +3,7 @@ title: Status
 description: Where the work stands. Updated at the end of every session.
 audience: everyone
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Status
@@ -17,7 +17,8 @@ operator did not answer them one by one and can reopen any of them. Of the chang
 the contract of a proposal, its generation, its export, the results and the status of a stored proposal
 are built, with five commands, `target proposal draft`, `validate`, `export` and `status` and
 `target result attach`, and four routes, `/api/v1/proposal`, `proposals`, `proposal/package` and
-`results`: the dossier panel of the plugin shows the draft, and nothing yet of the stored proposals. See "Experiment proposals, Phases 0 to 3" below.
+`results`: the dossier panel of the plugin shows the draft, the stored proposals, their packages and their results. The manifests
+take a proposals directory, optional and mounted read-only. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -52,10 +53,10 @@ the service and the plugin were not run against that catalog ([risks.md](../expl
 | F MVP verification | Slice 5: 5.1 to 5.4 done: the review ran, its findings are resolved or recorded, the resolutions not re-reviewed |
 | Change "experiment proposals", Phases 0 to 3 | done on paper: four studies, 12 ADRs (0017 to 0028), architecture §12, risks R35 to R60, 6 delta specs, the plan in `openspec/changes/experiment-proposals/tasks.md`, 60 beads. No production code |
 | Gate 3 | approved 2026-12-30, by the operator's instruction to follow the recommendations of the packet: [reviews/gate-3.md](../explanation/reviews/gate-3.md), "Outcome". ADRs 0017 to 0021, 0026 and 0028 approved; 0022 to 0025 and 0027 approved subject to task 3.3, since run. The independent review found no blocker; its findings are resolved or recorded, the resolutions not re-reviewed |
-| Change "experiment proposals", Phase 4 | under way. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). 3.11, the reference of the export and [Export a proposal and hand over the package](../how-to/export-a-proposal.md), whose path a test runs. 4.5, the comparison of an origin with the label recomputed on a snapshot, in `target-core`. 4.1 to 4.4, the result document, the reading of a run, `target result attach` and the reader of a proposals directory. 4.6 to 4.8, `target proposal status`, the tests that a proposals directory changes no report and no stored file, their [reference](experiment-proposals.md#the-three-facts) and [Attach the result of a run](../how-to/attach-a-result.md). 5.1 and 5.3, the schema of a proposal in the OpenAPI document and the route of a draft. 5.6, the draft in the Experiments section of the plugin. 5.2, 5.4 and 5.5, the routes of the stored proposals, of a package and of the results. In progress: 5.7, 5.8 and 5.10 |
+| Change "experiment proposals", Phase 4 | under way. Done: Slice 1, 1.1 to 1.11, the crates, the contract, its fixtures, its validation rules, its JSON Schema, `target proposal validate` and [its reference](experiment-proposals.md); 3.1 to 3.3, the vendored files, `mise run litmus` and [Litmus confirmations](../explanation/studies/litmus-confirmations.md), whose two questions are settled in the [Gate 3 packet](../explanation/reviews/gate-3.md); 3.4 to 3.6, the `ChaosEngine` of a complete proposal and the refusals of the export; 3.7 to 3.10, `target proposal export`, the package with its README, the golden packages, their offline check against the CRDs and `mise run litmus -- dry-run`. The engine of the fixture `complete` was accepted by the API server under strict validation, stayed inert until a person activated it, and ran to `Pass` on the harness cluster. On 2026-12-30 the cluster accepted both manifests of the three golden packages as a server-side dry run, and two packages with two probes each were applied and started by hand: `Pass` with every endpoint answering, and no pod deleted when a precondition failed. 2.1 to 2.7, the catalog fixtures of the proposals, the workload hints, the origin, the decision between a draft and a typed refusal, `target proposal draft` with twelve golden drafts, and [its reference](experiment-proposals.md#drafts). 3.11, the reference of the export and [Export a proposal and hand over the package](../how-to/export-a-proposal.md), whose path a test runs. 4.5, the comparison of an origin with the label recomputed on a snapshot, in `target-core`. 4.1 to 4.4, the result document, the reading of a run, `target result attach` and the reader of a proposals directory. 4.6 to 4.8, `target proposal status`, the tests that a proposals directory changes no report and no stored file, their [reference](experiment-proposals.md#the-three-facts) and [Attach the result of a run](../how-to/attach-a-result.md). 5.1 and 5.3, the schema of a proposal in the OpenAPI document and the route of a draft. 5.6, the draft in the Experiments section of the plugin. 5.2, 5.4 and 5.5, the routes of the stored proposals, of a package and of the results. 5.7 and 5.8, the stored proposals, the packages and the results in the plugin; 5.10 and 5.11, the optional mount of a proposals directory and the how-tos. 5.9, the Experiments section in Chromium through the Backstage proxy. In progress: 6.1 and 6.2 |
 
 Every bead of the MVP is closed. Of the 60 beads of the change, `tgt-xp-1`, `tgt-xp-2`,
-`tgt-xp-3` and `tgt-xp-4`, Slices 1 to 4, whole, and `tgt-xp-5.1` to `tgt-xp-5.6` are closed, and 13 are open. `bd ready` gives
+`tgt-xp-3`, `tgt-xp-4` and `tgt-xp-5`, Slices 1 to 5, whole, are closed, and 7 are open. `bd ready` gives
 the next ones.
 
 Gate 1 packet merged to `main` on 2026-12-29 (pull request 1). The operator allowed pushing.
@@ -77,7 +78,7 @@ review read:
 | `mise run fixtures` | passes, the oracle in Python included, on fourteen shape fixtures |
 | the full-size test, `cargo test --release -p target-cli --test generated_large -- --ignored` | passes in 41 s: the invariants of brief §11 at 10,000 entities. `mise run check` runs the same checks at 2,000 entities; the full size is in no task and not in CI |
 | `mise run bench` | runs; its numbers agree with the committed baseline within the noise of the machine |
-| `mise run image`, `mise run smoke` | the image builds; 13 checks pass on the kind cluster, with the store creating its directories `0700` and its files `0600` |
+| `mise run image`, `mise run smoke` | the image builds; 13 checks passed on the kind cluster, with the store creating its directories `0700` and its files `0600`. On 2026-12-31, with the proposals directory: 17 checks pass |
 
 Not verified, by anyone, anywhere in this repository:
 
@@ -109,8 +110,9 @@ readers, writer, id, digest, validation and JSON Schema, in `crates/target-propo
 of a proposals directory, the comparison of a stored origin with the snapshot, and
 `target proposal status`. The route `/api/v1/proposal` answers a draft, a refusal or a stored
 proposal, `/api/v1/proposals` the stored proposals, `/api/v1/proposal/package` a package and
-`/api/v1/results` the results; the OpenAPI document holds the schemas of a proposal and of a result. The dossier panel shows that draft in its
-Experiments section. **No other route or view of the change exists.**
+`/api/v1/results` the results; the OpenAPI document holds the schemas of a proposal and of a result. The dossier panel shows them in its
+Experiments section. `deploy/kubernetes/proposals` mounts a proposals directory read-only, for an overlay that
+asks for it.
 
 Done:
 
@@ -155,8 +157,8 @@ Run, in the spikes, on throwaway kind clusters and outside the repository's work
 
 Not run, by anyone:
 
-- **A view or a route of the design but the draft**: they do not exist yet. The contract, the generation, the export,
-  the results, the status and their five commands were run on the fixtures only, and reviewed by nobody but
+- **The change on real data.** The contract, the generation, the export, the results, the status, their
+  five commands, the routes and the views were run on the fixtures only, and reviewed by nobody but
   their authors: no draft was made from the real catalog.
 - **The count of hints on the real catalog.** The operator has not shared it (R39). It is
   still asked, before Slice 2.
@@ -169,7 +171,8 @@ Not run, by anyone:
   selector, `labelMatchMode: intersection` in an experiment.
 - The move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
   crate; a download in a browser; any GitOps controller (R50, R48).
-- The three ways of bringing a proposals directory to the container (R42).
+- git-sync as a way of bringing a proposals directory to the container (R42). The ConfigMap is run by
+  `mise run smoke`; a volume was run once by hand, on kind.
 - The Mermaid diagrams of architecture §12 in a browser. CI on this tree: nothing was pushed.
 
 **The version.** The workspace is at 0.2.0, the latest tag, and `target --version` prints

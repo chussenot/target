@@ -3,7 +3,7 @@ title: Kubernetes manifests
 description: Every setting of the kustomize base in deploy/kubernetes, which ones an overlay has to replace, and what the sizes are based on.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Kubernetes manifests
@@ -51,6 +51,21 @@ claim, and is labelled `app.kubernetes.io/name: target` and `app.kubernetes.io/p
 | Service `target` | port 8080 to the port `http`: where the Backstage proxy sends what it forwards |
 | PersistentVolumeClaim `target-data` | 2Gi, `ReadWriteOnce`, for the snapshot files. An `emptyDir` in its place serves without history |
 | NetworkPolicy `target` | ingress on the port `http`, from the pods above; egress is not restricted |
+
+## The proposals directory
+
+Optional, and not in the base: the component [`deploy/kubernetes/proposals`](../../deploy/kubernetes/proposals/kustomization.yaml),
+which an overlay names under `components`. It adds to the Deployment, and to nothing else:
+
+| Setting | Value |
+|---|---|
+| volume | `proposals`, from the ConfigMap `target-proposals`, which you write. `optional`: the pod starts without it, on an empty directory |
+| mount | `/proposals`, read-only, the whole volume |
+| `TARGET_PROPOSALS_DIR` | `/proposals` |
+
+It adds no container, no permission and no token. `TARGET_ALLOWED_ENVIRONMENTS` is not set: without it every
+package is refused. To fill the directory, or to take it from another volume:
+[Bring a proposals directory to the service](../how-to/bring-a-proposals-directory-to-the-service.md).
 
 ## What the sizes are based on
 

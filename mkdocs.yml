@@ -103,6 +103,7 @@ nav:
           - Compare two snapshots: how-to/compare-two-snapshots.md
           - Use the output in scripts: how-to/use-the-output-in-scripts.md
       - Propose an experiment:
+          - Complete a draft and store it: how-to/complete-a-draft-and-store-it.md
           - Export a proposal and hand over the package: how-to/export-a-proposal.md
           - Attach the result of a run: how-to/attach-a-result.md
       - Serve and integrate:
@@ -112,6 +113,7 @@ nav:
       - Deploy and operate:
           - Deploy on Kubernetes: how-to/deploy-on-kubernetes.md
           - Write a kustomize overlay: how-to/write-a-kustomize-overlay.md
+          - Bring a proposals directory to the service: how-to/bring-a-proposals-directory-to-the-service.md
           - Read the service logs: how-to/read-the-service-logs.md
           - Troubleshoot: how-to/troubleshoot.md
       - Contribute:
