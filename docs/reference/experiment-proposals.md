@@ -196,6 +196,8 @@ in the order of the file, then the rules the document breaks. A rule is judged w
 shape can bring another reason. When the kind of the fault is not known, nothing else is said of
 the fault. A reason never quotes a URL nor a value of the wrong type.
 
+A secret in the path of a probe URL cannot be recognised, and is not refused: do not write one there.
+
 A file is unreadable when it is not one YAML or JSON document in UTF-8, when it holds several
 YAML documents, or when it goes beyond the limits of the reader: its size, 64 levels, 100
 anchors, 100 aliases, 10,000 replayed nodes.

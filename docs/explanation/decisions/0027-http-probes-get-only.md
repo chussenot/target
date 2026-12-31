@@ -58,6 +58,10 @@ URL; a query or a fragment, because a token in a query would be written into the
 package and the API, and no rule can tell it from a harmless one; `{{` anywhere in it; a method other than `GET`; any header, in any form. A draft for an
 endpoint that needs a token says the endpoint cannot be probed in this iteration.
 
+**What validation cannot refuse.** A secret in the path of a URL, as in the address of a webhook, looks
+like any other path: it is written into the proposal, the package and the API, and only a reviewer can
+see it.
+
 **What the adapter writes.** For each probe of the proposal, two Litmus probes on
 the same URL. With several probes, every precondition is written before any hypothesis probe, to
 keep a hypothesis probe from starting while a precondition is still checked, as the case
