@@ -5123,6 +5123,14 @@
           "verdict": {
             "description": "The verdict, as Litmus gave it.",
             "type": "string"
+          },
+          "workloads": {
+            "description": "The workloads Litmus says it selected, for a person to check. Absent when it names none,\nand in an older file.",
+            "items": {
+              "$ref": "#/components/schemas/ExperimentResultRunWorkload"
+            },
+            "maxItems": 20,
+            "type": "array"
           }
         },
         "required": [
@@ -5361,6 +5369,28 @@
             "type": "object"
           }
         ]
+      },
+      "ExperimentResultRunWorkload": {
+        "additionalProperties": false,
+        "description": "A workload Litmus says a run selected.",
+        "properties": {
+          "kind": {
+            "description": "Its kind, as Litmus writes it: `deployment`.",
+            "pattern": "^[A-Za-z]{1,63}$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Its name.",
+            "maxLength": 253,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object"
       },
       "Exposure": {
         "type": "object",
@@ -8305,7 +8335,8 @@
           "summary",
           "explanation",
           "verdict",
-          "time"
+          "time",
+          "workloads"
         ],
         "properties": {
           "explanation": {
@@ -8346,6 +8377,13 @@
           "version": {
             "$ref": "#/components/schemas/ResultVersion",
             "description": "Whether that is the version stored. Absent when the proposal is not listed."
+          },
+          "workloads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunWorkloadFact"
+            },
+            "description": "The workloads Litmus says it selected, for a person to check: a selector gives no name to\ncompare with. Empty when the file names none."
           }
         }
       },
@@ -8421,6 +8459,24 @@
           }
         ],
         "description": "When a run was."
+      },
+      "RunWorkloadFact": {
+        "type": "object",
+        "description": "A workload Litmus says a run selected.",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Its kind, as Litmus writes it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          }
+        }
       },
       "Sample": {
         "type": "object",

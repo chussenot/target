@@ -2,14 +2,19 @@ apiVersion: target.internal/v1alpha1
 kind: ResilienceExperimentResult
 proposalId: tgt-hub-selector-97126965a5
 proposalDigest: 8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c
-reading: inconclusive
+reading: contradicts
 explanation:
-- The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
-- The experiment itself ended with an error.
+- The outcome contradicts the hypothesis. It was observed once, in one environment.
+- A hypothesis probe failed during the run, after its precondition had passed.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
+- The ChaosResult does not show whether the hypothesis probe failed before or after the first deletion.
 verdict: Stopped
 phase: Stopped
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition
@@ -19,8 +24,6 @@ probes:
   role: hypothesis
   verdict: Failed
   description: "Get \"[URL removed]\": dial tcp 10.96.67.33:8080: connect: connection refused"
-errorOutput:
-  errorCode: CHAOS_INJECT_ERROR
 counters:
   passedRuns: 0
   failedRuns: 0
@@ -31,5 +34,5 @@ chaosResult:
   uid: 496b50c5-0146-4556-8800-09ac23fc3c1a
   chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
 original:
-  fileName: stopped-error.yaml
-  sha256: 594ddc76666045067e0715ac8a57e2c6e31439b5660c915b25591f29fdb7a81a
+  fileName: stopped-hypothesis.yaml
+  sha256: b64b7dd31deea7e7069385037ee9fefa0950aef2d573ef17b33a6687c1879894

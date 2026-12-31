@@ -2,8 +2,8 @@
   "toolVersion": "0.2.0",
   "snapshot": {
     "id": "c559262de1ac7547600b495efa73fed5f5e7f8953c631fd37c534b0c981d6b23",
-    "firstIngestedAt": "2026-12-31T03:42:42.688Z",
-    "lastSeenAt": "2026-12-31T03:42:42.688Z",
+    "firstIngestedAt": "2026-12-31T05:59:06.474Z",
+    "lastSeenAt": "2026-12-31T05:59:06.474Z",
     "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -115,7 +115,8 @@
             "time": {
               "kind": "chaosEngine",
               "at": "2026-12-30T21:45:22Z"
-            }
+            },
+            "workloads": []
           }
         ]
       }

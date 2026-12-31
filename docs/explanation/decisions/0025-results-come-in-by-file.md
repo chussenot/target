@@ -111,6 +111,12 @@ error with a failed probe, or `Completed_With_Probe_Failure` and `Fail` without 
 read in the source and was not run. The reason it holds is a text of the cluster, which can hold an
 address or a credential: the result keeps the code when it has the form of one, and nothing else.
 
+**The workloads Litmus says it selected**, decided on 2026-12-31. The result keeps the kind and the name
+of each item of `status.history.targets`, as `workloads`, and says that a person has to check them. They
+change no reading: the proposal names a selector, which gives no name to compare with, so TARGET cannot
+tell a run on another workload that carries the same label. An item without a well-formed kind and name is
+ignored and counts for no target.
+
 **What a `supports` does not show**, decided on 2026-12-31. A workload of one pod whose replacement
 answers in time gives the same ChaosResult as a workload of two: the file holds no number of pods, and
 neither an outage between two checks nor one covered by a later attempt. One replica read `supports` in 18

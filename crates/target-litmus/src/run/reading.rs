@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use target_proposal::{ProbeOutcomeRole, Proposal, Reading};
+use target_proposal::{MAX_RUN_WORKLOADS, ProbeOutcomeRole, Proposal, Reading};
 
 use super::exported::ChaosResult;
 use super::{AWAITED, ProbeRole};
@@ -87,6 +87,10 @@ const ORDER_NOT_SHOWN: &str = "The ChaosResult does not show whether the hypothe
 const PODS_NOT_SHOWN: &str = "The file does not show how many pods served the target, nor a check \
                               that was missed or passed at a later attempt: one pod replaced in \
                               time gives the same result.";
+const WORKLOADS_TO_CHECK: &str = "A person has to check that the workloads Litmus says it selected are \
+                                the one of the proposal: its selector gives no name to compare \
+                                with.";
+const MORE_WORKLOADS: &str = "Litmus says it selected more workloads than the 20 listed.";
 const ENDED_WITH_AN_ERROR: &str = "The experiment itself ended with an error.";
 const NOTHING_DELETED: &str = "Nothing was deleted: the ChaosResult names no target.";
 
@@ -99,12 +103,18 @@ pub(super) fn judge(run: &ChaosResult, package: &Package<'_>) -> Judged {
     };
     let mut explanation = vec![format!("The outcome {outcome}. {OBSERVED_ONCE}")];
     explanation.extend(why.map(ToOwned::to_owned));
+    if !run.workloads.is_empty() {
+        explanation.push(WORKLOADS_TO_CHECK.to_owned());
+    }
+    if run.workloads.len() > MAX_RUN_WORKLOADS {
+        explanation.push(MORE_WORKLOADS.to_owned());
+    }
     match reading {
         Reading::Supports => explanation.push(PODS_NOT_SHOWN.to_owned()),
         Reading::Contradicts => explanation.push(ORDER_NOT_SHOWN.to_owned()),
         Reading::Inconclusive => {}
     }
-    if !run.has_targets {
+    if run.workloads.is_empty() {
         explanation.push(NOTHING_DELETED.to_owned());
     }
     Judged {
@@ -170,7 +180,7 @@ fn read(run: &ChaosResult, package: &Package<'_>) -> (Reading, Option<&'static s
             "A precondition failed: the target was not answering before the fault.",
         );
     }
-    if !run.has_targets {
+    if run.workloads.is_empty() {
         return (Reading::Inconclusive, None);
     }
     let all_passed = !any(ProbeVerdict::Failed) && !any(ProbeVerdict::NotRun);

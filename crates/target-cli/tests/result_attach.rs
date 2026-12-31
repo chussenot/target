@@ -168,6 +168,9 @@ fn attach_a_passed_run() {
     assert!(text.contains("reading: supports\n"), "{text}");
     assert!(text.contains("time of the run: not known\n"), "{text}");
     assert!(text.contains("observed once, in one environment"), "{text}");
+    let workload = "Litmus selected: deployment hub-selector\n";
+    assert!(text.contains(workload), "{text}");
+    assert!(text.contains("A person has to check"), "{text}");
 }
 
 #[test]

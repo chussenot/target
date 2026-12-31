@@ -306,6 +306,72 @@ fn result_holds_no_label() {
     }
 }
 
+// Workloads Litmus says it selected
+
+const TO_CHECK: &str = "A person has to check that the workloads Litmus says it selected are the \
+                        one of the proposal";
+
+#[test]
+fn workload_of_a_passed_run() {
+    let result = attached("pass", "complete");
+    let targets: Vec<_> = result
+        .workloads()
+        .iter()
+        .map(|t| (t.kind(), t.name()))
+        .collect();
+    assert_eq!(targets, [("deployment", "hub-selector")]);
+    assert!(says(&result, TO_CHECK));
+    for (name, proposal, _) in ATTACHABLE {
+        let result = attached(name, proposal);
+        assert_eq!(
+            says(&result, TO_CHECK),
+            !result.workloads().is_empty(),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn malformed_targets() {
+    let with = |targets: Value| {
+        let text = pass_with(&[("/status/history/targets", targets)]);
+        attach_text(&fixture("complete"), &text, None).expect("a result")
+    };
+    let none = with(json!([
+        7,
+        {"kind": "deployment"},
+        {"kind": "deployment", "name": "<b>x</b>"},
+        {"kind": "", "name": "x"},
+        {"kind": ["deployment"], "name": "x"},
+        {"kind": "deployment", "name": "http://user:pass-word@h/"},
+    ]));
+    assert_eq!(none.workloads(), []);
+    assert_eq!(none.reading, Reading::Inconclusive);
+    assert!(says(&none, "Nothing was deleted"));
+    assert!(!says(&none, TO_CHECK));
+
+    let one = with(json!([7, {"kind": "statefulset", "name": "other", "chaosStatus": "targeted"}]));
+    assert_eq!(one.workloads().len(), 1);
+    assert_eq!(one.reading, Reading::Supports);
+}
+
+#[test]
+fn a_result_keeps_twenty_workloads_and_says_that_there_were_more() {
+    let with = |count: usize| {
+        let targets: Vec<Value> = (0..count)
+            .map(|index| json!({"kind": "deployment", "name": format!("w{index}")}))
+            .collect();
+        let text = pass_with(&[("/status/history/targets", json!(targets))]);
+        attach_text(&fixture("complete"), &text, None).expect("a result")
+    };
+    let more = "more workloads than the 20 listed";
+    assert!(!says(&with(20), more));
+    let result = with(21);
+    assert!(says(&result, more));
+    assert_eq!(result.workloads().len(), 20);
+    assert_eq!(result.reading, Reading::Supports);
+}
+
 // Time of the run from the engine or not known
 
 #[test]

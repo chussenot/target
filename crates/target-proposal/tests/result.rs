@@ -17,6 +17,7 @@ fn document() -> Value {
         "verdict": "Pass",
         "phase": "Completed",
         "time": {"kind": "chaosEngine", "at": "2026-12-30T21:45:22Z"},
+        "workloads": [{"kind": "deployment", "name": "hub-selector"}],
         "probes": [
             {"name": "pre-a", "role": "precondition", "verdict": "Passed", "description": "x"},
             {"name": "hyp-a", "role": "hypothesis", "verdict": "Passed"},
@@ -68,6 +69,7 @@ fn unknown_field_refused() {
         "/chaosResult/labels",
         "/original/content",
         "/errorOutput/stack",
+        "/workloads/0/chaosStatus",
     ] {
         let path = pointer[1..].replace("/0/", "[0]/").replace('/', ".");
         assert_eq!(fields(&with(pointer, json!("x"))), [path]);
@@ -106,6 +108,45 @@ fn a_value_that_is_not_of_the_document_is_refused() {
         document.as_object_mut().expect("a mapping").remove(field);
         assert!(fields(&document)[0].starts_with(field), "{field}");
     }
+}
+
+/// The workloads are text somebody else wrote, and are shown: they have a form and an end.
+#[test]
+fn a_workload_that_is_no_workload_is_refused() {
+    let of = |kind: &str, name: &str| json!([{"kind": kind, "name": name}]);
+    let long = "a".repeat(64);
+    for kind in ["", "a b", "a-b", "<b>", "é", &long] {
+        assert_eq!(
+            fields(&with("/workloads", of(kind, "a"))),
+            ["workloads[0].kind"]
+        );
+    }
+    for name in ["", "A", "a b", "-a", "http://a", "a\nb"] {
+        assert_eq!(
+            fields(&with("/workloads", of("a", name))),
+            ["workloads[0].name"]
+        );
+    }
+    let many = |count: usize| {
+        with(
+            "/workloads",
+            json!(vec![json!({"kind": "a", "name": "b"}); count]),
+        )
+    };
+    assert_eq!(read(&many(20)).expect("a result").workloads().len(), 20);
+    assert_eq!(fields(&many(21)), ["workloads"]);
+}
+
+#[test]
+fn a_result_without_workloads_reads() {
+    let mut document = document();
+    document
+        .as_object_mut()
+        .expect("a mapping")
+        .remove("workloads");
+    let result = read(&document).expect("a result");
+    assert_eq!(result.workloads(), []);
+    assert!(!result.to_yaml().expect("YAML").contains("workloads"));
 }
 
 #[test]

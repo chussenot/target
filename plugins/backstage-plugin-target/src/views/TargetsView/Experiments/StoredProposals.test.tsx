@@ -33,7 +33,7 @@ import {
   storedService,
   storedYaml,
 } from '../../../__testUtils__/stored';
-import type { Label } from '../../../api';
+import type { Label, ResultsResponse } from '../../../api';
 import { ExperimentsSection } from './ExperimentsSection';
 
 const markupYaml = readFileSync(
@@ -305,6 +305,24 @@ describe('the stored proposals of a target', () => {
       expect(section()).toHaveTextContent(
         'A result is what one run gave, once, in one environment. It changes no label and no rank.',
       );
+    });
+
+    it('Workload Litmus says it selected', async () => {
+      const older: ResultsResponse = structuredClone(resultsComplete) as ResultsResponse;
+      delete older.data.results[1].result.workloads;
+      server.use(...storedService({ results: older }));
+
+      await render();
+
+      const [first, second] = await results();
+      expect(first).toHaveTextContent(
+        'Workloads Litmus says it selecteddeployment hub-selector',
+      );
+      expect(first).toHaveTextContent(
+        'A person has to check that the workloads Litmus says it selected are the one of the proposal',
+      );
+      // A file written before the workloads were kept.
+      expect(second).toHaveTextContent('Workloads Litmus says it selectednone named');
     });
 
     it('Result of another version', async () => {

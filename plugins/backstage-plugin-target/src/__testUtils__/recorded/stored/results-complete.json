@@ -4,7 +4,7 @@
     "proposalId": "tgt-hub-selector-97126965a5",
     "results": [
       {
-        "file": "tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml",
+        "file": "tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml",
         "version": "this",
         "summary": "The result supports the hypothesis, observed once in `kind-test`.",
         "result": {
@@ -16,6 +16,7 @@
           "explanation": [
             "The outcome supports the hypothesis. It was observed once, in one environment.",
             "Every probe passed, from before the first deletion to the end of the run.",
+            "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with.",
             "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
           ],
           "verdict": "Pass",
@@ -23,6 +24,12 @@
           "time": {
             "kind": "notKnown"
           },
+          "workloads": [
+            {
+              "kind": "deployment",
+              "name": "hub-selector"
+            }
+          ],
           "probes": [
             {
               "name": "pre-hub-selector",
@@ -56,7 +63,7 @@
         }
       },
       {
-        "file": "tgt-hub-selector-97126965a5.8b846057787f.result.yaml",
+        "file": "tgt-hub-selector-97126965a5.38aae1910290.result.yaml",
         "version": "another",
         "summary": "The result contradicts the hypothesis, observed once in one environment.",
         "result": {
@@ -68,6 +75,7 @@
           "explanation": [
             "The outcome contradicts the hypothesis. It was observed once, in one environment.",
             "A hypothesis probe failed during the run, after its precondition had passed.",
+            "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with.",
             "The ChaosResult does not show whether the hypothesis probe failed before or after the first deletion."
           ],
           "verdict": "Stopped",
@@ -75,6 +83,12 @@
           "time": {
             "kind": "notKnown"
           },
+          "workloads": [
+            {
+              "kind": "deployment",
+              "name": "hub-selector"
+            }
+          ],
           "probes": [
             {
               "name": "pre-hub-selector",

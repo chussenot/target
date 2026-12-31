@@ -2,8 +2,8 @@
   "toolVersion": "0.2.0",
   "snapshot": {
     "id": "77088249016ecb04c45d46e0b2cc0088dfe6e6beb04b67ddce24fc822b525491",
-    "firstIngestedAt": "2026-12-31T03:42:41.739Z",
-    "lastSeenAt": "2026-12-31T03:42:41.739Z",
+    "firstIngestedAt": "2026-12-31T05:59:05.793Z",
+    "lastSeenAt": "2026-12-31T05:59:05.793Z",
     "toolVersion": "0.2.0",
     "catalogUrl": "file",
     "kindsIngested": [
@@ -56,7 +56,7 @@
         },
         "results": [
           {
-            "file": "tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml",
+            "file": "tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml",
             "proposalId": "tgt-hub-selector-97126965a5",
             "proposalDigest": "8d8cabb09eefe596ea97b1949207c0f76e3d0096e6ef1c5bae63047a8ce9373c",
             "version": "this",
@@ -65,15 +65,22 @@
             "explanation": [
               "The outcome supports the hypothesis. It was observed once, in one environment.",
               "Every probe passed, from before the first deletion to the end of the run.",
+              "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with.",
               "The file does not show how many pods served the target, nor a check that was missed or passed at a later attempt: one pod replaced in time gives the same result."
             ],
             "verdict": "Pass",
             "time": {
               "kind": "notKnown"
-            }
+            },
+            "workloads": [
+              {
+                "kind": "deployment",
+                "name": "hub-selector"
+              }
+            ]
           },
           {
-            "file": "tgt-hub-selector-97126965a5.8b846057787f.result.yaml",
+            "file": "tgt-hub-selector-97126965a5.38aae1910290.result.yaml",
             "proposalId": "tgt-hub-selector-97126965a5",
             "proposalDigest": "5dbba65157f52ed60d5da209688cb974f0ce1473f879f5033b7332594750651d",
             "version": "another",
@@ -82,12 +89,19 @@
             "explanation": [
               "The outcome contradicts the hypothesis. It was observed once, in one environment.",
               "A hypothesis probe failed during the run, after its precondition had passed.",
+              "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with.",
               "The ChaosResult does not show whether the hypothesis probe failed before or after the first deletion."
             ],
             "verdict": "Stopped",
             "time": {
               "kind": "notKnown"
-            }
+            },
+            "workloads": [
+              {
+                "kind": "deployment",
+                "name": "hub-selector"
+              }
+            ]
           }
         ]
       }

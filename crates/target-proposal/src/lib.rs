@@ -36,8 +36,9 @@ pub use read::{
     MAX_DOCUMENT_BYTES, MAX_REASONS, Problem, ReadError, Reason, untrusted_json, untrusted_yaml,
 };
 pub use result::{
-    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, OriginalFile, ProbeOutcome,
-    ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime,
+    ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, MAX_RUN_WORKLOADS, OriginalFile,
+    ProbeOutcome, ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError,
+    RunTime, RunWorkload,
 };
 pub use schema::{result_schema_json, schema_json};
 pub use validation::Rule as HintRule;

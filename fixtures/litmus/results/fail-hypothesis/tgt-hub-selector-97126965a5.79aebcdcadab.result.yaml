@@ -6,11 +6,15 @@ reading: contradicts
 explanation:
 - The outcome contradicts the hypothesis. It was observed once, in one environment.
 - A hypothesis probe failed during the run, after its precondition had passed.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
 - The ChaosResult does not show whether the hypothesis probe failed before or after the first deletion.
 verdict: Fail
 phase: Completed_With_Probe_Failure
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition

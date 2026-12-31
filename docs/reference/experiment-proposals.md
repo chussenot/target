@@ -348,6 +348,7 @@ are the start of the SHA-256 of its own content, so two different runs give two 
 | `reading`, `explanation` | the reading below, and the sentences that say why, with its limits |
 | `verdict`, `phase` | as Litmus gave them |
 | `time` | `kind: chaosEngine` with `at`, the last update time the ChaosEngine gives for the experiment, or `kind: notKnown`. The ChaosResult holds no time, and the time of the attachment is never recorded |
+| `workloads` | the kind and the name of each workload Litmus says it selected (`status.history.targets`), 20 at most. A person has to check that they are the one of the proposal: its selector gives no name to compare with, and no reading depends on it. An item that is not 1 to 63 letters and a DNS-1123 subdomain is ignored. Absent when none is named, and in an older file |
 | `probes` | each with its `name`, its `role` (`precondition`, `hypothesis` or `unknown`), its `verdict` and its `description`, without the URLs |
 | `errorOutput` | there when the experiment ended with an error: the `errorCode`, when it is one. The reason Litmus gives is a text of the cluster and is not copied; an older file can hold it |
 | `counters` | the runs that passed, failed and were stopped. Litmus adds them up over the runs of one engine |
@@ -356,7 +357,7 @@ are the start of the SHA-256 of its own content, so two different runs give two 
 
 It holds no label, no rank and no blast radius, and a field the document does not define makes it
 unreadable. An example:
-[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml).
+[the result of `pass`](../../fixtures/litmus/results/pass/tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml).
 
 ### How a run is read
 

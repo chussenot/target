@@ -6,10 +6,14 @@ reading: inconclusive
 explanation:
 - The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
 - The run has a probe that the package does not have.
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
 verdict: Pass
 phase: Completed
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition

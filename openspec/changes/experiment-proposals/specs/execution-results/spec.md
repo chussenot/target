@@ -44,6 +44,21 @@ A result SHALL be a document of `kind` `ResilienceExperimentResult` in the file 
 - **WHEN** a result file with a field the document does not define is read from a proposals directory
 - **THEN** it is listed as unreadable with its reason and is not shown as a result
 
+### Requirement: Workloads Litmus says it selected
+A result SHALL keep, as `workloads`, the kind and the name of each workload of `status.history.targets`, 20 at most, and say when there are more: a kind of 1 to 63 letters and a DNS-1123 subdomain as name. An item of another form is ignored and is no target. Every output that shows a result MUST show them and say that a person has to check them: a selector gives no name to compare with. They change no reading, and a result without them is still read.
+
+#### Scenario: Workload of a passed run
+- **WHEN** `pass` is attached to `complete`
+- **THEN** the result holds one workload, of kind `deployment` and name `hub-selector`, the command prints it, and the text says a person has to check that it is the workload of the proposal
+
+#### Scenario: Malformed targets
+- **WHEN** a copy of `pass` whose targets are a number, a mapping without a name and one whose name is `<b>x</b>` is attached
+- **THEN** the result holds no workload, reads `inconclusive` and says that nothing was deleted
+
+#### Scenario: Result file without workloads
+- **WHEN** a result file written before this field was defined is read from a proposals directory
+- **THEN** it is shown as a result, with no workload
+
 ### Requirement: Time of the run from the engine or not known
 With `--engine`, the time of the run SHALL be the last update time the ChaosEngine file gives for the experiment, and the result says it comes from the engine. Without it, the result MUST say that the time is not known. The time of the attachment is never recorded.
 

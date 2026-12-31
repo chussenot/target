@@ -545,7 +545,7 @@ fn time_of_the_run() {
 /// A result is listed even when no stored proposal has its id, or two have it.
 #[test]
 fn a_result_without_its_proposal_is_shown() {
-    let name = format!("{COMPLETE}.1211bd857bf0.result.yaml");
+    let name = format!("{COMPLETE}.ca051a205c4e.result.yaml");
     let result = format!("directories/stored/{name}");
     for proposals in [
         &["proposals/one-inferred.yaml"][..],
@@ -574,7 +574,7 @@ fn a_result_without_its_proposal_is_shown() {
 
 #[test]
 fn unknown_field_refused() {
-    let name = format!("{COMPLETE}.1211bd857bf0.result.yaml");
+    let name = format!("{COMPLETE}.ca051a205c4e.result.yaml");
     let text = fs::read_to_string(stored("stored").join(&name)).expect("a result");
     let scratch = Scratch::new();
     scratch.copy("proposals/complete.yaml");
@@ -588,6 +588,38 @@ fn unknown_field_refused() {
     assert_eq!(unread.as_array().expect("a list").len(), 1);
     assert_eq!(unread[0]["file"], name);
     assert_eq!(unread[0]["reasons"][0]["field"], "label");
+}
+
+/// Written by TARGET before a result kept the workloads, on the harness cluster.
+#[test]
+fn result_file_without_workloads() {
+    let runs = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/explanation/studies/litmus-confirmations/outputs/full-run");
+    let scratch = Scratch::new();
+    scratch.copy("proposals/complete.yaml");
+    let mut count = 0;
+    for run in ["one-replica", "second-start", "two-replicas"] {
+        for entry in fs::read_dir(runs.join(run)).expect("a run") {
+            let path = entry.expect("an entry").path();
+            let name = path.file_name().expect("a name").to_string_lossy();
+            if name.ends_with(".result.yaml") {
+                scratch.write(&name, &fs::read_to_string(&path).expect("a result"));
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 3);
+    let report = scratch.json(&scratch.proposals(), &[]);
+    assert_eq!(report["data"]["unread"], serde_json::json!([]));
+    let results = &entry(&report, "complete.yaml")["results"];
+    let results = results.as_array().expect("a list");
+    assert_eq!(results.len(), 3);
+    for result in results {
+        assert_eq!(result["workloads"], serde_json::json!([]));
+    }
+    let text = scratch.table(&scratch.proposals());
+    let none = "Litmus selected: none named\n";
+    assert_eq!(text.matches(none).count(), 3, "{text}");
 }
 
 // Proposal status command

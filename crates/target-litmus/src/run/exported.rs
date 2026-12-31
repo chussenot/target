@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 use target_proposal::canonical_json::MAX_SAFE_INTEGER;
-use target_proposal::{ChaosResultIdentity, Counters, ErrorOutput};
+use target_proposal::{ChaosResultIdentity, Counters, ErrorOutput, RunWorkload};
 
 use super::{ExportedFile, ExportedKind, RunRefusal, document, quoted, without_urls};
 
@@ -20,8 +20,9 @@ pub(super) struct ChaosResult {
     /// puts what the cluster answered beside it: that text is left where it is.
     pub(super) error_output: Option<ErrorOutput>,
     pub(super) counters: Counters,
-    /// Whether Litmus wrote that it selected pods to delete. Without it, nothing was deleted.
-    pub(super) has_targets: bool,
+    /// The workloads Litmus wrote that it selected pods of to delete, those that are one. Without
+    /// any, nothing was deleted.
+    pub(super) workloads: Vec<RunWorkload>,
     pub(super) probes: Vec<Probe>,
 }
 
@@ -76,7 +77,15 @@ impl ChaosResult {
                 failed_runs: history.child("failedRuns").count_if_any()?,
                 stopped_runs: history.child("stoppedRuns").count_if_any()?,
             },
-            has_targets: !history.child("targets").items()?.is_empty(),
+            workloads: history
+                .child("targets")
+                .items()?
+                .iter()
+                .filter_map(|target| {
+                    let said = |key| target.value?.get(key)?.as_str();
+                    RunWorkload::new(said("kind")?, said("name")?)
+                })
+                .collect(),
             probes: status
                 .child("probeStatuses")
                 .items()?

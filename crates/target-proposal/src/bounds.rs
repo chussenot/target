@@ -34,3 +34,10 @@ pub(crate) const URL_PATTERN: &str =
 /// A SHA-256 in lower-case hexadecimal, for the JSON Schema of a result. Validation judges it in
 /// code: a test holds the two together.
 pub(crate) const DIGEST_PATTERN: &str = "^[0-9a-f]{64}$";
+
+/// The kind of a workload a run selected, as the JSON Schema of a result states it.
+pub(crate) const KIND_PATTERN: &str = "^[A-Za-z]{1,63}$";
+
+/// A DNS-1123 subdomain, as the JSON Schema of a result states it beside its length.
+pub(crate) const SUBDOMAIN_PATTERN: &str =
+    r"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$";

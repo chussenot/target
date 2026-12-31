@@ -523,7 +523,7 @@ fn the_directory_and_the_environments_given_at_start() {
 
 /// A result of a proposal, made from the golden one of `complete`.
 fn result_for(proposal: &Proposal) -> ExperimentResult {
-    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.1211bd857bf0.result.yaml");
+    let golden = stored_dir("stored").join("tgt-hub-selector-97126965a5.ca051a205c4e.result.yaml");
     let mut result = ExperimentResult::from_yaml(&fs::read_to_string(golden).expect("a file"))
         .expect("a result");
     result.proposal_id = proposal.id.clone();

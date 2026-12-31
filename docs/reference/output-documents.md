@@ -165,6 +165,7 @@ A result:
 | `explanation` | the sentences of the result file |
 | `verdict` | as Litmus gave it |
 | `time` | `kind`: `chaosEngine`, with `at`, or `notKnown` |
+| `workloads` | the workloads Litmus says it selected, each a `kind` and a `name`, for a person to check. Empty when the file names none |
 
 No member is a word for the whole proposal. The texts are those of the files, as they are: show them
 as text.

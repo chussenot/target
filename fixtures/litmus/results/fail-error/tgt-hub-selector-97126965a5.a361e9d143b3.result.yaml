@@ -6,10 +6,14 @@ reading: inconclusive
 explanation:
 - The outcome is inconclusive for the hypothesis. It was observed once, in one environment.
 - The experiment itself ended with an error.
-verdict: Error
-phase: Error
+- "A person has to check that the workloads Litmus says it selected are the one of the proposal: its selector gives no name to compare with."
+verdict: Fail
+phase: Completed_With_Probe_Failure
 time:
   kind: notKnown
+workloads:
+- kind: deployment
+  name: hub-selector
 probes:
 - name: pre-hub-selector
   role: precondition
@@ -17,20 +21,20 @@ probes:
   description: "The URL [URL removed] did respond with correct status code. Actual code: '200'. Expected code: '200'"
 - name: hyp-hub-selector
   role: hypothesis
-  verdict: N/A
-  description: Either probe is not executed or not evaluated
+  verdict: Failed
+  description: "Actual value: 503. Expected value: should be equal to 200"
 errorOutput:
-  errorCode: STATUS_CHECKS_ERROR
+  errorCode: CHAOS_INJECT_ERROR
 counters:
   passedRuns: 0
-  failedRuns: 0
+  failedRuns: 1
   stoppedRuns: 0
 chaosResult:
   name: tgt-hub-selector-97126965a5-8d8cabb09eef-pod-delete
   namespace: shop
-  uid: 5ae5afab-72ed-40aa-9319-c3dd10443708
+  uid: 07b40f5f-8a12-457d-bf9d-ff5e960c8e93
   chaosUid: 703b0096-f223-4863-9b90-477da64e2ad8
-  jobName: pod-delete-aw88gz
+  jobName: pod-delete-jjhpwh
 original:
-  fileName: error.yaml
-  sha256: 1278b1243ce21cff27515598337f26020d676ef5c867ff2ef5a26dc511e7b5c7
+  fileName: fail-error.yaml
+  sha256: 6215185b10d96c2bcd70c6c96623afe9a28392c50ac9a1165aba89e2844e4647

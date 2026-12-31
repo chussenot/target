@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::bounds;
 use crate::canonical_json::{CanonicalJsonError, sha256_hex, to_canonical_json};
 use crate::contract::ApiVersion;
+use crate::label_selector::is_dns_subdomain;
 use crate::read::{self, Problem, ReadError, Reason, joined};
 use crate::write::{self, WriteError};
 
@@ -45,6 +46,11 @@ pub struct ExperimentResult {
     pub phase: String,
     /// When the run was.
     pub time: RunTime,
+    /// The workloads Litmus says it selected, for a person to check. Absent when it names none,
+    /// and in an older file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(length(max = MAX_RUN_WORKLOADS))]
+    pub workloads: Option<Vec<RunWorkload>>,
     /// Every probe, in the order of the original.
     pub probes: Vec<ProbeOutcome>,
     /// What Litmus says of an error of the experiment itself.
@@ -111,6 +117,52 @@ impl RunTime {
     pub fn from_engine(at: &str) -> Option<Self> {
         is_time(at).then(|| Self::ChaosEngine { at: at.to_owned() })
     }
+}
+
+/// The most workloads of a run a result keeps.
+pub const MAX_RUN_WORKLOADS: usize = 20;
+
+/// The most characters of the kind of a workload.
+const MAX_KIND: usize = 63;
+
+/// A workload Litmus says a run selected.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RunWorkload {
+    /// Its kind, as Litmus writes it: `deployment`.
+    #[schemars(regex(pattern = bounds::KIND_PATTERN))]
+    kind: String,
+    /// Its name.
+    #[schemars(length(max = 253), regex(pattern = bounds::SUBDOMAIN_PATTERN))]
+    name: String,
+}
+
+impl RunWorkload {
+    /// The workload of this kind and name. `None` when one of them is none: 1 to 63 letters, and a
+    /// DNS-1123 subdomain.
+    #[must_use]
+    pub fn new(kind: &str, name: &str) -> Option<Self> {
+        (is_kind(kind) && is_dns_subdomain(name)).then(|| Self {
+            kind: kind.to_owned(),
+            name: name.to_owned(),
+        })
+    }
+
+    /// Its kind.
+    #[must_use]
+    pub fn kind(&self) -> &str {
+        &self.kind
+    }
+
+    /// Its name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+fn is_kind(text: &str) -> bool {
+    (1..=MAX_KIND).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_alphabetic())
 }
 
 /// What one probe of a run gave.
@@ -236,6 +288,12 @@ impl ExperimentResult {
         }
     }
 
+    /// The workloads Litmus says the run selected, none when the file names none.
+    #[must_use]
+    pub fn workloads(&self) -> &[RunWorkload] {
+        self.workloads.as_deref().unwrap_or_default()
+    }
+
     /// The rules the types do not say.
     fn broken(&self) -> Vec<Reason> {
         let mut reasons = Vec::new();
@@ -255,6 +313,20 @@ impl ExperimentResult {
             && !is_time(at)
         {
             must_be("time.at", "a time in UTC, such as `2026-01-31T12:00:00Z`");
+        }
+        if self.workloads().len() > MAX_RUN_WORKLOADS {
+            must_be("workloads", "at most 20 workloads");
+        }
+        for (index, workload) in self.workloads().iter().enumerate().take(MAX_RUN_WORKLOADS) {
+            if !is_kind(&workload.kind) {
+                must_be(
+                    &format!("workloads[{index}].kind"),
+                    "a kind of 1 to 63 letters",
+                );
+            }
+            if !is_dns_subdomain(&workload.name) {
+                must_be(&format!("workloads[{index}].name"), "a DNS-1123 subdomain");
+            }
         }
         if !is_digest(&self.original.sha256) {
             must_be("original.sha256", DIGEST);
