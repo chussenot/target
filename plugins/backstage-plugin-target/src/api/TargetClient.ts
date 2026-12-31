@@ -10,10 +10,17 @@ import type {
   NeighborhoodResponse,
   OverviewRequest,
   OverviewResponse,
+  PackageRequest,
+  PackageResponse,
   PathRequest,
   PathResponse,
   ProposalRequest,
   ProposalResponse,
+  ResultsRequest,
+  ResultsResponse,
+  StoredProposalRequest,
+  StoredProposalsRequest,
+  StoredProposalsResponse,
   TargetsRequest,
   TargetsResponse,
   WhatIfRequest,
@@ -62,6 +69,22 @@ export class TargetClient implements TargetApi {
 
   getProposalYaml(request: ProposalRequest): Promise<string> {
     return this.#getText('/api/v1/proposal', { ...request, format: 'yaml' });
+  }
+
+  listProposals(request: StoredProposalsRequest = {}): Promise<StoredProposalsResponse> {
+    return this.#get('/api/v1/proposals', request);
+  }
+
+  getStoredProposalYaml(request: StoredProposalRequest): Promise<string> {
+    return this.#getText('/api/v1/proposal', { ...request, format: 'yaml' });
+  }
+
+  getPackage(request: PackageRequest): Promise<PackageResponse> {
+    return this.#get('/api/v1/proposal/package', request);
+  }
+
+  listResults(request: ResultsRequest): Promise<ResultsResponse> {
+    return this.#get('/api/v1/results', request);
   }
 
   getCoverage(request: CoverageRequest = {}): Promise<CoverageResponse> {

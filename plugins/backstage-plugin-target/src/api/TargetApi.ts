@@ -8,10 +8,17 @@ import type {
   NeighborhoodResponse,
   OverviewRequest,
   OverviewResponse,
+  PackageRequest,
+  PackageResponse,
   PathRequest,
   PathResponse,
   ProposalRequest,
   ProposalResponse,
+  ResultsRequest,
+  ResultsResponse,
+  StoredProposalRequest,
+  StoredProposalsRequest,
+  StoredProposalsResponse,
   TargetsRequest,
   TargetsResponse,
   WhatIfRequest,
@@ -47,6 +54,20 @@ export interface TargetApi {
    * it when `getProposal` gave a draft. The answer is text of the API: show it as text.
    */
   getProposalYaml(request: ProposalRequest): Promise<string>;
+  /**
+   * `GET /api/v1/proposals`: the stored proposals, each with its three facts, and the files that
+   * give none. A service without a proposals directory says so in `data.noDirectory`.
+   */
+  listProposals(request?: StoredProposalsRequest): Promise<StoredProposalsResponse>;
+  /** `GET /api/v1/proposal?id=…&format=yaml`: one stored proposal alone, as YAML. Text, as above. */
+  getStoredProposalYaml(request: StoredProposalRequest): Promise<string>;
+  /**
+   * `GET /api/v1/proposal/package`: the Litmus files of a complete stored proposal, whole, or the
+   * refusal, which is an answer and not an error. Nothing is applied and nothing is started.
+   */
+  getPackage(request: PackageRequest): Promise<PackageResponse>;
+  /** `GET /api/v1/results`: the results that name one proposal. They change no label. */
+  listResults(request: ResultsRequest): Promise<ResultsResponse>;
   /** `GET /api/v1/coverage`: what the catalog declares and what it leaves out. */
   getCoverage(request?: CoverageRequest): Promise<CoverageResponse>;
   /** `GET /api/v1/graph/overview`: the declared dependency edges by system and by domain. */
