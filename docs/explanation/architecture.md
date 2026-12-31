@@ -621,7 +621,7 @@ flowchart LR
 
 | Answer of the service | What the caller gets |
 |---|---|
-| `invalid-parameter` | `InputError`: refine, with the detail of the service |
+| `invalid-parameter` | `InputError`: refine, with the name of the parameter and no text of the service, whose detail can quote an entity |
 | `not-found`, `proposal-not-stored` | `NotFoundError`: refine |
 | `snapshot-not-held`, `cursor-gone` | `NotFoundError`: start again from `get-snapshot` |
 | `busy` | `ServiceUnavailableError`: wait the seconds of `Retry-After` |
