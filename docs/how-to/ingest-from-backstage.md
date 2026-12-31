@@ -152,6 +152,10 @@ reported as `no connection to the catalog`, the same words as a host that does n
 Every other message: [Troubleshoot](troubleshoot.md). After any failure no snapshot was written
 and the exit status is `1`.
 
+To watch an ingest that is slow or that stops, add `--debug`: each request to the catalog, its
+status, the size of each page, every wait and every step are printed on standard error as
+they happen. The token and the entities are never printed.
+
 ## Next
 
 [Read a coverage report](read-a-coverage-report.md) before anything else.

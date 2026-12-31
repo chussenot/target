@@ -96,6 +96,7 @@ used.
 | `--from-file <PATH>` | | files instead of a catalog: an entity YAML file (one entity per document, as the catalog API returns it), a directory of `.yaml` and `.yml` files such as a fixture directory, or a canonical graph file (JSON with `nodes` and `edges`) |
 | `--retention <N>` | 30 | how many snapshots to keep, by last-seen time; the latest and the one a running service serves are always kept |
 | `-v`, `--verbose` | | prints the numbers of the catalog fetch on standard error |
+| `--debug` | | prints each step and each request to the catalog on standard error as it happens: the URL, the status, the size of a page, every wait. Never an entity, a response body or the token |
 
 ## `target coverage`
 

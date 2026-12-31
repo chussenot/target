@@ -213,8 +213,17 @@ pub fn ingest(
         },
     };
 
+    tracing::debug!(
+        nodes = read.content.nodes.len(),
+        edges = read.content.edges.len(),
+        findings = read.content.findings.len(),
+        data_dir = %request.data_dir.display(),
+        "normalized: storing the snapshot"
+    );
     let store = SnapshotStore::open(&request.data_dir).with_retention(request.retention);
-    store_read(read, &store, clock)
+    let outcome = store_read(read, &store, clock)?;
+    tracing::debug!(snapshot = %outcome.id, created = outcome.created, "stored");
+    Ok(outcome)
 }
 
 /// Stores what was read as one snapshot of `store`, makes it the latest and applies the
@@ -278,12 +287,18 @@ fn read_catalog(
 ) -> Result<Read, IngestError> {
     // Before anything else: without a token no request is sent.
     let token = CatalogToken::from_value(token)?;
+    tracing::debug!(catalog = url, "the token is set: reading the catalog");
     let client = CatalogClient::with(url, token, options.clone(), TokioSleeper)?;
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|_| IngestError::Runtime)?;
     let fetched = runtime.block_on(client.fetch())?;
+    tracing::debug!(
+        entities = fetched.entities.len(),
+        requests = fetched.report.requests,
+        "the catalog is read: normalizing"
+    );
     Ok(read_fetched(url, fetched))
 }
 

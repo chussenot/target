@@ -766,7 +766,7 @@ fn token_absent_from_every_output() {
             .token(TOKEN)
             .fault(When::Request(1), Reply::status(500).body(MARKER)),
     );
-    // `--verbose` is the most verbose level the command has.
+    // `--verbose`; `--debug` has its own test below.
     let run = ingest_catalog(&temp.data_dir(), &catalog);
     assert_eq!(run.id(), id_of("linear-chain"));
     assert!(run.stderr.contains("1 repeated"), "{}", run.stderr);
@@ -780,6 +780,49 @@ fn token_absent_from_every_output() {
     for (path, bytes) in &files {
         assert!(!contains(bytes, TOKEN), "{}", path.display());
         assert!(!contains(bytes, MARKER), "{}", path.display());
+    }
+}
+
+/// `--debug` prints each request and each step as it happens, a repeated request included,
+/// and still no token and no body.
+#[test]
+fn debug_prints_the_requests_and_the_steps_without_the_token() {
+    const MARKER: &str = "body-marker-not-to-be-printed";
+    let temp = TempDir::new();
+    let catalog = MockCatalog::start(
+        MockConfig::serving(fixture_entities("linear-chain"))
+            .token(TOKEN)
+            .fault(When::Request(1), Reply::status(500).body(MARKER)),
+    );
+    let output = target()
+        .arg("ingest")
+        .args(["--catalog-url", &catalog.url()])
+        .arg("--data-dir")
+        .arg(temp.data_dir())
+        .args(["--debug", "--retry-backoff-ms", "1"])
+        .env("TARGET_CATALOG_TOKEN", TOKEN)
+        .output()
+        .expect("the binary runs");
+    let run = Run::of(output);
+    assert_eq!(run.id(), id_of("linear-chain"));
+    for expected in [
+        "pass 1",
+        "GET url=",
+        "/api/catalog/entities/by-query",
+        "answer status=500",
+        "repeating after a failure",
+        "answer status=200",
+        "page read",
+        "pass 2",
+        "the two passes are compared",
+        "normalized: storing the snapshot",
+        "stored snapshot=",
+    ] {
+        assert!(run.stderr.contains(expected), "{expected}: {}", run.stderr);
+    }
+    for text in [&run.stdout, &run.stderr] {
+        assert!(!text.contains(TOKEN), "{text}");
+        assert!(!text.contains(MARKER), "{text}");
     }
 }
 

@@ -65,6 +65,17 @@ where
         .with(records)
 }
 
+/// A subscriber for a command that is watched by somebody: the records of this crate, debug
+/// ones included, as one line of text each on standard error, as they happen.
+pub fn debug_subscriber() -> impl Subscriber + Send + Sync {
+    let records = tracing_subscriber::fmt::layer()
+        .with_target(false)
+        .with_writer(io::stderr);
+    tracing_subscriber::registry()
+        .with(Targets::new().with_target(OWN_TARGET, Level::DEBUG))
+        .with(records)
+}
+
 /// Makes the log of the process: standard error, at `level`. A panic becomes a record too,
 /// with the place it happened at and not its message, which could quote data. Does nothing
 /// when the process already has a log.

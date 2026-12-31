@@ -996,6 +996,11 @@ pub struct IngestArgs {
     #[arg(long, short)]
     pub verbose: bool,
 
+    /// Print each step and each request to the catalog on standard error as it happens: the
+    /// URL, the status, the size of a page, every wait. Never an entity, a body or the token
+    #[arg(long)]
+    pub debug: bool,
+
     /// For tests only: the delay before the first repeat of a failed request, in
     /// milliseconds. Each later repeat doubles it. A `Retry-After` is honoured whatever
     /// this says.
@@ -1604,6 +1609,10 @@ fn run_ingest(args: &IngestArgs, stdout: &mut dyn Write, stderr: &mut dyn Write)
         fetch,
     };
 
+    // For this command only, and on this thread: the fetch runs on it.
+    let _debug = args
+        .debug
+        .then(|| tracing::subscriber::set_default(crate::serve::logging::debug_subscriber()));
     match ingest(&request, token, &SystemClock) {
         Ok(outcome) => {
             if args.verbose {

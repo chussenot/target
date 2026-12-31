@@ -421,6 +421,7 @@ impl<S: Sleeper> CatalogClient<S> {
         let attempts = self.options.max_fetch_attempts.max(1);
         loop {
             report.fetch_attempts += 1;
+            tracing::debug!(attempt = report.fetch_attempts, "pass 1: the entities");
             let entities = self.entities_pass(&mut report).await?;
             let ingested = entities
                 .etags
@@ -430,6 +431,10 @@ impl<S: Sleeper> CatalogClient<S> {
             if ingested == 0 {
                 return Err(CatalogError::ZeroEntities);
             }
+            tracing::debug!(
+                entities = entities.etags.len(),
+                "pass 2: the identity of every entity, to see a change of the catalog"
+            );
             let identities = self.identities_pass(&mut report).await?;
 
             let drift = !identities
@@ -437,6 +442,11 @@ impl<S: Sleeper> CatalogClient<S> {
                 .iter()
                 .filter(|(entity_ref, _)| FETCHED_KINDS.contains(&kind_of(entity_ref)))
                 .eq(entities.etags.iter());
+            tracing::debug!(
+                identities = identities.etags.len(),
+                drift,
+                "the two passes are compared"
+            );
             if drift && report.fetch_attempts < attempts {
                 continue;
             }
@@ -539,6 +549,13 @@ impl<S: Sleeper> CatalogClient<S> {
                 attempt,
             })?;
             pages += 1;
+            tracing::debug!(
+                page = pages,
+                bytes = body.len(),
+                items = page.items.len(),
+                more = page.next_cursor.is_some(),
+                "page read"
+            );
             page.items.into_iter().for_each(&mut take);
             let Some(next) = page.next_cursor else {
                 return Ok(());
@@ -591,6 +608,8 @@ impl<S: Sleeper> CatalogClient<S> {
         loop {
             attempt += 1;
             report.requests += 1;
+            // The URL holds no secret: the token travels in a header.
+            tracing::debug!(url = %url, attempt, "GET");
             let failure = match self.send(url).await {
                 Ok(Answer::Page(body)) => return Ok((body, attempt)),
                 Ok(Answer::Status(status, headers)) => match status.as_u16() {
@@ -611,6 +630,7 @@ impl<S: Sleeper> CatalogClient<S> {
                         );
                         rate_limit_retries += 1;
                         report.retries += 1;
+                        tracing::debug!(wait_ms = delay.as_millis(), "rate limited: waiting");
                         self.sleeper.sleep(delay).await;
                         continue;
                     }
@@ -634,11 +654,14 @@ impl<S: Sleeper> CatalogClient<S> {
                         });
                     }
                 },
-                Err(kind) => CatalogError::Transport {
-                    path,
-                    kind,
-                    attempt,
-                },
+                Err(kind) => {
+                    tracing::debug!(failure = %kind, "no answer");
+                    CatalogError::Transport {
+                        path,
+                        kind,
+                        attempt,
+                    }
+                }
             };
             if error_retries >= self.options.max_error_retries {
                 return Err(failure);
@@ -646,6 +669,7 @@ impl<S: Sleeper> CatalogClient<S> {
             let delay = self.options.backoff(error_retries);
             error_retries += 1;
             report.retries += 1;
+            tracing::debug!(wait_ms = delay.as_millis(), "repeating after a failure");
             self.sleeper.sleep(delay).await;
         }
     }
@@ -660,6 +684,7 @@ impl<S: Sleeper> CatalogClient<S> {
             .await
             .map_err(|error| TransportFailure::of(&error))?;
         let status = response.status();
+        tracing::debug!(status = status.as_u16(), "answer");
         if status != StatusCode::OK {
             return Ok(Answer::Status(status, response.headers().clone()));
         }
