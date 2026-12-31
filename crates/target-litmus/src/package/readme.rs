@@ -2,9 +2,10 @@
 //! (`docs/explanation/decisions/0023-inert-export-without-owner-opt-in.md`).
 //!
 //! A text of the proposal is untrusted: it is written as a code span, by [`code`], and as
-//! nothing else, so it is no link, no HTML and no line of its own. The commands hold three texts
+//! nothing else, so it is no link, no HTML and no line of its own. The commands hold four texts
 //! of the proposal. The name of the engine and the namespace are DNS labels: the id follows from
-//! the origin, and [`Exportable`] refuses another namespace. The selector is one `key=value` of
+//! the origin, and [`Exportable`] refuses another namespace. The start of the digest is
+//! hexadecimal. The selector is one `key=value` of
 //! label characters: [`Exportable`] refuses any other.
 
 use std::fmt::Write as _;
@@ -14,6 +15,7 @@ use target_proposal::FaultScope;
 use super::{ENGINE, EXPERIMENT};
 use crate::LITMUS_VERSION;
 use crate::engine::RenderError;
+use crate::engine::digest_prefix;
 use crate::exportable::Exportable;
 
 /// The images of a run: the operator and the runner as the installation file of Litmus names
@@ -23,6 +25,10 @@ const IMAGES: [&str; 3] = [
     "litmuschaos.docker.scarf.sh/litmuschaos/chaos-runner:3.33.0",
     "litmuschaos.docker.scarf.sh/litmuschaos/go-runner:3.33.0",
 ];
+
+/// The guide for whoever owns the namespace. A test holds it to a page of the site.
+const PREPARATION: &str =
+    "https://chussenot.github.io/target/how-to/prepare-a-namespace-for-an-experiment/";
 
 /// What Litmus documents for the account of a pod deletion: API group, resources, verbs. A test
 /// holds the list to the vendored fault file.
@@ -63,6 +69,7 @@ impl Exportable {
         let workload = complete.workload();
         let digest = proposal.digest()?;
         let engine = self.engine_name()?;
+        let short_digest = digest_prefix(&digest);
         let id = &proposal.id;
         let namespace = &workload.namespace;
         let environment = code(&workload.environment);
@@ -153,6 +160,8 @@ This package holds none of these:
 - a registry its nodes can pull these images from, the last one at every run: {images};
 - a network path from the pods of `{namespace}` to each probe URL above.
 
+How to prepare and check each of them, for whoever owns the namespace: <{PREPARATION}>.
+
 What Litmus documents for pod deletion, all of it in the namespace `{namespace}`. TARGET creates none of these permissions:
 
 | API group | Resources | Verbs |
@@ -192,13 +201,43 @@ kubectl get pods -n {namespace} -l {label}
 
 ## Start
 
-This deletes pods:
+This deletes pods. Have the two commands of the next section ready: they are run during the run.
 
 ```sh
 kubectl patch chaosengine {engine} -n {namespace} --type merge -p '{{"spec":{{"engineState":"active"}}}}'
 ```
 
 Not verified: a GitOps controller that reverts drift would turn `active` back to `stop`, and that aborts the run. Under GitOps, the start is a commit.
+
+## Follow the run
+
+When a probe that watches the hypothesis fails, or somebody stops the run, it is aborted: the pod of the experiment is deleted, and its log with it. That log alone shows whether the failure came before or after the first deletion. Write it to a file while the run goes on.
+
+Right after the start, list the pod of the experiment. Repeat until its `STATUS` is `Running`, some seconds, or longer while its image is pulled:
+
+```sh
+kubectl get pods -n {namespace} -l target.internal/proposal-id={id},target.internal/proposal-digest={short_digest}
+```
+
+Then at once, and leave it until it ends by itself, with the experiment. Started late, it still writes the log from its first line, as long as the pod is there:
+
+```sh
+kubectl logs -n {namespace} -l target.internal/proposal-id={id},target.internal/proposal-digest={short_digest} --tail=-1 --timestamps -f > experiment.log
+```
+
+Then read the status of the engine and the verdict, and repeat until the run has ended:
+
+```sh
+kubectl get chaosengine {engine} -n {namespace} -o jsonpath='{{.status.engineStatus}} {{.status.experiments[0].verdict}}{{"\n"}}'
+```
+
+The run has ended when it prints `completed` or `stopped` followed by a verdict other than `Awaited`.
+
+When nothing starts:
+
+- Still an empty line a minute after the start: no operator of Litmus acts on `{namespace}`. It does not run, or it watches another namespace.
+- `initialized` and no pod of the experiment: the service account is missing or lacks a permission above, or an image cannot be pulled.
+- An apply command refused with `no matches for kind`: the CRDs of Litmus are missing.
 
 ## Stop
 
@@ -215,6 +254,37 @@ When the run has ended, and before another run of this engine, which rewrites it
 ```sh
 kubectl get chaosresult {engine}-pod-delete -n {namespace} -o yaml > chaosresult.yaml
 kubectl get chaosengine {engine} -n {namespace} -o yaml > chaosengine-after.yaml
+```
+
+## Send it back
+
+Give `chaosresult.yaml`, `chaosengine-after.yaml` and `experiment.log` to whoever handed you this package, with the number of ready pods you counted. They hold names and addresses of the cluster. The first two are attached to the proposal this package was made from, `{id}`, with `target result attach <proposal-file> --from chaosresult.yaml --engine chaosengine-after.yaml`. The log is attached to nothing: keep it with them, to read a failed probe.
+
+## Clean up
+
+Delete nothing before the export: the ChaosResult goes with the clean-up. A run leaves in `{namespace}` the engine, the pod of its runner, the job and the pod of the experiment unless the run was aborted, the ChaosResult and the ChaosExperiment. The operator removes the runner, the job and the pod when the engine is deleted:
+
+```sh
+kubectl delete chaosengine {engine} -n {namespace}
+kubectl delete chaosresult {engine}-pod-delete -n {namespace}
+```
+
+This then lists nothing:
+
+```sh
+kubectl get jobs,pods -n {namespace} -l target.internal/proposal-id={id},target.internal/proposal-digest={short_digest}
+```
+
+The ChaosExperiment `pod-delete` is not of this package alone: it may serve other engines of `{namespace}`. See which are left:
+
+```sh
+kubectl get chaosengines -n {namespace}
+```
+
+Only when there is none, and nobody else uses it:
+
+```sh
+kubectl delete chaosexperiment pod-delete -n {namespace}
 ```
 "#
         ))

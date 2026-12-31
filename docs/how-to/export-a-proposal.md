@@ -64,8 +64,8 @@ Give two things to the person who runs experiments on that cluster, someone with
 namespace of the workload:
 
 - the directory `hub-selector-package`, whole. Its `README.md` is written for them: what a run can
-  delete, what the cluster must already have, and the commands that apply, start, stop and export
-  the result;
+  delete, what the cluster must already have, and the commands that apply, start, follow, stop, export
+  the result and clean up;
 - `proposals/hub-selector.yaml`, the proposal the package was made from.
 
 Then:
@@ -84,7 +84,10 @@ Then:
 - Say in words which cluster `kind-test` is.
 - Leave the proposal as you exported it until the run is over. The engine is named after its digest: once
   the file changes, the package belongs to another version.
-- Ask for the two files the README exports after the run, the ChaosResult and the ChaosEngine:
+- Send whoever owns the namespace to [Prepare a namespace for an experiment](prepare-a-namespace-for-an-experiment.md):
+  the package carries no account and no permission, and TARGET creates none.
+- Ask for the two files the README exports after the run, the ChaosResult and the ChaosEngine, and for
+  `experiment.log`, the log it has written during the run. Afterwards the log may be gone from the cluster:
   [Attach the result of a run](attach-a-result.md) makes a result file beside the proposal from them.
 
 ## Check it worked

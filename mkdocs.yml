@@ -106,7 +106,9 @@ nav:
       - Propose an experiment:
           - Complete a draft and store it: how-to/complete-a-draft-and-store-it.md
           - Export a proposal and hand over the package: how-to/export-a-proposal.md
+          - Prepare a namespace for an experiment: how-to/prepare-a-namespace-for-an-experiment.md
           - Attach the result of a run: how-to/attach-a-result.md
+          - Take the experiment gate: how-to/take-the-experiment-gate.md
       - Serve and integrate:
           - Run the service: how-to/run-the-service.md
           - Query the API with curl: how-to/query-the-api.md
