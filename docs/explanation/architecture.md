@@ -597,3 +597,32 @@ name. It keeps the verdict as Litmus gave it and adds a reading:
 
 Structural and experimental evidence are separate types, separate documents and separate blocks in the
 plugin, and are never merged: [Two kinds of evidence](two-kinds-of-evidence.md).
+
+## 13. Tools for agents (proposed)
+
+Proposed for [Gate 4](reviews/gate-4.md); nothing here is built. Source of intent:
+[the change brief](brief-mcp.md). Evidence: [the study](studies/actions-registry-and-mcp.md).
+
+```mermaid
+flowchart LR
+  A[MCP client] -->|Streamable HTTP, token or sign-in| M[MCP Actions backend]
+  M -->|on behalf of the caller| P[target backend plugin: ten read-only actions]
+  P -->|GET, bearer token, timeout| S[target serve]
+  B[Browser] --> X[Backstage proxy] -->|GET, bearer token| S
+```
+
+| Element | Rule | Decision |
+|---|---|---|
+| Backend plugin | Registers actions; no route of its own, no analysis, no MCP code | [ADR 0029](decisions/0029-agent-backend-plugin.md), [ADR 0030](decisions/0030-actions-registry-not-an-mcp-server.md) |
+| Client | One function over `fetch`, typed by a second generation from the OpenAPI document | [ADR 0031](decisions/0031-second-generation-of-types.md) |
+| Access | A user needs `target.analysis.read`; a static token needs its restriction to `target`; both read the whole graph | [ADR 0032](decisions/0032-agent-authorization.md) |
+| Answers | One route per action; fields dropped by a fixed list, lists cut with their totals, 30,000 characters | [ADR 0033](decisions/0033-agent-actions-and-answers.md) |
+
+| Answer of the service | What the caller gets |
+|---|---|
+| `invalid-parameter` | `InputError`: refine, with the detail of the service |
+| `not-found`, `proposal-not-stored` | `NotFoundError`: refine |
+| `snapshot-not-held`, `cursor-gone` | `NotFoundError`: start again from `get-snapshot` |
+| `busy` | `ServiceUnavailableError`: wait the seconds of `Retry-After` |
+| `timeout`, `no-snapshot`, no answer in time, service down | `ServiceUnavailableError`: stop or try later, without the address |
+| `unauthorized`, `internal`, anything else | `ServiceUnavailableError`: stop, the operator must look; the reason is in the log of the plugin |

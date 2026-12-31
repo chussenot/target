@@ -196,6 +196,11 @@ nav:
           - explanation/decisions/0026-contract-identity-and-resolution-section.md
           - explanation/decisions/0027-http-probes-get-only.md
           - explanation/decisions/0028-package-as-one-json-document.md
+          - explanation/decisions/0029-agent-backend-plugin.md
+          - explanation/decisions/0030-actions-registry-not-an-mcp-server.md
+          - explanation/decisions/0031-second-generation-of-types.md
+          - explanation/decisions/0032-agent-authorization.md
+          - explanation/decisions/0033-agent-actions-and-answers.md
       - Studies:
           - explanation/studies/index.md
           - explanation/studies/api-definition-parsing.md
@@ -211,6 +216,7 @@ nav:
           - explanation/studies/litmus-confirmations.md
           - explanation/studies/proposal-contract-mechanics.md
           - explanation/studies/workload-hints-and-downloads.md
+          - explanation/studies/actions-registry-and-mcp.md
       - Gate reviews:
           - explanation/reviews/index.md
           - explanation/reviews/gate-1.md
