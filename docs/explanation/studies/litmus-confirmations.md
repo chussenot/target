@@ -164,7 +164,8 @@ those of the test cluster.
 | The engine of the run above started again, its Service with no pod behind it | `Stopped`, `pre-` `Failed`, `hyp-` `N/A`, no pod deleted | `passedRuns` 1, `stoppedRuns` 1, targets **absent** | `inconclusive` | [`second-start`](litmus-confirmations/outputs/full-run/second-start/chaosresult.yaml) |
 
 The script ran three times from start to end, with the same verdicts, readings and `history` each time.
-The kept files are from the second. They predate two changes and stay as they were produced: a `supports`
+The kept files are from the second. **Of the two other full runs nothing is kept**: that they agreed is what
+the script checked and printed, not something a file shows. The kept files predate two changes and stay as they were produced: a `supports`
 now has one more line, that the file does not show how many pods served the target, and the `README.md` has
 the ready pods counted before the start.
 
@@ -231,6 +232,16 @@ Every other run read `supports`. There were two outcomes: `Pass` with both probe
 ([example](litmus-confirmations/outputs/attempts/result-supports.yaml)), and `Stopped`, `pre-` `Passed`, `hyp-`
 `Failed`, targets present ([example](litmus-confirmations/outputs/attempts/result-contradicts.yaml)). Each run:
 [`runs.tsv`](litmus-confirmations/outputs/attempts/runs.tsv).
+
+How to read its last column, the outages in seconds: `>` before a figure means that the outage was still open
+at the last request read, so it lasted longer than that: `>0.0` is one failed request, the last one. It is in
+four rows of `slow`, whose second deletion came just before the abort. The table above leaves out these four,
+and the outages of 0.1 s, one lost request each: two in `slow` with 2 attempts, third run, before and after its
+outage of 6.5 s, and those of `fixture` with two replicas, which are in the column of the lost requests.
+
+**Not kept:** the log of each run and the requests of the second pod, so neither the times of the checks nor
+those of the outages can be read again. What is said of these times below was read from those files, and cannot
+be checked. `runs.tsv` and the two examples are what is left.
 
 - **One replica and two read the same** for `fixture` with 2 or 3 attempts, and for `fast` with any. `fast` is
   gone only once its replacement answers: there is no outage, and no probe can see one.
