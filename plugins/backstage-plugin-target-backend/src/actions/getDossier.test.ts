@@ -108,6 +108,34 @@ describe('get-dossier', () => {
     expect(logger.info).toHaveBeenCalledTimes(1);
   });
 
+  // The largest hub of `generated-large` holds more in its unknowns than a tool gives (ADR 0033).
+  it('withholds a dossier over the budget at `listLimit` 1, and names the tools that still answer', async () => {
+    const { call, client, logger } = tools(() => ({
+      ...SOURCE,
+      unknowns: [{ ...SOURCE.unknowns[0], text: 'x'.repeat(31_000) }],
+    }));
+
+    const refusal = await call('get-dossier', { ref: REF }).catch(
+      (error: Error) => error,
+    );
+
+    expect(refusal.name).toBe('InputError');
+    expect(refusal.message).toMatch(/its answer holds 3\d{4} characters at its smallest/);
+    expect(refusal.message).toContain(
+      'the route `GET /api/v1/dossier` of the TARGET service, and from the command `target dossier <ref> --format json`.',
+    );
+    expect(refusal.message).toContain('`list-targets`');
+    expect(refusal.message).toContain('`get-neighbourhood`');
+    expect(refusal.message).not.toContain(REF);
+    expect(client.mock.calls.map(([, { listLimit }]) => listLimit)).toEqual([
+      10, 5, 2, 1,
+    ]);
+    expect(logger.warn).toHaveBeenCalledWith(
+      'TARGET action failed',
+      expect.objectContaining({ reason: 'over-budget' }),
+    );
+  });
+
   // Spec "Strict parameters".
   it.each([
     ['ref', {}],

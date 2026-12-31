@@ -55,6 +55,11 @@ export interface ReadAction<R extends Route, I extends InputSchema> {
   reduce?: (answer: AnswerOf<R>, limit: number, cut: Cut[]) => Output;
   /** The command that prints the same document whole, when there is one. */
   command?: string;
+  /**
+   * What an agent can still read when the answer is over the budget: a whole sentence, fixed,
+   * that names other actions.
+   */
+  instead?: string;
 }
 
 export interface ReadActionServices {
@@ -113,7 +118,7 @@ export function registerReadAction<R extends Route, I extends InputSchema>(
 /** The answer under the budget. The route is asked again only when the limit changes its query. */
 async function answerOf<R extends Route, I extends InputSchema>(
   client: TargetClient,
-  { route, query, limitedBy, reduce, command }: ReadAction<R, I>,
+  { route, query, limitedBy, reduce, command, instead }: ReadAction<R, I>,
   input: I['_output'],
 ): Promise<Output> {
   let asked: string | undefined;
@@ -134,7 +139,7 @@ async function answerOf<R extends Route, I extends InputSchema>(
     limitedBy && { parameter: limitedBy, asked: input[limitedBy] },
   );
   if ('size' in fitted) {
-    throw overBudget(fitted.size, BUDGET, route, command);
+    throw overBudget(fitted.size, BUDGET, route, { command, instead });
   }
   return fitted.output;
 }
