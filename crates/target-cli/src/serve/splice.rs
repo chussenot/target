@@ -1,13 +1,15 @@
 //! The schemas the OpenAPI document takes from a JSON Schema instead of a derive
 //! (`docs/explanation/decisions/0019-rust-types-are-the-schema.md`): those of a proposal,
 //! whose published schema, `schemas/resilience-experiment-proposal.schema.json`, is the
-//! authority. OpenAPI 3.1 schemas are JSON Schema 2020-12, so a definition is copied as it is:
+//! authority, and those of a result, whose types are the only one. OpenAPI 3.1 schemas are JSON Schema 2020-12, so a definition is copied as it is:
 //! only its name and the references to it change.
 //!
 //! | In the JSON Schema | In the document |
 //! |---|---|
 //! | the schema itself | `#/components/schemas/Proposal` |
 //! | `#/$defs/Origin` | `#/components/schemas/ProposalOrigin` |
+//! | the schema of a result | `#/components/schemas/ExperimentResult` |
+//! | its `#/$defs/ProbeOutcome` | `#/components/schemas/ExperimentResultProbeOutcome` |
 //!
 //! Every definition takes the prefix: `Sample` and `LabelId` name other types of the API.
 
@@ -20,18 +22,22 @@ use utoipa::openapi::security::{SecurityRequirement, SecurityScheme};
 use utoipa::openapi::{Info, OpenApi as Document, OpenApiVersion, Paths, RefOr, Tag};
 
 use target_core::dto::proposal::PROPOSAL_SCHEMA;
-use target_proposal::schema_json;
+use target_proposal::{result_schema_json, schema_json};
 
 const DEFINITIONS: &str = "#/$defs/";
 const COMPONENTS: &str = "#/components/schemas/";
 
-/// The document with the schemas of a proposal among its components, as pretty JSON.
+/// The name of the schema of a result in the document.
+pub const RESULT_SCHEMA: &str = "ExperimentResult";
+
+/// The document with the schemas of a proposal and of a result among its components, as pretty JSON.
 ///
 /// # Errors
 ///
 /// Fails when a schema cannot be written or read as JSON, which nothing is known to cause.
-pub fn with_the_proposal(document: &Document) -> Result<String, serde_json::Error> {
-    let spliced = definitions(PROPOSAL_SCHEMA, &schema_json()?)?;
+pub fn with_the_contracts(document: &Document) -> Result<String, serde_json::Error> {
+    let mut spliced = definitions(PROPOSAL_SCHEMA, &schema_json()?)?;
+    spliced.extend(definitions(RESULT_SCHEMA, &result_schema_json()?)?);
     let derived = document.components.as_ref();
     let mut schemas: BTreeMap<&str, Definition<'_>> = derived
         .iter()

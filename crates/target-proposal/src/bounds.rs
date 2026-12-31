@@ -26,3 +26,7 @@ pub(crate) const ATTEMPTS: (u8, u8) = (1, u8::MAX);
 /// is wrong with it: a test holds the two together.
 pub(crate) const URL_PATTERN: &str =
     r"^(?![\s\S]*\{\{)[Hh][Tt][Tt][Pp][Ss]?://[^/?#@:][^/?#@]*(/[^?#]*)?$";
+
+/// A SHA-256 in lower-case hexadecimal, for the JSON Schema of a result. Validation judges it in
+/// code: a test holds the two together.
+pub(crate) const DIGEST_PATTERN: &str = "^[0-9a-f]{64}$";

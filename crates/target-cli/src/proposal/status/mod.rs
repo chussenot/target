@@ -334,13 +334,10 @@ pub fn entry(
     served: Option<(&Snapshot, &Analysis)>,
 ) -> ProposalEntry {
     let proposal = &stored.proposal;
-    let mut results: Vec<ResultFact> = results
-        .iter()
-        .filter(|result| result.result.proposal_id == proposal.id)
-        .map(|result| result_fact(result, Some(stored)))
+    let results = results_of(&proposal.id, Some(stored), results)
+        .into_iter()
+        .map(|(_, fact)| fact)
         .collect();
-    // They come sorted by file name, and the sort is stable.
-    results.sort_by_key(|result| result.version);
     ProposalEntry {
         file: stored.file.clone(),
         id: proposal.id.clone(),
@@ -361,6 +358,24 @@ pub fn entry(
         origin: compare_origin(&proposal.origin, served),
         results,
     }
+}
+
+/// The results of the proposal `id` with the fact of each, in their one order: those of the
+/// version stored first, then by file name. `proposal` is the stored one, when it is listed.
+#[must_use]
+pub fn results_of<'a>(
+    id: &str,
+    proposal: Option<&StoredProposal>,
+    results: &'a [StoredResult],
+) -> Vec<(&'a StoredResult, ResultFact)> {
+    let mut results: Vec<(&StoredResult, ResultFact)> = results
+        .iter()
+        .filter(|result| result.result.proposal_id == id)
+        .map(|result| (result, result_fact(result, proposal)))
+        .collect();
+    // They come sorted by file name, and the sort is stable.
+    results.sort_by_key(|(_, fact)| fact.version);
+    results
 }
 
 fn result_fact(stored: &StoredResult, proposal: Option<&StoredProposal>) -> ResultFact {

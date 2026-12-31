@@ -35,7 +35,7 @@ pub use result::{
     ChaosResultIdentity, Counters, ErrorOutput, ExperimentResult, OriginalFile, ProbeOutcome,
     ProbeOutcomeRole, RESULT_FILE_SUFFIX, Reading, ResultKind, ResultReadError, RunTime,
 };
-pub use schema::schema_json;
+pub use schema::{result_schema_json, schema_json};
 pub use validation::Rule as HintRule;
 pub use validation::{CompleteProposal, CompleteWorkload, Completeness, NotComplete};
 pub use write::WriteError;

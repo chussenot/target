@@ -42,10 +42,11 @@ use target_cli::serve::auth::ApiToken;
 use target_cli::serve::extract::{DEFAULT_LIMIT, MAX_LIMIT};
 use target_cli::serve::openapi::document_json;
 use target_cli::serve::routes::dossier::{DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT};
+use target_cli::serve::routes::package::PackageAnswer;
 use target_cli::serve::routes::proposal::StoredProposalAnswer;
+use target_cli::serve::routes::results::ResultsAnswer;
 use target_cli::serve::routes::{self, Routes, graph::DEFAULT_DEPTH, targets::MAX_Q_CHARS};
 use target_cli::serve::state::Settings;
-use target_core::dto::Envelope;
 use target_core::dto::coverage::Coverage;
 use target_core::dto::diff::DiffReport;
 use target_core::dto::dossier::Dossier;
@@ -54,6 +55,7 @@ use target_core::dto::proposal::DraftAnswer;
 use target_core::dto::snapshots::SnapshotEntry;
 use target_core::dto::targets::{LabelId, TargetsPage};
 use target_core::dto::whatif::WhatIf;
+use target_core::dto::{Envelope, VersionEnvelope};
 use target_core::graph::{MAX_DEPTH, MAX_ELEMENTS};
 use target_core::whatif::MAX_REMOVALS;
 use target_proposal::{ExperimentResult, Proposal, RunTime};
@@ -77,7 +79,7 @@ const COMPLETE: &str = "tgt-hub-selector-97126965a5";
 const ONE_INFERRED: &str = "tgt-hub-name-a041c74ddf";
 
 /// The routes of spec `http-api`, "Read-only GET endpoint set", under `/api/v1`.
-const ENDPOINT_SET: [&str; 12] = [
+const ENDPOINT_SET: [&str; 14] = [
     "/api/v1/coverage",
     "/api/v1/dossier",
     "/api/v1/graph/neighborhood",
@@ -85,7 +87,9 @@ const ENDPOINT_SET: [&str; 12] = [
     "/api/v1/graph/path",
     "/api/v1/openapi.json",
     "/api/v1/proposal",
+    "/api/v1/proposal/package",
     "/api/v1/proposals",
+    "/api/v1/results",
     "/api/v1/snapshots",
     "/api/v1/snapshots/diff",
     "/api/v1/targets",
@@ -177,6 +181,8 @@ fn sample(served: &Served, path: &str) -> Vec<(String, String)> {
         "/api/v1/dossier" | "/api/v1/graph/neighborhood" | "/api/v1/proposal" => {
             vec![("ref", "component:default/d".to_owned())]
         }
+        "/api/v1/proposal/package" => vec![("id", COMPLETE.to_owned())],
+        "/api/v1/results" => vec![("proposal", COMPLETE.to_owned())],
         "/api/v1/graph/path" => vec![
             ("from", "component:default/a".to_owned()),
             ("to", "component:default/d".to_owned()),
@@ -750,11 +756,17 @@ fn spliced_schemas(document: &Value) -> BTreeMap<String, Value> {
         .collect()
 }
 
+/// The JSON Schema of a result, which no file publishes.
+fn result_schema() -> Value {
+    let schema = target_proposal::result_schema_json().expect("the schema of a result");
+    serde_json::from_str(&schema).expect("JSON")
+}
+
 /// The definitions of a JSON Schema file, named and referred to as the document does.
-fn as_components(schema: &Value) -> BTreeMap<String, Value> {
+fn as_components(name: &str, schema: &Value) -> BTreeMap<String, Value> {
     let text = schema
         .to_string()
-        .replace("#/$defs/", "#/components/schemas/Proposal");
+        .replace("#/$defs/", &format!("#/components/schemas/{name}"));
     let mut root: Value = serde_json::from_str(&text).expect("JSON");
     let root_members = root.as_object_mut().expect("a schema");
     root_members.remove("$schema").expect("a dialect");
@@ -763,34 +775,46 @@ fn as_components(schema: &Value) -> BTreeMap<String, Value> {
         .as_object()
         .expect("the definitions")
         .iter()
-        .map(|(name, definition)| (format!("Proposal{name}"), definition.clone()))
+        .map(|(own, definition)| (format!("{name}{own}"), definition.clone()))
         .collect();
-    all.insert("Proposal".to_owned(), root);
+    all.insert(name.to_owned(), root);
     all
 }
 
 #[test]
 fn one_description_of_the_proposal() {
-    let spliced = spliced_schemas(&document());
+    let mut spliced = spliced_schemas(&document());
+    spliced.retain(|name, _| !name.starts_with("ExperimentResult"));
     let published = published_schema();
-    assert_eq!(spliced, as_components(&published));
+    assert_eq!(spliced, as_components("Proposal", &published));
 
     // Once a field changes in one and not in the other, they are no longer equal.
     let mut renamed = published.clone();
     renamed["properties"]["surprise"] = json!({"type": "string"});
-    assert_ne!(spliced, as_components(&renamed));
+    assert_ne!(spliced, as_components("Proposal", &renamed));
     let mut retyped = published;
     retyped["$defs"]["Origin"]["properties"]["snapshotId"]["type"] = json!("integer");
-    assert_ne!(spliced, as_components(&retyped));
+    assert_ne!(spliced, as_components("Proposal", &retyped));
 }
 
 /// The document is what the handlers and the response types give, and the schemas of the
 /// proposal beside them: none takes the name of another type.
 #[test]
+fn one_description_of_a_result() {
+    let mut spliced = spliced_schemas(&document());
+    spliced.retain(|name, _| name.starts_with("ExperimentResult"));
+    assert_eq!(spliced, as_components("ExperimentResult", &result_schema()));
+}
+
+#[test]
 fn the_splice_changes_nothing_else() {
     let mut document = document();
     let spliced = spliced_schemas(&document);
-    assert_eq!(spliced.len(), as_components(&published_schema()).len());
+    assert_eq!(
+        spliced.len(),
+        as_components("Proposal", &published_schema()).len()
+            + as_components("ExperimentResult", &result_schema()).len()
+    );
     let schemas = document["components"]["schemas"]
         .as_object_mut()
         .expect("the schemas");
@@ -992,6 +1016,21 @@ async fn every_endpoint_answers_what_its_schema_documents() {
         for id in ids {
             let one = served.get(&format!("/api/v1/proposal?id={id}")).await;
             seen.merge(hold(&document, "/api/v1/proposal", &one, id));
+            for path in [
+                format!("/api/v1/proposal/package?id={id}"),
+                format!("/api/v1/results?proposal={id}"),
+            ] {
+                let route = path.split('?').next().expect("a route");
+                seen.merge(hold(&document, route, &served.get(&path).await, id));
+            }
+            // The payload of an envelope is written in it: held to its own schema too.
+            let package = served
+                .json(&format!("/api/v1/proposal/package?id={id}"))
+                .await;
+            let payload = json!({"$ref": "#/components/schemas/PackageAnswer"});
+            let held = Validator::new(&document).validate(&payload, &package["data"]);
+            assert_eq!(held.errors, Vec::<String>::new(), "{id}");
+            seen.merge(held);
         }
         let targets = served.get("/api/v1/targets?limit=500").await;
         seen.merge(hold(&document, "/api/v1/targets", &targets, name));
@@ -1144,6 +1183,11 @@ async fn every_endpoint_answers_what_its_schema_documents() {
         "no directory",
     ));
 
+    let results = without
+        .get(&format!("/api/v1/results?proposal={COMPLETE}"))
+        .await;
+    seen.merge(hold(&document, "/api/v1/results", &results, "no directory"));
+
     // The proposal files of the fixtures: a draft holds only some shapes of a proposal.
     for (name, proposal) in proposal_fixtures() {
         let outcome = Validator::new(&document).validate(&json!({"$ref": PROPOSAL_REF}), &proposal);
@@ -1166,7 +1210,7 @@ async fn every_endpoint_answers_what_its_schema_documents() {
     for name in seen
         .visited
         .iter()
-        .filter(|name| name.starts_with("Envelope_"))
+        .filter(|name| name.contains("Envelope_"))
     {
         let data = &schemas[name]["properties"]["data"];
         payloads.push(data);
@@ -1313,12 +1357,19 @@ fn hold_problem(document: &Value, path: &str, answer: &Answer, status: u16, what
 async fn problem_responses_are_documented_where_they_are_returned() {
     let document = document();
 
+    // Those that read no snapshot, and so cannot miss one.
+    let of_no_snapshot = [OPENAPI, "/api/v1/proposal/package", "/api/v1/results"];
+
     // What each operation documents: every refusal it can answer, and no other.
     for path in documented_paths(&document) {
         let mut expected = vec!["200", "401", "405", "413", "500", "503"];
         if path != OPENAPI {
-            // A parameter to refuse, and a snapshot or an entity to miss.
-            expected.extend(["400", "404"]);
+            // A parameter to refuse.
+            expected.push("400");
+        }
+        if ![OPENAPI, "/api/v1/results"].contains(&path.as_str()) {
+            // A snapshot, an entity or a stored proposal to miss.
+            expected.push("404");
         }
         if path == "/api/v1/targets" {
             // The one list with a cursor.
@@ -1377,8 +1428,8 @@ async fn problem_responses_are_documented_where_they_are_returned() {
         let answer = send(&served.app, with_body).await;
         hold_problem(&document, path, &answer, 413, "a body");
 
-        if path == OPENAPI {
-            // No parameter is read: none can be refused, and no snapshot can be missed.
+        if of_no_snapshot.contains(&path.as_str()) {
+            // The parameter is not read: it cannot be refused, and no snapshot can be missed.
             for pairs in [
                 with(&valid, "snapshot", "not-an-id"),
                 with(&valid, "snapshot", &none),
@@ -1418,6 +1469,10 @@ async fn problem_responses_are_documented_where_they_are_returned() {
         ),
         ("/api/v1/proposal", vec![("ref", "component:default/nope")]),
         ("/api/v1/proposal", vec![("id", "tgt-nope-0000000000")]),
+        (
+            "/api/v1/proposal/package",
+            vec![("id", "tgt-nope-0000000000")],
+        ),
         ("/api/v1/proposals", vec![("ref", "component:default/nope")]),
         ("/api/v1/whatif", vec![("remove", "component:default/nope")]),
         (
@@ -1514,7 +1569,7 @@ async fn every_required_parameter_is_required() {
         }
         // And nothing else is: the sample gives the required parameters only, bar the
         // what-if, which requires one removal of either sort, and the draft of a proposal,
-        // which requires a ref or an edge.
+        // which requires a ref, an edge or an id.
         for (given, _) in &valid {
             let documented = parameter(&document, &path, given);
             assert!(
@@ -1524,8 +1579,8 @@ async fn every_required_parameter_is_required() {
             );
         }
     }
-    // ref, ref, from and to, from and to.
-    assert_eq!(required, 6);
+    // ref, ref, from and to, id, proposal, from and to.
+    assert_eq!(required, 8);
 }
 
 /// The values a parameter documents, when it documents them: of the parameter itself, or
@@ -1865,6 +1920,8 @@ fn no_two_types_share_a_schema_name() {
     <Envelope<DraftAnswer> as ToSchema>::schemas(&mut collected);
     <Envelope<StoredProposalAnswer> as ToSchema>::schemas(&mut collected);
     <Envelope<ProposalsReport> as ToSchema>::schemas(&mut collected);
+    <VersionEnvelope<PackageAnswer> as ToSchema>::schemas(&mut collected);
+    <VersionEnvelope<ResultsAnswer> as ToSchema>::schemas(&mut collected);
     assert!(collected.len() > 100, "the schemas are collected");
 
     let mut by_name: BTreeMap<String, Value> = BTreeMap::new();

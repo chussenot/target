@@ -26,9 +26,12 @@ use utoipa::{IntoParams, IntoResponses, Modify, OpenApi};
 use target_core::dto::proposal::DraftAnswer;
 
 use super::problem::{self, PROBLEM_JSON};
+use super::routes::package::PackageAnswer;
 use super::routes::proposal::StoredProposalAnswer;
+use super::routes::results::ResultsAnswer;
 use super::routes::{
-    coverage, dossier, graph, openapi, proposal, proposals, snapshots, targets, whatif,
+    coverage, dossier, graph, openapi, package, proposal, proposals, results, snapshots, targets,
+    whatif,
 };
 use super::splice;
 
@@ -60,12 +63,14 @@ pub const BEARER: &str = "bearer";
         graph::overview,
         whatif::compute,
         proposal::read,
+        package::read,
         proposals::list,
+        results::list,
         openapi::read,
     ),
     // An alternative of an answer refers to its envelope, which holds its payload written in
     // full: the payload is named here to have a schema of its own too.
-    components(schemas(problem::Document, DraftAnswer, StoredProposalAnswer)),
+    components(schemas(problem::Document, DraftAnswer, StoredProposalAnswer, PackageAnswer, ResultsAnswer)),
     security(("bearer" = [])),
     tags(
         (name = "snapshots", description = "What the data directory stores, and how two stored snapshots differ."),
@@ -114,7 +119,7 @@ pub fn document() -> Document {
 pub fn document_json() -> &'static str {
     static JSON: LazyLock<String> = LazyLock::new(|| {
         // Trees of strings, numbers and maps with string keys: nothing to fail on.
-        let mut text = splice::with_the_proposal(&document()).unwrap_or_default();
+        let mut text = splice::with_the_contracts(&document()).unwrap_or_default();
         text.push('\n');
         text
     });
@@ -266,6 +271,19 @@ impl IntoResponses for MissingOrNotStored {
                  stored proposal is served under `id`.",
             )
             .build(),
+        )])
+    }
+}
+
+/// `404` of a route that reads a stored proposal and no snapshot.
+#[derive(Debug)]
+pub struct NotStored;
+
+impl IntoResponses for NotStored {
+    fn responses() -> BTreeMap<String, RefOr<Response>> {
+        responses(vec![(
+            "404",
+            refusal("No stored proposal is served under `id`.").build(),
         )])
     }
 }

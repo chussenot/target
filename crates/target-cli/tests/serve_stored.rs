@@ -11,6 +11,11 @@
 //! | Stored proposal endpoint | `stored_proposal_by_id`, `unknown_id`, `ambiguous_request`, and `an_id_is_never_a_path`, `an_id_several_files_have_is_not_served` |
 //! | Proposal as YAML over HTTP | `yaml_of_a_stored_proposal` |
 //! | Proposals directory is optional and only read | `no_directory_configured`, `directory_mounted_read_only`, `file_added_while_serving`, and `a_directory_that_cannot_be_read_is_a_failure_of_the_service` |
+//! | Envelope exceptions | `package_and_results_carry_no_snapshot` |
+//! | Package endpoint | `package_of_the_complete_fixture`, `hashes_in_the_document`, `unknown_id_of_a_package`, and `package_equals_what_the_command_writes` |
+//! | Refusal answered with 200 and a typed body | `refused_package`, and `a_refused_package_names_each_field_it_concerns` |
+//! | Service allow-list cannot be widened by a request | `default_service`, `parameter_ignored` |
+//! | Results endpoint | `results_of_the_complete_fixture`, `no_result`, and `a_missing_parameter_is_refused`, `results_without_a_listed_proposal` |
 //! | Proposal commands and routes give one document | `status_from_the_command_and_from_the_service` |
 //!
 //! The container of `directory_mounted_read_only` is of the smoke test: here the same requests are
@@ -42,6 +47,19 @@ fn stored() -> Served {
 
 fn proposal_of(id: &str) -> String {
     format!("/api/v1/proposal?id={}", encoded(id))
+}
+
+fn package_of(id: &str) -> String {
+    format!("/api/v1/proposal/package?id={}", encoded(id))
+}
+
+fn results_of(id: &str) -> String {
+    format!("/api/v1/results?proposal={}", encoded(id))
+}
+
+/// `workload-hints` with the directory `stored`, and `kind-test` allowed.
+fn allowing() -> Served {
+    Served::storing(&["workload-hints"], &stored_dir("stored"), &["kind-test"])
 }
 
 /// The proposal of a fixture file.
@@ -100,6 +118,9 @@ fn every_request() -> Vec<String> {
         format!("{}&format=yaml", proposal_of(COMPLETE)),
         proposal_of("tgt-nope-0000000000"),
         format!("/api/v1/proposal?ref={HUB}"),
+        package_of(COMPLETE),
+        package_of(&one_inferred().id),
+        results_of(COMPLETE),
     ]
 }
 
@@ -516,6 +537,279 @@ async fn a_directory_that_cannot_be_read_is_a_failure_of_the_service() {
     // And no restart once it is there.
     fs::create_dir(&missing).expect("a directory");
     served.json(PROPOSALS).await;
+}
+
+// ---------------------------------------------------------------------------------------
+// Envelope exceptions
+// ---------------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn package_and_results_carry_no_snapshot() {
+    let mut served = allowing();
+    let mut before = Vec::new();
+    for uri in [package_of(COMPLETE), results_of(COMPLETE)] {
+        let answer = served.json(&uri).await;
+        let members: Vec<&String> = answer.as_object().expect("an object").keys().collect();
+        assert_eq!(members, ["data", "toolVersion"], "{uri}");
+        // A parameter of the other routes is one they do not know.
+        let none = "0".repeat(64);
+        let pinned = served.get(&format!("{uri}&snapshot={none}")).await;
+        assert_eq!(pinned.status, 200);
+        before.push(served.get(&uri).await.body);
+    }
+    served.ingest(&serve_support::fixture_dir("star"));
+    let mut after = Vec::new();
+    for uri in [package_of(COMPLETE), results_of(COMPLETE)] {
+        after.push(served.get(&uri).await.body);
+    }
+    assert_eq!(before, after);
+}
+
+// ---------------------------------------------------------------------------------------
+// Package endpoint, Refusal answered with 200 and a typed body
+// ---------------------------------------------------------------------------------------
+
+/// The files of a package, by path.
+fn package_files(answer: &Value) -> Vec<(String, String)> {
+    let files = &answer["data"]["files"];
+    all(files, "path")
+        .into_iter()
+        .zip(all(files, "text"))
+        .map(|(path, text)| (path.to_owned(), text.to_owned()))
+        .collect()
+}
+
+#[tokio::test]
+async fn package_of_the_complete_fixture() {
+    let answer = allowing().json(&package_of(COMPLETE)).await;
+    let data = &answer["data"];
+    assert_eq!(data["outcome"], "package");
+    assert_eq!(data["proposalId"], COMPLETE);
+    assert_eq!(data["litmusVersion"], target_litmus::LITMUS_VERSION);
+    let complete = fixture(&stored_dir("stored").join("complete.yaml"));
+    assert_eq!(data["proposalDigest"], complete.digest().expect("a digest"));
+    let golden = stored_dir("../proposals/complete/golden");
+    let expected: Vec<(String, String)> = [
+        "README.md",
+        "manifests/chaosengine.yaml",
+        "manifests/chaosexperiment-pod-delete.yaml",
+        "package.json",
+    ]
+    .into_iter()
+    .map(|path| {
+        let text = fs::read_to_string(golden.join(path)).expect("a golden file");
+        (path.to_owned(), text)
+    })
+    .collect();
+    assert_eq!(files(&golden).len(), expected.len());
+    assert_eq!(package_files(&answer), expected);
+}
+
+#[tokio::test]
+async fn package_equals_what_the_command_writes() {
+    let answer = allowing().json(&package_of(COMPLETE)).await;
+    let output = Directory::new();
+    let exported = std::process::Command::new(env!("CARGO_BIN_EXE_target"))
+        .args(["proposal", "export", "--to", "litmus"])
+        .args(["--allow-environment", "kind-test", "--output"])
+        .arg(output.path())
+        .arg(stored_dir("stored").join("complete.yaml"))
+        .output()
+        .expect("the binary runs");
+    assert!(exported.status.success(), "{exported:?}");
+    for (path, text) in package_files(&answer) {
+        let written = fs::read(output.path().join(&path)).expect("a file");
+        assert_eq!(written, text.as_bytes(), "{path}");
+    }
+}
+
+#[tokio::test]
+async fn hashes_in_the_document() {
+    let answer = allowing().json(&package_of(COMPLETE)).await;
+    let files = &answer["data"]["files"];
+    let given = all(files, "sha256");
+    let computed: Vec<String> = all(files, "text")
+        .into_iter()
+        .map(|text| target_proposal::canonical_json::sha256_hex(text.as_bytes()))
+        .collect();
+    assert_eq!(given, computed);
+    assert_eq!(given.len(), 4);
+}
+
+#[tokio::test]
+async fn unknown_id_of_a_package() {
+    let served = allowing();
+    for id in ["tgt-nope-0000000000", "../stored/complete.yaml"] {
+        served.get(&package_of(id)).await.assert_problem(404);
+    }
+    for query in ["", "?id="] {
+        let uri = format!("/api/v1/proposal/package{query}");
+        let problem = served.get(&uri).await.assert_problem(400);
+        assert_eq!(problem["parameter"], "id");
+    }
+    let without = Served::fixtures(&["workload-hints"]);
+    without.get(&package_of(COMPLETE)).await.assert_problem(404);
+}
+
+#[tokio::test]
+async fn refused_package() {
+    let answer = allowing().get(&package_of(&one_inferred().id)).await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.header("content-type"), Some("application/json"));
+    let data = &answer.json()["data"];
+    assert_eq!(data["outcome"], "refusal");
+    assert_eq!(data["reason"], "incomplete");
+    assert!(data.get("files").is_none(), "{data}");
+    assert!(
+        data["explanation"]
+            .as_str()
+            .is_some_and(|why| why.starts_with("the proposal is incomplete"))
+    );
+}
+
+/// What a refusal concerns, for the refusals a stored proposal can give.
+#[tokio::test]
+async fn a_refused_package_names_each_field_it_concerns() {
+    let complete = fixture(&stored_dir("stored").join("complete.yaml"));
+    let mut kind = complete.clone();
+    kind.workload.kind = Some(target_proposal::WorkloadKind::StatefulSet);
+    let mut version = complete;
+    version.execution_requirements.litmus_version = "2.0.0".to_owned();
+    for (proposal, reason, field) in [
+        (kind, "unsupported-parameter", "workload.kind"),
+        (
+            version,
+            "litmus-version-mismatch",
+            "executionRequirements.litmusVersion",
+        ),
+    ] {
+        let directory = Directory::new();
+        fs::write(
+            directory.path().join("changed.yaml"),
+            proposal.to_yaml().expect("YAML"),
+        )
+        .expect("written");
+        let served = Served::storing(&["workload-hints"], &directory.path(), &["kind-test"]);
+        let answer = served.json(&package_of(COMPLETE)).await;
+        assert_eq!(answer["data"]["reason"], reason, "{answer}");
+        assert_eq!(all(&answer["data"]["reasons"], "field"), [field]);
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// Service allow-list cannot be widened by a request
+// ---------------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn default_service() {
+    let served = stored();
+    let answer = served.get(&package_of(COMPLETE)).await;
+    assert_eq!(answer.status, 200);
+    let data = &answer.json()["data"];
+    assert_eq!(data["outcome"], "refusal");
+    assert_eq!(data["reason"], "environment-not-allowed");
+    assert_eq!(all(&data["reasons"], "field"), ["workload.environment"]);
+    assert!(data.get("files").is_none());
+}
+
+#[tokio::test]
+async fn parameter_ignored() {
+    let served = stored();
+    let refused = served.get(&package_of(COMPLETE)).await;
+    let uri = package_of(COMPLETE);
+    for query in [
+        "environment=kind-test",
+        "allowEnvironment=kind-test",
+        "allow-environment=kind-test",
+        "TARGET_ALLOWED_ENVIRONMENTS=kind-test",
+    ] {
+        let answer = served.get(&format!("{uri}&{query}")).await;
+        assert_eq!(answer.status, 200, "{query}");
+        assert_eq!(answer.body, refused.body, "{query}");
+    }
+    // Nor does a header.
+    let headers = [
+        ("x-environment", "kind-test"),
+        ("x-target-allowed-environments", "kind-test"),
+    ];
+    let answer = send(&served.app, request("GET", &uri, &headers)).await;
+    assert_eq!(answer.body, refused.body);
+    // And with another allowed, the list is not told.
+    let other = Served::storing(&["workload-hints"], &stored_dir("stored"), &["staging-7"]);
+    let answer = other.get(&uri).await;
+    assert_eq!(answer.json()["data"]["reason"], "environment-not-allowed");
+    assert!(!answer.text().contains("staging-7"));
+}
+
+// ---------------------------------------------------------------------------------------
+// Results endpoint
+// ---------------------------------------------------------------------------------------
+
+#[tokio::test]
+async fn results_of_the_complete_fixture() {
+    let served = stored();
+    let answer = served.json(&results_of(COMPLETE)).await;
+    let data = &answer["data"];
+    assert_eq!(data["proposalId"], COMPLETE);
+    assert!(data.get("noDirectory").is_none());
+    assert_eq!(all(&data["results"], "version"), ["this", "another"]);
+    for entry in data["results"].as_array().expect("a list") {
+        let file = stored_dir("stored").join(entry["file"].as_str().expect("a name"));
+        let written = ExperimentResult::from_yaml(&fs::read_to_string(file).expect("a file"))
+            .expect("a result");
+        assert_eq!(
+            entry["result"],
+            serde_json::to_value(&written).expect("JSON")
+        );
+        assert_eq!(entry["result"]["reading"], written.reading.name());
+    }
+    // The order and the facts of the list.
+    let list = served.json(PROPOSALS).await;
+    let listed = &list["data"]["proposals"][1]["results"];
+    for fact in ["file", "version", "summary"] {
+        assert_eq!(all(&data["results"], fact), all(listed, fact), "{fact}");
+    }
+}
+
+#[tokio::test]
+async fn no_result() {
+    let served = stored();
+    for id in [one_inferred().id.as_str(), "tgt-nope-0000000000"] {
+        let answer = served.json(&results_of(id)).await;
+        assert_eq!(answer["data"]["results"], json!([]), "{id}");
+    }
+    let without = Served::fixtures(&["workload-hints"]);
+    let answer = without.json(&results_of(COMPLETE)).await;
+    assert_eq!(answer["data"]["results"], json!([]));
+    assert!(
+        answer["data"]["noDirectory"]
+            .as_str()
+            .is_some_and(|said| said.contains("No proposals directory is configured"))
+    );
+}
+
+#[tokio::test]
+async fn a_missing_parameter_is_refused() {
+    let served = stored();
+    for query in ["", "?proposal=", "?id=tgt-hub-selector-97126965a5"] {
+        let problem = served
+            .get(&format!("/api/v1/results{query}"))
+            .await
+            .assert_problem(400);
+        assert_eq!(problem["parameter"], "proposal", "{query}");
+    }
+}
+
+/// Which version was run cannot be said when no stored proposal is served under the id.
+#[tokio::test]
+async fn results_without_a_listed_proposal() {
+    let directory = Directory::copy_of("stored");
+    fs::remove_file(directory.path().join("complete.yaml")).expect("removed");
+    let served = Served::storing(&["workload-hints"], &directory.path(), &[]);
+    let answer = served.json(&results_of(COMPLETE)).await;
+    let results = answer["data"]["results"].as_array().expect("a list");
+    assert_eq!(results.len(), 2);
+    assert!(results.iter().all(|entry| entry.get("version").is_none()));
 }
 
 // ---------------------------------------------------------------------------------------

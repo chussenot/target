@@ -1091,6 +1091,135 @@
         }
       }
     },
+    "/api/v1/proposal/package": {
+      "get": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "The Litmus package of a complete stored proposal.",
+        "description": "The files `target proposal export` writes for the same file and the same allowed\nenvironments, byte for byte, each with its path, its SHA-256 and its text. The engine among\nthem is stopped: somebody else reviews, applies and starts it. TARGET runs no experiment,\nwrites no file and builds no archive.\n\n`data.outcome` is `package` or `refusal`. A refusal is an answer and not an error, with a\nstable reason: the proposal is incomplete, say, or the operator of the service did not allow\nits environment. No parameter allows one.\n\nThe answer depends on no snapshot and names none.",
+        "operationId": "getProposalPackage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "description": "The id of a stored proposal, as `/api/v1/proposals` lists it. No parameter names an\nenvironment: the operator of the service allowed them at its start.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tgt-hub-selector-97126965a5"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The package, or the refusal, with the version of the tool and no snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionEnvelope_PackageAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Always `Bearer`."
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No stored proposal is served under `id`.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Always `GET`."
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request carries a body. The service reads none.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The service failed. The reason is in its log, never in the response.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds to wait before asking again. Present when too many computations are running."
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/proposals": {
       "get": {
         "tags": [
@@ -1164,6 +1293,125 @@
           },
           "404": {
             "description": "The service does not hold the snapshot `snapshot` names, or the snapshot holds no such entity, edge or stored snapshot. The `type` says which.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "The method is not `GET`. Documented here once for every other method: the service has no write endpoint and changes no state.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Always `GET`."
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request carries a body. The service reads none.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The service failed. The reason is in its log, never in the response.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No snapshot is loaded yet, the request took too long, or too many computations of this kind are running. The `type` says which.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Seconds to wait before asking again. Present when too many computations are running."
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results": {
+      "get": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "The results of a stored proposal.",
+        "description": "Every result file of the proposals directory that names the id, whole, with whether it was\nmade for the version that is stored or for another one. Each is what one run gave, observed\nonce, in one environment, by somebody else than TARGET: it changes no label and no rank.\n\nThe answer depends on no snapshot and names none. The texts are those of the files, which\nanybody who can write in the directory wrote: show them as text.",
+        "operationId": "listResults",
+        "parameters": [
+          {
+            "name": "proposal",
+            "in": "query",
+            "description": "The id of a proposal. One that no result names, stored or not, gives an empty list.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "tgt-hub-selector-97126965a5"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The results, with the version of the tool and no snapshot. An id with no result gives an empty list. Without a proposals directory the list is empty, and `data.noDirectory` says so.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionEnvelope_ResultsAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A required parameter is missing, a parameter is outside its limits, is given more than once where one value is taken, or cannot be decoded. `parameter` names it and `detail` says why.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The service is configured with an API token and the request carries no `Authorization: Bearer` header with exactly that token. Answered before anything is read from the request: it says nothing of what exists.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Always `Bearer`."
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4809,6 +5057,311 @@
         },
         "additionalProperties": false
       },
+      "ExperimentResult": {
+        "additionalProperties": false,
+        "description": "The result of one run, bound to one version of a proposal.",
+        "properties": {
+          "apiVersion": {
+            "$ref": "#/components/schemas/ExperimentResultApiVersion",
+            "description": "The version of the contract."
+          },
+          "chaosResult": {
+            "$ref": "#/components/schemas/ExperimentResultChaosResultIdentity",
+            "description": "Which `ChaosResult` it was."
+          },
+          "counters": {
+            "$ref": "#/components/schemas/ExperimentResultCounters",
+            "description": "The runs of the engine so far, this one included."
+          },
+          "errorOutput": {
+            "$ref": "#/components/schemas/ExperimentResultErrorOutput",
+            "description": "What Litmus says of an error of the experiment itself."
+          },
+          "explanation": {
+            "description": "The reading in words, with its limits.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExperimentResultResultKind",
+            "description": "What the document is."
+          },
+          "original": {
+            "$ref": "#/components/schemas/ExperimentResultOriginalFile",
+            "description": "The file the result was made from. It is not copied."
+          },
+          "phase": {
+            "description": "The phase, as Litmus gave it.",
+            "type": "string"
+          },
+          "probes": {
+            "description": "Every probe, in the order of the original.",
+            "items": {
+              "$ref": "#/components/schemas/ExperimentResultProbeOutcome"
+            },
+            "type": "array"
+          },
+          "proposalDigest": {
+            "description": "The whole digest of the proposal: which version of it was run.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "proposalId": {
+            "description": "The id of the proposal.",
+            "type": "string"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/ExperimentResultReading",
+            "description": "What the outcome says of the hypothesis."
+          },
+          "time": {
+            "$ref": "#/components/schemas/ExperimentResultRunTime",
+            "description": "When the run was."
+          },
+          "verdict": {
+            "description": "The verdict, as Litmus gave it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "apiVersion",
+          "kind",
+          "proposalId",
+          "proposalDigest",
+          "reading",
+          "explanation",
+          "verdict",
+          "phase",
+          "time",
+          "probes",
+          "counters",
+          "chaosResult",
+          "original"
+        ],
+        "title": "ExperimentResult",
+        "type": "object"
+      },
+      "ExperimentResultApiVersion": {
+        "description": "The version of the contract.",
+        "oneOf": [
+          {
+            "const": "target.internal/v1alpha1",
+            "description": "The shape may change before a `v1`.",
+            "type": "string"
+          }
+        ]
+      },
+      "ExperimentResultChaosResultIdentity": {
+        "additionalProperties": false,
+        "description": "The identifiers of a `ChaosResult`.",
+        "properties": {
+          "chaosUid": {
+            "description": "The uid of the engine, when the label is there.",
+            "type": "string"
+          },
+          "jobName": {
+            "description": "The job of the run, when the label is there: a run stopped after its start loses it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Its name.",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Its namespace.",
+            "type": "string"
+          },
+          "uid": {
+            "description": "Its uid: the same for every run of one engine name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "namespace",
+          "uid"
+        ],
+        "type": "object"
+      },
+      "ExperimentResultCounters": {
+        "additionalProperties": false,
+        "description": "The counters of a `ChaosResult`: they add up over the runs of one engine. One the original does\nnot give is absent.",
+        "properties": {
+          "failedRuns": {
+            "description": "Runs that failed.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "passedRuns": {
+            "description": "Runs that passed.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stoppedRuns": {
+            "description": "Runs that were stopped.",
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ExperimentResultErrorOutput": {
+        "additionalProperties": false,
+        "description": "What Litmus says of an error, without the URLs.",
+        "properties": {
+          "errorCode": {
+            "description": "Its code.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "The reason.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ExperimentResultOriginalFile": {
+        "additionalProperties": false,
+        "description": "The file a result was made from.",
+        "properties": {
+          "fileName": {
+            "description": "Its name, without a directory.",
+            "type": "string"
+          },
+          "sha256": {
+            "description": "The SHA-256 of its bytes, in lower-case hexadecimal.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "ExperimentResultProbeOutcome": {
+        "additionalProperties": false,
+        "description": "What one probe of a run gave.",
+        "properties": {
+          "description": {
+            "description": "What Litmus says of it, without the URLs.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name Litmus knows it by.",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ExperimentResultProbeOutcomeRole",
+            "description": "What it was for."
+          },
+          "verdict": {
+            "description": "Its verdict, as Litmus gave it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "verdict"
+        ],
+        "type": "object"
+      },
+      "ExperimentResultProbeOutcomeRole": {
+        "description": "What a probe of a run was for.",
+        "oneOf": [
+          {
+            "const": "precondition",
+            "description": "Checked once, before the fault.",
+            "type": "string"
+          },
+          {
+            "const": "hypothesis",
+            "description": "Checked through the fault and the recovery.",
+            "type": "string"
+          },
+          {
+            "const": "unknown",
+            "description": "The package has no such probe.",
+            "type": "string"
+          }
+        ]
+      },
+      "ExperimentResultReading": {
+        "description": "What an outcome says of a hypothesis: observed once, in one environment.",
+        "oneOf": [
+          {
+            "const": "supports",
+            "description": "Every probe passed while pods were deleted.",
+            "type": "string"
+          },
+          {
+            "const": "contradicts",
+            "description": "A hypothesis probe failed during the run, after its precondition passed.",
+            "type": "string"
+          },
+          {
+            "const": "inconclusive",
+            "description": "Everything else.",
+            "type": "string"
+          }
+        ]
+      },
+      "ExperimentResultResultKind": {
+        "description": "The kind of a result document.",
+        "oneOf": [
+          {
+            "const": "ResilienceExperimentResult",
+            "description": "The result of an experiment.",
+            "type": "string"
+          }
+        ]
+      },
+      "ExperimentResultRunTime": {
+        "description": "When a run was. The time of the attachment is never recorded.",
+        "oneOf": [
+          {
+            "description": "The last update time the `ChaosEngine` gives for the experiment.",
+            "properties": {
+              "at": {
+                "description": "The time, in UTC: `2026-01-31T12:00:00Z`.",
+                "type": "string"
+              },
+              "kind": {
+                "const": "chaosEngine",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "at"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Nothing given says it.",
+            "properties": {
+              "kind": {
+                "const": "notKnown",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Exposure": {
         "type": "object",
         "description": "What the target itself requires. Nodes of an excluded type are in no list and in no\ncount but `through_excluded_type`.",
@@ -5943,6 +6496,127 @@
           }
         },
         "additionalProperties": false
+      },
+      "PackageAnswer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The files somebody else reviews, applies and starts.",
+            "required": [
+              "proposalId",
+              "proposalDigest",
+              "litmusVersion",
+              "files",
+              "outcome"
+            ],
+            "properties": {
+              "files": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PackagedFile"
+                },
+                "description": "The files, sorted by path."
+              },
+              "litmusVersion": {
+                "type": "string",
+                "description": "The version of Litmus the files are for."
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "package"
+                ]
+              },
+              "proposalDigest": {
+                "type": "string",
+                "description": "Its digest: which version of it the files are made from."
+              },
+              "proposalId": {
+                "type": "string",
+                "description": "The id of the proposal."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The refusal of a package. It holds no file.",
+            "required": [
+              "proposalId",
+              "proposalDigest",
+              "reason",
+              "explanation",
+              "reasons",
+              "outcome"
+            ],
+            "properties": {
+              "explanation": {
+                "type": "string",
+                "description": "The reason in words."
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "refusal"
+                ]
+              },
+              "proposalDigest": {
+                "type": "string",
+                "description": "Its digest: which version of it is refused."
+              },
+              "proposalId": {
+                "type": "string",
+                "description": "The id of the proposal."
+              },
+              "reason": {
+                "$ref": "#/components/schemas/PackageRefusalReason",
+                "description": "The stable id of the reason."
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReportReason"
+                },
+                "description": "The fields of the proposal it concerns, each with what is wrong. Never empty."
+              }
+            }
+          }
+        ],
+        "description": "The package of a proposal, or why there is none."
+      },
+      "PackageRefusalReason": {
+        "type": "string",
+        "description": "Why a proposal gives no package: the ids of `target proposal export`.",
+        "enum": [
+          "invalid",
+          "incomplete",
+          "unsupported-fault",
+          "unsupported-parameter",
+          "environment-not-allowed",
+          "litmus-version-mismatch"
+        ]
+      },
+      "PackagedFile": {
+        "type": "object",
+        "description": "One file of a package.",
+        "required": [
+          "path",
+          "sha256",
+          "text"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Its path in the package, with `/` between its parts."
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The SHA-256 of the UTF-8 bytes of `text`, in lower-case hexadecimal."
+          },
+          "text": {
+            "type": "string",
+            "description": "Its text, whole."
+          }
+        }
       },
       "ParseStatus": {
         "type": "string",
@@ -7592,6 +8266,33 @@
         },
         "additionalProperties": false
       },
+      "ResultEntry": {
+        "type": "object",
+        "description": "One result file: what one run gave, observed once, in one environment. It changes no label.",
+        "required": [
+          "file",
+          "summary",
+          "result"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The name of the file."
+          },
+          "result": {
+            "$ref": "#/components/schemas/ExperimentResult",
+            "description": "The document of the file."
+          },
+          "summary": {
+            "type": "string",
+            "description": "The reading in a sentence."
+          },
+          "version": {
+            "$ref": "#/components/schemas/ResultVersion",
+            "description": "Whether the version that was run is the one stored. Absent when no stored proposal is\nserved under the id."
+          }
+        }
+      },
       "ResultFact": {
         "type": "object",
         "description": "One result file: what one run gave, observed once, in one environment. It changes no label.",
@@ -7654,6 +8355,31 @@
           "this",
           "another"
         ]
+      },
+      "ResultsAnswer": {
+        "type": "object",
+        "description": "The results of one proposal.",
+        "required": [
+          "proposalId",
+          "results"
+        ],
+        "properties": {
+          "noDirectory": {
+            "type": "string",
+            "description": "Says that no proposals directory is configured, which is why the list is empty. Absent\nwhen one is."
+          },
+          "proposalId": {
+            "type": "string",
+            "description": "The id asked."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultEntry"
+            },
+            "description": "Its results: those of the version stored first, then by file name."
+          }
+        }
       },
       "RunTimeFact": {
         "oneOf": [
@@ -8753,6 +9479,147 @@
             "format": "int64",
             "description": "The number of such APIs.",
             "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "VersionEnvelope_PackageAnswer": {
+        "type": "object",
+        "description": "One response that depends on no snapshot, and says so by naming none.",
+        "required": [
+          "toolVersion",
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "object",
+                "description": "The files somebody else reviews, applies and starts.",
+                "required": [
+                  "proposalId",
+                  "proposalDigest",
+                  "litmusVersion",
+                  "files",
+                  "outcome"
+                ],
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/PackagedFile"
+                    },
+                    "description": "The files, sorted by path."
+                  },
+                  "litmusVersion": {
+                    "type": "string",
+                    "description": "The version of Litmus the files are for."
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "package"
+                    ]
+                  },
+                  "proposalDigest": {
+                    "type": "string",
+                    "description": "Its digest: which version of it the files are made from."
+                  },
+                  "proposalId": {
+                    "type": "string",
+                    "description": "The id of the proposal."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "The refusal of a package. It holds no file.",
+                "required": [
+                  "proposalId",
+                  "proposalDigest",
+                  "reason",
+                  "explanation",
+                  "reasons",
+                  "outcome"
+                ],
+                "properties": {
+                  "explanation": {
+                    "type": "string",
+                    "description": "The reason in words."
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "refusal"
+                    ]
+                  },
+                  "proposalDigest": {
+                    "type": "string",
+                    "description": "Its digest: which version of it is refused."
+                  },
+                  "proposalId": {
+                    "type": "string",
+                    "description": "The id of the proposal."
+                  },
+                  "reason": {
+                    "$ref": "#/components/schemas/PackageRefusalReason",
+                    "description": "The stable id of the reason."
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ReportReason"
+                    },
+                    "description": "The fields of the proposal it concerns, each with what is wrong. Never empty."
+                  }
+                }
+              }
+            ],
+            "description": "The package of a proposal, or why there is none."
+          },
+          "toolVersion": {
+            "type": "string",
+            "description": "The version of the tool that computed the response."
+          }
+        },
+        "additionalProperties": false
+      },
+      "VersionEnvelope_ResultsAnswer": {
+        "type": "object",
+        "description": "One response that depends on no snapshot, and says so by naming none.",
+        "required": [
+          "toolVersion",
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The results of one proposal.",
+            "required": [
+              "proposalId",
+              "results"
+            ],
+            "properties": {
+              "noDirectory": {
+                "type": "string",
+                "description": "Says that no proposals directory is configured, which is why the list is empty. Absent\nwhen one is."
+              },
+              "proposalId": {
+                "type": "string",
+                "description": "The id asked."
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ResultEntry"
+                },
+                "description": "Its results: those of the version stored first, then by file name."
+              }
+            }
+          },
+          "toolVersion": {
+            "type": "string",
+            "description": "The version of the tool that computed the response."
           }
         },
         "additionalProperties": false

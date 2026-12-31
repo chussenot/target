@@ -186,3 +186,13 @@ pub struct Envelope<T> {
     /// The response itself.
     pub data: T,
 }
+
+/// One response that depends on no snapshot, and says so by naming none.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct VersionEnvelope<T> {
+    /// The version of the tool that computed the response.
+    pub tool_version: String,
+    /// The response itself.
+    pub data: T,
+}
