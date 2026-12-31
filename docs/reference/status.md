@@ -26,7 +26,8 @@ exported, run once on kind; not yet run by the operator. See "Experiment proposa
 to 0033, risks R64 to R71, two delta specs, a plan of 15 tasks and their beads `tgt-mcp-*`.
 [Gate 4](../explanation/reviews/gate-4.md) approved it on 2026-12-31, by the operator's instruction that the author decide on
 its recommendations. The operator asked on 2026-12-31 that the build go to its end without stopping at another gate. Built: Slice 1, the backend plugin with its first tool, `target.get-snapshot`, served by the test application and called by a standard
-MCP client (`mise run mcp-test`); and task 2.1, the `limit` of a neighbourhood. The next task is 2.2. Never installed on another instance.
+MCP client (`mise run mcp-test`); and Slice 2, `get-coverage`, `list-targets`, `get-dossier`, `get-neighbourhood` and `find-path`, each answer
+under 30,000 characters. The next task is 3.1. Never installed on another instance.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), which Slice 2 was built without (R39); and the experiment gate, task 6.6, at the end
