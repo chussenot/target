@@ -3,7 +3,7 @@ title: Deploy it on a local Kubernetes cluster
 description: Build the image, create a kind cluster, apply the manifests with a stand-in catalog, watch the service become ready, query it, and remove everything.
 audience: users, maintainers
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Deploy it on a local Kubernetes cluster
@@ -228,7 +228,7 @@ kind get clusters
 No kind clusters found.
 ```
 
-This was the last lesson. Remove the snapshots and the dossier of the course too:
+The next lesson has files of its own. Remove the snapshots and the dossier of the course too:
 
 ```sh
 rm -r "$HOME/target-tutorial"
@@ -243,6 +243,7 @@ rm -f "$HOME/db-dossier.md"
 
 ## Where to go next
 
+- [From a label to an attached result](07-from-a-label-to-a-result.md): the last lesson, on files only.
 - [Deploy on Kubernetes](../how-to/deploy-on-kubernetes.md): your own cluster, with an overlay, your
   Secret, and what is known before you deploy.
 - [Write a kustomize overlay](../how-to/write-a-kustomize-overlay.md): what `deploy/smoke` is an

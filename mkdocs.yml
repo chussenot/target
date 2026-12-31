@@ -79,6 +79,7 @@ nav:
       - 4. Serve the analysis and query it: tutorials/04-serve-and-query.md
       - 5. See it in Backstage: tutorials/05-see-it-in-backstage.md
       - 6. Deploy it on a local Kubernetes cluster: tutorials/06-deploy-on-a-local-cluster.md
+      - 7. From a label to an attached result: tutorials/07-from-a-label-to-a-result.md
   - How-to guides:
       - how-to/index.md
       - Install and try:
