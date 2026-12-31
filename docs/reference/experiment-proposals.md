@@ -3,7 +3,7 @@ title: Experiment proposals
 description: The proposal document, its sections, which labels give a draft and what a draft holds, the four sources of a fact, the bounds of each value, what makes a document invalid or incomplete, what its JSON Schema cannot say, what an exported package holds, what its validation cannot catch, the result of a run and how it is read, and the three facts of a stored proposal.
 audience: users, contributors
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Experiment proposals
@@ -15,7 +15,8 @@ it, the probes that observe it and its safety conditions. `target` prints the dr
 for Litmus, with [`target proposal export`](cli.md#target-proposal-export). It runs none. When somebody
 else ran one, [`target result attach`](cli.md#target-result-attach) keeps what the run gave, and
 [`target proposal status`](cli.md#target-proposal-status) says where each stored proposal stands. The
-path from a target to a package:
+path from a target to a complete proposal:
+[Complete a draft and store it](../how-to/complete-a-draft-and-store-it.md); from there to a package:
 [Export a proposal and hand over the package](../how-to/export-a-proposal.md); from a run to a result:
 [Attach the result of a run](../how-to/attach-a-result.md).
 
@@ -288,7 +289,8 @@ a package works is shown by a run and by nothing else.
 
 The `.yaml` and `.json` files directly in one directory: proposals under any name, and result files
 beside them, whose names end in `.result.yaml`. Its subdirectories and every other file are not looked
-at. TARGET reads it, and only `target result attach` writes in it.
+at. TARGET reads it, and only `target result attach` writes in it. `target serve` reads it too, and never
+writes: [Bring a proposals directory to the service](../how-to/bring-a-proposals-directory-to-the-service.md).
 
 The files are untrusted. Each of these is listed with its reason and is neither a proposal nor a result:
 

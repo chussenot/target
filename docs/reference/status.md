@@ -3,7 +3,7 @@ title: Status
 description: Where the work stands. Updated at the end of every session.
 audience: everyone
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Status
@@ -17,7 +17,8 @@ operator did not answer them one by one and can reopen any of them. Of the chang
 the contract of a proposal, its generation, its export, the results and the status of a stored proposal
 are built, with five commands, `target proposal draft`, `validate`, `export` and `status` and
 `target result attach`, and four routes, `/api/v1/proposal`, `proposals`, `proposal/package` and
-`results`: the dossier panel of the plugin shows the draft, and nothing yet of the stored proposals. See "Experiment proposals, Phases 0 to 3" below.
+`results`: the dossier panel of the plugin shows the draft, and nothing yet of the stored proposals. The manifests
+take a proposals directory, optional and mounted read-only. See "Experiment proposals, Phases 0 to 3" below.
 
 **Still asked of the operator:** the count of workload hints on the real catalog
 (`mise run hints-count`), before Slice 2 (R39); and the experiment gate, task 6.6, at the end
@@ -77,7 +78,7 @@ review read:
 | `mise run fixtures` | passes, the oracle in Python included, on fourteen shape fixtures |
 | the full-size test, `cargo test --release -p target-cli --test generated_large -- --ignored` | passes in 41 s: the invariants of brief §11 at 10,000 entities. `mise run check` runs the same checks at 2,000 entities; the full size is in no task and not in CI |
 | `mise run bench` | runs; its numbers agree with the committed baseline within the noise of the machine |
-| `mise run image`, `mise run smoke` | the image builds; 13 checks pass on the kind cluster, with the store creating its directories `0700` and its files `0600` |
+| `mise run image`, `mise run smoke` | the image builds; 13 checks passed on the kind cluster, with the store creating its directories `0700` and its files `0600`. On 2026-12-31, with the proposals directory: 17 checks pass |
 
 Not verified, by anyone, anywhere in this repository:
 
@@ -110,7 +111,8 @@ of a proposals directory, the comparison of a stored origin with the snapshot, a
 `target proposal status`. The route `/api/v1/proposal` answers a draft, a refusal or a stored
 proposal, `/api/v1/proposals` the stored proposals, `/api/v1/proposal/package` a package and
 `/api/v1/results` the results; the OpenAPI document holds the schemas of a proposal and of a result. The dossier panel shows that draft in its
-Experiments section. **No other route or view of the change exists.**
+Experiments section. `deploy/kubernetes/proposals` mounts a proposals directory read-only, for an overlay that
+asks for it. **No other route or view of the change exists.**
 
 Done:
 
@@ -169,7 +171,8 @@ Not run, by anyone:
   selector, `labelMatchMode: intersection` in an experiment.
 - The move of canonical JSON inside the root workspace; the CRD conversion for the `jsonschema`
   crate; a download in a browser; any GitOps controller (R50, R48).
-- The three ways of bringing a proposals directory to the container (R42).
+- git-sync as a way of bringing a proposals directory to the container (R42). The ConfigMap is run by
+  `mise run smoke`; a volume was run once by hand, on kind.
 - The Mermaid diagrams of architecture §12 in a browser. CI on this tree: nothing was pushed.
 
 **The version.** The workspace is at 0.2.0, the latest tag, and `target --version` prints

@@ -3,7 +3,7 @@ title: TARGET architecture
 description: Context, components, data flow, crate boundaries, canonical schema, metric catalogue, API contract, security model and deployment. Approved at Gate 1, then kept in step with what was built.
 audience: contributors
 status: approved
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # TARGET architecture
@@ -385,8 +385,9 @@ flowchart TB
 status are built:** the two new crates of §12.2, all of §12.4 to §12.7, the five commands of §12.8,
 `mise run schema` and `mise run litmus`
 ([reference](../reference/experiment-proposals.md)). So are the four
-routes, over a proposals directory the service only reads. **Not built:** the stored proposals in the
-plugin section (§12.9) and the proposals directory of a deployment (§12.10). The rest is the design of
+routes, over a proposals directory the service only reads. The proposals directory of a
+deployment (§12.10) is an optional read-only mount; TARGET fills none. **Not built:** the stored
+proposals, the package and the results in the plugin section (§12.9). The rest is the design of
 [the change brief](brief-experiment-proposals.md), as Gate 3 approved it on 2026-12-30
 ([the gate packet](reviews/gate-3.md), "Outcome"). Its
 decisions are ADRs [0017](decisions/0017-litmus-resources-as-files.md) to
