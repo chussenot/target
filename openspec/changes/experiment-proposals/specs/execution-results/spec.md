@@ -133,6 +133,13 @@ A result file SHALL be refused, and listed as unread with its reason, when its r
 - **WHEN** the three result files kept with the full runs of the study, written before the limits of `supports` were stated, are read
 - **THEN** each is shown as a result
 
+### Requirement: Stored error only beside inconclusive
+A result file that holds an `errorOutput` and reads `supports` or `contradicts` SHALL be refused, and listed as unread with a reason that names `reading`: nothing is read from a run that ended with an error. An `inconclusive` result holds one or none.
+
+#### Scenario: Error beside a reading
+- **WHEN** a copy of the result of `stopped-hypothesis`, and one of the result of `pass`, hold an `errorOutput`, each named from its content
+- **THEN** neither is listed as a result, and each is listed as unread with a reason that names `reading`
+
 ### Requirement: Unfinished and unknown runs
 A ChaosResult whose verdict is `Awaited` SHALL be refused: the run is not finished. A verdict or a probe status that TARGET does not know SHALL be kept as text and read as `inconclusive`. The ChaosResult and the ChaosEngine files are untrusted input: a file that is not a ChaosResult, that is too large or that cannot be read MUST be refused with the reason, and nothing is written.
 

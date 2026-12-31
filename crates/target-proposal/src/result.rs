@@ -367,10 +367,12 @@ impl ExperimentResult {
             .probes
             .iter()
             .all(|probe| probe.role != ProbeOutcomeRole::Unknown);
+        // Nor from one that ended with an error.
+        let readable = of_the_package && self.error_output.is_none();
         match self.reading {
             Reading::Inconclusive => true,
             Reading::Supports => {
-                of_the_package
+                readable
                     && self.verdict == "Pass"
                     && !self.probes.is_empty()
                     && self.probes.iter().all(|probe| probe.verdict == "Passed")
@@ -382,7 +384,7 @@ impl ExperimentResult {
                 let stopped_answering = with(ProbeOutcomeRole::Hypothesis, "Failed")
                     .filter_map(|probe| probe.name.strip_prefix(HYPOTHESIS_PREFIX))
                     .any(|name| answered.contains(name));
-                of_the_package
+                readable
                     && matches!(self.verdict.as_str(), "Fail" | "Stopped")
                     && with(ProbeOutcomeRole::Precondition, "Failed")
                         .next()

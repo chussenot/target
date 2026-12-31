@@ -24,7 +24,6 @@ fn document() -> Value {
             {"name": "pre-a", "role": "precondition", "verdict": "Passed", "description": "x"},
             {"name": "hyp-a", "role": "hypothesis", "verdict": "Passed"},
         ],
-        "errorOutput": {"errorCode": "C", "reason": "r"},
         "counters": {"passedRuns": 1, "failedRuns": 0, "stoppedRuns": 0},
         "chaosResult": {
             "name": "n", "namespace": "s", "uid": "u", "chaosUid": "c", "jobName": "j",
@@ -37,6 +36,13 @@ fn with(pointer: &str, value: Value) -> Value {
     let mut document = document();
     let (parent, key) = pointer.rsplit_once('/').expect("a pointer");
     document.pointer_mut(parent).expect(pointer)[key] = value;
+    document
+}
+
+/// The document of a run that ended with an error: no other reading goes with one.
+fn errored() -> Value {
+    let mut document = run("inconclusive", "Error", &[]);
+    document["errorOutput"] = json!({"errorCode": "C", "reason": "r"});
     document
 }
 
@@ -54,10 +60,12 @@ fn fields(document: &Value) -> Vec<String> {
 
 #[test]
 fn a_result_reads_back_as_written() {
-    let result = read(&document()).expect("a result");
-    assert_eq!(serde_json::to_value(&result).expect("JSON"), document());
-    let yaml = result.to_yaml().expect("YAML");
-    assert_eq!(ExperimentResult::from_yaml(&yaml), Ok(result));
+    for document in [document(), errored()] {
+        let result = read(&document).expect("a result");
+        assert_eq!(serde_json::to_value(&result).expect("JSON"), document);
+        let yaml = result.to_yaml().expect("YAML");
+        assert_eq!(ExperimentResult::from_yaml(&yaml), Ok(result));
+    }
 }
 
 #[test]
@@ -69,12 +77,14 @@ fn unknown_field_refused() {
         "/counters/runs",
         "/chaosResult/labels",
         "/original/content",
-        "/errorOutput/stack",
         "/workloads/0/chaosStatus",
     ] {
         let path = pointer[1..].replace("/0/", "[0]/").replace('/', ".");
         assert_eq!(fields(&with(pointer, json!("x"))), [path]);
     }
+    let mut stack = errored();
+    stack["errorOutput"]["stack"] = json!("x");
+    assert_eq!(fields(&stack), ["errorOutput.stack"]);
     let mut without_time = with("/time", json!({"kind": "notKnown", "at": "x"}));
     assert_eq!(fields(&without_time), ["time.at"]);
     without_time["time"] = json!({"kind": "notKnown"});
@@ -213,6 +223,22 @@ fn reading_that_its_own_probes_deny() {
         assert_eq!(fields(&document), ["reading"], "{verdict} {probes:?}");
     }
 
+    // An error of the run leaves nothing to read, whatever is beside it.
+    for (reading, verdict, probes) in [
+        ("supports", "Pass", &both),
+        ("contradicts", "Stopped", &failed),
+        ("contradicts", "Fail", &failed),
+    ] {
+        for error in [json!({}), json!({"errorCode": "C"})] {
+            let mut document = run(reading, verdict, probes);
+            document["errorOutput"] = error;
+            assert_eq!(fields(&document), ["reading"], "{reading} {verdict}");
+            document = run("inconclusive", verdict, probes);
+            document["errorOutput"] = json!({"errorCode": "C"});
+            read(&document).expect("a result");
+        }
+    }
+
     // Nothing makes an inconclusive one impossible.
     for verdict in ["Pass", "Fail", "Stopped", "Error", "Skipped"] {
         for probes in [&both[..], &failed, &[]] {
@@ -299,7 +325,12 @@ fn hostile_text_reads_back() {
         "---\n...\n",
     ] {
         for pointer in ["/phase", "/probes/0/description", "/errorOutput/reason"] {
-            let mut result = read(&document()).expect("a result");
+            let document = if pointer == "/errorOutput/reason" {
+                errored()
+            } else {
+                document()
+            };
+            let mut result = read(&document).expect("a result");
             match pointer {
                 "/phase" => text.clone_into(&mut result.phase),
                 "/errorOutput/reason" => {
