@@ -402,14 +402,27 @@ the test runner of Node, and named after the scenarios of the spec `agent-tools`
 | Discovery by a standard client | the tools listed, each declared read-only |
 | Anonymous call | no token, or an unknown one: 401, and no request to the service |
 | Token of an agent | the tool gives the answer of the service; the catalog answers 403 to the same token |
+| Nothing served beside the instance | no route of the service or of the plugin answers an MCP `initialize` |
+| Allowed user, Two callers | the guest, signed in, reads the snapshot served, and the same dossier as the token of an agent |
+| From a list to a proposal | six calls on `workload-hints`, all on one snapshot, the last a draft or a refusal with its reason |
+| Stored proposal `complete`, served alone | the three tools on proposals equal their routes |
+| Stored proposal over the budget | an error with the size and the route, and nothing of the proposal |
+| A service without a proposals directory | the lists are empty, and the answer says why |
 | Token without the plugin | a token restricted to `mcp-actions` alone sees no tool, and a call sends no request |
 | Snapshot gone | the error names `get-snapshot`, and not the address of the service |
 | Pinned across a refresh | the first snapshot still answers once the catalog has changed |
 | Next page | following the cursors of `list-targets` gives every target of `star` once, in the order of the route |
 | Unknown entity | the error says that the entity is not in the snapshot |
+| Parity on fixtures | the ten tools on `shared-database`, `bridge` and `cycle`: every value at its place in the route, every total of a cut list the one of the route |
 | Neighbourhood and path on linear-chain and bridge | both equal their route, in each direction, and a path is found one way only |
 | List the service shortened, in an answer the budget lowered | on `real-catalog`: a dossier halved from 10 to 5 that still gives 93 dependents, the coverage with the exact total of a cut list, a page of 25 rows |
 | Long path | on `real-catalog`: the 15 nodes and the 14 edges |
+| Largest hubs of a real catalog | the ten tools on the first three targets by fan-in, fan-out, blast radius and exposure |
+| Long list | the removal of the target with the highest fan-in gives the exact number of its direct dependents |
+| The ten questions of the change brief | each answered on `real-catalog` in one or two calls |
+
+That a user without the permission is refused on every registered action is in the unit tests of the plugin
+(`src/plugin.test.ts`): the policy of the test application allows everyone.
 
 Every answer is checked to be under the 30,000 characters.
 

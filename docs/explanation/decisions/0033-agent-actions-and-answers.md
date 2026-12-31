@@ -34,6 +34,9 @@ each label. `get-dossier`: `parts` and `ids` of a question or an unknown, which 
 | `get-neighbourhood` | `limit` of the route, below |
 | `get-snapshot`, `find-path`, `get-proposal` | never cut: half a path or half a proposal is wrong |
 
+Two lists of these routes are not whole. The members of a group of `whatif` are a sample beside its `total`: cut further, it
+keeps that total. The reasons of an unread file of `proposals` stop at ten, and the last entry says so: they are not cut.
+
 The answer carries the limit applied, whether the budget lowered it, and `cut`: for each list the plugin cut, its
 path, the number returned and the total.
 

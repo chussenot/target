@@ -12,8 +12,8 @@ reaches through the MCP Actions backend of a Backstage instance, for the release
 `backstage/backstage.json`. The requirements are the spec `agent-tools` of the change
 `agent-tools`; the decisions are ADR 0029 to 0033.
 
-**It is not finished**: it registers six of the ten actions of the spec. The what-if and the three on
-proposals are missing.
+It registers the ten actions of the spec. How to install it in an instance and connect an agent is not
+written yet: it is task 4.3 of the change.
 
 ## Configuration
 
@@ -36,7 +36,7 @@ target:
   second time. The policy is never asked about a static token ([ADR 0032](../../docs/explanation/decisions/0032-agent-authorization.md));
 - hold at most 30,000 characters of compact JSON ([ADR 0033](../../docs/explanation/decisions/0033-agent-actions-and-answers.md)).
   Over it, the limit of the action is halved until the answer fits; what does not fit at 1 is refused with its
-  size, its route and its command. `listLimit` in the answer gives the parameter, the limit applied and whether the budget
+  size, its route, its command when there is one, and for some the tools that still answer. `listLimit` in the answer gives the parameter, the limit applied and whether the budget
   lowered it; `cut` gives the path, the number returned and the exact total of each list the plugin shortened;
 - leave one record in the log of the plugin for each call that reaches them: the action, the
   principal, the snapshot, the duration, and the reason of a failure. No other parameter is logged.
@@ -49,6 +49,10 @@ target:
 | `get-dossier` | `dossier` | `listLimit`, 1 to 100, default 10 | `parts` and `ids` of a question and an unknown; `surfaces.apis` and `surfaces.resources` are cut |
 | `get-neighbourhood` | `graph/neighborhood` | `limit`, 1 to 100, default 100 | nothing: the service shortens it |
 | `find-path` | `graph/path` | none | nothing |
+| `simulate-removal` | `whatif` | `listLimit`, 1 to 100, default 10 | every list of `data` is cut; `betweenness` is never computed |
+| `list-proposals` | `proposals` | `listLimit`, 1 to 100, default 10 | every list of `data` is cut, except the reasons of an unread file |
+| `get-proposal` | `proposal` | none | nothing: whole, or refused |
+| `list-results` | `results` | `listLimit`, 1 to 100, default 10 | every list of `data` is cut; the answer names no snapshot |
 
 To add one: a file in `src/actions/` that gives a name, a title, a description, the parameters,
 the route with its query, the parameter that bounds its lists, and what is kept of the answer; a line in `src/actions/index.ts`.

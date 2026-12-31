@@ -182,6 +182,22 @@ and betweenness. "Whole" is the route without the limit of the tool: 500 for a d
 
 Every value of the coverages and of the dossiers was at its place in the whole document.
 
+**The four others (run, 2026-12-31, tasks 3.1 and 3.2),** the same way and on the same hubs, with the
+directory `fixtures/directories/stored`. "Whole" is the answer of the route.
+
+| Call | Largest, whole | Largest, given | Lowest limit applied | Lowered by the budget | Withheld |
+|---|---:|---:|---:|---:|---:|
+| `simulate-removal`, one entity | 97,239 | 6,960 | 10 of 10 | 0 of 166 | 0 |
+| `simulate-removal`, one entity, `listLimit` 100 | 97,239 | 19,824 | 100 of 100 | 0 of 166 | 0 |
+| `simulate-removal`, 50 entities | 253,869 | 22,710 | 10 of 10 | 0 of 1 | 0 |
+| `simulate-removal`, 50 entities, `listLimit` 100 | 253,869 | 27,723 | 12 of 100 | 1 of 1 | 0 |
+| `list-proposals`, two stored, one unread | 4,099 | 4,183 | 10 of 10 | 0 of 1 | 0 |
+| `get-proposal`, one stored | 5,991 | 5,991 | none | | 0 |
+| `get-proposal`, a draft or a refusal | 5,692 | 5,692 | none | | 0 of 166 |
+| `list-results`, two results | 3,549 | 3,633 | 10 of 10 | 0 of 1 | 0 |
+
+Every value was at its place in the whole document.
+
 A stored proposal can hold 262,144 bytes: the independent review stored a valid one that was answered in 87,700.
 A dossier cuts most of its lists itself and puts the exact count beside them, but returns
 `surfaces.apis` and `surfaces.resources` whole: three hubs of 166 stay over 30,000 at `listLimit=1`.
