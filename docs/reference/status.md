@@ -29,6 +29,9 @@ documentation items are written. Nothing of the product changed.
 becomes unavailable. Three linked [studies](../explanation/studies/what-a-dependency-means.md) answer, and [gate 6](../explanation/reviews/gate-6.md) waits for the operator. It recommends one option, one count
 and the upper level of domains. Nothing of the product changed.
 
+**A study on prediction is done**, asked by the operator on 2027-01-01: [where it can break](../explanation/studies/where-it-can-break.md). Its first recommendation needs no code: choose experiments by betweenness,
+not by blast radius. Its predictions were compared with no outage; past incidents, from the operator, would do it.
+
 **A second change is open, [tools for agents](../explanation/brief-mcp.md)** (`agent-tools`), started on
 2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029
 to 0033, risks R64 to R71, two delta specs, a plan of 15 tasks and their beads `tgt-mcp-*`.
