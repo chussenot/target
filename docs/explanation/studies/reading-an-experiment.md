@@ -42,16 +42,16 @@ replicas moved the measured availability of five services from 0.1775 to 0.3054 
 | Where | an optional field of the **result**, given at `target result attach`. Not of the proposal: the count is of the day of the run |
 | Who knows | whoever started the engine, a minute before |
 | Missing | "not stated": the sentence of today stays. Never a default |
-| Changes | the explanation, never the reading. With 1: "One pod was ready: the run tested its replacement, not a second pod." With 2 or more: the count, as supplied by a person |
-| Costs | no change to a proposal, its digest or the export. One optional field: an older `target` refuses a result that has it, since an unknown field makes the document unreadable |
+| Changes | the explanation, never the reading. With 1: "One pod was ready, as supplied by a person: the run tested its replacement, not a second pod." With 2 or more: the count, in the same way |
+| Costs | no change to a proposal, its digest or the export. One optional field: an older `target` refuses a result that has it, since an unknown field makes the document unreadable. It also refuses an explanation whose sentences it does not know, so the new sentence is written only with the field |
 
 The case against it: the README already says not to start below two ready pods, so a careful operator never needs the field. It serves the **next** reader, who has the file and not the operator.
 
 ### Candidate 2: the load (Q5)
 
 Two readings of one proposal under two loads are not comparable, and neither file says so. CERES states it as a principle, "faults should not be interpreted without workload context" (§III.B), and reports
-effects of combined load and fault **without a number** (§V.B.2). No source read compares two readings of one experiment under two loads. So E3: a sentence is justified, a field is not. The result already says "It was
-observed once, in one environment"; it would add "under a load nobody recorded". The [explanation page](../two-kinds-of-evidence.md) says it already.
+effects of combined load and fault **without a number** (§V.B.2). No source read compares two readings of one experiment under two loads. So E3, and nothing below E4 justifies a change. The result already says "It was
+observed once, in one environment", and the [explanation page](../two-kinds-of-evidence.md) speaks of the load. A sentence on the load in every result would make each of them unreadable to an older `target`.
 
 ### Candidate 3: the order of failure and deletion
 
@@ -61,7 +61,7 @@ It would turn some `contradicts` into `inconclusive`: a person's statement would
 ## Answer
 
 - **Q3 is confirmed for one fact**: the number of ready pods, in the result, as supplied.
-- **Q5 is partly confirmed**: the load matters to what a reading means, by argument. One sentence, and no field.
+- **Q5 is partly confirmed**: the load matters to what a reading means, by argument. The documentation says it; no field and no new sentence.
 
 ## Confidence
 
@@ -71,4 +71,4 @@ Correction to the brief: §7.2 says that replica count is the fact that changes 
 
 ## Effect on the design
 
-None now. The field and the sentence go to the [gate](../reviews/gate-5.md) together, since both change the bytes of a result.
+None now. The field goes to the [gate](../reviews/gate-5.md).

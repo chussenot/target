@@ -14,8 +14,7 @@ What causes R26, R31 and R32 of the [register](../risks.md)?
 
 ## Method
 
-The machine, the commit and the shapes are those of [Performance at scale](performance-at-scale.md). Every pair of numbers compared here was taken on that one machine, on the
-same graph, one after the other. The programs are in `spikes/graph-research/`:
+The machine, the commit, the shapes and `run.sh` are those of [Performance at scale](performance-at-scale.md). The programs are in `spikes/graph-research/`:
 
 - **R31**: `gr brandes` times TARGET and the unchanged code of the [graph engine study](graph-engine.md) on one graph;
   `gr variants` changes one difference at a time.
@@ -44,8 +43,8 @@ those whose source was not reached; the study walks the outgoing ones. On this g
 | outgoing, 64-bit | 943 to 946 ms |
 | outgoing, 32-bit | 922 to 929 ms |
 
-The direction explains the gap, and the width of the index little. Walking the other way changes the order of the additions, so the last
-digits: 3 node values differ at 12 significant digits. That is a change of bytes between versions.
+The direction explains the gap, and the width of the index little. Walking the other way changes the order of the additions, so it can change the last
+digits, and the bytes between versions. Not measured: every variant, TARGET's direction included, differs from TARGET in 3 values, because TARGET adds by chunks.
 
 The most a fix could bring: about 560 ms on the dense shape at 10,000. **On the real catalog the whole betweenness takes 3.9 ms.**
 
@@ -67,14 +66,15 @@ The most a fix could bring: about 560 ms on the dense shape at 10,000. **On the 
   ([`r26-perf.txt`](unexplained-costs/r26-perf.txt)). Changing the allocator alone recovers 130 ms of the 300.
 - **Several threads.** The allocator of musl takes one lock. In memory, the analysis goes from 173 ms on one thread to 244 on four; with mimalloc, from 116 to 80
   ([`r26-phases.txt`](unexplained-costs/r26-phases.txt)).
-- **The service.** The same lock explains a refresh that takes 8 to 9 s under requests instead of 1.5, when glibc stays at 0.9
-  ([`refresh.txt`](performance-at-scale/refresh.txt)). This last link is by argument: that run was not profiled.
+- **The service.** Under the same two CPUs and 1 Gi, a refresh under requests takes 7.3 to 8.5 s with musl and 1.2 to 1.4 s with static glibc
+  ([`refresh-same-limits.txt`](performance-at-scale/refresh-same-limits.txt)). That the lock is the cause is by argument: the run was not profiled.
 
 Remedies, priced:
 
 | Remedy | Gives | Costs |
 |---|---|---|
-| static glibc, one build flag | the time of glibc; still an empty image. Names resolve in it ([`static-glibc-dns.txt`](unexplained-costs/static-glibc-dns.txt)) | **memory doubles under requests**: 947 MB at 10,000 entities against 449, for a limit of 1 Gi. Measured with the dynamic build; the static one has the same allocator |
+| static glibc, one build flag | the time of glibc; still an empty image. Names resolve in it ([`static-glibc-dns.txt`](unexplained-costs/static-glibc-dns.txt)) | **memory doubles under requests**: 1,002 MB at 10,000 entities against 449, for a limit of 1,049. At 50,000 it is killed at 3 Gi, where musl peaks at 2,233 |
+| the same with `MALLOC_ARENA_MAX=2` | a refresh of 1.4 to 3.2 s | 716 MB at 10,000, 2,750 MB at 50,000 |
 | glibc on a base image | the same | the same, and a base image to keep patched |
 | mimalloc on musl | a fifth to a third | a dependency, twice the memory on a command, `memcpy` unchanged |
 
@@ -103,10 +103,10 @@ None has a budget behind it, and [Performance at scale](performance-at-scale.md)
 
 ## Confidence
 
-High for R31, where one line reproduces the whole difference, and for R26 on one thread. Medium for the service under requests. The cause of the
-memory of glibc was not studied; its arenas are the usual suspect, and `MALLOC_ARENA_MAX` the cheapest thing to try. The static build was tried with the resolver of Docker, not in a pod.
+High for R31, where one line reproduces the whole difference, and for R26 on one thread. Medium for the service under requests. Its arenas are a part of the
+memory of glibc, as the variable shows. The static build was tried with the resolver of Docker, not in a pod.
 
 ## Effect on the design
 
-The register said the cause of R26 was probably the allocator: that is half of it. The fix that looks free, another C library, would take the service to within 12 percent of its memory limit.
+The register said the cause of R26 was probably the allocator: that is half of it. The fix that looks free, another C library, would take the service to within 5 percent of its memory limit.
 It is a trade for the operator, at the [gate](../reviews/gate-5.md).

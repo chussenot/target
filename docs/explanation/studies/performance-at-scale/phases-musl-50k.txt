@@ -1,0 +1,28 @@
+## real-50k-200k musl
+# one process; each phase 3 runs; peak is the high-water mark during the phase, everything before it still held
+load min_ms=729.6 max_ms=740.2 runs=3 rss_before_kb=676 peak_rss_kb=387980
+projection min_ms=284.2 max_ms=286.2 runs=3 rss_before_kb=160492 peak_rss_kb=228320
+shape nodes=48095 unmasked=47391 edges=105151 pairs=105151 cycles=51 largest_cycle=70 islands=17036 visited_nodes=2786609 visited_edges=4203309 n_times_m=5057237345
+structure min_ms=16.1 max_ms=16.5 runs=3 rss_before_kb=228216 peak_rss_kb=236064
+closures min_ms=273.0 max_ms=277.8 runs=3 rss_before_kb=228216 peak_rss_kb=360484
+betweenness.threads=1 min_ms=675.8 max_ms=686.1 runs=3 rss_before_kb=228236 peak_rss_kb=243504
+betweenness.threads=2 min_ms=835.5 max_ms=871.5 runs=3 rss_before_kb=228276 peak_rss_kb=315828
+whole.threads=1 min_ms=1474.9 max_ms=1497.1 runs=3 rss_before_kb=228292 peak_rss_kb=461780
+whole.threads=2 min_ms=1735.0 max_ms=1765.8 runs=3 rss_before_kb=374728 peak_rss_kb=620324
+whatif.no-betweenness min_ms=638.8 max_ms=673.9 runs=3 rss_before_kb=377148 peak_rss_kb=606196
+whatif.betweenness.threads=1 min_ms=1341.2 max_ms=1381.2 runs=3 rss_before_kb=377144 peak_rss_kb=606412
+whatif.betweenness.threads=2 min_ms=1636.9 max_ms=1669.9 runs=3 rss_before_kb=377164 peak_rss_kb=621192
+## large-50k musl
+# one process; each phase 3 runs; peak is the high-water mark during the phase, everything before it still held
+load min_ms=819.0 max_ms=838.2 runs=3 rss_before_kb=748 peak_rss_kb=429432
+projection min_ms=263.8 max_ms=283.2 runs=3 rss_before_kb=181556 peak_rss_kb=250180
+shape nodes=48073 unmasked=45338 edges=104200 pairs=104131 cycles=50 largest_cycle=3 islands=1451 visited_nodes=3512313 visited_edges=5521036 n_times_m=5005889563
+structure min_ms=19.0 max_ms=19.7 runs=3 rss_before_kb=247460 peak_rss_kb=256312
+closures min_ms=296.1 max_ms=297.2 runs=3 rss_before_kb=247460 peak_rss_kb=395716
+betweenness.threads=1 min_ms=493.7 max_ms=498.1 runs=3 rss_before_kb=247620 peak_rss_kb=263088
+betweenness.threads=2 min_ms=530.9 max_ms=542.6 runs=3 rss_before_kb=247692 peak_rss_kb=302296
+whole.threads=1 min_ms=1368.7 max_ms=1387.4 runs=3 rss_before_kb=247728 peak_rss_kb=498672
+whole.threads=2 min_ms=1524.8 max_ms=1563.3 runs=3 rss_before_kb=398792 peak_rss_kb=666276
+whatif.no-betweenness min_ms=676.0 max_ms=701.4 runs=3 rss_before_kb=401508 peak_rss_kb=646924
+whatif.betweenness.threads=1 min_ms=1169.9 max_ms=1171.3 runs=3 rss_before_kb=401508 peak_rss_kb=646944
+whatif.betweenness.threads=2 min_ms=1324.0 max_ms=1373.6 runs=3 rss_before_kb=401520 peak_rss_kb=666496

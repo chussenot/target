@@ -30,7 +30,7 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [Performance at scale](performance-at-scale.md) | Study 1 of the [research brief](../brief-graph-research.md). Time and memory on the real shape and at 50,000 entities, against the research budgets: none is unmet, and the service needs 3 Gi there. |
 | [Unexplained costs](unexplained-costs.md) | Study 2. The measured causes of R26, R31 and R32, and the price of each remedy. |
 | [Graph algorithms](graph-algorithms.md) | Study 3. Why no published technique is worth a prototype. |
-| [Label stability](label-stability.md) | Study 4. How far each label is from its threshold, and the half of the "Potential SPOF" that rests on one declared relation. |
+| [Label stability](label-stability.md) | Study 4. How far each label is from its threshold, and the seven in ten "Potential SPOF" that rest on one declared relation. |
 | [Indicators and time](indicators-and-time.md) | Study 5. No new structural indicator passes, and what misleads a comparison over time. |
 | [Choosing an experiment](choosing-an-experiment.md) | Study 6. What the drafts of the real catalog are, and what should stop one. |
 | [Reading an experiment](reading-an-experiment.md) | Study 7. The one fact a person could add to a result, and the load. |

@@ -27,13 +27,13 @@ changes the real catalog in ways that change **nothing in production**, and comp
 | Concentration (H7) | `fan-in-hub`, the sort by fan-in | 62 targets, 1 percent, receive 45.5 percent of the declared pairs, and **all 62 carry the label**. One of them receives 11.5 percent. Nothing to add |
 | Bottlenecks, articulation points, bridges, cycles | `transit-point`, `cluster-coupling`, `cycle-member` | covered |
 | Loss of one entity or relation | the what-if | covered |
-| Loss of several at once | the what-if, which takes several | the 20 largest blast radii sum to 7,424 and their union is 1,352, where the largest alone is 1,165: they are one region, seen 20 times |
+| Loss of several at once | the what-if, which takes several | the 20 largest blast radii (upper bounds) sum to 7,424 and their union is 1,352, where the largest alone is 1,165: they are one region, seen 20 times |
 | Redundant or alternative paths | none, on purpose | closed: dependencies are conjunctive ([brief](../brief.md) §3.3). Two paths are two ways for a failure to arrive |
 | Availability simulated on the catalog | the exposure | closed: with independent failures of probability *p* and *k* entities required, it is (1 − *p*)^*k* (E1, under that assumption). The dossier gives *k* |
 
 The first, third and fourth rows are measured on TARGET (E4), on one declared graph.
 
-The one candidate that passes came from the stability of labels, not from this list: [Label stability](label-stability.md).
+The stability of labels gives no new indicator either: the dossier shows the fact, and a sentence can say where ([Label stability](label-stability.md)).
 
 ### Time
 
@@ -44,7 +44,7 @@ to read the difference.
 |---|---|
 | 1 to 600 unconnected components added | none on this catalog, where the floor decides |
 | one entity renamed, 5 cases | 3 or 4 lost under the old name and gained under the new |
-| one owner, of the 20 that declare most, starts to declare its relations | **3 to 105 gained**, median 59. For 12 of the 20 owners, targets of other owners change too |
+| one owner, of the 20 that declare most, starts to declare its dependencies | **3 to 105 gained**, median 59. For 13 of the 20 owners, targets of other owners change too |
 
 So "59 new labels this month" can mean that one team filled in its descriptors. A temporal output would have to show, beside its value: the relations gained by declaring
 owner, the change of coverage, the refs that vanished and appeared, the two configurations and the two tool versions. The snapshots hold all of it except the sense of a rename.

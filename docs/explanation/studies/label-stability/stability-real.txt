@@ -1,4 +1,3 @@
-# stability real, 50 seeds from 20270101
 # 6183 targets, top 5 percent ends at rank 310
 # 1. rank and floor: what a label with both conditions is decided by
 decide.fan-in-hub both=153 floor_met_but_rank_refuses=0 rank_met_but_floor_refuses=183
@@ -10,19 +9,14 @@ margin.fan-out-hub labelled=233 at_floor=67 one_above=47 two_to_four_above=69 fi
 margin.transit-point labelled=246 at_floor=4 one_above=21 two_to_four_above=18 five_or_more_above=203
 margin.potential-spof labelled=344 at_floor=18 one_above=7 two_to_four_above=19 five_or_more_above=300
 span.potential-spof neither_systems_nor_owners_above_2=86 by_systems_only=99 by_owners_only=16
-# 3. potential-spof: the blast radius left when the worst single declared pair is removed
-single-pair.potential-spof falls_below_floor=176 stays=168
-single-pair.radius=10-19 labelled=79 falls_below_floor=50
-single-pair.radius=20+ labelled=221 falls_below_floor=89
-single-pair.radius=5 labelled=18 falls_below_floor=18
-single-pair.radius=6 labelled=7 falls_below_floor=5
-single-pair.radius=7-9 labelled=19 falls_below_floor=14
-single-pair.direct_dependents=2-4 falls_below_floor=false labelled=86
-single-pair.direct_dependents=5+ falls_below_floor=false labelled=82
-single-pair.direct_dependents=0-1 falls_below_floor=true labelled=91
-single-pair.direct_dependents=2-4 falls_below_floor=true labelled=75
-single-pair.direct_dependents=5+ falls_below_floor=true labelled=10
-single-pair.radius_10_or_more falls_below_floor with_one_direct_dependent=81 with_several=58
+# 3. potential-spof: the label when one declared pair is withdrawn, each pair in turn
+# count: fewer than 5 dependents left; span: fewer than 2 systems and fewer than 2 owners left
+single-pair.potential-spof {"count": 176, "span_only": 64, "stays": 104}
+single-pair.radius=05-06 labelled=25 count_falls=23 label_falls=25
+single-pair.radius=07-19 labelled=98 count_falls=64 label_falls=83
+single-pair.radius=20+ labelled=221 count_falls=89 label_falls=132
+# where the dossier shows a pair that makes the label fall, among its incoming relations, the greatest betweenness first
+single-pair.shown {"first_listed_does_not": 33, "first_listed_of_several": 116, "only_incoming_relation": 91}
 # 4. one floor moved by one
 floors=4 label=cluster-coupling before=110 lost=0 gained=54
 floors=4 label=fan-in-hub before=153 lost=0 gained=101
@@ -48,8 +42,8 @@ removed=1% edges=59 label=potential-spof before=344 lost=4[0..43] gained=0[0..0]
 removed=1% edges=59 label=shared-api before=37 lost=0[0..1] gained=0[0..0]
 removed=1% edges=59 label=shared-resource before=46 lost=0[0..2] gained=0[0..0]
 removed=1% edges=59 label=transit-point before=246 lost=3[0..9] gained=2[0..6]
-removed=1% potential-spof single_pair_below_floor=true labelled=176 lost_share=0.025
-removed=1% potential-spof single_pair_below_floor=false labelled=168 lost_share=0.004
+removed=1% potential-spof single_pair_takes_label=true labelled=240 lost_share=0.021
+removed=1% potential-spof single_pair_takes_label=false labelled=104 lost_share=0.000
 removed=5% edges=292 label=cluster-coupling before=110 lost=6[3..14] gained=3[0..6]
 removed=5% edges=292 label=cycle-member before=52 lost=5[0..15] gained=0[0..0]
 removed=5% edges=292 label=fan-in-hub before=153 lost=9[3..13] gained=0[0..0]
@@ -58,8 +52,8 @@ removed=5% edges=292 label=potential-spof before=344 lost=22[7..55] gained=0[0..
 removed=5% edges=292 label=shared-api before=37 lost=1[0..3] gained=0[0..0]
 removed=5% edges=292 label=shared-resource before=46 lost=2[0..4] gained=0[0..0]
 removed=5% edges=292 label=transit-point before=246 lost=16[9..23] gained=8[2..13]
-removed=5% potential-spof single_pair_below_floor=true labelled=176 lost_share=0.113
-removed=5% potential-spof single_pair_below_floor=false labelled=168 lost_share=0.026
+removed=5% potential-spof single_pair_takes_label=true labelled=240 lost_share=0.100
+removed=5% potential-spof single_pair_takes_label=false labelled=104 lost_share=0.001
 removed=10% edges=583 label=cluster-coupling before=110 lost=13[9..20] gained=5[1..10]
 removed=10% edges=583 label=cycle-member before=52 lost=8[2..20] gained=0[0..0]
 removed=10% edges=583 label=fan-in-hub before=153 lost=17[9..22] gained=0[0..0]
@@ -68,17 +62,16 @@ removed=10% edges=583 label=potential-spof before=344 lost=50[19..82] gained=0[0
 removed=10% edges=583 label=shared-api before=37 lost=2[0..5] gained=0[0..0]
 removed=10% edges=583 label=shared-resource before=46 lost=4[1..8] gained=0[0..0]
 removed=10% edges=583 label=transit-point before=246 lost=31[19..39] gained=11[6..17]
-removed=10% potential-spof single_pair_below_floor=true labelled=176 lost_share=0.217
-removed=10% potential-spof single_pair_below_floor=false labelled=168 lost_share=0.066
+removed=10% potential-spof single_pair_takes_label=true labelled=240 lost_share=0.198
+removed=10% potential-spof single_pair_takes_label=false labelled=104 lost_share=0.016
 # 5b. the same 5 percent, by the margin a dossier shows today
-removed=5% radius_from=5 single_pair_below_floor=true labelled=23 lost_share=0.179
-removed=5% radius_from=5 single_pair_below_floor=false labelled=2 lost_share=0.110
-removed=5% radius_from=7 single_pair_below_floor=true labelled=14 lost_share=0.131
-removed=5% radius_from=7 single_pair_below_floor=false labelled=5 lost_share=0.000
-removed=5% radius_from=10 single_pair_below_floor=true labelled=50 lost_share=0.142
-removed=5% radius_from=10 single_pair_below_floor=false labelled=29 lost_share=0.068
-removed=5% radius_from=20 single_pair_below_floor=true labelled=89 lost_share=0.076
-removed=5% radius_from=20 single_pair_below_floor=false labelled=132 lost_share=0.017
+removed=5% radius_from=5 single_pair_takes_label=true labelled=25 lost_share=0.174
+removed=5% radius_from=7 single_pair_takes_label=true labelled=14 lost_share=0.131
+removed=5% radius_from=7 single_pair_takes_label=false labelled=5 lost_share=0.000
+removed=5% radius_from=10 single_pair_takes_label=true labelled=69 lost_share=0.131
+removed=5% radius_from=10 single_pair_takes_label=false labelled=10 lost_share=0.000
+removed=5% radius_from=20 single_pair_takes_label=true labelled=132 lost_share=0.067
+removed=5% radius_from=20 single_pair_takes_label=false labelled=89 lost_share=0.002
 # 6. concentration: the top 1 percent by direct dependents, and the labels they carry
 concentration targets=62 smallest_fan_in=12 fan-in-hub=62 potential-spof=27 shared-resource=5
 concentration.top=1 direct_dependents=673 share_of_pairs_percent=11.5

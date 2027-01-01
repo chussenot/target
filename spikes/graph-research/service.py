@@ -7,7 +7,8 @@
 `mise run bench` does.
 `refresh`: a stand-in catalog of this script whose first entity changes at every refresh, so that
 every refresh stores and analyses a new snapshot. MEMORY_MB 0 is no limit, and is the only value
-for a binary. `busy` adds two clients: one asks what-ifs with betweenness, the other lists
+for a binary. An image gets `--cpus THREADS`, a binary the whole machine: compare images with images.
+GR_ENV=NAME=VALUE is given to the container. `busy` adds two clients: one asks what-ifs with betweenness, the other lists
 targets and dossiers, without a pause. Peak: `VmHWM` of the process, and `memory.peak` of the
 cgroup for a container, which counts the page cache too.
 CATALOG.json: the entities of a catalog, one JSON object a line (`yaml2json.py`).
@@ -115,7 +116,7 @@ def refresh(program, catalog_file, threads, memory, mode, refreshes):
             os.chown(data, 65532, 65532); container = f"gr-service-{os.getpid()}"
             limit = ["--memory", f"{memory}m", "--memory-swap", f"{memory}m"] if int(memory) else []
             subprocess.run(["docker", "run", "-d", "--name", container, "--network", "host", "--read-only", "--cpus", threads, *limit,
-                            "-e", "TARGET_CATALOG_TOKEN=stand-in", "-v", f"{data}:/data", program[6:], *args], check=True, stdout=subprocess.DEVNULL)
+                            "-e", "TARGET_CATALOG_TOKEN=stand-in", *(["-e", os.environ["GR_ENV"]] if "GR_ENV" in os.environ else []), "-v", f"{data}:/data", program[6:], *args], check=True, stdout=subprocess.DEVNULL)
             inspect = lambda f: subprocess.run(["docker", "inspect", "-f", f, container], capture_output=True, text=True).stdout.strip()
             pid = int(inspect("{{.State.Pid}}")); alive = lambda: os.path.exists(f"/proc/{pid}/status")
             cgroup = "/sys/fs/cgroup" + open(f"/proc/{pid}/cgroup").read().split("::")[1].strip()
@@ -137,7 +138,7 @@ def refresh(program, catalog_file, threads, memory, mode, refreshes):
                     except OSError:
                         return
         try:
-            print(f"# {program} on {os.path.basename(catalog_file)}, --threads {threads}, memory limit {memory} MB, {mode}, a refresh one second after the other", flush=True)
+            print(f"# {program} on {os.path.basename(catalog_file)}, --threads {threads}, memory limit {memory} MB, {mode}, a refresh one second after the other" + (f", {os.environ['GR_ENV']}" if "GR_ENV" in os.environ else ""), flush=True)
             died = not wait_ready(port, alive); last = "never ready"
             if not died:
                 last = peaks(); print(f"first-snapshot {last}", flush=True)

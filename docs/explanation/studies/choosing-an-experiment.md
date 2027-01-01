@@ -52,7 +52,7 @@ The README of a package asks the first, after the draft was completed, reviewed 
 targets carry several labels that give one. `target proposal status` lists the proposals one by one and compares none. It reads files that hold the environment, the namespace, the kind and the
 selector: it can say "names the same workload as `<id>`". A proposal already answered is not a gap: the status shows its results, for this version or another.
 
-**4. Order.** None beyond the current sort. Sorting by blast radius gives one region twenty times ([Indicators and time](indicators-and-time.md)), which argues for reading the systems and owners, both sortable today. Netflix orders by
+**4. Order.** None beyond the current sort. Sorting by blast radius (an upper bound) gives one region twenty times ([Indicators and time](indicators-and-time.md)), which argues for reading the systems and owners, both sortable today. Netflix orders by
 traffic share, retries and the type of the dependency (§VII.A): no catalog holds them. No source read orders experiments by something a service catalog holds.
 
 **Other faults**, without a field:

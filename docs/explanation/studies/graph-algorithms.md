@@ -19,13 +19,13 @@ in the version given. Nothing was prototyped.
 
 ## Evidence
 
-**The five numbers**, on the worst shape that binds, `generated-large` at 50,000 entities, one thread (E4):
+**The five numbers**, on the worst shape that binds, one thread (E4): the filled real shape at 50,000 entities for time, `generated-large` for memory:
 
 | | H1, H2: betweenness | H5: the whole analysis | H4: reachability |
 |---|---|---|---|
-| 1. The phase | 399 ms | 1,018 ms | 128 MB more at the peak |
-| 2. Its share | 18 percent of `target targets` | 46 percent | 6 percent of the 2.24 GB of a refresh, per analysis held |
-| 3. The most it could save | 399 ms | 1,018 ms | about 0.4 GB for the three a refresh can hold |
+| 1. The phase | 561 ms | 1,114 ms | 128 MB more at the peak |
+| 2. Its share | 25 percent of `target targets` | 49 percent | 6 percent of the 2.24 GB of a refresh, per analysis held |
+| 3. The most it could save | 561 ms | 1,114 ms | about 0.4 GB for the three a refresh can hold |
 | 4. The budget unmet | none | none | none |
 | 5. The least that would meet it | nothing to meet | nothing to meet | nothing to meet |
 

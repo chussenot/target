@@ -6,7 +6,7 @@ use std::path::Path;
 use target_cli::store::{Selector, SnapshotStore};
 use target_core::analysis::Analysis;
 use target_core::config::AnalysisConfig;
-use target_core::model::{Content, Edge, Node};
+use target_core::model::{Content, Edge, EdgeClass, Node};
 
 type Held = BTreeMap<String, BTreeSet<&'static str>>;
 
@@ -51,10 +51,10 @@ fn main() {
 
     println!("# 2. one owner starts declaring: before, none of the dependencies its entities declare was in the catalog");
     let owner: BTreeMap<&str, &str> = real.nodes.iter().filter_map(|n| Some((n.id.as_str(), n.owner.as_deref()?))).collect();
-    let by_owner = |e: &Edge| owner.get(e.declared_by.as_str()).copied();
+    let by_owner = |e: &Edge| (!matches!(e.class, EdgeClass::Ownership | EdgeClass::Containment)).then(|| owner.get(e.declared_by.as_str()).copied()).flatten();
     let mut sizes = BTreeMap::<&str, usize>::new();
     for e in &real.edges { if let Some(o) = by_owner(e) { *sizes.entry(o).or_default() += 1; } }
-    println!("# edges={} with a known declaring owner={}, owners={}", real.edges.len(), sizes.values().sum::<usize>(), sizes.len());
+    println!("# dependency edges with a known declaring owner={}, owners={}", sizes.values().sum::<usize>(), sizes.len());
     let mut owners: Vec<_> = sizes.into_iter().collect();
     owners.sort_by_key(|(o, n)| (usize::MAX - n, *o));
     let mut elsewhere = Vec::new();

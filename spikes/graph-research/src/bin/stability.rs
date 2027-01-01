@@ -106,44 +106,61 @@ fn main() {
         spof.iter().filter(|(_, x)| span(x).0 >= 2 && span(x).1 < 2).count(),
         spof.iter().filter(|(_, x)| span(x).0 < 2 && span(x).1 >= 2).count());
 
-    println!("# 3. potential-spof: the blast radius left when the worst single declared pair is removed");
+    println!("# 3. potential-spof: the label when one declared pair is withdrawn, each pair in turn");
+    println!("# count: fewer than 5 dependents left; span: fewer than 2 systems and fewer than 2 owners left");
+    let declared: BTreeMap<&str, (Option<&str>, Option<&str>)> = content.nodes.iter()
+        .map(|n| (n.id.as_str(), (n.system.as_deref(), n.owner.as_deref()))).collect();
+    // The rule of the label: `(the count holds, the span holds)`.
+    let rule = |dependents: &[NodeIx]| {
+        let left: Vec<_> = dependents.iter().filter(|&&d| !p.is_masked(d)).map(|d| declared[p.node(*d).id.as_str()]).collect();
+        let systems: BTreeSet<_> = left.iter().filter_map(|x| x.0).collect();
+        let owners: BTreeSet<_> = left.iter().filter_map(|x| x.1).collect();
+        (left.len() >= 5, systems.len() >= 2 || owners.len() >= 2)
+    };
     let mut seen = vec![0u32; p.node_count()];
     let mut mark = 0;
-    let (mut one_pair, mut robust_floor, mut by_radius) = (0, 0, BTreeMap::<&str, (usize, usize)>::new());
     let mut single = BTreeMap::new();
-    let (mut shape, mut stay_on) = (BTreeMap::<(bool, &str), usize>::new(), [0usize; 2]);
+    let (mut by_radius, mut cause, mut shown) = (BTreeMap::<&str, [usize; 3]>::new(), BTreeMap::<&str, usize>::new(), BTreeMap::<&str, usize>::new());
     for (ix, x) in &spof {
         mark += 1;
         let all = dependents(p, *ix, None, &mut seen, mark);
+        assert_eq!(rule(&all), (true, true), "the rule of this program is the rule of the label");
         let inside: BTreeSet<NodeIx> = all.iter().copied().chain([*ix]).collect();
-        let mut least = usize::MAX;
+        let (mut count_falls, mut label_falls, mut ends) = (false, false, BTreeSet::new());
         for &v in &inside {
             for w in p.dependents(v).filter(|w| inside.contains(w)) {
                 mark += 1;
-                let left = dependents(p, *ix, Some((w, v)), &mut seen, mark);
-                least = least.min(left.iter().filter(|&&d| !p.is_masked(d)).count());
+                let (count, span) = rule(&dependents(p, *ix, Some((w, v)), &mut seen, mark));
+                count_falls |= !count;
+                label_falls |= !count || !span;
+                if !count || !span { ends.insert((w, v)); }
             }
         }
-        let fragile = least < 5;
-        if fragile { one_pair += 1 } else { robust_floor += 1 }
-        single.insert(p.node(*ix).id.clone(), fragile);
-        let direct = match x.fan_in.direct.len() { 0 | 1 => "0-1", 2..=4 => "2-4", _ => "5+" };
-        *shape.entry((fragile, direct)).or_default() += 1;
-        if fragile && x.blast_radius >= 10 { stay_on[usize::from(x.fan_in.direct.len() > 1)] += 1; }
-        let bucket = match x.blast_radius { 5 => "5", 6 => "6", 7..=9 => "7-9", 10..=19 => "10-19", _ => "20+" };
+        single.insert(p.node(*ix).id.clone(), label_falls);
+        let bucket = match x.blast_radius { 5 | 6 => "05-06", 7..=19 => "07-19", _ => "20+" };
         let entry = by_radius.entry(bucket).or_default();
-        entry.0 += 1;
-        entry.1 += usize::from(fragile);
+        entry[0] += 1;
+        entry[1] += usize::from(count_falls);
+        entry[2] += usize::from(label_falls);
+        *cause.entry(match (count_falls, label_falls) { (true, _) => "count", (_, true) => "span_only", _ => "stays" }).or_default() += 1;
+        if label_falls {
+            // What a dossier lists first: the incoming pair of the greatest betweenness, then by edge ids.
+            let mut listed: Vec<_> = p.incoming(*ix).iter().collect();
+            listed.sort_by(|a_, b_| {
+                let value = |q: &target_core::projection::PairIx| a.betweenness().pair(*q).map_or(0.0, |v| v.value);
+                value(b_).total_cmp(&value(a_)).then_with(|| p.edge_ids(**a_).cmp(p.edge_ids(**b_)))
+            });
+            let first = p.pair(*listed[0]);
+            let key = if !ends.contains(&(first.source, first.target)) { "first_listed_does_not" } else if listed.len() == 1 { "only_incoming_relation" } else { "first_listed_of_several" };
+            *shown.entry(key).or_default() += 1;
+        }
     }
-    println!("single-pair.potential-spof falls_below_floor={one_pair} stays={robust_floor}");
-    for (bucket, (all, fragile)) in by_radius {
-        println!("single-pair.radius={bucket} labelled={all} falls_below_floor={fragile}");
+    println!("single-pair.potential-spof {cause:?}");
+    for (bucket, [all, count, label]) in by_radius {
+        println!("single-pair.radius={bucket} labelled={all} count_falls={count} label_falls={label}");
     }
-
-    for ((fragile, direct), count) in shape {
-        println!("single-pair.direct_dependents={direct} falls_below_floor={fragile} labelled={count}");
-    }
-    println!("single-pair.radius_10_or_more falls_below_floor with_one_direct_dependent={} with_several={}", stay_on[0], stay_on[1]);
+    println!("# where the dossier shows a pair that makes the label fall, among its incoming relations, the greatest betweenness first");
+    println!("single-pair.shown {shown:?}");
 
     println!("# 4. one floor moved by one");
     let change = |name: &str, other: &Held| {
@@ -187,7 +204,7 @@ fn main() {
         for fragile in [true, false] {
             let group: Vec<&String> = single.iter().filter(|(_, f)| **f == fragile).map(|(id, _)| id).collect();
             let losses: usize = runs.iter().map(|(h, _)| group.iter().filter(|id| !h["potential-spof"].contains(**id)).count()).sum();
-            println!("removed={share}% potential-spof single_pair_below_floor={fragile} labelled={} lost_share={:.3}", group.len(), losses as f64 / (group.len().max(1) * runs.len()) as f64);
+            println!("removed={share}% potential-spof single_pair_takes_label={fragile} labelled={} lost_share={:.3}", group.len(), losses as f64 / (group.len().max(1) * runs.len()) as f64);
         }
     }
 
@@ -204,7 +221,7 @@ fn main() {
             let group: Vec<&String> = spof.iter().filter(|(ix, x)| x.blast_radius >= low && x.blast_radius <= high && single[&p.node(*ix).id] == fragile).map(|(ix, _)| &p.node(*ix).id).collect();
             if group.is_empty() { continue; }
             let losses: usize = runs.iter().map(|h| group.iter().filter(|id| !h["potential-spof"].contains(**id)).count()).sum();
-            println!("removed=5% radius_from={low} single_pair_below_floor={fragile} labelled={} lost_share={:.3}", group.len(), losses as f64 / (group.len() * runs.len()) as f64);
+            println!("removed=5% radius_from={low} single_pair_takes_label={fragile} labelled={} lost_share={:.3}", group.len(), losses as f64 / (group.len() * runs.len()) as f64);
         }
     }
 

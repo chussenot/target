@@ -29,7 +29,7 @@ such.
 **Matching a service to an entity.** A span carries `service.name`. An entity carries a name, a namespace, and perhaps an annotation that links it to its workload. Nothing makes them equal. A match on the name alone is a guess, of the
 kind a proposal marks `inferred`; only a key declared by the owner, or a table written by a person, is a fact. How many entities carry a key: **unavailable**, the fixture kept no annotation.
 
-**What can be compared.** Of the 5,831 stored dependency edges of the real catalog, 419 link two components, 588 consume or provide an API, and **4,824 have a resource at one end or both**. Only the first two kinds can match a call between two services: one edge, or the two API
+**What can be compared.** Of the 5,831 stored dependency edges of the real catalog ([`edges.txt`](declared-and-observed/edges.txt)), 419 link two components, 588 consume or provide an API, and **4,824 have a resource at one end or both**. Only the first two kinds can match a call between two services: one edge, or the two API
 edges between a consumer and a provider, read together. A resource shows in traces, when it does, as a client span without a service on the other side. So traces could speak of a sixth of what is declared, at best.
 
 **A message broker breaks the pair.** A producer and a consumer share no call: the trace, when it goes through, shows A to the broker and the broker to B. A catalog declares the topic as a resource or an API, the broker alone, or nothing. Only in the first case do both sides

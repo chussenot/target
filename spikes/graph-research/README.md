@@ -16,6 +16,8 @@ functions of `target-core` and `target-cli`.
 | `drafts.py` | what `proposal draft` answers for every labelled target |
 | `yaml2json.py` | the entities of a YAML catalog as the JSON the service reads |
 | `service.py` | `target serve` on a changing catalog: latency of the routes, duration and peak memory of refreshes, for a binary or in a container with a memory limit |
+| `more.py` | `target diff` at scale; the edges by class and kind; the first relation a dossier lists |
+| `run.sh` | the command behind every raw output of the studies |
 
 ```sh
 cargo build --release                      # glibc, the allocator of the system

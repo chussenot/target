@@ -1,0 +1,7 @@
+api-consumption component api 316
+api-provision api component 272
+infrastructure component resource 2666
+infrastructure resource resource 998
+technical component component 419
+technical resource component 1160
+total=5831 with_a_resource=4824 without=1007
