@@ -3,7 +3,7 @@ title: Deploy on Kubernetes
 description: Build the image, write an overlay on the kustomize base, bring the Secret from your secret store, and know what was not tested before you deploy.
 audience: users, maintainers
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Deploy on Kubernetes
@@ -70,8 +70,8 @@ Then configure the proxy of your Backstage towards the Service:
   the performance baseline measured. What to do about it is an open decision.
 - The NetworkPolicy is applied by the smoke test; whether a cluster enforces it was not tested.
   The proxy reaches the service over plain HTTP.
-- The memory limit of 1 Gi is room left, not a measured bound: the service was not measured
-  during a refresh.
+- The memory limit of 1 Gi is for 10,000 entities. It was not measured with the API definitions of a
+  real catalog: [what the sizes are based on](../reference/kubernetes-manifests.md#what-the-sizes-are-based-on).
 
 ## Details
 

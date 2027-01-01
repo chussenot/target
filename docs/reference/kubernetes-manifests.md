@@ -3,7 +3,7 @@ title: Kubernetes manifests
 description: Every setting of the kustomize base in deploy/kubernetes, which ones an overlay has to replace, and what the sizes are based on.
 audience: users, maintainers
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Kubernetes manifests
@@ -71,9 +71,16 @@ package is refused. To fill the directory, or to take it from another volume:
 
 The requests and limits are sized for 10,000 entities, from the
 [performance baseline](../explanation/studies/performance-baseline.md): the service holds 100 to
-220 MB there, and one ingest peaks at 290 MB as a command. The memory of a refresh inside the
-service, which keeps two analyses while it reads a third snapshot, was not measured: the limit
-leaves room for it and is not a measured bound.
+220 MB there, and one ingest peaks at 290 MB as a command. A refresh, which keeps two analyses while it reads a third snapshot, was measured
+later, with this image and under requests ([performance at scale](../explanation/studies/performance-at-scale.md)):
+
+| Entities | Peak memory | Limit |
+|---|---|---|
+| 10,000 | 449 MB | 1Gi, the value of the base |
+| 50,000 | 2.24 GB | 3Gi. With 1Gi the service is killed before its first snapshot |
+
+These are lower bounds: the generated catalogs hold stub API definitions, and a real one sends whole documents. Watch
+the memory of the pod over its first refreshes.
 
 The image and the smoke test: [Development harness](harness.md#the-image). To adapt the base:
 [Write a kustomize overlay](../how-to/write-a-kustomize-overlay.md). Why it is drawn this way:

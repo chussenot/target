@@ -3,7 +3,7 @@ title: Complete a draft and store it
 description: From a draft, printed by the command or copied from the plugin, to a complete and validated proposal in a file under review.
 audience: users
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Complete a draft and store it
@@ -14,6 +14,13 @@ Turn a draft into a proposal file that holds every fact, in a directory whose ch
 plugin saves or changes a proposal: you complete it in an editor.
 
 ## Before you start
+
+Two questions, to whoever runs the workload. An answer can make the experiment useless, and nothing is written yet:
+
+- **How many pods serve it?** One: its deletion interrupts the service until the pod is replaced. Add a pod first.
+- **Which of its dependents tolerate its absence?** None: a run that passes changes little, since each of them still requires the target.
+
+Then have:
 
 - The `target` binary on your path: [Install and build](install-and-build.md).
 - A git repository that keeps the proposals in one directory, `proposals` below. The proposal names a

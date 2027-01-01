@@ -22,8 +22,8 @@ take a proposals directory, optional and mounted read-only. The Litmus package:
 exported, run once on kind; not yet run by the operator. See "Experiment proposals, Phases 0 to 3" below.
 
 **A research task is at its gate.** The [graph research brief](../explanation/brief-graph-research.md) asked what would make TARGET better at finding structural
-risk, choosing an experiment and reading its result. Eight [studies](../explanation/studies/index.md) answer, and [gate 5](../explanation/reviews/gate-5.md) waits for the operator. Nothing of the
-product changed.
+risk, choosing an experiment and reading its result. Eight [studies](../explanation/studies/index.md) answer, and [gate 5](../explanation/reviews/gate-5.md) waits for the operator, but for its decision 3: the three
+documentation items are written. Nothing of the product changed.
 
 **A second change is open, [tools for agents](../explanation/brief-mcp.md)** (`agent-tools`), started on
 2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029
