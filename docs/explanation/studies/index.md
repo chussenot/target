@@ -38,6 +38,7 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [What a dependency means](what-a-dependency-means.md) | Study 1 of the [impact research brief](../brief-impact-research.md). Which declared dependencies would carry an outage, read from the roles of their two ends, and the four answers that settle most of the rest. |
 | [What an outage exposes](what-an-outage-exposes.md) | Study 2. The exposure under each reading, why the first rows of the list are not about outages, and the cheapest remedy. |
 | [Products and capabilities](products-and-capabilities.md) | Study 3. The exposure by the two levels of domains, and what TARGET cannot place and does not say. |
+| [Where it can break](where-it-can-break.md) | What can be predicted from the declared graph alone, how far a prediction holds, and the ten faults that would test most of them. |
 
 The raw runs of the performance baseline are committed beside its page, in
 `performance-baseline/`: [`bench.txt`](performance-baseline/bench.txt) is the recorded run,

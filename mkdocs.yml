@@ -232,6 +232,7 @@ nav:
           - explanation/studies/what-a-dependency-means.md
           - explanation/studies/what-an-outage-exposes.md
           - explanation/studies/products-and-capabilities.md
+          - explanation/studies/where-it-can-break.md
       - Gate reviews:
           - explanation/reviews/index.md
           - explanation/reviews/gate-1.md
