@@ -1,0 +1,28 @@
+[package]
+name = "graph-research-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "gr"
+path = "src/main.rs"
+
+[features]
+# The remedy priced by study 2: the same program with another allocator.
+mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+target-core = { path = "../../crates/target-core" }
+target-cli = { path = "../../crates/target-cli" }
+# The Brandes of the graph engine study, unchanged: R31 times both on one graph.
+graph-engine-spike = { path = "../graph-engine" }
+petgraph = "=0.8.3"
+rayon = "1.12"
+mimalloc = { version = "=0.1.48", default-features = false, optional = true }
+
+# As the workspace: the numbers must be those of the shipped profile.
+[profile.release]
+lto = "thin"
