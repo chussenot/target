@@ -10,6 +10,8 @@ updated: 2027-01-01
 
 The gate of the [research brief](../brief-graph-research.md), after its four phases. No production change was made.
 
+**Since.** The operator accepted decision 3 on 2027-01-01: S1, S2 and E3 are written. The other decisions are open.
+
 **The answer.** One addition to the code is worth considering, and it waits for a real run: a result records **how many pods were ready** before it. The rest is a few sentences of documentation and one line of a
 status. Nothing is P0. No algorithm is worth changing: the analysis takes 24 ms on the real catalog and under a
 second at 50,000 entities. What holds TARGET back is not in the code: **no experiment has been run by the operator, and no series of snapshots is kept.**
