@@ -1,0 +1,14 @@
+# default: 6524 entities, 17518 canonical edges
+shape nodes=6271 unmasked=6183 edges=5830 pairs=5830 cycles=8 largest_cycle=19 islands=2434 visited_nodes=33661 visited_edges=43276 n_times_m=36559930
+default.no-edge count=2164
+default.both-in-and-out count=506
+default.betweenness targets=6183 above_zero=374 at_least_5=246 largest=4869.5 top_percent_rank=310 value_at_that_rank=1.63333333333
+default.blast-radius at_least_5=553 of_which_5_or_6=85 largest=1165
+default.concentration top_1_percent_nodes=63 their_incoming_pairs=2667 of=5830 percent=45.7
+# libraries-kept: 6524 entities, 17518 canonical edges
+shape nodes=6271 unmasked=6271 edges=5830 pairs=5830 cycles=8 largest_cycle=19 islands=2434 visited_nodes=34038 visited_edges=43722 n_times_m=36559930
+libraries-kept.no-edge count=2164
+libraries-kept.both-in-and-out count=506
+libraries-kept.betweenness targets=6271 above_zero=375 at_least_5=247 largest=5246.33333333 top_percent_rank=314 value_at_that_rank=1.5
+libraries-kept.blast-radius at_least_5=561 of_which_5_or_6=83 largest=1166
+libraries-kept.concentration top_1_percent_nodes=63 their_incoming_pairs=2667 of=5830 percent=45.7

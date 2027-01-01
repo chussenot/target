@@ -1,0 +1,16 @@
+## dense-50k
+# one process; each phase 1 runs; peak is the high-water mark during the phase, everything before it still held
+load min_ms=793.9 max_ms=793.9 runs=1 rss_before_kb=2596 peak_rss_kb=621044
+projection min_ms=263.7 max_ms=263.7 runs=1 rss_before_kb=270808 peak_rss_kb=377200
+shape nodes=50000 unmasked=50000 edges=200000 pairs=198187 cycles=1 largest_cycle=10127 islands=1680 visited_nodes=605288000 visited_edges=1965007992 n_times_m=9909350000
+structure min_ms=41.3 max_ms=41.3 runs=1 rss_before_kb=380936 peak_rss_kb=381180
+closures min_ms=306.4 max_ms=306.4 runs=1 rss_before_kb=381180 peak_rss_kb=483028
+betweenness.threads=1 min_ms=63649.4 max_ms=63649.4 runs=1 rss_before_kb=383796 peak_rss_kb=404736
+betweenness.threads=2 min_ms=32790.5 max_ms=32790.5 runs=1 rss_before_kb=386404 peak_rss_kb=525520
+betweenness.threads=4 min_ms=16612.0 max_ms=16612.0 runs=1 rss_before_kb=377908 peak_rss_kb=528148
+whole.threads=1 min_ms=65240.0 max_ms=65240.0 runs=1 rss_before_kb=378196 peak_rss_kb=883396
+whole.threads=2 min_ms=43535.9 max_ms=43535.9 runs=1 rss_before_kb=883396 peak_rss_kb=1370600
+whole.threads=4 min_ms=17061.1 max_ms=17061.1 runs=1 rss_before_kb=1233440 peak_rss_kb=1507628
+whatif.no-betweenness min_ms=856.9 max_ms=856.9 runs=1 rss_before_kb=1237888 peak_rss_kb=1448372
+whatif.betweenness.threads=1 min_ms=63747.0 max_ms=63747.0 runs=1 rss_before_kb=1435480 peak_rss_kb=1459780
+whatif.betweenness.threads=4 min_ms=22060.6 max_ms=22060.6 runs=1 rss_before_kb=1432520 peak_rss_kb=1828016

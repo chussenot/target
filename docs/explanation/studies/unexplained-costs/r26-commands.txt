@@ -1,0 +1,45 @@
+## large-10k image
+# $S/target-image on $S/large-10k: resource:default/db-00001; load 2.00
+ingest min_ms=1289.4 max_ms=1302.6 peak_rss_kb=257036 output_bytes=432 sha256=df915f047147
+coverage min_ms=359.4 max_ms=360.4 peak_rss_kb=103524 output_bytes=1914735 sha256=2e88fe9e26ba
+targets.threads=1 min_ms=638.7 max_ms=659.7 peak_rss_kb=108308 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=2 min_ms=724.4 max_ms=745.2 peak_rss_kb=108332 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=4 min_ms=720.2 max_ms=757.4 peak_rss_kb=108328 output_bytes=21137933 sha256=3a6caec5a387
+whatif min_ms=650.9 max_ms=674.3 peak_rss_kb=107384 output_bytes=287154 sha256=a616b1c47478
+whatif.recompute-betweenness min_ms=809.3 max_ms=832.4 peak_rss_kb=110728 output_bytes=7274369 sha256=e01dc143ea09
+## large-10k glibc
+# $S/bin/target-glibc on $S/large-10k: resource:default/db-00001; load 2.10
+ingest min_ms=941.0 max_ms=959.4 peak_rss_kb=289452 output_bytes=432 sha256=88687883bdf4
+coverage min_ms=188.4 max_ms=196.4 peak_rss_kb=103536 output_bytes=1914735 sha256=2e88fe9e26ba
+targets.threads=1 min_ms=353.3 max_ms=361.2 peak_rss_kb=140148 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=2 min_ms=344.4 max_ms=350.9 peak_rss_kb=147752 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=4 min_ms=324.3 max_ms=329.8 peak_rss_kb=149164 output_bytes=21137933 sha256=3a6caec5a387
+whatif min_ms=316.2 max_ms=325.4 peak_rss_kb=124320 output_bytes=287154 sha256=a616b1c47478
+whatif.recompute-betweenness min_ms=347.0 max_ms=360.7 peak_rss_kb=142448 output_bytes=7274369 sha256=e01dc143ea09
+## large-10k musl
+# $S/bin/target-musl on $S/large-10k: resource:default/db-00001; load 2.15
+ingest min_ms=1300.4 max_ms=1317.3 peak_rss_kb=256668 output_bytes=432 sha256=b074825f27e6
+coverage min_ms=363.4 max_ms=366.7 peak_rss_kb=103620 output_bytes=1914735 sha256=2e88fe9e26ba
+targets.threads=1 min_ms=651.5 max_ms=661.1 peak_rss_kb=108252 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=2 min_ms=712.4 max_ms=724.8 peak_rss_kb=108364 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=4 min_ms=720.0 max_ms=733.9 peak_rss_kb=108580 output_bytes=21137933 sha256=3a6caec5a387
+whatif min_ms=647.1 max_ms=665.7 peak_rss_kb=107360 output_bytes=287154 sha256=a616b1c47478
+whatif.recompute-betweenness min_ms=820.1 max_ms=854.7 peak_rss_kb=110512 output_bytes=7274369 sha256=e01dc143ea09
+## large-10k glibc-mi
+# $S/bin/target-glibc-mi on $S/large-10k: resource:default/db-00001; load 2.06
+ingest min_ms=734.7 max_ms=748.3 peak_rss_kb=291688 output_bytes=432 sha256=8f49fa7cfbe4
+coverage min_ms=164.2 max_ms=168.1 peak_rss_kb=132316 output_bytes=1914735 sha256=2e88fe9e26ba
+targets.threads=1 min_ms=292.0 max_ms=302.9 peak_rss_kb=198780 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=2 min_ms=268.3 max_ms=277.1 peak_rss_kb=217028 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=4 min_ms=251.7 max_ms=263.2 peak_rss_kb=223240 output_bytes=21137933 sha256=3a6caec5a387
+whatif min_ms=242.0 max_ms=246.1 peak_rss_kb=198420 output_bytes=287154 sha256=a616b1c47478
+whatif.recompute-betweenness min_ms=270.2 max_ms=287.8 peak_rss_kb=208824 output_bytes=7274369 sha256=e01dc143ea09
+## large-10k musl-mi
+# $S/bin/target-musl-mi on $S/large-10k: resource:default/db-00001; load 1.90
+ingest min_ms=996.6 max_ms=1034.7 peak_rss_kb=288508 output_bytes=432 sha256=f5ba67b339d2
+coverage min_ms=266.0 max_ms=270.0 peak_rss_kb=129236 output_bytes=1914735 sha256=2e88fe9e26ba
+targets.threads=1 min_ms=523.3 max_ms=538.3 peak_rss_kb=195440 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=2 min_ms=497.2 max_ms=509.5 peak_rss_kb=211848 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=4 min_ms=481.2 max_ms=488.4 peak_rss_kb=220068 output_bytes=21137933 sha256=3a6caec5a387
+whatif min_ms=311.9 max_ms=320.9 peak_rss_kb=185136 output_bytes=287154 sha256=a616b1c47478
+whatif.recompute-betweenness min_ms=396.9 max_ms=406.4 peak_rss_kb=211888 output_bytes=7274369 sha256=e01dc143ea09

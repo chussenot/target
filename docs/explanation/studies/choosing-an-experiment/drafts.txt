@@ -1,0 +1,15 @@
+labelled targets=693
+by kind api draft 36
+by kind api refusal:cycle-member 5
+by kind api refusal:label-not-supported 46
+by kind api refusal:multi-provider-api 1
+by kind component draft 151
+by kind component refusal:cycle-member 8
+by kind component refusal:label-not-supported 134
+by kind resource refusal:label-not-supported 16
+by kind resource refusal:resource-without-hints 296
+drafts=187 distinct entities deleted from=151 entities named by several drafts=36
+drafts of a potential-spof=98
+targets that carry several of the three labels of a component draft=94
+declared dependents that are components, per draft of a potential-spof: {0: 1, 25: 3, 50: 5, 75: 9, 90: 11, 100: 28}
+none: 0 1: 6 2 to 5: 44 6 to 20: 46 more than 20: 2

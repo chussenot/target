@@ -3,7 +3,7 @@ title: Status
 description: Where the work stands. Updated at the end of every session.
 audience: everyone
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Status
@@ -20,6 +20,10 @@ are built, with five commands, `target proposal draft`, `validate`, `export` and
 `results`: the dossier panel of the plugin shows the draft, the stored proposals, their packages and their results. The manifests
 take a proposals directory, optional and mounted read-only. The Litmus package:
 exported, run once on kind; not yet run by the operator. See "Experiment proposals, Phases 0 to 3" below.
+
+**A research task is at its gate.** The [graph research brief](../explanation/brief-graph-research.md) asked what would make TARGET better at finding structural
+risk, choosing an experiment and reading its result. Eight [studies](../explanation/studies/index.md) answer, and [gate 5](../explanation/reviews/gate-5.md) waits for the operator. Nothing of the
+product changed.
 
 **A second change is open, [tools for agents](../explanation/brief-mcp.md)** (`agent-tools`), started on
 2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029

@@ -3,7 +3,7 @@ title: Studies
 description: The research spikes of brief §13 and the measurements, each with its question, method, evidence and answer.
 audience: contributors
 status: active
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Studies
@@ -27,6 +27,14 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [Proposal contract mechanics](proposal-contract-mechanics.md) | Questions 10 to 12 of the change brief §13 and the sharing of canonical JSON (§5.1): writing YAML with serde-saphyr 3.2.0, generating the JSON Schema, enforcing the crate dependency rule in check. |
 | [Workload hints and downloads](workload-hints-and-downloads.md) | What the Kubernetes annotations mean on Backstage 1.58.0 and the rule that reads them, what a snapshot keeps of them in `raw`, and how a package is downloaded through the proxy over GET. |
 | [Actions Registry and MCP](actions-registry-and-mcp.md) | Phase 1 of the agent-tools change: how Backstage 1.58.0 registers actions, serves them over MCP and authorizes the caller, and how large the answers of TARGET are for an agent. |
+| [Performance at scale](performance-at-scale.md) | Study 1 of the [research brief](../brief-graph-research.md). Time and memory on the real shape and at 50,000 entities, against the research budgets: none is unmet, and the service needs 3 Gi there. |
+| [Unexplained costs](unexplained-costs.md) | Study 2. The measured causes of R26, R31 and R32, and the price of each remedy. |
+| [Graph algorithms](graph-algorithms.md) | Study 3. Why no published technique is worth a prototype. |
+| [Label stability](label-stability.md) | Study 4. How far each label is from its threshold, and the half of the "Potential SPOF" that rests on one declared relation. |
+| [Indicators and time](indicators-and-time.md) | Study 5. No new structural indicator passes, and what misleads a comparison over time. |
+| [Choosing an experiment](choosing-an-experiment.md) | Study 6. What the drafts of the real catalog are, and what should stop one. |
+| [Reading an experiment](reading-an-experiment.md) | Study 7. The one fact a person could add to a result, and the load. |
+| [Declared and observed](declared-and-observed.md) | Study 8, on paper. What traces could say of the catalog, and the count that would settle it. |
 
 The raw runs of the performance baseline are committed beside its page, in
 `performance-baseline/`: [`bench.txt`](performance-baseline/bench.txt) is the recorded run,

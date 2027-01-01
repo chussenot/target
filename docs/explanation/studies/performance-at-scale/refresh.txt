@@ -1,0 +1,107 @@
+# $S/bin/target-glibc on real.json, --threads 2, memory limit 0 MB, idle, a refresh one second after the other
+first-snapshot rss_kb=158792 peak_rss_kb=161084
+refreshes done=10 duration_ms=[414, 381, 394, 388, 372, 358, 587, 521, 352, 363] requests_answered=0 requests_refused=0
+end rss_kb=303304 peak_rss_kb=303304
+# image:target:0.3.1 on real.json, --threads 2, memory limit 1024 MB, idle, a refresh one second after the other
+first-snapshot rss_kb=42420 peak_rss_kb=138044
+refreshes done=10 duration_ms=[731, 757, 731, 701, 718, 743, 737, 741, 762, 764] requests_answered=0 requests_refused=0
+end rss_kb=122216 peak_rss_kb=200036
+container oom_killed=false exit=0 status=running
+# $S/bin/target-glibc on real.json, --threads 2, memory limit 0 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=158452 peak_rss_kb=160568
+refreshes done=10 duration_ms=[554, 542, 568, 491, 542, 498, 521, 534, 428, 473] requests_answered=1688 requests_refused=0
+requests p50_ms=8.4 p95_ms=41.1 max_ms=72.8
+end rss_kb=615644 peak_rss_kb=615644
+# image:target:0.3.1 on real.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=42704 peak_rss_kb=138364
+refreshes done=10 duration_ms=[780, 4451, 4027, 4099, 3899, 3818, 3881, 3937, 3770, 3812] requests_answered=757 requests_refused=0
+requests p50_ms=76.2 p95_ms=433.8 max_ms=564.3
+end rss_kb=139532 peak_rss_kb=221816
+container oom_killed=false exit=0 status=running
+# $S/bin/target-glibc on large-10k.json, --threads 2, memory limit 0 MB, idle, a refresh one second after the other
+first-snapshot rss_kb=323064 peak_rss_kb=323064
+refreshes done=10 duration_ms=[861, 769, 774, 792, 786, 773, 803, 828, 875, 911] requests_answered=0 requests_refused=0
+end rss_kb=527988 peak_rss_kb=586032
+# image:target:0.3.1 on large-10k.json, --threads 2, memory limit 1024 MB, idle, a refresh one second after the other
+first-snapshot rss_kb=81112 peak_rss_kb=261056
+refreshes done=10 duration_ms=[1530, 1491, 1584, 1520, 1587, 1529, 1474, 1487, 1520, 1492] requests_answered=0 requests_refused=0
+end rss_kb=263604 peak_rss_kb=393832
+container oom_killed=false exit=0 status=running
+# $S/bin/target-glibc on large-10k.json, --threads 2, memory limit 0 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=312432 peak_rss_kb=315744
+refreshes done=10 duration_ms=[904, 893, 897, 888, 933, 883, 883, 880, 907, 900] requests_answered=663 requests_refused=0
+requests p50_ms=18.6 p95_ms=130.9 max_ms=191.2
+end rss_kb=878808 peak_rss_kb=947428
+# image:target:0.3.1 on large-10k.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=79496 peak_rss_kb=260908
+refreshes done=10 duration_ms=[1460, 7965, 8036, 8840, 8895, 8407, 9434, 8630, 8879, 9119] requests_answered=517 requests_refused=0
+requests p50_ms=208.3 p95_ms=1370.1 max_ms=1755.8
+end rss_kb=255680 peak_rss_kb=448524
+container oom_killed=false exit=0 status=running
+# image:target:0.3.1 on real-50k.json, --threads 2, memory limit 0 MB, idle, a refresh one second after the other
+first-snapshot rss_kb=226412 peak_rss_kb=731156
+refreshes done=6 duration_ms=[4958, 4733, 4830, 4838, 4680, 4739] requests_answered=0 requests_refused=0
+end rss_kb=474428 peak_rss_kb=1153128
+container oom_killed=false exit=0 status=running
+# image:target:0.3.1 on real-50k.json, --threads 2, memory limit 0 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=226392 peak_rss_kb=731052
+refreshes done=6 duration_ms=[4738, 23811, 26103, 27008, 27010, 26799] requests_answered=302 requests_refused=0
+requests p50_ms=690.9 p95_ms=4241.8 max_ms=5039.9
+end rss_kb=740028 peak_rss_kb=1299916
+container oom_killed=false exit=0 status=running
+# $S/bin/target-glibc on real-50k.json, --threads 2, memory limit 0 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=876232 peak_rss_kb=890340
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49540)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "spikes/graph-research/service.py", line 106, in do_GET
+    self.wfile.write(body)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+refreshes done=6 duration_ms=[2958, 2892, 3095, 3215, 3207, 3140] requests_answered=324 requests_refused=0
+requests p50_ms=80.7 p95_ms=522.6 max_ms=711.2
+end rss_kb=2308352 peak_rss_kb=2479560
+# image:target:0.3.1 on large-50k.json, --threads 2, memory limit 0 MB, idle, a refresh one second after the other
+first-snapshot rss_kb=353752 peak_rss_kb=1263916
+refreshes done=6 duration_ms=[8925, 8543, 8627, 8973, 8947, 9114] requests_answered=0 requests_refused=0
+end rss_kb=771968 peak_rss_kb=1925120
+container oom_killed=false exit=0 status=running
+# image:target:0.3.1 on large-50k.json, --threads 2, memory limit 0 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=352828 peak_rss_kb=1263636
+refreshes done=6 duration_ms=[9564, 46263, 47892, 55419, 53421, 51139] requests_answered=303 requests_refused=0
+requests p50_ms=1114.2 p95_ms=8731.6 max_ms=10362.6
+end rss_kb=1110920 peak_rss_kb=2239784
+container oom_killed=false exit=0 status=running
+# $S/bin/target-glibc on large-50k.json, --threads 2, memory limit 0 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=1462180 peak_rss_kb=1469804
+refreshes done=6 duration_ms=[5452, 5441, 6148, 6253, 6471, 6209] requests_answered=286 requests_refused=0
+requests p50_ms=128.6 p95_ms=1388.0 max_ms=1827.2
+end rss_kb=3886640 peak_rss_kb=4134144
+# image:target:0.3.1 on large-50k.json, --threads 2, memory limit 1024 MB, idle, a refresh one second after the other
+refreshes done=0 duration_ms=[] requests_answered=0 requests_refused=0
+KILLED at never ready
+container oom_killed=true exit=137 status=exited
+{"timestamp":"2027-01-01T01:57:31.443253Z","level":"INFO","message":"listening","address":"127.0.0.1:50225","token_required":false,"refresh":true,"proposals_directory":false,"allowed_environments":0,"target":"target_cli::serve"}
+{"timestamp":"2027-01-01T01:57:31.443308Z","level":"INFO","message":"the catalog is read again on an interval","interval_ms":1000,"collapse_threshold_percent":50,"retention":30,"target":"target_cli::serve"}
+{"timestamp":"2027-01-01T01:57:31.443460Z","level":"INFO","message":"the data directory holds no snapshot: not ready","target":"target_cli::serve"}
+
+DONE
