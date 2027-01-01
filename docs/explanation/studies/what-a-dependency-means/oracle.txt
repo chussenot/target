@@ -1,0 +1,1 @@
+oracle: the blast radius of TARGET, id for id, on 6183 targets

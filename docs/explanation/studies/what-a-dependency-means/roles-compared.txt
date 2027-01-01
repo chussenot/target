@@ -1,0 +1,20 @@
+## the table as committed
+edges: carries=1523 does-not-carry=1286 unknown=3021
+scenarios=950 exposures with_unknown=13059 without=10741 scenarios_the_same_with_and_without=675 exposing_another_domain with_unknown=167 without=129
+first resource-0645[resource-type-4]=173 resource-1250[resource-type-3]=173 resource-2047[resource-type-4]=173 resource-3356[resource-type-3]=173 resource-4069[resource-type-4]=173 resource-0646[resource-type-4]=171
+## roles: guesses
+edges: carries=1885 does-not-carry=1289 unknown=2656
+scenarios=948 exposures with_unknown=12961 without=11764 scenarios_the_same_with_and_without=753 exposing_another_domain with_unknown=163 without=130
+first resource-0645[resource-type-4]=173 resource-1250[resource-type-3]=173 resource-2047[resource-type-4]=173 resource-3356[resource-type-3]=173 resource-4069[resource-type-4]=173 resource-0646[resource-type-4]=171
+## roles: none
+edges: carries=841 does-not-carry=0 unknown=4989
+scenarios=1727 exposures with_unknown=25991 without=3758 scenarios_the_same_with_and_without=274 exposing_another_domain with_unknown=281 without=71
+first component-0368[component-type-6]=1165 component-0412[component-type-6]=1165 component-0602[component-type-6]=1165 component-1856[component-type-6]=1165 resource-1250[resource-type-3]=176 resource-3356[resource-type-3]=176
+## roles: three, and every edge of an installation carries
+edges: carries=4394 does-not-carry=1286 unknown=150
+scenarios=950 exposures with_unknown=13059 without=12845 scenarios_the_same_with_and_without=927 exposing_another_domain with_unknown=167 without=162
+first resource-0645[resource-type-4]=173 resource-1250[resource-type-3]=173 resource-2047[resource-type-4]=173 resource-3356[resource-type-3]=173 resource-4069[resource-type-4]=173 resource-0646[resource-type-4]=171
+## roles: three, and every edge of an installation does-not-carry
+edges: carries=1936 does-not-carry=3744 unknown=150
+scenarios=950 exposures with_unknown=12124 without=11910 scenarios_the_same_with_and_without=927 exposing_another_domain with_unknown=145 without=140
+first resource-0645[resource-type-4]=166 resource-0646[resource-type-4]=166 resource-1250[resource-type-3]=166 resource-2047[resource-type-4]=166 resource-2765[resource-type-3]=166 resource-2813[resource-type-4]=166

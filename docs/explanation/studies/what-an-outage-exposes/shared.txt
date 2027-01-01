@@ -1,0 +1,33 @@
+# Resources that expose two domains or more, and by which way; then two systems or more
+today domains: total=188
+  1 required directly: 8 {"database": 1, "resource-type-1": 6, "resource-type-3": 1}
+  2 through components and installations: 41 {"resource-type-1": 36, "resource-type-3": 2, "resource-type-4": 3}
+  3 only through an API: 139 {"database": 1, "resource-type-1": 69, "resource-type-19": 1, "resource-type-3": 13, "resource-type-4": 53, "resource-type-7": 2}
+today systems: total=235
+  1 required directly: 26 {"database": 6, "resource-type-1": 6, "resource-type-17": 5, "resource-type-21": 1, "resource-type-22": 1, "resource-type-3": 4, "resource-type-4": 3}
+  2 through components and installations: 63 {"database": 1, "resource-type-1": 47, "resource-type-17": 2, "resource-type-19": 1, "resource-type-23": 1, "resource-type-3": 7, "resource-type-4": 4}
+  3 only through an API: 146 {"database": 5, "resource-type-1": 72, "resource-type-19": 1, "resource-type-3": 11, "resource-type-4": 55, "resource-type-7": 2}
+with-unknown domains: total=77
+  1 required directly: 2 {"database": 1, "resource-type-3": 1}
+  2 through components and installations: 5 {"resource-type-3": 2, "resource-type-4": 3}
+  3 only through an API: 70 {"database": 1, "resource-type-19": 1, "resource-type-3": 13, "resource-type-4": 53, "resource-type-7": 2}
+with-unknown systems: total=110
+  1 required directly: 19 {"database": 6, "resource-type-17": 5, "resource-type-21": 1, "resource-type-22": 1, "resource-type-3": 3, "resource-type-4": 3}
+  2 through components and installations: 17 {"database": 1, "resource-type-17": 2, "resource-type-19": 1, "resource-type-23": 1, "resource-type-3": 8, "resource-type-4": 4}
+  3 only through an API: 74 {"database": 5, "resource-type-19": 1, "resource-type-3": 11, "resource-type-4": 55, "resource-type-7": 2}
+without-unknown domains: total=52
+  1 required directly: 2 {"database": 1, "resource-type-3": 1}
+  2 through components and installations: 5 {"resource-type-3": 2, "resource-type-4": 3}
+  3 only through an API: 45 {"database": 1, "resource-type-3": 7, "resource-type-4": 35, "resource-type-7": 2}
+without-unknown systems: total=78
+  1 required directly: 17 {"database": 6, "resource-type-17": 5, "resource-type-21": 1, "resource-type-3": 2, "resource-type-4": 3}
+  2 through components and installations: 14 {"database": 1, "resource-type-17": 2, "resource-type-3": 7, "resource-type-4": 4}
+  3 only through an API: 47 {"database": 5, "resource-type-3": 5, "resource-type-4": 35, "resource-type-7": 2}
+carries domains: total=52
+  1 required directly: 2 {"database": 1, "resource-type-3": 1}
+  2 through components and installations: 5 {"resource-type-3": 2, "resource-type-4": 3}
+  3 only through an API: 45 {"database": 1, "resource-type-3": 7, "resource-type-4": 35, "resource-type-7": 2}
+carries systems: total=78
+  1 required directly: 17 {"database": 6, "resource-type-17": 5, "resource-type-21": 1, "resource-type-3": 2, "resource-type-4": 3}
+  2 through components and installations: 14 {"database": 1, "resource-type-17": 2, "resource-type-3": 7, "resource-type-4": 4}
+  3 only through an API: 47 {"database": 5, "resource-type-3": 5, "resource-type-4": 35, "resource-type-7": 2}

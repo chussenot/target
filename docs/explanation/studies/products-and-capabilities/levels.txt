@@ -1,0 +1,29 @@
+## by scenario and reading; A, B and C: what is removed serves, or may
+scenario	reading	scenarios	expose_something	another_domain	another_upper_domain	exposures	no_system	system_without_domain
+A	today	597	597	84	83	8434	310	678
+A	with-unknown	597	566	84	83	7859	206	666
+A	carries	597	402	55	54	5657	166	470
+B	today	251	251	50	43	7744	113	750
+B	with-unknown	251	251	50	43	3116	113	518
+B	carries	251	239	41	37	3003	113	515
+C	today	102	102	33	31	2084	60	368
+C	with-unknown	102	102	33	31	2084	60	368
+C	carries	102	102	33	31	2081	60	368
+D-system	today	67	67	58	58	2389	69	202
+D-system	with-unknown	67	67	58	58	2378	61	202
+D-system	carries	67	41	39	39	1042	31	107
+D-owner	today	45	45	41	41	2045	138	186
+D-owner	with-unknown	45	45	41	41	1967	84	186
+D-owner	carries	45	30	26	26	872	32	105
+D-type	today	14	14	11	11	3102	276	326
+D-type	with-unknown	14	12	9	9	2728	107	319
+D-type	carries	14	7	5	5	887	33	161
+## one entity that serves, unknown counted
+scenarios 950 expose another domain 167 of which the removed entity has no domain 16
+other domains: scenarios {1: 74, 2: 25, 3: 15, 4: 1, 5: 2, 8: 33, 10: 1, 11: 1, 12: 15}
+other upper domains: scenarios {0: 10, 1: 89, 2: 13, 3: 5, 4: 33, 5: 1, 6: 16}
+something exposed has no domain 262 nothing exposed has one 159
+## what TARGET counts today, every entity that something requires
+targets 1727 the counts by domain leave dependents out 487 leave all of them out 283
+exposures 25991 {'both serve, or may': 13059, 'removed does not serve': 7729, 'removed serves, or may; exposed does not': 5203}
+two readings that differ for something that serves: 0 (without the unknown, and carrying only)

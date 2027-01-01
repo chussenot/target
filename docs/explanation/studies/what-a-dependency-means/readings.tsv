@@ -1,0 +1,27 @@
+source_kind	source_role	class	target_role	reading	edges	reason	who_can_confirm
+api	runtime	api-provision	build	carries	1	a library is code inside its consumer: what it requires, the consumer requires (ADR 0010)	the owner of the source
+api	runtime	api-provision	runtime	carries	271	an interface is served by its provider	the owner of the source
+component	build	api-consumption	runtime	carries	4	a library is code inside its consumer: what it requires, the consumer requires (ADR 0010)	the owner of the source
+component	build	infrastructure	deployment	unknown	3	it requires what installs it: what it uses while it runs may be behind, or not	the team that owns the deployment tool
+component	build	infrastructure	runtime	carries	1	a library is code inside its consumer: what it requires, the consumer requires (ADR 0010)	the owner of the source
+component	build	technical	runtime	carries	2	a library is code inside its consumer: what it requires, the consumer requires (ADR 0010)	the owner of the source
+component	runtime	api-consumption	runtime	carries	308	the consumer requires the interface. That it waits for an answer is not said	the owner of the source
+component	runtime	infrastructure	deployment	unknown	1566	it requires what installs it: what it uses while it runs may be behind, or not	the team that owns the deployment tool
+component	runtime	infrastructure	runtime	carries	574	one thing that serves requires another that serves	the owner of the source
+component	runtime	infrastructure	tracking	does-not-carry	2	a record of work neither runs nor serves	settled by the role
+component	runtime	infrastructure	unknown	unknown	450	the role of an end is not known	the operator, by giving the role of the type
+component	runtime	technical	build	carries	20	a library is code inside its consumer: what it requires, the consumer requires (ADR 0010)	the owner of the source
+component	runtime	technical	runtime	carries	342	one thing that serves requires another that serves	the owner of the source
+component	runtime	technical	unknown	unknown	46	the role of an end is not known	the operator, by giving the role of the type
+component	unknown	api-consumption	runtime	unknown	3	the role of an end is not known	the operator, by giving the role of the type
+component	unknown	infrastructure	deployment	unknown	45	the role of an end is not known	the operator, by giving the role of the type
+component	unknown	infrastructure	runtime	unknown	25	the role of an end is not known	the operator, by giving the role of the type
+component	unknown	technical	build	unknown	1	the role of an end is not known	the operator, by giving the role of the type
+component	unknown	technical	runtime	unknown	1	the role of an end is not known	the operator, by giving the role of the type
+component	unknown	technical	unknown	unknown	7	the role of an end is not known	the operator, by giving the role of the type
+resource	deployment	infrastructure	runtime	unknown	575	it says what an installation requires, not what the installed thing uses while it runs	the team that owns the deployment tool
+resource	runtime	infrastructure	deployment	unknown	271	a resource requires what installs it, which is silent on what else uses the resource	the team that owns the deployment tool
+resource	tracking	infrastructure	tracking	does-not-carry	127	a record of work neither runs nor serves	settled by the role
+resource	unknown	infrastructure	unknown	unknown	25	the role of an end is not known	the operator, by giving the role of the type
+resource	unknown	technical	unknown	unknown	3	the role of an end is not known	the operator, by giving the role of the type
+resource	verification	technical	unknown	does-not-carry	1157	a test serves nobody: its own absence is no outage	settled by the role

@@ -167,6 +167,7 @@ nav:
       - "Change brief: experiment proposals": explanation/brief-experiment-proposals.md
       - "Change brief: tools for agents": explanation/brief-mcp.md
       - "Research brief: graph analysis and experiments": explanation/brief-graph-research.md
+      - "Research brief: from dependencies to product impact": explanation/brief-impact-research.md
       - Architecture: explanation/architecture.md
       - Risk register: explanation/risks.md
       - Decisions:
@@ -228,6 +229,9 @@ nav:
           - explanation/studies/choosing-an-experiment.md
           - explanation/studies/reading-an-experiment.md
           - explanation/studies/declared-and-observed.md
+          - explanation/studies/what-a-dependency-means.md
+          - explanation/studies/what-an-outage-exposes.md
+          - explanation/studies/products-and-capabilities.md
       - Gate reviews:
           - explanation/reviews/index.md
           - explanation/reviews/gate-1.md
@@ -235,6 +239,7 @@ nav:
           - explanation/reviews/gate-3.md
           - explanation/reviews/gate-4.md
           - explanation/reviews/gate-5.md
+          - explanation/reviews/gate-6.md
           - explanation/reviews/mvp.md
           - explanation/reviews/experiment-proposals.md
           - explanation/reviews/agent-tools.md

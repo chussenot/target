@@ -35,6 +35,9 @@ was found when it was written: the decisions taken from it are the [ADRs](../dec
 | [Choosing an experiment](choosing-an-experiment.md) | Study 6. What the drafts of the real catalog are, and what should stop one. |
 | [Reading an experiment](reading-an-experiment.md) | Study 7. The one fact a person could add to a result, and the load. |
 | [Declared and observed](declared-and-observed.md) | Study 8, on paper. What traces could say of the catalog, and the count that would settle it. |
+| [What a dependency means](what-a-dependency-means.md) | Study 1 of the [impact research brief](../brief-impact-research.md). Which declared dependencies would carry an outage, read from the roles of their two ends, and the four answers that settle most of the rest. |
+| [What an outage exposes](what-an-outage-exposes.md) | Study 2. The exposure under each reading, why the first rows of the list are not about outages, and the cheapest remedy. |
+| [Products and capabilities](products-and-capabilities.md) | Study 3. The exposure by the two levels of domains, and what TARGET cannot place and does not say. |
 
 The raw runs of the performance baseline are committed beside its page, in
 `performance-baseline/`: [`bench.txt`](performance-baseline/bench.txt) is the recorded run,

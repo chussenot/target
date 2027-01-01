@@ -1,0 +1,11 @@
+# APIs with several declared providers: the loss of the API, of each provider, and what every provider requires
+api-0017[asyncapi] exposed=1 providers=component-0234:1 component-1225:2 component-1625:2 resources_all_require=2 resource-3466[deployment] resource-3698[deployment]
+api-0061[asyncapi] exposed=1 providers=component-0752:1 component-1761:2 resources_all_require=62 resource-0083[deployment] resource-0130[deployment] resource-0177[deployment] resource-0256[deployment] resource-0265[runtime] resource-0268[runtime]
+api-0083[graphql] exposed=1 providers=component-0174:2 component-0709:2 component-0723:3 component-0788:2 component-0798:29 component-0901:2 component-0924:20 component-1043:3 component-1155:2 component-1230:2 component-1285:3 component-1748:2 component-1800:5 component-1861:2 component-1879:12 resources_all_require=8 resource-0016[unknown] resource-0423[deployment] resource-2471[runtime] resource-2758[deployment] resource-2888[runtime] resource-2938[runtime]
+api-0098[asyncapi] exposed=1 providers=component-0273:2 component-0281:1 component-1760:2 resources_all_require=0 
+api-0118[asyncapi] exposed=20 providers=component-0004:20 component-0493:20 component-0696:20 component-0883:22 component-0990:20 component-1014:23 component-1252:20 component-1270:20 component-1343:20 component-1458:20 component-1506:20 component-1607:20 resources_all_require=1 resource-2833[runtime]
+api-0165[asyncapi] exposed=1 providers=component-0193:2 component-0815:1 component-0865:2 resources_all_require=3 resource-3466[deployment] resource-3698[deployment] resource-3902[deployment]
+api-0175[asyncapi] exposed=1 providers=component-0111:2 component-0861:2 component-0937:1 resources_all_require=2 resource-3466[deployment] resource-3698[deployment]
+api-0226[asyncapi] exposed=2 providers=component-0008:2 component-1407:2 component-1908:3 resources_all_require=3 resource-3466[deployment] resource-3698[deployment] resource-3902[deployment]
+api-0239[openapi] exposed=12 providers=component-0030:13 component-0048:12 component-0100:12 component-0600:14 component-1422:12 component-1516:12 component-1632:13 resources_all_require=0 
+apis_whose_providers_share_a_resource=7

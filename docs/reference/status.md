@@ -25,6 +25,10 @@ exported, run once on kind; not yet run by the operator. See "Experiment proposa
 risk, choosing an experiment and reading its result. Eight [studies](../explanation/studies/index.md) answer, and [gate 5](../explanation/reviews/gate-5.md) waits for the operator, but for its decision 3: the three
 documentation items are written. Nothing of the product changed.
 
+**A second research task is at its gate.** The [impact research brief](../explanation/brief-impact-research.md) asked what TARGET can say of the products exposed when something
+becomes unavailable. Three linked [studies](../explanation/studies/what-a-dependency-means.md) answer, and [gate 6](../explanation/reviews/gate-6.md) waits for the operator. It recommends one option, one count
+and the upper level of domains. Nothing of the product changed.
+
 **A second change is open, [tools for agents](../explanation/brief-mcp.md)** (`agent-tools`), started on
 2026-12-31 by decision of the operator while task 6.6 waits. Its Phases 1 to 3 are done on paper: one study, ADRs 0029
 to 0033, risks R64 to R71, two delta specs, a plan of 15 tasks and their beads `tgt-mcp-*`.

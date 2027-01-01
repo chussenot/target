@@ -1,0 +1,46 @@
+kind	type	role	entities	counted	from
+api	api-type-1	runtime	14	yes	its kind: an interface is there to be served
+api	api-type-2	runtime	3	yes	its kind: an interface is there to be served
+api	asyncapi	runtime	35	yes	its kind: an interface is there to be served
+api	graphql	runtime	1	yes	its kind: an interface is there to be served
+api	openapi	runtime	186	yes	its kind: an interface is there to be served
+component	component-type-1	runtime	506	yes	operator
+component	component-type-2	runtime	324	yes	operator
+component	component-type-3	runtime	56	yes	operator
+component	component-type-4	runtime	27	yes	operator
+component	component-type-5	runtime	25	yes	operator
+component	component-type-6	unknown	24	maybe	operator: not placed
+component	component-type-7	unknown	17	maybe	operator: not placed
+component	component-type-8	unknown	4	maybe	operator: not placed
+component	component-type-9	unknown	3	maybe	operator: a guess (build), not used
+component	component-type-10	unknown	1	maybe	operator: a guess (runtime), not used
+component	component-type-11	unknown	1	maybe	operator: a guess (runtime), not used
+component	library	build	88	no	operator
+component	service	runtime	788	yes	operator
+component	website	runtime	47	yes	operator
+resource	database	runtime	463	yes	operator
+resource	resource-type-1	deployment	876	no	operator
+resource	resource-type-2	verification	672	no	operator
+resource	resource-type-3	runtime	576	yes	operator
+resource	resource-type-4	runtime	512	yes	operator
+resource	resource-type-5	verification	485	no	operator
+resource	resource-type-6	tracking	152	no	operator
+resource	resource-type-7	runtime	114	yes	operator
+resource	resource-type-8	unknown	66	maybe	operator: a guess (runtime), not used
+resource	resource-type-9	unknown	56	maybe	operator: a guess (deployment), not used
+resource	resource-type-10	tracking	28	no	operator
+resource	resource-type-11	unknown	26	maybe	operator: a guess (runtime), not used
+resource	resource-type-12	runtime	20	yes	operator
+resource	resource-type-13	unknown	15	maybe	operator: not placed
+resource	resource-type-14	unknown	13	maybe	operator: a guess (deployment), not used
+resource	resource-type-15	unknown	13	maybe	operator: a guess (deployment), not used
+resource	resource-type-16	runtime	11	yes	operator
+resource	resource-type-17	runtime	7	yes	operator
+resource	resource-type-18	runtime	4	yes	operator
+resource	resource-type-19	unknown	3	maybe	operator: a guess (runtime), not used
+resource	resource-type-20	unknown	3	maybe	operator: a guess (verification), not used
+resource	resource-type-21	runtime	2	yes	operator
+resource	resource-type-22	unknown	1	maybe	operator: not placed
+resource	resource-type-23	unknown	1	maybe	operator: not placed
+resource	resource-type-24	unknown	1	maybe	operator: not placed
+resource	resource-type-25	unknown	1	maybe	operator: not placed
