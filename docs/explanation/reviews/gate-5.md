@@ -94,7 +94,7 @@ E1 and E2 wait for task 6.6.
   [2512.12314v1](https://arxiv.org/abs/2512.12314) (Table 2), pessimistic in [2506.11176v2](https://arxiv.org/abs/2506.11176) (Table 1).
 - **Anything that reads two paths as a fallback.** Declared dependencies are conjunctive.
 - **A concentration or stability score.** The counts are there; a score would hide which relation to check.
-- **A finding for "declared and never seen".** It proves nothing.
+- **A finding for "declared and never seen".** The traces may have missed it.
 - **An order of experiments.** What orders them elsewhere, traffic and fallbacks, is in no catalog.
 - **Load generation, or a field for the load.** The evidence is an argument.
 
