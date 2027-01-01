@@ -17,6 +17,8 @@ for those who decide on the project or change it.
 - [Change brief: experiment proposals](brief-experiment-proposals.md): the source of intent for turning labels and dossiers into reviewable experiment proposals and exporting them as Litmus files; amends brief §2
 - [Change brief: tools for agents through MCP](brief-mcp.md): the source of intent for exposing TARGET to AI agents
   as read-only tools through Backstage.
+- [Research brief: graph analysis, resilience and chaos experiments](brief-graph-research.md): the source of intent of one
+  research task, its hypotheses, budgets and rules for measuring. No production change
 - [Architecture](architecture.md): boundaries, components, schema, projections, metric catalogue, API contract, security, deployment, the documents of a proposal
 - [Risk register](risks.md): the open risks
 - [Decisions](decisions/index.md): one record per decision, with the alternatives priced

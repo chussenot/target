@@ -1,0 +1,8 @@
+== glibc gr-dns-web
+error: ingest failed, no snapshot was written: the catalog answered 404 to GET /api/catalog/entities/by-query (attempt 1); not retried
+== glibc nothing-here
+error: ingest failed, no snapshot was written: GET /api/catalog/entities/by-query failed (attempt 5): no connection to the catalog; retries exhausted
+== musl gr-dns-web
+error: ingest failed, no snapshot was written: the catalog answered 404 to GET /api/catalog/entities/by-query (attempt 1); not retried
+== musl nothing-here
+error: ingest failed, no snapshot was written: GET /api/catalog/entities/by-query failed (attempt 5): no connection to the catalog; retries exhausted

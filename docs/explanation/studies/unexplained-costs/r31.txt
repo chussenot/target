@@ -1,0 +1,31 @@
+## dense-10k, one graph, both codes
+shape nodes=10000 unmasked=10000 edges=40000 pairs=39650 cycles=1 largest_cycle=1738 islands=318 visited_nodes=21519102 visited_edges=67025449 n_times_m=396500000
+# round 0
+target.threads=1 min_ms=1489.1 max_ms=1492.3 runs=2 rss_before_kb=79036 peak_rss_kb=84172
+study.threads=1 min_ms=926.1 max_ms=936.4 runs=2 rss_before_kb=84172 peak_rss_kb=109392
+target.threads=4 min_ms=403.7 max_ms=429.9 runs=2 rss_before_kb=109392 peak_rss_kb=139216
+study.threads=4 min_ms=238.3 max_ms=249.6 runs=2 rss_before_kb=139216 peak_rss_kb=143548
+# largest relative difference between the two node values: 4.936653496033433e-12
+# round 1
+target.threads=1 min_ms=1500.3 max_ms=1505.9 runs=2 rss_before_kb=143548 peak_rss_kb=143548
+study.threads=1 min_ms=928.6 max_ms=929.6 runs=2 rss_before_kb=143548 peak_rss_kb=143548
+target.threads=4 min_ms=402.6 max_ms=463.0 runs=2 rss_before_kb=143548 peak_rss_kb=148716
+study.threads=4 min_ms=240.0 max_ms=256.9 runs=2 rss_before_kb=148716 peak_rss_kb=149056
+# largest relative difference between the two node values: 4.936653496033433e-12
+## the study's own graph, both codes
+shape nodes=10000 unmasked=10000 edges=39606 pairs=39606 cycles=1 largest_cycle=1624 islands=377 visited_nodes=21006666 visited_edges=67181376 n_times_m=396060000
+# round 0
+target.threads=1 min_ms=1439.1 max_ms=1442.6 runs=2 rss_before_kb=53708 peak_rss_kb=58788
+study.threads=1 min_ms=893.4 max_ms=900.6 runs=2 rss_before_kb=58788 peak_rss_kb=83984
+target.threads=4 min_ms=398.6 max_ms=475.2 runs=2 rss_before_kb=83984 peak_rss_kb=115880
+study.threads=4 min_ms=235.8 max_ms=237.2 runs=2 rss_before_kb=115880 peak_rss_kb=116644
+# largest relative difference between the two node values: 4.874428489366073e-12
+# round 1
+target.threads=1 min_ms=1433.8 max_ms=1444.5 runs=2 rss_before_kb=116644 peak_rss_kb=116644
+study.threads=1 min_ms=889.8 max_ms=892.3 runs=2 rss_before_kb=116644 peak_rss_kb=116644
+target.threads=4 min_ms=398.3 max_ms=452.6 runs=2 rss_before_kb=116644 peak_rss_kb=122576
+study.threads=4 min_ms=230.6 max_ms=241.4 runs=2 rss_before_kb=122576 peak_rss_kb=123548
+# largest relative difference between the two node values: 4.874428489366073e-12
+## the study's own graph in the study's order of nodes
+# the study's graph as the study holds it: 10000 nodes, 39606 pairs
+study.threads=1 min_ms=886.5 max_ms=892.6 runs=2 rss_before_kb=4040 peak_rss_kb=29300

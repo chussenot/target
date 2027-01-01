@@ -1,0 +1,64 @@
+# $S/bin/target-glibc on $S/real, --threads 4; load 1.16
+serve.ready wall_ms=95.4 rss_kb=52676 peak_rss_kb=54240
+serve.targets.limit=50 requests=200 p50_ms=6.64 p95_ms=6.91 max_ms=7.32 body_bytes=142175
+serve.dossier requests=200 p50_ms=1.13 p95_ms=1.20 max_ms=1.88 body_bytes=19515
+serve.neighborhood.depth=2 requests=200 p50_ms=0.37 p95_ms=0.54 max_ms=0.86 body_bytes=6767
+serve.whatif requests=200 p50_ms=23.90 p95_ms=25.16 max_ms=28.37 body_bytes=43720
+serve.whatif.recompute-betweenness requests=200 p50_ms=30.94 p95_ms=32.12 max_ms=33.10 body_bytes=1401557
+serve.after-requests rss_kb=67808 peak_rss_kb=67808
+# $S/target-image on $S/real, --threads 2; load 1.21
+serve.ready wall_ms=172.0 rss_kb=38904 peak_rss_kb=50712
+serve.targets.limit=50 requests=200 p50_ms=12.92 p95_ms=13.24 max_ms=16.19 body_bytes=142175
+serve.dossier requests=200 p50_ms=1.87 p95_ms=2.03 max_ms=2.18 body_bytes=19515
+serve.neighborhood.depth=2 requests=200 p50_ms=0.43 p95_ms=0.52 max_ms=0.67 body_bytes=6767
+serve.whatif requests=200 p50_ms=46.67 p95_ms=48.76 max_ms=51.12 body_bytes=43720
+serve.whatif.recompute-betweenness requests=200 p50_ms=72.87 p95_ms=76.54 max_ms=78.56 body_bytes=1401557
+serve.after-requests rss_kb=39928 peak_rss_kb=54244
+# $S/bin/target-glibc on $S/large-10k, --threads 4; load 1.13
+serve.ready wall_ms=211.1 rss_kb=100532 peak_rss_kb=100532
+serve.targets.limit=50 requests=200 p50_ms=17.76 p95_ms=19.41 max_ms=20.12 body_bytes=218253
+serve.dossier requests=200 p50_ms=6.21 p95_ms=6.53 max_ms=9.12 body_bytes=153875
+serve.neighborhood.depth=2 requests=200 p50_ms=1.13 p95_ms=1.25 max_ms=1.41 body_bytes=119774
+serve.whatif requests=200 p50_ms=69.58 p95_ms=75.34 max_ms=77.86 body_bytes=215071
+serve.whatif.recompute-betweenness requests=200 p50_ms=126.23 p95_ms=134.97 max_ms=138.73 body_bytes=4873731
+serve.after-requests rss_kb=149492 peak_rss_kb=149492
+# $S/target-image on $S/large-10k, --threads 2; load 1.06
+serve.ready wall_ms=420.2 rss_kb=74872 peak_rss_kb=92408
+serve.targets.limit=50 requests=200 p50_ms=28.00 p95_ms=33.40 max_ms=43.20 body_bytes=218253
+serve.dossier requests=200 p50_ms=12.34 p95_ms=12.61 max_ms=14.49 body_bytes=153875
+serve.neighborhood.depth=2 requests=200 p50_ms=1.64 p95_ms=1.72 max_ms=1.99 body_bytes=119774
+serve.whatif requests=200 p50_ms=129.61 p95_ms=134.36 max_ms=148.62 body_bytes=215071
+serve.whatif.recompute-betweenness requests=200 p50_ms=226.44 p95_ms=232.70 max_ms=237.01 body_bytes=4873731
+serve.after-requests rss_kb=76236 peak_rss_kb=111540
+# $S/bin/target-glibc on $S/real-50k, --threads 4; load 1.01
+serve.ready wall_ms=777.9 rss_kb=343164 peak_rss_kb=348016
+serve.targets.limit=50 requests=200 p50_ms=71.60 p95_ms=78.59 max_ms=83.89 body_bytes=265419
+serve.dossier requests=200 p50_ms=6.52 p95_ms=6.78 max_ms=8.78 body_bytes=35358
+serve.neighborhood.depth=2 requests=200 p50_ms=1.42 p95_ms=1.54 max_ms=2.22 body_bytes=7182
+serve.whatif requests=60 p50_ms=315.50 p95_ms=333.42 max_ms=353.33 body_bytes=347183
+serve.whatif.recompute-betweenness requests=60 p50_ms=462.34 p95_ms=486.12 max_ms=491.03 body_bytes=11328195
+serve.after-requests rss_kb=538916 peak_rss_kb=553860
+# $S/bin/target-glibc on $S/real-50k-200k, --threads 4; load 1.00
+serve.ready wall_ms=1239.4 rss_kb=467680 peak_rss_kb=497732
+serve.targets.limit=50 requests=200 p50_ms=112.23 p95_ms=122.57 max_ms=151.76 body_bytes=295889
+serve.dossier requests=200 p50_ms=58.56 p95_ms=61.47 max_ms=63.53 body_bytes=300548
+serve.neighborhood.depth=2 requests=200 p50_ms=2.97 p95_ms=3.22 max_ms=7.10 body_bytes=140263
+serve.whatif requests=60 p50_ms=647.79 p95_ms=666.77 max_ms=684.98 body_bytes=798144
+serve.whatif.recompute-betweenness requests=60 p50_ms=1275.77 p95_ms=1373.48 max_ms=1399.94 body_bytes=26791260
+serve.after-requests rss_kb=726140 peak_rss_kb=752176
+# $S/bin/target-glibc on $S/large-50k, --threads 4; load 1.00
+serve.ready wall_ms=1291.1 rss_kb=529064 peak_rss_kb=530536
+serve.targets.limit=50 requests=200 p50_ms=113.96 p95_ms=120.23 max_ms=125.89 body_bytes=293287
+serve.dossier requests=200 p50_ms=32.33 p95_ms=34.41 max_ms=40.37 body_bytes=562827
+serve.neighborhood.depth=2 requests=200 p50_ms=1.98 p95_ms=2.16 max_ms=3.56 body_bytes=120940
+serve.whatif requests=60 p50_ms=646.95 p95_ms=667.95 max_ms=701.61 body_bytes=999854
+serve.whatif.recompute-betweenness requests=60 p50_ms=1102.99 p95_ms=1208.57 max_ms=1229.68 body_bytes=24298752
+serve.after-requests rss_kb=810524 peak_rss_kb=834036
+# $S/target-image on $S/large-50k, --threads 2; load 0.92
+serve.ready wall_ms=2390.5 rss_kb=339872 peak_rss_kb=457136
+serve.targets.limit=50 requests=100 p50_ms=185.80 p95_ms=191.90 max_ms=199.30 body_bytes=293287
+serve.dossier requests=100 p50_ms=83.16 p95_ms=89.57 max_ms=91.23 body_bytes=562827
+serve.neighborhood.depth=2 requests=100 p50_ms=2.21 p95_ms=2.38 max_ms=4.57 body_bytes=120940
+serve.whatif requests=40 p50_ms=1057.22 p95_ms=1197.88 max_ms=1240.05 body_bytes=999854
+serve.whatif.recompute-betweenness requests=40 p50_ms=1731.25 p95_ms=1779.24 max_ms=1799.83 body_bytes=24298752
+serve.after-requests rss_kb=343520 peak_rss_kb=589216

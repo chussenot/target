@@ -1,0 +1,129 @@
+# perf report -i glibc-mi.data --no-children --stdio, symbols of 1 percent or more
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 543  of event 'cpu-clock'
+# Event count (approx.): 271635750
+#
+# Overhead  Command          Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+# ........  ...............  ....................  ..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    12.15%  target-glibc-mi  [kernel.kallsyms]     [k] clear_page_erms
+    11.42%  target-glibc-mi  libc.so.6             [.] __memmove_avx512_unaligned_erms
+    10.50%  target-glibc-mi  target-glibc-mi       [.] _RNvMs0_NtNtCslDUCSA7aDTM_11target_core7metrics11betweennessNtB5_5Graph5chunk.llvm.9208288144908852436
+     7.00%  target-glibc-mi  target-glibc-mi       [.] _RNvNtCs5y8WXnlhfO0_15target_proposal14canonical_json12write_string
+     3.50%  target-glibc-mi  libc.so.6             [.] __memcmp_evex_movbe
+     3.50%  target-glibc-mi  target-glibc-mi       [.] _RNvNtNtCslDUCSA7aDTM_11target_core7metrics7closure4pass.llvm.9754059106406160866
+     3.31%  target-glibc-mi  target-glibc-mi       [.] _RNvNtNtCs9HHCo2te3Yi_4sha26sha2563x8613digest_blocks
+     2.95%  target-glibc-mi  target-glibc-mi       [.] _RNvMs3_NtCscXfNCgqUdt_10serde_json4readNtB5_9SliceRead14skip_to_escape
+     2.76%  target-glibc-mi  target-glibc-mi       [.] mi_free
+     2.21%  target-glibc-mi  target-glibc-mi       [.] _RNvMs_NtCslDUCSA7aDTM_11target_core10projectionNtB4_10Projection5build
+     2.03%  target-glibc-mi  target-glibc-mi       [.] _RNvXs5_NtCscXfNCgqUdt_10serde_json4readNtB5_9SliceReadNtB5_4Read9parse_str
+     1.29%  target-glibc-mi  [kernel.kallsyms]     [k] _copy_to_iter
+     1.10%  target-glibc-mi  target-glibc-mi       [.] _RINvNtCscXfNCgqUdt_10serde_json3ser18format_escaped_strQINtNtCs5SeityxpVkl_5alloc3vec3VechENtB2_15PrettyFormatterECsipJ9KL3HhKJ_10target_cli
+     1.10%  target-glibc-mi  target-glibc-mi       [.] _RNvMs8_NtNtCs5y8WXnlhfO0_15target_proposal14canonical_json6directNtB5_6Object5close.llvm.6068860111998656504
+     1.10%  target-glibc-mi  target-glibc-mi       [.] _RNvMs_NtCslDUCSA7aDTM_11target_core10projectionNtB4_10Projection8assemble
+     1.10%  target-glibc-mi  target-glibc-mi       [.] _RNvNtCs5y8WXnlhfO0_15target_proposal14canonical_json9key_order
+     1.10%  target-glibc-mi  target-glibc-mi       [.] _RNvNtNtCsiNekjdl96nZ_4core3str8converts9from_utf8
+     1.10%  target-glibc-mi  target-glibc-mi       [.] _mi_page_malloc_zero
+#
+# (Cannot load tips.txt file, please install perf!)
+#
+# perf report -i glibc.data --no-children --stdio, symbols of 1 percent or more
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 654  of event 'cpu-clock'
+# Event count (approx.): 327163500
+#
+# Overhead  Command       Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+# ........  ............  ....................  ...............................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+     9.63%  target-glibc  target-glibc          [.] _RNvMs0_NtNtCslDUCSA7aDTM_11target_core7metrics11betweennessNtB5_5Graph5chunk.llvm.9208288144908852436
+     7.19%  target-glibc  libc.so.6             [.] __memmove_avx512_unaligned_erms
+     6.12%  target-glibc  libc.so.6             [.] malloc_consolidate
+     5.81%  target-glibc  target-glibc          [.] _RNvNtCs5y8WXnlhfO0_15target_proposal14canonical_json12write_string
+     4.74%  target-glibc  [kernel.kallsyms]     [k] clear_page_erms
+     4.28%  target-glibc  libc.so.6             [.] __memcmp_evex_movbe
+     3.98%  target-glibc  libc.so.6             [.] _int_malloc
+     3.82%  target-glibc  libc.so.6             [.] _int_free
+     3.82%  target-glibc  libc.so.6             [.] malloc
+     3.52%  target-glibc  target-glibc          [.] _RNvNtNtCs9HHCo2te3Yi_4sha26sha2563x8613digest_blocks
+     3.36%  target-glibc  [kernel.kallsyms]     [k] _raw_spin_lock
+     3.06%  target-glibc  target-glibc          [.] _RNvNtNtCslDUCSA7aDTM_11target_core7metrics7closure4pass.llvm.9754059106406160866
+     2.14%  target-glibc  target-glibc          [.] _RINvNtCscXfNCgqUdt_10serde_json3ser18format_escaped_strQINtNtCs5SeityxpVkl_5alloc3vec3VechENtB2_15PrettyFormatterECsipJ9KL3HhKJ_10target_cli
+     1.99%  target-glibc  libc.so.6             [.] unlink_chunk.isra.0
+     1.99%  target-glibc  target-glibc          [.] _RNvMs3_NtCscXfNCgqUdt_10serde_json4readNtB5_9SliceRead14skip_to_escape
+     1.83%  target-glibc  target-glibc          [.] _RNvXs5_NtCscXfNCgqUdt_10serde_json4readNtB5_9SliceReadNtB5_4Read9parse_str
+     1.68%  target-glibc  target-glibc          [.] _RNvMs_NtCslDUCSA7aDTM_11target_core10projectionNtB4_10Projection5build
+     1.38%  target-glibc  libc.so.6             [.] cfree@GLIBC_2.2.5
+     1.22%  target-glibc  [kernel.kallsyms]     [k] exc_page_fault
+     1.22%  target-glibc  target-glibc          [.] _RNvNtCs5y8WXnlhfO0_15target_proposal14canonical_json9key_order
+     1.07%  target-glibc  target-glibc          [.] _RINvYINtNtCscXfNCgqUdt_10serde_json3ser8CompoundQINtNtCs5SeityxpVkl_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs3ry1Nr9OfCa_10serde_core3ser12SerializeMap15serialize_entryeyECsipJ9KL3HhKJ_10target_cli
+#
+# (Cannot load tips.txt file, please install perf!)
+#
+# perf report -i musl-mi.data --no-children --stdio, symbols of 1 percent or more
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cpu-clock'
+# Event count (approx.): 514757250
+#
+# Overhead  Command         Shared Object      Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+# ........  ..............  .................  .........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    47.33%  target-musl-mi  target-musl-mi     [.] memcpy
+     6.03%  target-musl-mi  [kernel.kallsyms]  [k] clear_page_erms
+     5.54%  target-musl-mi  target-musl-mi     [.] memcmp
+     5.44%  target-musl-mi  target-musl-mi     [.] _RNvMs0_NtNtCsbItzJpF0UgT_11target_core7metrics11betweennessNtB5_5Graph5chunk.llvm.13319211398697274405
+     2.92%  target-musl-mi  target-musl-mi     [.] _RNvNtCsaGy4t2orygx_15target_proposal14canonical_json12write_string
+     1.94%  target-musl-mi  target-musl-mi     [.] _RNvMs3_NtCslNw4nvaRh7u_10serde_json4readNtB5_9SliceRead14skip_to_escape
+     1.85%  target-musl-mi  target-musl-mi     [.] _RNvNtNtCsbItzJpF0UgT_11target_core7metrics7closure4pass.llvm.15704541024274978046
+     1.85%  target-musl-mi  target-musl-mi     [.] _RNvNtNtCsccqipn6dajE_4sha26sha2563x8613digest_blocks
+     1.85%  target-musl-mi  target-musl-mi     [.] mi_free
+     1.65%  target-musl-mi  target-musl-mi     [.] _RINvNtCslNw4nvaRh7u_10serde_json3ser18format_escaped_strQINtNtCs7bZlL4a8IXA_5alloc3vec3VechENtB2_15PrettyFormatterECscqKlrjF8XF0_10target_cli
+     1.26%  target-musl-mi  target-musl-mi     [.] _RNvXs5_NtCslNw4nvaRh7u_10serde_json4readNtB5_9SliceReadNtB5_4Read9parse_str
+     1.07%  target-musl-mi  target-musl-mi     [.] _RNvMs8_NtNtCsaGy4t2orygx_15target_proposal14canonical_json6directNtB5_6Object5close.llvm.979933332016297116
+     1.07%  target-musl-mi  target-musl-mi     [.] _RNvMs_NtCsbItzJpF0UgT_11target_core10projectionNtB4_10Projection5build
+#
+# (Cannot load tips.txt file, please install perf!)
+#
+# perf report -i musl.data --no-children --stdio, symbols of 1 percent or more
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cpu-clock'
+# Event count (approx.): 644822250
+#
+# Overhead  Command      Shared Object      Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                    
+# ........  ...........  .................  ..........................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    36.07%  target-musl  target-musl        [.] memcpy
+     7.84%  target-musl  target-musl        [.] memcmp
+     5.04%  target-musl  target-musl        [.] __libc_free
+     4.97%  target-musl  target-musl        [.] _RNvMs0_NtNtCsbItzJpF0UgT_11target_core7metrics11betweennessNtB5_5Graph5chunk.llvm.13319211398697274405
+     3.18%  target-musl  target-musl        [.] __libc_malloc_impl
+     3.10%  target-musl  target-musl        [.] _RNvNtCsaGy4t2orygx_15target_proposal14canonical_json12write_string
+     2.17%  target-musl  [kernel.kallsyms]  [k] _raw_spin_lock
+     2.17%  target-musl  [kernel.kallsyms]  [k] exc_page_fault
+     2.17%  target-musl  target-musl        [.] alloc_slot
+     2.02%  target-musl  target-musl        [.] _RNvNtNtCsbItzJpF0UgT_11target_core7metrics7closure4pass.llvm.15704541024274978046
+     1.78%  target-musl  target-musl        [.] _RNvNtNtCsccqipn6dajE_4sha26sha2563x8613digest_blocks
+     1.40%  target-musl  target-musl        [.] _RINvNtCslNw4nvaRh7u_10serde_json3ser18format_escaped_strQINtNtCs7bZlL4a8IXA_5alloc3vec3VechENtB2_15PrettyFormatterECscqKlrjF8XF0_10target_cli
+     1.40%  target-musl  target-musl        [.] __unlock
+     1.32%  target-musl  target-musl        [.] _RNvMs3_NtCslNw4nvaRh7u_10serde_json4readNtB5_9SliceRead14skip_to_escape
+     1.16%  target-musl  target-musl        [.] nontrivial_free
+     1.01%  target-musl  [kernel.kallsyms]  [k] clear_page_erms
+     1.01%  target-musl  target-musl        [.] _RNvXs5_NtCslNw4nvaRh7u_10serde_json4readNtB5_9SliceReadNtB5_4Read9parse_str
+#
+# (Cannot load tips.txt file, please install perf!)
+#

@@ -1,0 +1,35 @@
+# nodes=6524 edges=17518 (labels gained and lost are counted per target and label)
+# 1. components nobody depends on are added, with no dependency
+added.components=1 gained=0 lost=0 by_label={}
+added.components=20 gained=0 lost=0 by_label={}
+added.components=100 gained=0 lost=0 by_label={}
+added.components=300 gained=0 lost=0 by_label={}
+added.components=600 gained=0 lost=0 by_label={}
+# 2. one owner starts declaring: before, none of the dependencies its entities declare was in the catalog
+# dependency edges with a known declaring owner=5796, owners=58
+declares.owner_rank=1 edges=477 labels_gained=82 labels_lost=0 targets_of_other_owners_changed=5
+declares.owner_rank=2 edges=447 labels_gained=68 labels_lost=0 targets_of_other_owners_changed=6
+declares.owner_rank=3 edges=406 labels_gained=84 labels_lost=0 targets_of_other_owners_changed=0
+declares.owner_rank=4 edges=355 labels_gained=85 labels_lost=0 targets_of_other_owners_changed=9
+declares.owner_rank=5 edges=327 labels_gained=43 labels_lost=0 targets_of_other_owners_changed=1
+declares.owner_rank=6 edges=310 labels_gained=52 labels_lost=1 targets_of_other_owners_changed=5
+declares.owner_rank=7 edges=301 labels_gained=59 labels_lost=0 targets_of_other_owners_changed=9
+declares.owner_rank=8 edges=298 labels_gained=86 labels_lost=0 targets_of_other_owners_changed=3
+declares.owner_rank=9 edges=257 labels_gained=66 labels_lost=0 targets_of_other_owners_changed=1
+declares.owner_rank=10 edges=254 labels_gained=71 labels_lost=0 targets_of_other_owners_changed=3
+declares.owner_rank=11 edges=238 labels_gained=59 labels_lost=0 targets_of_other_owners_changed=11
+declares.owner_rank=12 edges=214 labels_gained=11 labels_lost=0 targets_of_other_owners_changed=0
+declares.owner_rank=13 edges=197 labels_gained=20 labels_lost=0 targets_of_other_owners_changed=0
+declares.owner_rank=14 edges=165 labels_gained=59 labels_lost=0 targets_of_other_owners_changed=13
+declares.owner_rank=15 edges=143 labels_gained=54 labels_lost=0 targets_of_other_owners_changed=18
+declares.owner_rank=16 edges=141 labels_gained=26 labels_lost=0 targets_of_other_owners_changed=0
+declares.owner_rank=17 edges=133 labels_gained=3 labels_lost=0 targets_of_other_owners_changed=0
+declares.owner_rank=18 edges=132 labels_gained=27 labels_lost=0 targets_of_other_owners_changed=3
+declares.owner_rank=19 edges=122 labels_gained=105 labels_lost=0 targets_of_other_owners_changed=0
+declares.owner_rank=20 edges=101 labels_gained=11 labels_lost=0 targets_of_other_owners_changed=0
+# 3. the entity of each label is renamed, its relations follow
+renamed.target=1 gained=3 lost=3 by_label={"potential-spof": (1, 1), "shared-api": (1, 1), "transit-point": (1, 1)}
+renamed.target=2 gained=4 lost=4 by_label={"fan-in-hub": (1, 1), "potential-spof": (1, 1), "shared-api": (1, 1), "transit-point": (1, 1)}
+renamed.target=3 gained=3 lost=3 by_label={"potential-spof": (1, 1), "shared-api": (1, 1), "transit-point": (1, 1)}
+renamed.target=4 gained=4 lost=4 by_label={"cycle-member": (1, 1), "potential-spof": (1, 1), "shared-api": (1, 1), "transit-point": (1, 1)}
+renamed.target=5 gained=3 lost=3 by_label={"potential-spof": (1, 1), "shared-api": (1, 1), "transit-point": (1, 1)}

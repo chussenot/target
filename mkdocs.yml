@@ -166,6 +166,7 @@ nav:
       - The brief: explanation/brief.md
       - "Change brief: experiment proposals": explanation/brief-experiment-proposals.md
       - "Change brief: tools for agents": explanation/brief-mcp.md
+      - "Research brief: graph analysis and experiments": explanation/brief-graph-research.md
       - Architecture: explanation/architecture.md
       - Risk register: explanation/risks.md
       - Decisions:
@@ -219,12 +220,21 @@ nav:
           - explanation/studies/proposal-contract-mechanics.md
           - explanation/studies/workload-hints-and-downloads.md
           - explanation/studies/actions-registry-and-mcp.md
+          - explanation/studies/performance-at-scale.md
+          - explanation/studies/unexplained-costs.md
+          - explanation/studies/graph-algorithms.md
+          - explanation/studies/label-stability.md
+          - explanation/studies/indicators-and-time.md
+          - explanation/studies/choosing-an-experiment.md
+          - explanation/studies/reading-an-experiment.md
+          - explanation/studies/declared-and-observed.md
       - Gate reviews:
           - explanation/reviews/index.md
           - explanation/reviews/gate-1.md
           - explanation/reviews/gate-2.md
           - explanation/reviews/gate-3.md
           - explanation/reviews/gate-4.md
+          - explanation/reviews/gate-5.md
           - explanation/reviews/mvp.md
           - explanation/reviews/experiment-proposals.md
           - explanation/reviews/agent-tools.md

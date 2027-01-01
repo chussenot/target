@@ -1,0 +1,60 @@
+# image:target:0.3.1 on real.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=41776 peak_rss_kb=136796
+refreshes done=10 duration_ms=[716, 3682, 3861, 3732, 3724, 3729, 3677, 3561, 3685, 3620] requests_answered=781 requests_refused=0
+requests p50_ms=68.5 p95_ms=400.6 max_ms=473.9
+end rss_kb=157096 peak_rss_kb=221940
+container oom_killed=false exit=0 status=running
+# image:gr-target:glibc-static on real.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=158420 peak_rss_kb=158420
+refreshes done=10 duration_ms=[372, 522, 487, 472, 469, 467, 457, 459, 459, 472] requests_answered=2268 requests_refused=0
+requests p50_ms=6.3 p95_ms=32.7 max_ms=71.7
+end rss_kb=566860 peak_rss_kb=566860
+container oom_killed=false exit=0 status=running
+# image:gr-target:glibc-static on real.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other, MALLOC_ARENA_MAX=2
+first-snapshot rss_kb=138072 peak_rss_kb=155740
+refreshes done=10 duration_ms=[361, 1190, 598, 600, 1103, 946, 991, 1050, 1006, 983] requests_answered=1173 requests_refused=0
+requests p50_ms=7.0 p95_ms=62.7 max_ms=152.1
+end rss_kb=362656 peak_rss_kb=362656
+container oom_killed=false exit=0 status=running
+# image:target:0.3.1 on large-10k.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=80656 peak_rss_kb=260660
+refreshes done=10 duration_ms=[1435, 7335, 8198, 7811, 8013, 8175, 8321, 8187, 8296, 8532] requests_answered=532 requests_refused=0
+requests p50_ms=195.2 p95_ms=1268.3 max_ms=1452.5
+end rss_kb=286348 peak_rss_kb=449348
+container oom_killed=false exit=0 status=running
+# image:gr-target:glibc-static on large-10k.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=275580 peak_rss_kb=312428
+refreshes done=10 duration_ms=[895, 1259, 1307, 1233, 1357, 1219, 1221, 1285, 1404, 1389] requests_answered=540 requests_refused=0
+requests p50_ms=22.1 p95_ms=197.2 max_ms=277.3
+end rss_kb=942276 peak_rss_kb=1001976
+container oom_killed=false exit=0 status=running
+# image:gr-target:glibc-static on large-10k.json, --threads 2, memory limit 1024 MB, busy, a refresh one second after the other, MALLOC_ARENA_MAX=2
+first-snapshot rss_kb=280340 peak_rss_kb=310424
+refreshes done=10 duration_ms=[977, 3087, 1382, 3234, 1466, 1574, 3099, 2955, 1578, 1681] requests_answered=529 requests_refused=0
+requests p50_ms=32.7 p95_ms=345.2 max_ms=676.5
+end rss_kb=640036 peak_rss_kb=715840
+container oom_killed=false exit=0 status=running
+# image:target:0.3.1 on real-50k-200k.json, --threads 2, memory limit 3072 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=322924 peak_rss_kb=909164
+refreshes done=3 duration_ms=[6568, 32504, 33860] requests_answered=92 requests_refused=0
+requests p50_ms=931.1 p95_ms=8239.0 max_ms=9300.2
+end rss_kb=837344 peak_rss_kb=1777460
+container oom_killed=false exit=0 status=running
+# image:target:0.3.1 on large-50k.json, --threads 2, memory limit 3072 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=352512 peak_rss_kb=1263800
+refreshes done=4 duration_ms=[8815, 48093, 47312, 46006] requests_answered=189 requests_refused=0
+requests p50_ms=1084.9 p95_ms=8089.8 max_ms=9368.4
+end rss_kb=1107144 peak_rss_kb=2233416
+container oom_killed=false exit=0 status=running
+# image:gr-target:glibc-static on large-50k.json, --threads 2, memory limit 3072 MB, busy, a refresh one second after the other
+first-snapshot rss_kb=1458924 peak_rss_kb=1466516
+refreshes done=2 duration_ms=[5173, 7918] requests_answered=87 requests_refused=0
+requests p50_ms=155.2 p95_ms=1690.8 max_ms=2296.5
+KILLED at rss_kb=None peak_rss_kb=None
+container oom_killed=true exit=137 status=exited
+# image:gr-target:glibc-static on large-50k.json, --threads 2, memory limit 3072 MB, busy, a refresh one second after the other, MALLOC_ARENA_MAX=2
+first-snapshot rss_kb=1266788 peak_rss_kb=1514752
+refreshes done=4 duration_ms=[5257, 9292, 19810, 8647] requests_answered=149 requests_refused=0
+requests p50_ms=202.7 p95_ms=1531.9 max_ms=4815.5
+end rss_kb=2501816 peak_rss_kb=2750384
+container oom_killed=false exit=0 status=running

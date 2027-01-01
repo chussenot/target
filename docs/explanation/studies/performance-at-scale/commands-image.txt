@@ -1,0 +1,18 @@
+# $S/target-image on $S/large-50k: resource:default/db-00001; load 1.34
+ingest min_ms=6724.7 max_ms=6726.4 peak_rss_kb=1256320 output_bytes=438 sha256=d03bf7f72ef1
+coverage min_ms=1879.8 max_ms=1902.7 peak_rss_kb=454860 output_bytes=9496435 sha256=8d0dda823dff
+targets.threads=1 min_ms=3671.4 max_ms=3742.7 peak_rss_kb=514228 output_bytes=105769316 sha256=484a9e0dcf4f
+targets.threads=2 min_ms=3798.0 max_ms=3806.0 peak_rss_kb=514236 output_bytes=105769316 sha256=484a9e0dcf4f
+targets.threads=4 min_ms=3699.2 max_ms=3735.5 peak_rss_kb=514308 output_bytes=105769316 sha256=484a9e0dcf4f
+dossier min_ms=2585.3 max_ms=2618.7 peak_rss_kb=481484 output_bytes=9520426 sha256=7109f1d3a71e
+whatif min_ms=3684.3 max_ms=3710.0 peak_rss_kb=585440 output_bytes=1320329 sha256=92b0cc56fcd3
+whatif.recompute-betweenness min_ms=4304.7 max_ms=4423.2 peak_rss_kb=629796 output_bytes=36223955 sha256=9b684fe19a4b
+proposal.draft min_ms=2405.9 max_ms=2424.0 peak_rss_kb=481156 output_bytes=268 sha256=ab9c72ea9f40
+# $S/bin/target-glibc-static on $S/large-10k: resource:default/db-00001; load 1.11
+ingest min_ms=828.1 max_ms=832.7 peak_rss_kb=288268 output_bytes=432 sha256=4fe40b92cac3
+coverage min_ms=173.2 max_ms=183.0 peak_rss_kb=107340 output_bytes=1914735 sha256=2e88fe9e26ba
+targets.threads=1 min_ms=320.0 max_ms=350.5 peak_rss_kb=139080 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=2 min_ms=311.5 max_ms=321.5 peak_rss_kb=146760 output_bytes=21137933 sha256=3a6caec5a387
+targets.threads=4 min_ms=289.5 max_ms=309.5 peak_rss_kb=148488 output_bytes=21137933 sha256=3a6caec5a387
+whatif min_ms=289.0 max_ms=302.1 peak_rss_kb=124348 output_bytes=287154 sha256=a616b1c47478
+whatif.recompute-betweenness min_ms=315.9 max_ms=329.4 peak_rss_kb=141792 output_bytes=7274369 sha256=e01dc143ea09

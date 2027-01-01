@@ -1,0 +1,98 @@
+# 6183 targets, top 5 percent ends at rank 310
+# 1. rank and floor: what a label with both conditions is decided by
+decide.fan-in-hub both=153 floor_met_but_rank_refuses=0 rank_met_but_floor_refuses=183
+decide.fan-out-hub both=233 floor_met_but_rank_refuses=0 rank_met_but_floor_refuses=102
+decide.transit-point both=246 floor_met_but_rank_refuses=0 rank_met_but_floor_refuses=64
+# 2. distance above the floor of 5
+margin.fan-in-hub labelled=153 at_floor=33 one_above=16 two_to_four_above=30 five_or_more_above=74
+margin.fan-out-hub labelled=233 at_floor=67 one_above=47 two_to_four_above=69 five_or_more_above=50
+margin.transit-point labelled=246 at_floor=4 one_above=21 two_to_four_above=18 five_or_more_above=203
+margin.potential-spof labelled=344 at_floor=18 one_above=7 two_to_four_above=19 five_or_more_above=300
+span.potential-spof neither_systems_nor_owners_above_2=86 by_systems_only=99 by_owners_only=16
+# 3. potential-spof: the label when one declared pair is withdrawn, each pair in turn
+# count: fewer than 5 dependents left; span: fewer than 2 systems and fewer than 2 owners left
+single-pair.potential-spof {"count": 176, "span_only": 64, "stays": 104}
+single-pair.radius=05-06 labelled=25 count_falls=23 label_falls=25
+single-pair.radius=07-19 labelled=98 count_falls=64 label_falls=83
+single-pair.radius=20+ labelled=221 count_falls=89 label_falls=132
+# where the dossier shows a pair that makes the label fall, among its incoming relations, the greatest betweenness first
+single-pair.shown {"first_listed_does_not": 33, "first_listed_of_several": 116, "only_incoming_relation": 91}
+# 4. one floor moved by one
+floors=4 label=cluster-coupling before=110 lost=0 gained=54
+floors=4 label=fan-in-hub before=153 lost=0 gained=101
+floors=4 label=fan-out-hub before=233 lost=0 gained=102
+floors=4 label=potential-spof before=344 lost=0 gained=16
+floors=4 label=transit-point before=246 lost=0 gained=17
+floors=6 label=cluster-coupling before=110 lost=33 gained=0
+floors=6 label=fan-in-hub before=153 lost=33 gained=0
+floors=6 label=fan-out-hub before=233 lost=67 gained=0
+floors=6 label=potential-spof before=344 lost=18 gained=0
+floors=6 label=transit-point before=246 lost=4 gained=0
+floors=10 label=cluster-coupling before=110 lost=61 gained=0
+floors=10 label=fan-in-hub before=153 lost=79 gained=0
+floors=10 label=fan-out-hub before=233 lost=183 gained=0
+floors=10 label=potential-spof before=344 lost=44 gained=0
+floors=10 label=transit-point before=246 lost=43 gained=0
+# 5. a share of the declared edges removed at random, 50 seeds: median and range over the seeds
+removed=1% edges=59 label=cluster-coupling before=110 lost=1[0..4] gained=0[0..2]
+removed=1% edges=59 label=cycle-member before=52 lost=0[0..6] gained=0[0..0]
+removed=1% edges=59 label=fan-in-hub before=153 lost=2[0..5] gained=0[0..0]
+removed=1% edges=59 label=fan-out-hub before=233 lost=3[0..7] gained=0[0..0]
+removed=1% edges=59 label=potential-spof before=344 lost=4[0..43] gained=0[0..0]
+removed=1% edges=59 label=shared-api before=37 lost=0[0..1] gained=0[0..0]
+removed=1% edges=59 label=shared-resource before=46 lost=0[0..2] gained=0[0..0]
+removed=1% edges=59 label=transit-point before=246 lost=3[0..9] gained=2[0..6]
+removed=1% potential-spof single_pair_takes_label=true labelled=240 lost_share=0.021
+removed=1% potential-spof single_pair_takes_label=false labelled=104 lost_share=0.000
+removed=5% edges=292 label=cluster-coupling before=110 lost=6[3..14] gained=3[0..6]
+removed=5% edges=292 label=cycle-member before=52 lost=5[0..15] gained=0[0..0]
+removed=5% edges=292 label=fan-in-hub before=153 lost=9[3..13] gained=0[0..0]
+removed=5% edges=292 label=fan-out-hub before=233 lost=16[10..26] gained=0[0..0]
+removed=5% edges=292 label=potential-spof before=344 lost=22[7..55] gained=0[0..0]
+removed=5% edges=292 label=shared-api before=37 lost=1[0..3] gained=0[0..0]
+removed=5% edges=292 label=shared-resource before=46 lost=2[0..4] gained=0[0..0]
+removed=5% edges=292 label=transit-point before=246 lost=16[9..23] gained=8[2..13]
+removed=5% potential-spof single_pair_takes_label=true labelled=240 lost_share=0.100
+removed=5% potential-spof single_pair_takes_label=false labelled=104 lost_share=0.001
+removed=10% edges=583 label=cluster-coupling before=110 lost=13[9..20] gained=5[1..10]
+removed=10% edges=583 label=cycle-member before=52 lost=8[2..20] gained=0[0..0]
+removed=10% edges=583 label=fan-in-hub before=153 lost=17[9..22] gained=0[0..0]
+removed=10% edges=583 label=fan-out-hub before=233 lost=34[25..43] gained=0[0..0]
+removed=10% edges=583 label=potential-spof before=344 lost=50[19..82] gained=0[0..0]
+removed=10% edges=583 label=shared-api before=37 lost=2[0..5] gained=0[0..0]
+removed=10% edges=583 label=shared-resource before=46 lost=4[1..8] gained=0[0..0]
+removed=10% edges=583 label=transit-point before=246 lost=31[19..39] gained=11[6..17]
+removed=10% potential-spof single_pair_takes_label=true labelled=240 lost_share=0.198
+removed=10% potential-spof single_pair_takes_label=false labelled=104 lost_share=0.016
+# 5b. the same 5 percent, by the margin a dossier shows today
+removed=5% radius_from=5 single_pair_takes_label=true labelled=25 lost_share=0.174
+removed=5% radius_from=7 single_pair_takes_label=true labelled=14 lost_share=0.131
+removed=5% radius_from=7 single_pair_takes_label=false labelled=5 lost_share=0.000
+removed=5% radius_from=10 single_pair_takes_label=true labelled=69 lost_share=0.131
+removed=5% radius_from=10 single_pair_takes_label=false labelled=10 lost_share=0.000
+removed=5% radius_from=20 single_pair_takes_label=true labelled=132 lost_share=0.067
+removed=5% radius_from=20 single_pair_takes_label=false labelled=89 lost_share=0.002
+# 6. concentration: the top 1 percent by direct dependents, and the labels they carry
+concentration targets=62 smallest_fan_in=12 fan-in-hub=62 potential-spof=27 shared-resource=5
+concentration.top=1 direct_dependents=673 share_of_pairs_percent=11.5
+concentration.top=5 direct_dependents=1406 share_of_pairs_percent=24.1
+concentration.top=10 direct_dependents=1641 share_of_pairs_percent=28.1
+concentration.top=20 direct_dependents=1952 share_of_pairs_percent=33.5
+concentration.top=62 direct_dependents=2653 share_of_pairs_percent=45.5
+concentration.top=124 direct_dependents=3141 share_of_pairs_percent=53.9
+# 7. several at once: the union of the blast radii of the k largest against their sum
+union.top=1 union=1165 sum=1165
+union.top=2 union=1166 sum=2330
+union.top=5 union=1342 sum=4836
+union.top=10 union=1350 sum=5708
+union.top=20 union=1352 sum=7424
+# 8. labels by target
+labels-per-target {0: 5490, 1: 415, 2: 131, 3: 69, 4: 58, 5: 15, 6: 5}
+count label=cluster-coupling targets=110 percent=1.8
+count label=cycle-member targets=52 percent=0.8
+count label=fan-in-hub targets=153 percent=2.5
+count label=fan-out-hub targets=233 percent=3.8
+count label=potential-spof targets=344 percent=5.6
+count label=shared-api targets=37 percent=0.6
+count label=shared-resource targets=46 percent=0.7
+count label=transit-point targets=246 percent=4.0

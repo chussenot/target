@@ -1,0 +1,9 @@
+diff data=real-50k run=0 wall_ms=866.9 peak_rss_kb=429788
+diff data=real-50k run=1 wall_ms=858.5 peak_rss_kb=429804
+diff data=real-50k run=2 wall_ms=860.0 peak_rss_kb=429660
+diff data=real-50k-200k run=0 wall_ms=1153.6 peak_rss_kb=562264
+diff data=real-50k-200k run=1 wall_ms=1124.2 peak_rss_kb=562520
+diff data=real-50k-200k run=2 wall_ms=1134.8 peak_rss_kb=562636
+diff data=large-50k run=0 wall_ms=1393.5 peak_rss_kb=641840
+diff data=large-50k run=1 wall_ms=1390.5 peak_rss_kb=641952
+diff data=large-50k run=2 wall_ms=1387.0 peak_rss_kb=642000
