@@ -1,0 +1,15 @@
+[package]
+name = "impact-research-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+target-core = { path = "../../crates/target-core" }
+target-cli = { path = "../../crates/target-cli" }
+
+# As the workspace: the numbers must be those of the shipped profile.
+[profile.release]
+lto = "thin"

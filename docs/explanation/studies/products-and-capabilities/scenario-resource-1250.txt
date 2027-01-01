@@ -1,0 +1,19 @@
+with-unknown apis=true: exposed=173 domains=13
+with-unknown apis=false: exposed=11 domains=2
+without-unknown apis=true: exposed=166 domains=13
+without-unknown apis=false: exposed=4 domains=2
+carries apis=true: exposed=166 domains=13
+carries apis=false: exposed=4 domains=2
+# one shortest chain to each other domain, over edges that carry: each requires the next
+domain-0002: component-0053[service] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0013: component-1384[service] -> api-0119[asyncapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0016: component-0626[website] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0021: component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0004: component-1482[service] -> api-0210[openapi] -> component-0053[service] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0035: component-0094[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0022: component-0448[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0001: component-0277[service] -> api-0015[openapi] -> component-1385[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0015: component-0656[service] -> api-0120[openapi] -> component-1440[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0036: component-0312[website] -> component-0953[service] -> api-0015[openapi] -> component-1385[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0006: component-0266[service] -> api-0047[openapi] -> component-1877[service] -> api-0057[openapi] -> component-0656[service] -> api-0120[openapi] -> component-1440[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]
+domain-0010: component-0640[service] -> api-0047[openapi] -> component-1877[service] -> api-0057[openapi] -> component-0656[service] -> api-0120[openapi] -> component-1440[service] -> component-0786[component-type-5] -> component-1425[service] -> api-0024[openapi] -> component-1233[service] -> resource-1250[resource-type-3]

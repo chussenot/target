@@ -1,0 +1,45 @@
+# 1. Resources required directly by several domains
+resource-0316[resource-type-1 deployment] own=domain-0022 required_by=domain-0022 domain-0035
+resource-0569[resource-type-1 deployment] own=domain-0037 required_by=domain-0002 domain-0037
+resource-0579[resource-type-1 deployment] own=domain-0022 required_by=domain-0022 domain-0035
+resource-0995[resource-type-1 deployment] own=domain-0037 required_by=domain-0002 domain-0037
+resource-1055[database runtime] own=domain-0016 required_by=domain-0022 domain-0035
+resource-2720[resource-type-3 runtime] own=domain-0035 required_by=domain-0022 domain-0035
+resource-3800[resource-type-1 deployment] own=domain-0037 required_by=domain-0002 domain-0037
+resource-3977[resource-type-1 deployment] own=domain-0022 required_by=domain-0022 domain-0035
+# 2. one domain requires another
+today: ordered_pairs=46 of_which_rest_on_one_edge=9 groups=[["domain-0001", "domain-0036"], ["domain-0002", "domain-0004", "domain-0006", "domain-0015", "domain-0016", "domain-0021", "domain-0022", "domain-0035", "domain-0037"]] ordered_pairs_of_the_upper_level=20
+with-unknown: ordered_pairs=39 of_which_rest_on_one_edge=9 groups=[["domain-0001", "domain-0036"], ["domain-0002", "domain-0037"], ["domain-0004", "domain-0006", "domain-0015", "domain-0016", "domain-0021", "domain-0022", "domain-0035"]] ordered_pairs_of_the_upper_level=17
+without-unknown: ordered_pairs=44 of_which_rest_on_one_edge=10 groups=[["domain-0001", "domain-0036"], ["domain-0002", "domain-0004", "domain-0006", "domain-0015", "domain-0016", "domain-0021", "domain-0022", "domain-0035", "domain-0037"]] ordered_pairs_of_the_upper_level=20
+carries: ordered_pairs=36 of_which_rest_on_one_edge=10 groups=[["domain-0001", "domain-0036"], ["domain-0002", "domain-0037"], ["domain-0004", "domain-0006", "domain-0015", "domain-0016", "domain-0021", "domain-0022", "domain-0035"]] ordered_pairs_of_the_upper_level=17
+edges_between_domains_by_class={"api-consumption": 71, "api-provision": 1, "infrastructure": 18, "technical": 1160} pairs=39
+# 3. what each domain declares: its entities, those with a dependency, and the scenarios that expose it
+scenarios_of_one_entity=950 that_expose_another_domain with_unknown=167 without=129
+  of the first, all the other domains are in the same upper one: 10
+  exposures=13059 no_system=379 system_without_domain=1552 scenarios_with_something_unplaced=262
+  of_those_without_domain_the_system_is_not_in_the_catalog=32
+domain	entities	with_an_edge	exposed_from_outside_with_unknown	without
+domain-0001	134	111	56	55
+domain-0002	19	18	10	10
+domain-0004	175	171	34	34
+domain-0006	221	183	51	51
+domain-0008	466	44	0	0
+domain-0009	2	0	0	0
+domain-0010	88	82	57	50
+domain-0011	19	19	0	0
+domain-0012	82	56	0	0
+domain-0013	211	197	51	51
+domain-0014	279	266	5	1
+domain-0015	263	257	30	30
+domain-0016	294	247	122	95
+domain-0018	179	83	0	0
+domain-0021	900	519	52	52
+domain-0022	889	732	59	53
+domain-0023	24	21	0	0
+domain-0025	7	6	0	0
+domain-0026	43	38	0	0
+domain-0032	4	4	0	0
+domain-0035	194	180	54	54
+domain-0036	84	81	62	59
+domain-0037	178	168	5	5
+domain-0038	10	8	0	0

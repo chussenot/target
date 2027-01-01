@@ -19,6 +19,8 @@ for those who decide on the project or change it.
   as read-only tools through Backstage.
 - [Research brief: graph analysis, resilience and chaos experiments](brief-graph-research.md): the source of intent of one
   research task, its hypotheses, budgets and rules for measuring. No production change
+- [Research brief: from dependencies to product impact](brief-impact-research.md): the source of intent of three linked
+  studies, on what an outage would expose and for which products. No production change
 - [Architecture](architecture.md): boundaries, components, schema, projections, metric catalogue, API contract, security, deployment, the documents of a proposal
 - [Risk register](risks.md): the open risks
 - [Decisions](decisions/index.md): one record per decision, with the alternatives priced

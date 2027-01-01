@@ -1,0 +1,57 @@
+# closed, then opened: how many exposures of one entity change. Base: every reading but does-not-carry
+## 1. what the roles settle: TARGET's own blast radius with and without the edges that do not carry, every target
+does-not-carry edges=1286 targets_that_move=23 exposures_that_move=4800
+## 2. each unknown row of the table, alone, then the rows of one question together
+component build infrastructure deployment: edges=3 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component runtime infrastructure deployment: edges=1566 scenarios_that_move=59 of=950 exposures_that_move=555 scenarios_whose_domains_move=2
+component runtime infrastructure unknown: edges=450 scenarios_that_move=83 of=950 exposures_that_move=1135 scenarios_whose_domains_move=52
+component runtime technical unknown: edges=46 scenarios_that_move=37 of=950 exposures_that_move=396 scenarios_whose_domains_move=30
+component unknown api-consumption runtime: edges=3 scenarios_that_move=7 of=950 exposures_that_move=8 scenarios_whose_domains_move=0
+component unknown infrastructure deployment: edges=45 scenarios_that_move=57 of=950 exposures_that_move=292 scenarios_whose_domains_move=18
+component unknown infrastructure runtime: edges=25 scenarios_that_move=1 of=950 exposures_that_move=1 scenarios_whose_domains_move=1
+component unknown technical build: edges=1 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component unknown technical runtime: edges=1 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component unknown technical unknown: edges=7 scenarios_that_move=5 of=950 exposures_that_move=28 scenarios_whose_domains_move=4
+resource deployment infrastructure runtime: edges=575 scenarios_that_move=150 of=950 exposures_that_move=935 scenarios_whose_domains_move=23
+resource runtime infrastructure deployment: edges=271 scenarios_that_move=85 of=950 exposures_that_move=88 scenarios_whose_domains_move=0
+resource unknown infrastructure unknown: edges=25 scenarios_that_move=25 of=950 exposures_that_move=673 scenarios_whose_domains_move=25
+resource unknown technical unknown: edges=3 scenarios_that_move=4 of=950 exposures_that_move=12 scenarios_whose_domains_move=4
+all that the team that owns the deployment tool can confirm: edges=2415 scenarios_that_move=150 of=950 exposures_that_move=935 scenarios_whose_domains_move=23
+all that the operator can confirm: edges=606 scenarios_that_move=184 of=950 exposures_that_move=1675 scenarios_whose_domains_move=127
+all that the owner of the source can confirm: edges=0 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+## 2b. one unknown type at a time: every unknown edge that touches it
+resource/resource-type-8: edges=351 scenarios_that_move=75 of=950 exposures_that_move=999 scenarios_whose_domains_move=72
+resource/resource-type-11: edges=25 scenarios_that_move=25 of=950 exposures_that_move=673 scenarios_whose_domains_move=25
+component/component-type-7: edges=105 scenarios_that_move=86 of=950 exposures_that_move=462 scenarios_whose_domains_move=43
+resource/resource-type-9: edges=76 scenarios_that_move=2 of=950 exposures_that_move=86 scenarios_whose_domains_move=0
+component/component-type-6: edges=20 scenarios_that_move=14 of=950 exposures_that_move=47 scenarios_whose_domains_move=6
+resource/resource-type-22: edges=33 scenarios_that_move=1 of=950 exposures_that_move=42 scenarios_whose_domains_move=1
+resource/resource-type-19: edges=11 scenarios_that_move=3 of=950 exposures_that_move=24 scenarios_whose_domains_move=3
+resource/resource-type-20: edges=3 scenarios_that_move=4 of=950 exposures_that_move=12 scenarios_whose_domains_move=4
+component/component-type-8: edges=6 scenarios_that_move=2 of=950 exposures_that_move=7 scenarios_whose_domains_move=1
+resource/resource-type-23: edges=1 scenarios_that_move=1 of=950 exposures_that_move=6 scenarios_whose_domains_move=1
+resource/resource-type-25: edges=3 scenarios_that_move=1 of=950 exposures_that_move=3 scenarios_whose_domains_move=0
+component/component-type-9: edges=1 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+## 3. each property, on the edges it applies to
+hard or soft, required, propagates: edges=1523 scenarios_that_move=701 of=950 exposures_that_move=10627 scenarios_whose_domains_move=434
+calls, on an API: edges=312 scenarios_that_move=343 of=950 exposures_that_move=8309 scenarios_whose_domains_move=191
+synchronous or not, on an API whose type says asyncapi: edges=97 scenarios_that_move=292 of=950 exposures_that_move=2759 scenarios_whose_domains_move=46
+  of which consumption: edges=40 scenarios_that_move=175 of=950 exposures_that_move=1762 scenarios_whose_domains_move=25
+reads, writes, publishes, on a resource: edges=575 scenarios_that_move=138 of=950 exposures_that_move=854 scenarios_whose_domains_move=110
+origin, declared by the required side: edges=612 scenarios_that_move=605 of=950 exposures_that_move=9326 scenarios_whose_domains_move=272
+one provider of several: edges=51 scenarios_that_move=145 of=950 exposures_that_move=1160 scenarios_whose_domains_move=19
+## 4. where the unknown weighs, one entity at a time
+scenarios=950 same_with_and_without=675 nothing_without=176 less_without=99
+exposures_that_rest_on_an_unknown=2318 first_10=776 first_50=1516
+gap=118 without_unknown=0 resource-0395[resource-type-11]
+gap=118 without_unknown=0 resource-1428[resource-type-11]
+gap=117 without_unknown=0 resource-0577[resource-type-8]
+gap=64 without_unknown=2 resource-0040[resource-type-3]
+gap=60 without_unknown=0 resource-1190[resource-type-11]
+gap=60 without_unknown=0 resource-1210[resource-type-11]
+gap=60 without_unknown=0 resource-1813[resource-type-11]
+gap=60 without_unknown=0 resource-3171[resource-type-11]
+gap=60 without_unknown=0 resource-3898[resource-type-11]
+gap=59 without_unknown=0 resource-1043[resource-type-8]
+gap=43 without_unknown=0 resource-0016[resource-type-9]
+gap=43 without_unknown=0 resource-3600[resource-type-9]

@@ -1,0 +1,13 @@
+edges: carries=1495 does-not-carry=1286 unknown=3049
+scenarios=950 exposures with_unknown=13059 without=10481 scenarios_the_same_with_and_without=649 exposing_another_domain with_unknown=167 without=129
+first resource-0645[resource-type-4]=173 resource-1250[resource-type-3]=173 resource-2047[resource-type-4]=173 resource-3356[resource-type-3]=173 resource-4069[resource-type-4]=173 resource-0646[resource-type-4]=171
+api runtime api-provision build: edges=1 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component build api-consumption runtime: edges=4 scenarios_that_move=52 of=950 exposures_that_move=260 scenarios_whose_domains_move=37
+component build infrastructure deployment: edges=3 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component build infrastructure runtime: edges=1 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component build technical runtime: edges=2 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+component runtime technical build: edges=20 scenarios_that_move=52 of=950 exposures_that_move=260 scenarios_whose_domains_move=37
+component unknown technical build: edges=1 scenarios_that_move=0 of=950 exposures_that_move=0 scenarios_whose_domains_move=0
+all that the team that owns the deployment tool can confirm: edges=2415 scenarios_that_move=150 of=950 exposures_that_move=935 scenarios_whose_domains_move=23
+all that the operator can confirm: edges=606 scenarios_that_move=184 of=950 exposures_that_move=1675 scenarios_whose_domains_move=127
+all that the owner of the source can confirm: edges=28 scenarios_that_move=52 of=950 exposures_that_move=260 scenarios_whose_domains_move=37

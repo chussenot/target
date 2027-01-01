@@ -1,0 +1,62 @@
+# each remedy against today, and against the reading with the unknown counted. Every analysis is TARGET's
+first_50 of today that are also of that reading: 34
+types required by a verification: {"component-type-6"}
+first tool component-0368 blast_radius=1165 direct_dependents: tests=0 unknown=4 serving=0 requires_of_the_four=["component-1856"]
+first tool component-0412 blast_radius=1165 direct_dependents: tests=485 unknown=1 serving=0 requires_of_the_four=["component-1856"]
+first tool component-0602 blast_radius=1165 direct_dependents: tests=672 unknown=1 serving=0 requires_of_the_four=["component-1856"]
+first tool component-1856 blast_radius=1165 direct_dependents: tests=0 unknown=3 serving=2 requires_of_the_four=["component-0368", "component-0412", "component-0602"]
+marked and hidden, the 4 first tools: the list loses 4 rows, no count changes
+exclude the component type they require (exists today): first_50 leave=4 enter=4
+  leave {"component/component-type-6": 4}
+  enter {"component/service": 1, "resource/resource-type-4": 3}
+  first resource-1250[resource-type-3]=176 resource-3356[resource-type-3]=176 resource-0645[resource-type-4]=174 resource-2047[resource-type-4]=174 resource-2765[resource-type-3]=174 resource-4069[resource-type-4]=174
+  sum_of_blast_radii=21311 today=25991
+  first_50 shared with the reading=38 targets=6159 targets_whose_count_is_that_of_the_reading=3550
+exclude the component type they require (exists today): label=cluster-coupling before=110 after=107 lost=3 {"component/component-type-6": 3} gained=0 {}
+exclude the component type they require (exists today): label=cycle-member before=52 after=48 lost=4 {"component/component-type-6": 4} gained=0 {}
+exclude the component type they require (exists today): label=fan-in-hub before=153 after=150 lost=3 {"component/component-type-6": 3} gained=0 {}
+exclude the component type they require (exists today): label=potential-spof before=344 after=339 lost=5 {"api/openapi": 1, "component/component-type-6": 4} gained=0 {}
+exclude the component type they require (exists today): label=shared-api before=37 after=36 lost=1 {"api/openapi": 1} gained=0 {}
+exclude the component type they require (exists today): label=transit-point before=246 after=241 lost=5 {"api/openapi": 1, "component/component-type-6": 4} gained=0 {}
+exclude resource types: verification: first_50 leave=4 enter=4
+  leave {"component/component-type-6": 4}
+  enter {"component/service": 1, "resource/resource-type-4": 3}
+  first resource-1250[resource-type-3]=176 resource-3356[resource-type-3]=176 resource-0645[resource-type-4]=174 resource-2047[resource-type-4]=174 resource-2765[resource-type-3]=174 resource-4069[resource-type-4]=174
+  sum_of_blast_radii=21363 today=25991
+  first_50 shared with the reading=38 targets=5026 targets_whose_count_is_that_of_the_reading=3578
+exclude resource types: verification: label=fan-in-hub before=153 after=151 lost=2 {"component/component-type-6": 2} gained=0 {}
+exclude resource types: verification: label=transit-point before=246 after=244 lost=2 {"component/component-type-6": 2} gained=0 {}
+exclude resource types: verification, tracking: first_50 leave=4 enter=4
+  leave {"component/component-type-6": 4}
+  enter {"component/service": 1, "resource/resource-type-4": 3}
+  first resource-1250[resource-type-3]=176 resource-3356[resource-type-3]=176 resource-0645[resource-type-4]=174 resource-2047[resource-type-4]=174 resource-2765[resource-type-3]=174 resource-4069[resource-type-4]=174
+  sum_of_blast_radii=21191 today=25991
+  first_50 shared with the reading=38 targets=4846 targets_whose_count_is_that_of_the_reading=3578
+exclude resource types: verification, tracking: label=cluster-coupling before=110 after=102 lost=8 {"resource/resource-type-10": 8} gained=0 {}
+exclude resource types: verification, tracking: label=fan-in-hub before=153 after=143 lost=10 {"component/component-type-6": 2, "resource/resource-type-10": 8} gained=0 {}
+exclude resource types: verification, tracking: label=potential-spof before=344 after=337 lost=7 {"resource/resource-type-10": 7} gained=0 {}
+exclude resource types: verification, tracking: label=shared-resource before=46 after=38 lost=8 {"resource/resource-type-10": 8} gained=0 {}
+exclude resource types: verification, tracking: label=transit-point before=246 after=241 lost=5 {"component/component-type-6": 2, "component/website": 1, "resource/resource-type-6": 2} gained=0 {}
+exclude resource types: verification, tracking, deployment: first_50 leave=16 enter=16
+  leave {"component/component-type-6": 4, "resource/resource-type-1": 12}
+  enter {"api/openapi": 7, "component/service": 5, "resource/resource-type-3": 1, "resource/resource-type-4": 3}
+  first resource-0645[resource-type-4]=173 resource-1250[resource-type-3]=173 resource-2047[resource-type-4]=173 resource-3356[resource-type-3]=173 resource-4069[resource-type-4]=173 resource-0646[resource-type-4]=171
+  sum_of_blast_radii=13059 today=25991
+  first_50 shared with the reading=50 targets=3970 targets_whose_count_is_that_of_the_reading=3970
+exclude resource types: verification, tracking, deployment: label=cluster-coupling before=110 after=99 lost=11 {"resource/resource-type-1": 3, "resource/resource-type-10": 8} gained=0 {}
+exclude resource types: verification, tracking, deployment: label=fan-in-hub before=153 after=79 lost=74 {"component/component-type-6": 2, "resource/resource-type-1": 53, "resource/resource-type-10": 8, "resource/resource-type-3": 11} gained=0 {}
+exclude resource types: verification, tracking, deployment: label=fan-out-hub before=233 after=95 lost=138 {"component/component-type-1": 12, "component/component-type-4": 5, "component/component-type-7": 2, "component/service": 90, "component/website": 1, "resource/resource-type-1": 28} gained=0 {}
+exclude resource types: verification, tracking, deployment: label=potential-spof before=344 after=212 lost=132 {"resource/resource-type-1": 115, "resource/resource-type-10": 7, "resource/resource-type-3": 8, "resource/resource-type-4": 2} gained=0 {}
+exclude resource types: verification, tracking, deployment: label=shared-resource before=46 after=24 lost=22 {"resource/resource-type-1": 11, "resource/resource-type-10": 8, "resource/resource-type-3": 3} gained=0 {}
+exclude resource types: verification, tracking, deployment: label=transit-point before=246 after=175 lost=71 {"api/openapi": 6, "component/component-type-1": 1, "component/component-type-6": 2, "component/component-type-7": 4, "component/service": 31, "component/website": 1, "resource/resource-type-1": 24, "resource/resource-type-6": 2} gained=0 {}
+leave out the edges that do not carry: first_50 leave=4 enter=4
+  leave {"component/component-type-6": 4}
+  enter {"component/service": 1, "resource/resource-type-4": 3}
+  first resource-1250[resource-type-3]=176 resource-3356[resource-type-3]=176 resource-0645[resource-type-4]=174 resource-2047[resource-type-4]=174 resource-2765[resource-type-3]=174 resource-4069[resource-type-4]=174
+  sum_of_blast_radii=21191 today=25991
+  first_50 shared with the reading=38 targets=6183 targets_whose_count_is_that_of_the_reading=3578
+leave out the edges that do not carry: label=cluster-coupling before=110 after=98 lost=12 {"api/openapi": 1, "component/component-type-6": 2, "component/website": 1, "resource/resource-type-10": 8} gained=0 {}
+leave out the edges that do not carry: label=fan-in-hub before=153 after=143 lost=10 {"component/component-type-6": 2, "resource/resource-type-10": 8} gained=0 {}
+leave out the edges that do not carry: label=potential-spof before=344 after=337 lost=7 {"resource/resource-type-10": 7} gained=0 {}
+leave out the edges that do not carry: label=shared-resource before=46 after=38 lost=8 {"resource/resource-type-10": 8} gained=0 {}
+leave out the edges that do not carry: label=transit-point before=246 after=241 lost=5 {"component/component-type-6": 2, "component/website": 1, "resource/resource-type-6": 2} gained=0 {}

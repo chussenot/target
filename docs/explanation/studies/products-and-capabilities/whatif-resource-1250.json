@@ -1,0 +1,392 @@
+{
+  "analysis": {
+    "excludedCounts": {
+      "library": 88
+    },
+    "excludedTypes": [
+      "library"
+    ],
+    "platformEntities": [],
+    "thresholds": {
+      "fanInFloor": 5,
+      "fanOutFloor": 5,
+      "potentialSpofFloor": 5,
+      "separatedFloor": 5,
+      "topPercent": 5,
+      "transitFloor": 5
+    }
+  },
+  "data": {
+    "betweenness": {
+      "edges": [],
+      "nodes": [],
+      "note": "Betweenness was not recomputed: this result holds no betweenness value, and the transit-point label was not compared.",
+      "recomputed": false
+    },
+    "blastRadius": {
+      "changed": [],
+      "qualifier": "upper bound over declared dependencies"
+    },
+    "cycles": {
+      "after": 8,
+      "before": 8,
+      "changed": []
+    },
+    "impact": {
+      "byDomain": {
+        "domain:default/domain-0001": 11,
+        "domain:default/domain-0002": 4,
+        "domain:default/domain-0004": 8,
+        "domain:default/domain-0006": 17,
+        "domain:default/domain-0010": 1,
+        "domain:default/domain-0013": 23,
+        "domain:default/domain-0015": 28,
+        "domain:default/domain-0016": 9,
+        "domain:default/domain-0021": 5,
+        "domain:default/domain-0022": 23,
+        "domain:default/domain-0035": 2,
+        "domain:default/domain-0036": 7,
+        "domain:default/domain-0037": 22
+      },
+      "byKind": {
+        "api": 68,
+        "component": 104,
+        "resource": 4
+      },
+      "byOwner": {
+        "group:default/group-0011": 5,
+        "group:default/group-0014": 1,
+        "group:default/group-0016": 4,
+        "group:default/group-0033": 19,
+        "group:default/group-0034": 28,
+        "group:default/group-0037": 7,
+        "group:default/group-0045": 3,
+        "group:default/group-0046": 4,
+        "group:default/group-0053": 4,
+        "group:default/group-0054": 10,
+        "group:default/group-0056": 19,
+        "group:default/group-0066": 12,
+        "group:default/group-0075": 23,
+        "group:default/group-0086": 11,
+        "group:default/group-0089": 26
+      },
+      "bySystem": {
+        "system:default/system-0004": 4,
+        "system:default/system-0007": 1,
+        "system:default/system-0009": 5,
+        "system:default/system-0017": 3,
+        "system:default/system-0020": 6,
+        "system:default/system-0025": 23,
+        "system:default/system-0033": 3,
+        "system:default/system-0040": 2,
+        "system:default/system-0043": 8,
+        "system:default/system-0044": 8,
+        "system:default/system-0050": 7,
+        "system:default/system-0055": 2,
+        "system:default/system-0058": 20,
+        "system:default/system-0061": 6,
+        "system:default/system-0073": 17,
+        "system:default/system-0075": 1,
+        "system:default/system-0076": 1,
+        "system:default/system-0079": 28,
+        "system:default/system-0081": 6,
+        "system:default/system-0085": 2,
+        "system:default/system-0092": 2,
+        "system:default/system-0101": 2,
+        "system:default/system-0102": 4,
+        "system:default/system-0103": 1,
+        "system:default/system-0104": 3,
+        "system:default/system-0105": 2
+      },
+      "count": 176,
+      "direct": [
+        "component:default/component-1233",
+        "resource:default/resource-0799",
+        "resource:default/resource-2634",
+        "resource:default/resource-2668"
+      ],
+      "qualifier": "upper bound over declared dependencies",
+      "throughExcludedType": [
+        "component:default/component-0182",
+        "component:default/component-0644",
+        "component:default/component-1090"
+      ],
+      "throughMultiProviderApi": [
+        "api:default/api-0017",
+        "api:default/api-0061",
+        "api:default/api-0083",
+        "api:default/api-0098",
+        "api:default/api-0165",
+        "api:default/api-0175"
+      ],
+      "transitive": [
+        "api:default/api-0002",
+        "api:default/api-0003",
+        "api:default/api-0013",
+        "api:default/api-0015",
+        "api:default/api-0016",
+        "api:default/api-0017",
+        "api:default/api-0018",
+        "api:default/api-0019",
+        "api:default/api-0024",
+        "api:default/api-0026",
+        "api:default/api-0032",
+        "api:default/api-0033",
+        "api:default/api-0035",
+        "api:default/api-0036",
+        "api:default/api-0037",
+        "api:default/api-0038",
+        "api:default/api-0039",
+        "api:default/api-0042",
+        "api:default/api-0044",
+        "api:default/api-0045",
+        "api:default/api-0047",
+        "api:default/api-0057",
+        "api:default/api-0061",
+        "api:default/api-0072",
+        "api:default/api-0073",
+        "api:default/api-0074",
+        "api:default/api-0080",
+        "api:default/api-0081",
+        "api:default/api-0083",
+        "api:default/api-0086",
+        "api:default/api-0098",
+        "api:default/api-0104",
+        "api:default/api-0109",
+        "api:default/api-0114",
+        "api:default/api-0115",
+        "api:default/api-0116",
+        "api:default/api-0117",
+        "api:default/api-0119",
+        "api:default/api-0120",
+        "api:default/api-0125",
+        "api:default/api-0133",
+        "api:default/api-0135",
+        "api:default/api-0136",
+        "api:default/api-0140",
+        "api:default/api-0143",
+        "api:default/api-0145",
+        "api:default/api-0146",
+        "api:default/api-0150",
+        "api:default/api-0155",
+        "api:default/api-0163",
+        "api:default/api-0165",
+        "api:default/api-0166",
+        "api:default/api-0172",
+        "api:default/api-0175",
+        "api:default/api-0181",
+        "api:default/api-0184",
+        "api:default/api-0190",
+        "api:default/api-0191",
+        "api:default/api-0192",
+        "api:default/api-0198",
+        "api:default/api-0200",
+        "api:default/api-0206",
+        "api:default/api-0210",
+        "api:default/api-0211",
+        "api:default/api-0213",
+        "api:default/api-0223",
+        "api:default/api-0231",
+        "api:default/api-0235",
+        "component:default/component-0019",
+        "component:default/component-0037",
+        "component:default/component-0053",
+        "component:default/component-0076",
+        "component:default/component-0078",
+        "component:default/component-0080",
+        "component:default/component-0094",
+        "component:default/component-0111",
+        "component:default/component-0149",
+        "component:default/component-0156",
+        "component:default/component-0157",
+        "component:default/component-0196",
+        "component:default/component-0234",
+        "component:default/component-0263",
+        "component:default/component-0266",
+        "component:default/component-0274",
+        "component:default/component-0277",
+        "component:default/component-0281",
+        "component:default/component-0312",
+        "component:default/component-0351",
+        "component:default/component-0400",
+        "component:default/component-0404",
+        "component:default/component-0424",
+        "component:default/component-0434",
+        "component:default/component-0448",
+        "component:default/component-0464",
+        "component:default/component-0469",
+        "component:default/component-0484",
+        "component:default/component-0511",
+        "component:default/component-0523",
+        "component:default/component-0560",
+        "component:default/component-0567",
+        "component:default/component-0624",
+        "component:default/component-0626",
+        "component:default/component-0627",
+        "component:default/component-0640",
+        "component:default/component-0656",
+        "component:default/component-0666",
+        "component:default/component-0683",
+        "component:default/component-0694",
+        "component:default/component-0714",
+        "component:default/component-0731",
+        "component:default/component-0748",
+        "component:default/component-0752",
+        "component:default/component-0786",
+        "component:default/component-0807",
+        "component:default/component-0815",
+        "component:default/component-0832",
+        "component:default/component-0833",
+        "component:default/component-0852",
+        "component:default/component-0865",
+        "component:default/component-0869",
+        "component:default/component-0901",
+        "component:default/component-0937",
+        "component:default/component-0947",
+        "component:default/component-0953",
+        "component:default/component-0961",
+        "component:default/component-1002",
+        "component:default/component-1004",
+        "component:default/component-1031",
+        "component:default/component-1108",
+        "component:default/component-1111",
+        "component:default/component-1113",
+        "component:default/component-1114",
+        "component:default/component-1126",
+        "component:default/component-1161",
+        "component:default/component-1169",
+        "component:default/component-1199",
+        "component:default/component-1246",
+        "component:default/component-1251",
+        "component:default/component-1267",
+        "component:default/component-1275",
+        "component:default/component-1298",
+        "component:default/component-1314",
+        "component:default/component-1328",
+        "component:default/component-1335",
+        "component:default/component-1339",
+        "component:default/component-1349",
+        "component:default/component-1384",
+        "component:default/component-1385",
+        "component:default/component-1404",
+        "component:default/component-1425",
+        "component:default/component-1440",
+        "component:default/component-1469",
+        "component:default/component-1482",
+        "component:default/component-1493",
+        "component:default/component-1512",
+        "component:default/component-1524",
+        "component:default/component-1546",
+        "component:default/component-1551",
+        "component:default/component-1552",
+        "component:default/component-1625",
+        "component:default/component-1673",
+        "component:default/component-1704",
+        "component:default/component-1723",
+        "component:default/component-1740",
+        "component:default/component-1741",
+        "component:default/component-1760",
+        "component:default/component-1761",
+        "component:default/component-1773",
+        "component:default/component-1797",
+        "component:default/component-1852",
+        "component:default/component-1877",
+        "resource:default/resource-2669"
+      ],
+      "undeclaredOwner": 0,
+      "undeclaredSystem": 9
+    },
+    "islands": {
+      "after": 2434,
+      "before": 2434,
+      "changed": [
+        {
+          "after": [
+            {
+              "excludedTypeMembers": 14,
+              "id": "island:api:default/api-0002",
+              "size": 2318
+            }
+          ],
+          "before": {
+            "excludedTypeMembers": 14,
+            "id": "island:api:default/api-0002",
+            "size": 2319
+          },
+          "excludedTypeMembers": {
+            "sample": [
+              "component:default/component-0006",
+              "component:default/component-0021",
+              "component:default/component-0182",
+              "component:default/component-0210",
+              "component:default/component-0324",
+              "component:default/component-0570",
+              "component:default/component-0644",
+              "component:default/component-0708",
+              "component:default/component-0797",
+              "component:default/component-1090"
+            ],
+            "total": 14
+          },
+          "gone": false,
+          "members": {
+            "sample": [
+              "api:default/api-0002",
+              "api:default/api-0003",
+              "api:default/api-0004",
+              "api:default/api-0005",
+              "api:default/api-0007",
+              "api:default/api-0008",
+              "api:default/api-0009",
+              "api:default/api-0011",
+              "api:default/api-0013",
+              "api:default/api-0014"
+            ],
+            "total": 2319
+          },
+          "removedMembers": 1
+        }
+      ]
+    },
+    "labels": {
+      "compared": [
+        "cluster-coupling",
+        "cycle-member",
+        "fan-in-hub",
+        "fan-out-hub",
+        "potential-spof",
+        "shared-api",
+        "shared-resource"
+      ],
+      "edges": [],
+      "targets": [
+        {
+          "gained": [],
+          "lost": [
+            "fan-out-hub"
+          ],
+          "ref": "resource:default/resource-0799"
+        }
+      ]
+    },
+    "query": {
+      "recomputeBetweenness": false,
+      "remove": [
+        "resource:default/resource-1250"
+      ],
+      "removeEdges": []
+    },
+    "removed": {
+      "edges": [],
+      "edgesOfRemovedNodes": 4,
+      "nodes": [
+        {
+          "excludedType": false,
+          "kind": "resource",
+          "ref": "resource:default/resource-1250"
+        }
+      ]
+    }
+  },
+  "toolVersion": "0.3.1"
+}

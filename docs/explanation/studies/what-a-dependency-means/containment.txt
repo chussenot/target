@@ -1,0 +1,5 @@
+# a Component that is a part of another: containment, never a path
+parts=239 parents=29 {"component-type-1 in service": 150, "component-type-4 in service": 18, "library in service": 1, "library in website": 2, "service in service": 58, "service in website": 3, "website in service": 3, "website in website": 4}
+parts_with_a_declared_dependency_to_or_from_their_parent=1 system_differs=1
+parents_required_by_something=12 parents_that_require_something=26
+if it carried to the parts: parents_that_expose_more=26 exposures_added=241 whose_domains_change=16

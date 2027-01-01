@@ -1,0 +1,4 @@
+a partOf relation to a domain	False	174
+its system declares none, system missing-0019	domain-type-1	2
+its system declares none, system system-0050	domain-type-1	1
+the same as its system	domain-type-1	171
